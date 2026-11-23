@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LQRC57Y+JOmopauvW0bJIkk8J/dRIgvhbD0rOoqLETE='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sXCzsBDXimRoo4vY5LPEq6vrSOWpqKCBmIHMdEvZk/8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2752,7 +2752,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261123091453";
+const BUILD = "20261123093021";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -7853,16 +7853,17 @@ function routeXY(o, d, penalty, startMin){
      the cap) is therefore seeded as a starting node in its own right. Skipped only when that very
      node is already a starting node: a line's other direction or branch may still need seeding, with the walk to the stop plus
      the change walk as its access cost. seedWalk keeps that walk so oWalk below reports it honestly.
-     Task 4: the seeded start costs exactly what "the starting stop, then the change" costs on the real clock, less that
-     stop's own wait and the change penalty: the walk x1.35 to the starting stop, its access minutes (seedAcc), the change
-     minutes (edgeMin), then the wait read when you reach the seeded line's stop. */
+     Task 4: the rider never goes down into the starting stop: they walk along the STREET past it to the seeded line's
+     stop and enter there. So the seeded start costs the walk x1.35 to the starting stop, then the change edge's metres
+     walked x1.35 as a street walk (no hub time, no 2-minute floor: it is not a change), then the SEEDED stop's own access
+     minutes (seedAcc), and the wait is read when you reach its platform. */
   const seedWalk = {}, seedAcc = {};
   { const srcNodes = new Set(); srcs.forEach(([k])=>{ if(!blocked(k)) srcNodes.add(k); });
-    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k], a0 = acc(um), walk0 = mm*WALK_DETOUR/WALK;
+    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k], walk0 = mm*WALK_DETOUR/WALK;
       for(const e of (G[k]||[])){ const vm=nodeMeta[e.to];
         if(!vm || vm.ref===um.ref || srcNodes.has(e.to) || blocked(e.to)) continue;
         if(nrEdges && nrEdges.has(k + '>' + e.to)) continue;
-        const walk = walk0 + edgeMin(e, um, vm), r0 = walk + a0;
+        const a0 = acc(vm), walk = walk0 + (e.xm != null ? e.xm*WALK_DETOUR/WALK : e.w), r0 = walk + a0;
         const wt = waitAt(vm.ref, vm.kind==='bus', t0 + r0, vm.refId);
         let w = r0 + wt;
         if(pen && pen.has(vm.ref)) w+=45;

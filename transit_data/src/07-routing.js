@@ -638,16 +638,17 @@ function routeXY(o, d, penalty, startMin){
      the cap) is therefore seeded as a starting node in its own right. Skipped only when that very
      node is already a starting node: a line's other direction or branch may still need seeding, with the walk to the stop plus
      the change walk as its access cost. seedWalk keeps that walk so oWalk below reports it honestly.
-     Task 4: the seeded start costs exactly what "the starting stop, then the change" costs on the real clock, less that
-     stop's own wait and the change penalty: the walk x1.35 to the starting stop, its access minutes (seedAcc), the change
-     minutes (edgeMin), then the wait read when you reach the seeded line's stop. */
+     Task 4: the rider never goes down into the starting stop: they walk along the STREET past it to the seeded line's
+     stop and enter there. So the seeded start costs the walk x1.35 to the starting stop, then the change edge's metres
+     walked x1.35 as a street walk (no hub time, no 2-minute floor: it is not a change), then the SEEDED stop's own access
+     minutes (seedAcc), and the wait is read when you reach its platform. */
   const seedWalk = {}, seedAcc = {};
   { const srcNodes = new Set(); srcs.forEach(([k])=>{ if(!blocked(k)) srcNodes.add(k); });
-    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k], a0 = acc(um), walk0 = mm*WALK_DETOUR/WALK;
+    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k], walk0 = mm*WALK_DETOUR/WALK;
       for(const e of (G[k]||[])){ const vm=nodeMeta[e.to];
         if(!vm || vm.ref===um.ref || srcNodes.has(e.to) || blocked(e.to)) continue;
         if(nrEdges && nrEdges.has(k + '>' + e.to)) continue;
-        const walk = walk0 + edgeMin(e, um, vm), r0 = walk + a0;
+        const a0 = acc(vm), walk = walk0 + (e.xm != null ? e.xm*WALK_DETOUR/WALK : e.w), r0 = walk + a0;
         const wt = waitAt(vm.ref, vm.kind==='bus', t0 + r0, vm.refId);
         let w = r0 + wt;
         if(pen && pen.has(vm.ref)) w+=45;

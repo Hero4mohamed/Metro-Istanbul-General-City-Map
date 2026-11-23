@@ -283,6 +283,37 @@ test('routing-b: the search reads a change wait when you reach the stop, after t
   assert.deepStrictEqual([...res.path], ['r0', 'r1', 'y1', 'y2'], 'Y, not the X that has stopped by then: ' + res.path.join('>'));
 });
 
+test('routing-b: a seeded start pays its own station access, after a plain street walk', () => {
+  // Bus A's stop (1,080 m) is a starting node; Marmaray Yenikapı (1,120 m, beyond the 1,100 m door radius) is not, so it is
+  // seeded through the 40 m change edge. The rider walks along the street past the bus stop and goes down into Yenikapı:
+  // 1,120 m of street walk x1.35 (no 2-minute change floor), then Yenikapı's own 4 minutes, never the bus stop's 0.
+  // Marmaray's first train is at 10:22: you reach the platform at 600 + 18.9 + 4 = 10:22.9, so the wait is the typical 6.
+  // Reading it before the access minutes (10:18.9) would wait 3.1 for the first train.
+  const nodes = { a: stop('A', 'bus', 1080, 0, 0, 'Bus stop'), y: stop('Marmaray', 'marmaray', 1120, 0, 0, 'Yenikapı'),
+                  k: stop('Marmaray', 'marmaray', 6000, 0, 1, 'Bostancı') };
+  const edges = { a: [xfer('y', 40)], y: [xfer('a', 40), { to: 'k', w: 6 }], k: [{ to: 'y', w: 6 }] };
+  const kit = engineKit({ nodes, edges, waits: { A: 0, Marmaray: { exp: 6, start: 622, end: 1380 } } });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(6050, 0), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.deepStrictEqual([...res.path], ['y', 'k'], 'the trip starts on the seeded Marmaray stop: ' + res.path.join('>'));
+  const walk = 1080 * 1.35 / 80 + 40 * 1.35 / 80;
+  assert.ok(Math.abs(res.oWalk - walk) < 1e-3, 'oWalk is the street walk x1.35, no change floor: ' + res.oWalk + ' vs ' + walk);
+  assert.deepStrictEqual([...res.accessMin], [4, 1], "the seeded station's own access (deep Yenikapı 4), not the bus stop's 0");
+  assert.ok(Math.abs(res.waitTotal - 6) < 1e-6, 'the wait is read at t0 + walk + access: ' + res.waitTotal);
+  assert.ok(Math.abs(res.total - (walk + 4 + 6 + 1 + 50 * 1.35 / 80)) < 1e-3, 'total: ' + res.total);
+  // The SEARCH reads that wait at the same moment. Add bus Q from a stop 30 m from the door, due now, riding 34.5 to the
+  // door at the far end: 35.0 minutes door to door against Marmaray's 36.7, so Q wins. A search that read the Marmaray
+  // wait before the access minutes would see 33.8 and wrongly pick Marmaray.
+  const kit2 = engineKit({
+    nodes: { ...nodes, q1: stop('Q', 'bus', 30, 0, 0, 'Q stop'), q2: stop('Q', 'bus', 6050, 0, 1, 'Q end') },
+    edges: { ...edges, q1: [{ to: 'q2', w: 34.5 }], q2: [{ to: 'q1', w: 34.5 }] },
+    waits: { A: 0, Q: 0, Marmaray: { exp: 6, start: 622, end: 1380 } },
+  });
+  const res2 = kit2.routeXY(pointAt(0, 0), pointAt(6050, 0), null, 600);
+  assert.ok(res2, 'a route exists');
+  assert.deepStrictEqual([...res2.path], ['q1', 'q2'], 'bus Q, door to door 35.0 against 36.7: ' + res2.path.join('>'));
+});
+
 test('routing-b: Marmaray at Yenikapı costs 4 minutes to reach from the street', () => {
   const nodes = { y: stop('Marmaray', 'marmaray', 100, 0, 0, 'Yenikapı'), k: stop('Marmaray', 'marmaray', 5000, 0, 1, 'Bostancı') };
   const kit = engineKit({ nodes, edges: { y: [{ to: 'k', w: 6 }], k: [{ to: 'y', w: 6 }] }, waits: { Marmaray: 4 } });

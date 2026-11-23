@@ -3234,6 +3234,21 @@ const MUTATIONS = [
     apply: h => h.replace("mecidiyekoy: ['Mecidiyeköy', 'Şişli'],", "mecidiyekoy: ['Mecidiyeköy'],"),
   },
   {
+    name: "routing-b: a seeded start charges the starting stop's access instead of its own",
+    expect: 'routing-b: a seeded start pays its own station access, after a plain street walk',
+    apply: h => h.replace("const a0 = acc(vm), walk = walk0 +", "const a0 = acc(um), walk = walk0 +"),
+  },
+  {
+    name: 'routing-b: a seeded start times its street walk as a change (hub time, 2-minute floor)',
+    expect: 'routing-b: a seeded start pays its own station access, after a plain street walk',
+    apply: h => h.replace("(e.xm != null ? e.xm*WALK_DETOUR/WALK : e.w), r0 = walk + a0;", "edgeMin(e, um, vm), r0 = walk + a0;"),
+  },
+  {
+    name: 'routing-b: a seeded start reads its wait before the access minutes',
+    expect: 'routing-b: a seeded start pays its own station access, after a plain street walk',
+    apply: h => h.replace("const wt = waitAt(vm.ref, vm.kind==='bus', t0 + r0, vm.refId);", "const wt = waitAt(vm.ref, vm.kind==='bus', t0 + walk, vm.refId);"),
+  },
+  {
     name: 'routing-b: a change edge is timed by its old graph minutes again',
     expect: 'routing-b: the shown time contains no search penalty',
     apply: h => h.replace("if(e.xm == null) return e.w;", "return e.w;"),
