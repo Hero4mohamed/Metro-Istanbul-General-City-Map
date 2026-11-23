@@ -593,6 +593,22 @@ function routeXY(o, d, penalty, startMin){
        that does not run until 06:00 opened at zero cost and won. */
     w += waitAt(nodeMeta[k].ref, nodeMeta[k].kind==='bus', t0 + w, nodeMeta[k].refId);
     if(dist[k]===undefined||w<dist[k]){ dist[k]=w; prev[k]=null; h.push(k, w + hOf(k)); } });
+  /* A starting node may not CHANGE vehicle (that is a 0-stop ride, a walk dressed up as one). A line
+     that is only a short change-walk from a starting stop (beyond the 400 m door zone, or behind
+     the cap) is therefore seeded as a starting node in its own right. Skipped only when that very
+     node is already a starting node: a line's other direction or branch may still need seeding, with the walk to the stop plus
+     the change walk as its access cost. seedWalk keeps that walk so oWalk below reports it honestly. */
+  const seedWalk = {};
+  { const srcNodes = new Set(); srcs.forEach(([k])=>{ if(!blocked(k)) srcNodes.add(k); });
+    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k];
+      for(const e of (G[k]||[])){ const vm=nodeMeta[e.to];
+        if(!vm || vm.ref===um.ref || srcNodes.has(e.to) || blocked(e.to)) continue;
+        if(nrEdges && nrEdges.has(k + '>' + e.to)) continue;
+        const walk = mm/WALK + e.w; let w = walk;
+        if(pen && pen.has(vm.ref)) w+=45;
+        if(sfBad && sfBad(vm.name)) w+=SF_PEN;
+        w += waitAt(vm.ref, vm.kind==='bus', t0 + walk, vm.refId);
+        if(dist[e.to]===undefined||w<dist[e.to]){ dist[e.to]=w; prev[e.to]=null; seedWalk[e.to]=walk; h.push(e.to, w + hOf(e.to)); } } }); }
   let best=Infinity, bestEnd=null;
   while(true){ const top=h.pop(); if(!top) break; const u=top[1];
     if(done[u]) continue; done[u]=true;
@@ -626,7 +642,7 @@ function routeXY(o, d, penalty, startMin){
      standing meaning of travel plus walking, which is what the headline shows, while
      `waitTotal` carries what the clock costs. Ranking uses their sum — a route that is quick
      once you are moving but starts with a four-hour wait is not a good route. */
-  const oWalk = metersBetween([o.lat,o.lng],[first.lat,first.lng])/WALK;
+  const oWalk = (path[0] in seedWalk) ? seedWalk[path[0]] : metersBetween([o.lat,o.lng],[first.lat,first.lng])/WALK;
   const dWalk = metersBetween([lastN.lat,lastN.lng],[d.lat,d.lng])/WALK;
   let realTotal = oWalk + dWalk;
   let waitTotal = waitAt(first.ref, first.kind==='bus', t0 + oWalk, first.refId);

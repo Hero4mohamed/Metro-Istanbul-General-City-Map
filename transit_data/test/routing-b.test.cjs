@@ -143,14 +143,33 @@ test('routing-b: you are never told to board a bus and get off at the same stop'
   assert.ok(rides.length >= 1 && rides.every(s => s.stops > 0), 'no ride of 0 stops: ' + JSON.stringify(rides.map(s => [s.ref, s.stops])));
 });
 test('routing-b: you are never told to board a bus and get off at the same stop (a starting stop cannot change)', () => {
-  // 522 is beyond the 400 m door zone AND behind 12 nearer lines, so it is not a starting node; only line 10 is
-  // reachable at the door, and the only way on is a change at its own stop. That is a walk, not a ride: no route.
+  // 522 is beyond the 400 m door zone AND behind 12 nearer lines, so it is not a starting node by snapping; line 10 is,
+  // and its stop is a change-walk from 522's. The route must exist as "walk, then 522": the change walk is part of the
+  // access walk, never a 0-stop ride on 10.
   const g = nearBusGraph();
   g.nodes.a522 = stop('522', 'bus', 700, 0, 0);
   for (let i = 0; i < 12; i++) g.nodes['f' + i] = stop('F' + i, 'bus', 500, 0.3 * i, 0);
   const kit = engineKit(g);
   const res = kit.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600);
-  if (res) assert.ok(kit.buildItinerary(res).steps.filter(s => s.type === 'ride').every(s => s.stops > 0), 'a 0-stop ride was returned');
+  assert.ok(res, 'the 522 route exists');
+  assert.strictEqual(res.path[0], 'a522');
+  assert.ok(Math.abs(res.oWalk - (45 / 80 + 1)) < 0.05, 'the access walk includes the change walk: ' + res.oWalk);
+  const it = kit.buildItinerary(res), rides = it.steps.filter(s => s.type === 'ride');
+  assert.ok(rides.length === 1 && rides[0].ref === '522' && rides[0].stops > 0, 'one ride on 522, no 0-stop leg');
+  assert.ok(Math.abs(it.steps[0].mins - res.oWalk) < 1e-9, 'the first walk step shows the full walk');
+});
+test('routing-b: a line one change-walk past a starting stop is reachable even when beyond the cap', () => {
+  // A's stop at 350 m is a starting node; B's stop is 170 m further (520 m), behind 12 other lines at 450 m.
+  const nodes = { sA: stop('A', 'bus', 350, 0, 0), sB: stop('B', 'bus', 520, 0, 0), dB: stop('B', 'bus', 3000, 0, 6) };
+  const edges = { sA: [{ to: 'sB', w: 2 }], sB: [{ to: 'sA', w: 2 }, { to: 'dB', w: 10 }], dB: [{ to: 'sB', w: 10 }] };
+  for (let i = 0; i < 12; i++) { nodes['f' + i] = stop('F' + i, 'bus', 450, 0.3 * i, 0); edges['f' + i] = []; }
+  const kit = engineKit({ nodes, edges });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600);
+  assert.ok(res, 'the route on B exists');
+  assert.strictEqual(res.path[0], 'sB');
+  const rides = kit.buildItinerary(res).steps.filter(s => s.type === 'ride');
+  assert.ok(rides.length === 1 && rides[0].ref === 'B' && rides[0].stops > 0, 'no 0-stop leg');
+  assert.ok(Math.abs(res.oWalk - (350 / 80 + 2)) < 0.05, 'access walk = walk to the first stop + change walk: ' + res.oWalk);
 });
 test('routing-b: a route whose only ride is 0 stops is a walk', () => {
   const kit = engineKit({ nodes: { m4: stop('M4', 'subway', 30, 0, 7, 'Kadıköy') }, edges: { m4: [] } });

@@ -3182,14 +3182,19 @@ const MUTATIONS = [
     apply: h => h.replace("rail.concat(bus.slice(0, nNear + (cap||12)))", "rail.concat(bus.slice(0, (cap||12)))"),
   },
   {
-    name: 'routing-b: a starting stop may change vehicle again',
-    expect: 'routing-b: you are never told to board a bus and get off at the same stop',
-    apply: h => h.replace("if(prev[u]===null) continue;", ""),
-  },
-  {
     name: 'routing-b: a 0-stop ride is never marked as a walk',
     expect: 'routing-b: a route whose only ride is 0 stops is a walk',
     apply: h => h.replace("walkOnly: rideSteps.length>0 && rideSteps.every(s=>s.stops===0),", "walkOnly: false,"),
+  },
+  {
+    name: 'routing-b: a line a change-walk past a starting stop is no longer seeded',
+    expect: 'routing-b: a line one change-walk past a starting stop is reachable even when beyond the cap',
+    apply: h => h.replace("if(!vm || vm.ref===um.ref || srcNodes.has(e.to) || blocked(e.to)) continue;", "continue;"),
+  },
+  {
+    name: 'routing-b: a seeded start forgets the change walk in the access walk',
+    expect: 'routing-b: a line one change-walk past a starting stop is reachable even when beyond the cap',
+    apply: h => h.replace("const oWalk = (path[0] in seedWalk) ? seedWalk[path[0]] :", "const oWalk = false ? 0 :"),
   },
 ];
 
