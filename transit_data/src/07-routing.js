@@ -60,7 +60,8 @@ BUS_GRAPH.forEach((line, li) => {
   const st = line.stops;
   for(let i=0;i<st.length;i++){
     G['b'+li+'_'+i] = [];
-    nodeMeta['b'+li+'_'+i] = { ref:line.ref, idx:i, name: st[i][2] || (line.ref+' durağı'), lat:st[i][0], lng:st[i][1], kind:'bus' };
+    // li: which BUS_GRAPH line (one DIRECTION of the ref) the stop is on; nearbyNodes keeps a candidate per direction
+    nodeMeta['b'+li+'_'+i] = { ref:line.ref, idx:i, name: st[i][2] || (line.ref+' durağı'), lat:st[i][0], lng:st[i][1], kind:'bus', li };
   }
   for(let i=0;i<st.length-1;i++){
     const a='b'+li+'_'+i, b='b'+li+'_'+(i+1);
@@ -135,10 +136,16 @@ function nearbyNodes(lat,lng,radius,cap){
   // duplicate bus nodes 50 m away and silently excluded the Metrobüs stop 750 m down the road —
   // the router could then never even consider the one-vehicle ride. One node per ref keeps every
   // MODE reachable while staying the same size for the search.
+  /* Route planner B (C3): "per line" means per GRAPH line. A rail ref is one graph line (both directions share its nodes), but a
+     bus ref is one BUS_GRAPH line PER DIRECTION (li), and nothing joins them: no ride edge, and no change edge or seeding between
+     two nodes of the same ref. Keeping one node per bus REF kept the 99A stop nearest Eminönü (its ring) and the one nearest Eyüp
+     (its other direction) and no 99A ride could join the two, so the direct 99A was never offered (G13). A bus keeps one node per
+     direction; rail and bus keys are kept apart, so a bus that shares a rail line's name no longer hides it. */
   const seen=new Set(), rail=[], bus=[];
-  for(const e of out){ const m=nodeMeta[e[0]], r=m.ref;
-    if(seen.has(r)) continue; seen.add(r);
-    (m.kind==='bus' ? bus : rail).push(e);
+  for(const e of out){ const m=nodeMeta[e[0]], bus1 = m.kind==='bus';
+    const key = bus1 ? (m.li != null ? 'L' + m.li : 'b:' + m.ref) : 'r:' + m.ref;
+    if(seen.has(key)) continue; seen.add(key);
+    (bus1 ? bus : rail).push(e);
   }
   // Rail/BRT/ferry lines are few, so take ALL of them — a hub like Avcılar has 40+ bus lines
   // within walking distance, and capping by distance alone pushed the Metrobüs stop 750 m away

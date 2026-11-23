@@ -3226,6 +3226,22 @@ const MUTATIONS = [
     apply: h => h.replace("if(skipRefs && skipRefs.has(line.ref)) return;", ""),
   },
   {
+    name: 'routing-b: the door keeps one candidate per bus REF again (the other direction is lost)',
+    expect: 'routing-b: both directions of a bus line are candidates, so a direct ride on it is found',
+    apply: h => h.replace("const key = bus1 ? (m.li != null ? 'L' + m.li : 'b:' + m.ref) : 'r:' + m.ref;", "const key = m.ref;"),
+  },
+  {
+    name: 'routing-b: a bus stop forgets which direction of its line it is on',
+    expect: 'routing-b: the routing graph knows which direction of a bus line a stop is on',
+    apply: h => h.replace("lat:st[i][0], lng:st[i][1], kind:'bus', li };", "lat:st[i][0], lng:st[i][1], kind:'bus' };"),
+  },
+  {
+    name: "routing-b: T1's Zeytinburnu goes back between Yavuz Selim and Bağcılar",
+    expect: "routing-b: T1's stations are in line order, so its rides add up to the line's length",
+    apply: h => h.replace('{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},', '')
+      .replace('{"name":"Bağcılar","lat":41.03221,"lng":28.86062}', '{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},{"name":"Bağcılar","lat":41.03221,"lng":28.86062}'),
+  },
+  {
     name: 'routing-b: a bus-to-bus change is free in the search again',
     expect: 'routing-b: a bus-to-bus change must save real time to beat waiting for the direct bus',
     apply: h => h.replace("nd = du + (rv - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail');", "nd = du + (rv - ru) + XFER_PREF;"),

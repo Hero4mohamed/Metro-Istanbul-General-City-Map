@@ -117,7 +117,7 @@ const LINE_TIMING_IST = {
   'M11':{spd:72.1,peak:8,off:12},   // published: Halkalı–Gayrettepe 57 min, uab.gov.tr (Ministry of Transport) news 17 Jun 2026 "Türkiye'nin en uzun metro ringinin son halkası tamamlandı", read 2026-11-23 (68.50 km -> 72.1 km/h; was 50)
   'Marmaray':{spd:42,peak:5,off:12}, // published: Gebze–Halkalı 108 min, uab.gov.tr news 25 Jul 2023 "Marmaray Avrupa kıtası nüfusundan daha fazla yolcu taşıdı", read 2026-11-23 (75.65 km -> 42.0 km/h; was 50)
   'B2':{spd:36.9,peak:15,off:30,hours:'06:00 – 23:00'}, // published: Halkalı–Bahçeşehir 22 min, aa.com.tr 23 May 2022 (Ministry officials), read 2026-11-23 (13.52 km -> 36.9 km/h; was 45)
-  'T1':{spd:18,peak:5,off:10},      // checked: 65 min, metro.istanbul HatDetay?hat=T1, read 2026-11-23 (end to end 17.99 km -> 16.6 km/h; NB our T1 station order is broken at Zeytinburnu, so its gaps sum to 26.8 km)
+  'T1':{spd:18,peak:5,off:10},      // checked: 65 min, metro.istanbul HatDetay?hat=T1, read 2026-11-23 (end to end 17.99 km -> 16.6 km/h; the station gaps sum to the same 17.99 km since T1's order was fixed at Zeytinburnu, task 7c)
   'T2':{spd:12.8,peak:15,off:20,hours:'07:00 – 21:00'}, // published: 6 min one way, iett.istanbul EnRouteDetail?hkod=T2, read 2026-11-23 (1.28 km -> 12.8 km/h; was 10)
   'T3':{spd:7.3,peak:12,off:20,hours:'07:00 – 21:00'},  // published: 20 min (the loop), metro.istanbul HatDetay?hat=T3, read 2026-11-23 (2.42 km -> 7.3 km/h; was 12)
   'T4':{spd:20,peak:7,off:12},      // checked: 45 min, metro.istanbul HatDetay?hat=T4, read 2026-11-23 (14.14 km -> 18.8 km/h)

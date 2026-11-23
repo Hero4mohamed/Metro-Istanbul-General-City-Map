@@ -945,3 +945,82 @@ test('routing-b: the bus panel data (busDirs, siblingBuses, the loader) still re
   const uses = APP.split('ROUTE_SKIP_BUS_REFS').length - 1;
   assert.strictEqual(uses, 2, 'ROUTE_SKIP_BUS_REFS appears only in its declaration and in integrateBuses');
 });
+
+/* ===================== Task 7c (C3): two regressions explained, and T1's station order ===================== */
+/* The shipped İstanbul lines with the app's own project() (04-preprocess.js) run on them: every station gets the `_s` (metres
+   along the line) that the ride edges are built from. */
+function projectedIstanbul() {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const metersBetween = (a, b) => {
+    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+    return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2));
+  };
+  const ctx = { Math, Infinity, metersBetween };
+  vm.createContext(ctx);
+  vm.runInContext(fnSrcAll('project') + '\nthis.project = project;', ctx);
+  const lines = JSON.parse(JSON.stringify(H.cities().istanbul.lines));
+  return lines.filter(l => l.scope !== 'planned' && l.kind !== 'ferry' && l.stations && l.stations.length >= 2 && l.paths && l.paths.length)
+    .map(l => { ctx.project(l); return l; });
+}
+/* the metres the routing graph rides from the first station to the last: the sum of |_s| gaps, as 07-routing.js builds them */
+const rideMetres = l => l.stations.reduce((sum, s, i) => i ? sum + Math.abs(s._s - l.stations[i - 1]._s) : 0, 0);
+const outOfOrder = l => { const s = l.stations.map(x => x._s), up = s[s.length - 1] >= s[0];
+  return l.stations.slice(1).map((x, i) => [l.stations[i], x]).filter(([a, b]) => up ? b._s < a._s : b._s > a._s)
+    .map(([a, b]) => a.name + ' (' + Math.round(a._s) + ' m) -> ' + b.name + ' (' + Math.round(b._s) + ' m)'); };
+test("routing-b: T1's stations are in line order, so its rides add up to the line's length", () => {
+  const t1 = projectedIstanbul().find(l => l.ref === 'T1');
+  assert.ok(t1, 'T1 is in the shipped İstanbul lines');
+  assert.deepStrictEqual(outOfOrder(t1), [], 'T1 rides its stations in order along the track');
+  /* 17.99 km end to end: the figure Task 7a used for T1 (Metro İstanbul / Ministry, the 03-data.js timing comment) */
+  const km = rideMetres(t1) / 1000;
+  assert.ok(Math.abs(km - 17.99) <= 17.99 * 0.10, "T1's ride edges add up to " + km.toFixed(2) + ' km, within 10% of its 17.99 km');
+  const names = t1.stations.map(s => s.name), z = names.indexOf('Zeytinburnu');
+  assert.deepStrictEqual([names[z - 1], names[z + 1]], ['Mithatpaşa', 'Mehmet Akif'], 'Zeytinburnu sits between Mithatpaşa and Mehmet Akif');
+  assert.deepStrictEqual(names.slice(-4), ['Soğanlı', 'Yavuz Selim', 'Güneştepe', 'Bağcılar'], 'the Bağcılar end runs Soğanlı, Yavuz Selim, Güneştepe, Bağcılar');
+});
+test('routing-b: every İstanbul rail line rides its stations in order', () => {
+  const bad = projectedIstanbul().map(l => [l.ref, outOfOrder(l)]).filter(([, o]) => o.length);
+  assert.deepStrictEqual(bad, [], 'a station out of order makes a ride jump back and forth along the line');
+  for (const l of projectedIstanbul()) {
+    const span = Math.max(...l.stations.map(s => s._s)) - Math.min(...l.stations.map(s => s._s));
+    assert.ok(rideMetres(l) <= span + 1, l.ref + ': its rides cover no more track than the line spans');
+  }
+});
+test('routing-b: both directions of a bus line are candidates, so a direct ride on it is found', () => {
+  /* G13 (Eminönü -> Eyüp): the 99A is two graph lines (its directions), with no ride or change between them. The stop nearest
+     the start was on one direction and the stop nearest the end on the other; one candidate per REF kept only those two, so no
+     single 99A ride could join them. One candidate per graph line (li) keeps a stop of each direction at each end. */
+  const nodes = {
+    // direction 0 (li 0): boards 100 m from the start, alights 400 m from the end
+    o0: { ...stop('99A', 'bus', 100, 0, 0), li: 0 }, m0: { ...stop('99A', 'bus', 2000, 0, 1), li: 0 }, e0: { ...stop('99A', 'bus', 3600, 0, 2), li: 0 },
+    // direction 1 (li 1): its stops are 30-50 m off the other direction's, on the far side of the street
+    e1: { ...stop('99A', 'bus', 3950, 50, 0), li: 1 }, m1: { ...stop('99A', 'bus', 2000, 50, 1), li: 1 }, o1: { ...stop('99A', 'bus', 120, 50, 2), li: 1 },
+  };
+  const edges = { o0: [{ to: 'm0', w: 6 }], m0: [{ to: 'o0', w: 6 }, { to: 'e0', w: 5 }], e0: [{ to: 'm0', w: 5 }],
+                  e1: [{ to: 'm1', w: 6 }], m1: [{ to: 'e1', w: 6 }, { to: 'o1', w: 6 }], o1: [{ to: 'm1', w: 6 }] };
+  const kit = engineKit({ nodes, edges, waits: { '99A': 6 } });
+  const o = pointAt(0, 0), d = pointAt(4000, 0);
+  const atStart = kit.nearbyNodes(o.lat, o.lng, 1100, 12).map(e => e[0]), atEnd = kit.nearbyNodes(d.lat, d.lng, 1100, 12).map(e => e[0]);
+  assert.ok(atStart.includes('o0') && atStart.includes('o1'), 'a stop of each direction near the start: ' + atStart);
+  assert.ok(atEnd.includes('e0') && atEnd.includes('e1'), 'a stop of each direction near the end: ' + atEnd);
+  const res = kit.routeXY(o, d, null, 600);
+  assert.ok(res, 'the direct 99A is found');
+  const rides = kit.buildItinerary(res).steps.filter(s => s.type === 'ride');
+  assert.ok(rides.length === 1 && rides[0].ref === '99A' && rides[0].stops > 0, 'one ride on the 99A: ' + JSON.stringify(rides.map(s => [s.ref, s.stops])));
+  // a rail line is ONE graph line: still one candidate per ref (a line's other stations are reached by riding it)
+  const rail = { r0: stop('M2', 'subway', 100, 0, 3), r1: stop('M2', 'subway', 300, 0, 4) };
+  assert.deepStrictEqual(Array.from(engineKit({ nodes: rail, edges: {} }).nearbyNodes(o.lat, o.lng, 1100, 12), e => e[0]), ['r0']);
+});
+test("routing-b: a bus that shares a metro line's name does not hide the metro station", () => {
+  /* İETT runs a bus numbered "M5" (and one numbered "T2"). With one candidate per ref shared by bus and rail, its stop 88 m from
+     the G10 start hid the M5 METRO station beside it, so Ümraniye -> Zorlu never boarded the metro there. */
+  const nodes = { bus: { ...stop('M5', 'bus', 50, 0, 0), li: 7 }, metro: stop('M5', 'subway', 120, 0, 16, 'Çarşı') };
+  const got = Array.from(engineKit({ nodes, edges: {} }).nearbyNodes(BASE[0], BASE[1], 1100, 12), e => e[0]).sort();
+  assert.deepStrictEqual(got, ['bus', 'metro'], 'both the M5 bus stop and the M5 metro station are candidates');
+});
+test('routing-b: the routing graph knows which direction of a bus line a stop is on', () => {
+  const k2 = integrateKit('istanbul', [busLine('99A', 3), { ...busLine('99A', 4), dir: 1 }, busLine('500T')]);
+  const dirs = new Set(Object.entries(k2.ctx.nodeMeta).filter(([, m]) => m.ref === '99A').map(([, m]) => m.li));
+  assert.deepStrictEqual([...dirs].sort(), [0, 1], 'each 99A stop carries the BUS_GRAPH index of its direction');
+  assert.ok(Object.entries(k2.ctx.nodeMeta).every(([k, m]) => k === 'b' + m.li + '_' + m.idx), 'li matches the node key');
+});
