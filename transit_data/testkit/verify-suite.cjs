@@ -3253,6 +3253,65 @@ const MUTATIONS = [
     expect: 'routing-b: the shown time contains no search penalty',
     apply: h => h.replace("if(e.xm == null) return e.w;", "return e.w;"),
   },
+  /* ---- route planner B, task 5: short hops, door-to-door order, merged cards, the walk card ---- */
+  {
+    name: 'routing-b: the default order goes back to the moving time',
+    expect: 'routing-b: the default order is door to door',
+    apply: h => h.replace("currentOpts.sort((a,b)=> (dt(a)-dt(b)) || (a.it.transfers-b.it.transfers));",
+                          "currentOpts.sort((a,b)=> (a.it.total-b.it.total) || (a.it.transfers-b.it.transfers));"),
+  },
+  {
+    name: 'routing-b: a merged card drops the lines it absorbed',
+    expect: 'routing-b: 46T and 46KT on the same street are one card that names both',
+    apply: h => h.replace("keep.it.also = [...new Set(also)].filter(n => !own.has(n));", "keep.it.also = [];"),
+  },
+  {
+    name: 'routing-b: a merged card keeps whichever came first',
+    expect: 'routing-b: 46T and 46KT on the same street are one card that names both',
+    apply: h => h.replace("if(optDoor(x) < optDoor(keep)){", "if(false){"),
+  },
+  {
+    name: 'routing-b: the short-bus rule ignores step-free',
+    expect: 'routing-b: step-free keeps the short bus',
+    apply: h => h.replace("WALK, stepFreePref));", "WALK, false));"),
+  },
+  {
+    name: 'routing-b: the walk card is offered on a 3 km trip',
+    expect: 'routing-b: a short trip offers walking',
+    apply: h => h.replace("if(!always && (mins > WALK_ONLY_MAX ||", "if(!always && (mins > 3*WALK_ONLY_MAX ||"),
+  },
+  {
+    name: 'routing-b: the walk card forgets the street detour',
+    expect: 'routing-b: a short trip offers walking',
+    apply: h => h.replace("const mins = metersBetween([o.lat,o.lng], [d.lat,d.lng]) * WALK_DETOUR / WALK;",
+                          "const mins = metersBetween([o.lat,o.lng], [d.lat,d.lng]) / WALK;"),
+  },
+  {
+    name: 'routing-b: a walked first hop forgets the street walk to the next line',
+    expect: 'routing-b: a 1-stop bus hop that walking beats is shown as a walk',
+    apply: h => h.replace("+ metersBetween(pt(end), pt(b))*perM; oAcc = planAcc(b);", "; oAcc = planAcc(b);"),
+  },
+  {
+    name: 'routing-b: a walked middle hop leaves a free gap',
+    expect: 'routing-b: a 1-stop bus hop that walking beats is shown as a walk',
+    apply: h => h.replace(/( {2}if\(w < Infinity\) return w;\r?\n {2}return )changeMin\(/, '$10 && changeMin('),
+  },
+  {
+    name: 'routing-b: sameOption reads a NaN distance as near',
+    expect: 'routing-b: an option with missing coordinates or no legs is never the same as another',
+    apply: h => h.replace("if(!(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) <= 120)) return false;",
+                          "if(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) > 120) return false;"),
+  },
+  {
+    name: 'routing-b: two walks are the same option again',
+    expect: 'routing-b: an option with missing coordinates or no legs is never the same as another',
+    apply: h => h.replace("if(!a || !b || !a.length || a.length !== b.length) return false;", "if(!a || !b || a.length !== b.length) return false;"),
+  },
+  {
+    name: 'routing-b: the card text leaves out "or"',
+    expect: 'routing-b: "or" and "Walk" are written in all four languages',
+    apply: h => h.replace("t('optOr').replace('{l}', it.also.join(', '))", "it.also.join(', ')"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

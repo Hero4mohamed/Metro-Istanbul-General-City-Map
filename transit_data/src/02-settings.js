@@ -347,8 +347,10 @@ function sortOptsByPref(){
   else if(optSort==='changes') currentOpts.sort((a,b)=> (a.it.transfers-b.it.transfers) || (dt(a)-dt(b)));
   else if(optSort==='walk')    currentOpts.sort((a,b)=> (optWalkMin(a)-optWalkMin(b)) || (dt(a)-dt(b)));
   else if(optSort==='fare')    currentOpts.sort((a,b)=> (optFare(a)-optFare(b)) || (dt(a)-dt(b)));
-  else if(routePref==='easy')  currentOpts.sort((a,b)=> (a.it.transfers-b.it.transfers) || (a.it.total-b.it.total));
-  else                         currentOpts.sort((a,b)=> (a.it.total-b.it.total) || (a.it.transfers-b.it.transfers));
+  /* "Best" too (route planner B): the default order is door to door, waiting included. Sorting it on moving time put a route
+     you wait 10 minutes for ahead of one that leaves now (benchmark trip 10). */
+  else if(routePref==='easy')  currentOpts.sort((a,b)=> (a.it.transfers-b.it.transfers) || (dt(a)-dt(b)));
+  else                         currentOpts.sort((a,b)=> (dt(a)-dt(b)) || (a.it.transfers-b.it.transfers));
   currentOptIdx=0;
 }
 function openSettings(){

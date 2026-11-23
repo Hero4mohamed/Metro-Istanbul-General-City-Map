@@ -28,9 +28,17 @@ test('bench: a leg that rides zero stops is a ZERO_STOP failure', () => {
   assert.strictEqual(v.pass, false);
 });
 
-test('bench: a walkOnly option (its only ride is 0 stops) is an honest walk, not a ZERO_STOP failure', () => {
+test('bench: walk-only comes from the legs: no ride legs is an honest walk, a 0-stop ride is ZERO_STOP whatever the flag says', () => {
+  const walk = benchVerdict(trip('G2'), [{ ...opt([]), walkOnly:true }, opt([leg({ ref:'M2', stops:2 })])], 1);
+  assert.deepStrictEqual(walk.fails, [], 'a walk with no ride legs passes, and two walks are not a DUPLICATE');
   const v = benchVerdict(trip('G2'), [{ ...opt([leg({ ref:'M4', bus:false, mode:'subway', stops:0, metres:0 })]), walkOnly:true }], 1);
-  assert.ok(!v.fails.includes('ZERO_STOP'));
+  assert.ok(v.fails.includes('ZERO_STOP'), 'the engine\'s walkOnly flag no longer excuses a 0-stop ride');
+});
+
+test('bench: a merged card offers every line it names ("DT2 or 22" offers the 22)', () => {
+  const dt2 = opt([leg({ ref:'DT2', bus:true, mode:'bus', stops:4, metres:1800 })]);
+  assert.ok(benchVerdict(trip('G1'), [dt2], 1).fails.includes('MUST_OFFER'), 'DT2 alone does not offer the 22');
+  assert.ok(!benchVerdict(trip('G1'), [{ ...dt2, or:['22', '22B'] }], 1).fails.includes('MUST_OFFER'));
 });
 
 test('bench: a one-stop bus hop that walking beats is SHORT_HOP (5.9 min walk, 8 min of bus)', () => {

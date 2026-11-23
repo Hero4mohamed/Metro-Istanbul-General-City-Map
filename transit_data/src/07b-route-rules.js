@@ -1,7 +1,8 @@
 /* ===========================================================================
    ROUTE RULES (route planner B, stage 1)
    Pure rules for the planner's costs and for the times it SHOWS. The routing engine (07-routing.js: routeXY, edgeMin, waitAt)
-   uses WALK_DETOUR, xferPenalty, stationAccessMin, changeMin and isPeakRail; the rest are wired in later.
+   uses WALK_DETOUR, xferPenalty, stationAccessMin, changeMin and isPeakRail; the planner's option list (13-planner.js, PLANOPTS)
+   uses shortBusWalkWins and sameOption.
    Why they exist (the owner's complaint, 23 Nov 2026: the planner's times did not match what a rider lives, and the same trip
    came back as several near-identical cards):
      - xferPenalty      a change costs the SEARCH extra minutes by mode pair (rail<->rail 2, rail<->bus 4, bus<->bus 7). It is a
@@ -123,13 +124,15 @@ function routeRulesMetres(lat1, lng1, lat2, lng2){
   const h = Math.sin(dLat/2)**2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng/2)**2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+/* Two walks (no legs) are not "the same option": they are not cards that duplicate each other. A missing or NaN coordinate makes
+   the distance NaN, and NaN is never within 120 m (written as !(d <= 120) so NaN fails). */
 function sameOption(a, b){
-  if(!a || !b || a.length !== b.length) return false;
+  if(!a || !b || !a.length || a.length !== b.length) return false;
   for(let i = 0; i < a.length; i++){
     const x = a[i], y = b[i];
     if(x.mode !== y.mode) return false;
-    if(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) > 120) return false;
-    if(routeRulesMetres(x.toLat, x.toLng, y.toLat, y.toLng) > 120) return false;
+    if(!(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) <= 120)) return false;
+    if(!(routeRulesMetres(x.toLat, x.toLng, y.toLat, y.toLng) <= 120)) return false;
   }
   return true;
 }

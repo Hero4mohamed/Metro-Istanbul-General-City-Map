@@ -109,6 +109,9 @@ async function pageMeasure(arg) {
     const it = x.it, res = x.res;
     const walkMin = it.steps.filter(s => s.type === 'walk').reduce((a, s) => a + (s.mins || 0), 0);
     const rides = it.steps.filter(s => s.type === 'ride');
+    /* the walk card (route planner B task 5): no station, no ride legs */
+    if (!res.path || !res.path.length)
+      return { door: round1(it.doorTotal != null ? it.doorTotal : it.total), changes: 0, walkMin: round1(walkMin), walkOnly: true, legs: [], card: null, also: [], or: [] };
     /* per-leg wait and ride minutes: the same re-sum routeXY does, on the engine's REAL clock (route planner B task 4): the
        clock starts with the walk to the first stop and its station access minutes (res.accessMin[0]), a change edge is timed
        by edgeMin (changeMin at the rider's pace), and every wait is read when you reach that boarding stop. The access walk
@@ -124,7 +127,10 @@ async function pageMeasure(arg) {
       const a = res.path[n - 1], b = res.path[n];
       let w = Infinity;
       for (const e of (G[a] || [])) if (e.to === b) { const x = timed ? edgeMin(e, p[n - 1], p[n]) : e.w; if (x < w) w = x; }
-      if (w === Infinity) w = 0;
+      /* no edge: a gap where the short-bus rule (task 5) walked a hop between two legs: one change on foot between the stops */
+      if (w === Infinity) w = (timed && typeof changeMin === 'function')
+        ? changeMin(p[n - 1].name, p[n - 1].kind, p[n - 1].ref, p[n].name, p[n].kind, p[n].ref, metersBetween([p[n - 1].lat, p[n - 1].lng], [p[n].lat, p[n].lng]), WALK)
+        : 0;
       real += w;
       if (p[n].ref !== p[n - 1].ref) {
         segs.push(cur);
@@ -151,7 +157,7 @@ async function pageMeasure(arg) {
                metres: Math.round(metersBetween([s.fromLat, s.fromLng], [s.toLat, s.toLng])) };
     });
     const also = [...new Set(rides.flatMap(s => s.siblings || []))];
-    return { door: round1(it.doorTotal != null ? it.doorTotal : it.total), changes: it.transfers, walkMin: round1(walkMin), walkOnly: !!it.walkOnly, legs, card: null, also };
+    return { door: round1(it.doorTotal != null ? it.doorTotal : it.total), changes: it.transfers, walkMin: round1(walkMin), walkOnly: !legs.length, legs, card: null, also, or: (it.also || []).slice() };
   });
   return { ms, options, warnings };
 }
@@ -206,7 +212,7 @@ async function closeEdge(h) {
 
 /* ------------------------------------------------------------------ formatting */
 function legLabel(l) { return (l.bus ? 'b' : '') + l.ref + '(' + l.stops + ')'; }
-function optLabel(o) { return Math.round(o.door) + ' x' + o.changes + ' w' + Math.round(o.walkMin) + ' ' + (o.legs.map(legLabel).join('>') || 'walk'); }
+function optLabel(o) { return Math.round(o.door) + ' x' + o.changes + ' w' + Math.round(o.walkMin) + ' ' + (o.legs.map(legLabel).join('>') || 'walk') + (o.or && o.or.length ? ' or ' + o.or.join(', ') : ''); }
 const med = xs => { const s = xs.slice().sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 /* ------------------------------------------------------------------ main */

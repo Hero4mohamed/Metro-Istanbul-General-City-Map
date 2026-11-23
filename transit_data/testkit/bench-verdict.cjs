@@ -4,7 +4,8 @@
  * shortBusWalkWins and sameOption are NOT re-implemented here. They are lifted out of the BUILT page's ROUTERULES-PURE block
  * (the same loader approach as test/routing-b.test.cjs), so the benchmark judges with the one copy of each rule the app ships.
  *
- * An option: { door, changes, walkMin, legs:[{ref, bus, mode, stops, fromLat, fromLng, toLat, toLng, waitMin, rideMin, metres}], card, also }
+ * An option: { door, changes, walkMin, legs:[{ref, bus, mode, stops, fromLat, fromLng, toLat, toLng, waitMin, rideMin, metres}], card, also, or }
+ *   also = the sibling buses a leg names; or = the lines of the cards merged into this one (it.also in the app)
  * benchVerdict(trip, options, stage, ctx?) -> { pass, fails:[...], flags:[...] }
  *   ctx.metrobusBest (or options.metrobusBest): the best door time forced through the Metrobüs. null / missing = cannot judge.
  */
@@ -34,13 +35,17 @@ function benchVerdict(trip, options, stage, ctx) {
 
   for (const o of opts) {
     for (const l of o.legs || []) {
-      if (l.stops === 0 && !o.walkOnly) add('ZERO_STOP');   // a walkOnly option is an honest walk, not a 0-stop ride
+      /* Walk-only is read from the legs, not from the engine's flag: an option with no ride legs is a walk (it has nothing to
+         check here), and any ride of 0 stops is a 0-stop ride whatever the option says about itself. */
+      if (l.stops === 0) add('ZERO_STOP');
       if (R.shortBusWalkWins(l, PACE, false)) add('SHORT_HOP');
     }
   }
 
   if (trip.mustOfferAny && trip.mustOfferAny.length) {
-    const ok = opts.some(o => (o.legs || []).length === 1 && trip.mustOfferAny.includes(o.legs[0].ref));
+    /* A merged card offers every line it names: "DT2 or 22" offers the 22 (route planner B task 5, spec stage 1 item 10). */
+    const ok = opts.some(o => (o.legs || []).length === 1 &&
+      [o.legs[0].ref, ...(o.or || [])].some(r => trip.mustOfferAny.includes(r)));
     if (!ok) add('MUST_OFFER');
   }
 

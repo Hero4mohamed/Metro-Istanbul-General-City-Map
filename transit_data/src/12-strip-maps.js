@@ -79,7 +79,7 @@ function buildJourney(it,res){
   let segs=[];
   (it.steps||[]).forEach(s=>{
     if(s.type==='walk'){
-      segs.push(s.dest ? {walk:true,from:s.from,to:dName,mins:s.mins}
+      segs.push(s.dest ? {walk:true,from:s.from||oName,to:dName,mins:s.mins}
                        : {walk:true,from:oName,to:s.to,mins:s.mins});
     } else if(s.type==='ride'){
       const ln=lineByRef[s.ref], ferry=!s.bus&&ln&&ln.kind==='ferry';

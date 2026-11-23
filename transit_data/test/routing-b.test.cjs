@@ -132,9 +132,15 @@ function engineKit(graph) {
   vm.createContext(ctx);
   // edgeMin (task 4) is lifted when the build has it, so the older tests still run against an older build
   const edgeMinSrc = APP.includes('function edgeMin(') ? fnSrcAll('edgeMin') : '';
+  /* task 5: the option rules (applyShortBusRule, mergeDuplicates, walkOption and their helpers) live in the PLANOPTS block of
+     13-planner.js; lifted when the build has it, so an older build fails only the tests that use them */
+  const a5 = APP.indexOf('/* ==PLANOPTS-START== */'), b5 = APP.indexOf('/* ==PLANOPTS-END== */');
+  const optsSrc = (a5 >= 0 && b5 > a5) ? APP.slice(a5, b5) +
+    '\nthis.opts = { applyShortBusRule, mergeDuplicates, walkOption };' : '';
+  ctx.lineByRef = {};
   vm.runInContext([region('ROUTERULES'), minHeapSrc(), edgeMinSrc, fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
-    fnSrcAll('buildItinerary'), 'this.api = { routeXY, nearbyNodes, buildItinerary };'].join('\n'), ctx);
-  return { ctx, ...ctx.api };
+    fnSrcAll('buildItinerary'), 'this.api = { routeXY, nearbyNodes, buildItinerary };', optsSrc].join('\n'), ctx);
+  return { ctx, ...ctx.api, ...(ctx.opts || {}) };
 }
 const xfer = (to, m) => ({ to, w: 4 + m / 80, xm: m });   // a change edge as the app builds it (TRANSFER_MIN + m/80 for old readers)
 const BASE = [41.0, 29.0];
@@ -407,4 +413,169 @@ test('routing-b: the hub and deep-station names, as the data spells them, are re
   const fis = named('Marmaray', 'Zeytinburnu-Fişekhane');
   assert.strictEqual(k.hubOf(fis.name), null);
   assert.strictEqual(k.stationAccessMin('Marmaray', 'marmaray', fis.name), 1);
+});
+
+/* ===================== task 5: short hops, door-to-door order, one card per street, a walk option ===================== */
+
+test('routing-b: an option with missing coordinates or no legs is never the same as another', () => {
+  const a = [{ mode:'bus', fromLat:41.0430, fromLng:29.0055, toLat:41.0474, toLng:29.0270 }];
+  assert.strictEqual(k.sameOption(a, [{ ...a[0], fromLat:NaN }]), false, 'NaN boarding coordinates');
+  assert.strictEqual(k.sameOption(a, [{ ...a[0], toLat:undefined }]), false, 'missing alighting coordinates');
+  assert.strictEqual(k.sameOption([{ mode:'bus' }], [{ mode:'bus' }]), false, 'no coordinates on either side');
+  assert.strictEqual(k.sameOption([], []), false, 'two walks (no legs) are not one option');
+});
+
+test('routing-b: the default order is door to door', () => {
+  const src = fnSrcAll('sortOptsByPref');
+  assert.ok(!/a\.it\.total\s*-\s*b\.it\.total/.test(src), 'no branch compares the moving time alone');
+  const run = (routePref) => {
+    const ctx = { optSort:'pref', routePref, currentOptIdx:3, optWalkMin: () => 0, optFare: () => 0,
+                  currentOpts:[{ it:{ total:60, doorTotal:70, transfers:0 } }, { it:{ total:62, doorTotal:66, transfers:0 } }] };
+    vm.createContext(ctx);
+    vm.runInContext(src + '\nsortOptsByPref();', ctx);
+    return ctx;
+  };
+  const fast = run('fast');
+  assert.strictEqual(fast.currentOpts[0].it.doorTotal, 66, 'Best: 66 door to door before 70, although its moving time is longer');
+  assert.strictEqual(fast.currentOptIdx, 0);
+  assert.strictEqual(run('easy').currentOpts[0].it.doorTotal, 66, 'Fewest changes: same changes, then door to door');
+});
+
+/* Hand-built trips for the short-bus rule. The kit's door radius (ACCESS) is cut to 200 m so the hop is the only way on. */
+function hopKit(kind, extra) {
+  const nodes = {}, edges = {}, waits = {};
+  if (kind === 'first') {           // bus H (1 stop, 350 m) then tram T
+    Object.assign(nodes, { h1: stop('H', 'bus', 30, 0, 0, 'Hop start'), h2: stop('H', 'bus', 380, 0, 1, 'Hop end'),
+                           t1: stop('T', 'tram', 390, 0, 0, 'Tram A'), t2: stop('T', 'tram', 4000, 0, 1, 'Tram B') });
+    Object.assign(edges, { h1: [{ to: 'h2', w: 2 }], h2: [{ to: 'h1', w: 2 }, xfer('t1', 10)],
+                           t1: [xfer('h2', 10), { to: 't2', w: 8 }], t2: [{ to: 't1', w: 8 }] });
+    Object.assign(waits, { H: 4, T: 3 });
+  } else if (kind === 'middle') {   // tram A, bus H (2 stops, 300 m), tram B
+    Object.assign(nodes, { a1: stop('A', 'tram', 50, 0, 0, 'A start'), a2: stop('A', 'tram', 3000, 0, 1, 'A end'),
+                           h1: stop('H', 'bus', 3000, 20, 0, 'Hop start'), h2: stop('H', 'bus', 3300, 20, 2, 'Hop end'),
+                           b1: stop('B', 'tram', 3300, 35, 0, 'B start'), b2: stop('B', 'tram', 7000, 35, 1, 'B end') });
+    Object.assign(edges, { a1: [{ to: 'a2', w: 6 }], a2: [{ to: 'a1', w: 6 }, xfer('h1', 20)],
+                           h1: [xfer('a2', 20), { to: 'h2', w: 3 }], h2: [{ to: 'h1', w: 3 }, xfer('b1', 15)],
+                           b1: [xfer('h2', 15), { to: 'b2', w: 7 }], b2: [{ to: 'b1', w: 7 }] });
+    Object.assign(waits, { A: 2, H: 6, B: 3 });
+  } else if (kind === 'last') {     // tram T then bus H (1 stop, 350 m)
+    Object.assign(nodes, { t1: stop('T', 'tram', 50, 0, 0, 'Tram A'), t2: stop('T', 'tram', 4000, 0, 1, 'Tram B'),
+                           h1: stop('H', 'bus', 4010, 0, 0, 'Hop start'), h2: stop('H', 'bus', 4360, 0, 1, 'Hop end') });
+    Object.assign(edges, { t1: [{ to: 't2', w: 8 }], t2: [{ to: 't1', w: 8 }, xfer('h1', 10)],
+                           h1: [xfer('t2', 10), { to: 'h2', w: 2 }], h2: [{ to: 'h1', w: 2 }] });
+    Object.assign(waits, { T: 3, H: 4 });
+  } else {                          // 'only': one bus, 2 stops, 470 m, wait 8
+    Object.assign(nodes, { h1: stop('H', 'bus', 30, 0, 0, 'Hop start'), h2: stop('H', 'bus', 500, 0, 2, 'Hop end') });
+    Object.assign(edges, { h1: [{ to: 'h2', w: 3 }], h2: [{ to: 'h1', w: 3 }] });
+    Object.assign(waits, { H: 8 });
+  }
+  const kit = engineKit({ nodes, edges, waits });
+  kit.ctx.ACCESS = 200;
+  if (extra) extra(kit);
+  return kit;
+}
+const ridesOf = it => [...it.steps.filter(s => s.type === 'ride').map(s => s.ref)];   // spread: the vm realm's arrays are not this realm's
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-3, msg + ': ' + a + ' vs ' + b);
+const nodeAt = (kit, id) => { const m = kit.ctx.nodeMeta[id]; return [m.lat, m.lng]; };
+
+test('routing-b: a 1-stop bus hop that walking beats is shown as a walk', () => {
+  const W = m => m * 1.35 / 80;
+  // FIRST leg: H 1 stop, 350 m (walk 5.9) against wait 4 + ride 2 + 2. The access walk now goes from the door to where the hop
+  // ended, then along the street to the tram (390 m x1.35), and the tram's own 1 minute of access.
+  { const kit = hopKit('first'), o = pointAt(0, 0), d = pointAt(4050, 0);
+    const res = kit.routeXY(o, d, null, 600);
+    assert.deepStrictEqual([...res.path], ['h1', 'h2', 't1', 't2'], 'the engine rides the hop');
+    const it = kit.applyShortBusRule(res, kit.buildItinerary(res));
+    assert.deepStrictEqual(ridesOf(it), ['T'], 'the hop is gone');
+    assert.strictEqual(it.transfers, 0);
+    assert.strictEqual(it.steps[0].type, 'walk');
+    near(it.steps[0].mins, W(380) + W(10), 'the access walk reaches the tram by the street');
+    near(it.total, W(390) + 1 + 8 + 1 + W(50), 'total re-costed: walk + tram access + ride + access + walk');
+    near(it.waitTotal, 3, 'only the tram wait');
+    near(it.doorTotal, it.total + 3, 'door time recomputed');
+    assert.ok(it.doorTotal < res.doorTotal, 'and it is quicker than the hop: ' + it.doorTotal + ' vs ' + res.doorTotal);
+    assert.deepStrictEqual([...it.res.path], ['t1', 't2'], 'the drawn path starts at the tram'); }
+  // MIDDLE leg: H 2 stops, 300 m (walk 5.1) against wait 6 + ride 3 + 2. The two changes join into one walk A end -> B start.
+  { const kit = hopKit('middle'), o = pointAt(0, 0), d = pointAt(7050, 35);
+    const res = kit.routeXY(o, d, null, 600);
+    assert.deepStrictEqual([...res.path], ['a1', 'a2', 'h1', 'h2', 'b1', 'b2']);
+    const it = kit.applyShortBusRule(res, kit.buildItinerary(res));
+    assert.deepStrictEqual(ridesOf(it), ['A', 'B']);
+    assert.strictEqual(it.transfers, 1, 'one change, A to B');
+    assert.strictEqual(it.steps.filter(s => s.type === 'transfer').length, 1, 'one change step between the two trams');
+    const ch = Math.max(2, W(kit.ctx.metersBetween(nodeAt(kit, 'a2'), nodeAt(kit, 'b1'))));
+    near(it.total, W(50) + 1 + 6 + ch + 7 + 1 + W(50), 'total with the joined change walk');
+    near(it.waitTotal, 2 + 3, 'waits for A and B only'); }
+  // LAST leg: the egress walk goes from where the tram stops to where the hop would have started, then to the door.
+  { const kit = hopKit('last'), o = pointAt(0, 0), d = pointAt(4380, 0);
+    const res = kit.routeXY(o, d, null, 600);
+    assert.deepStrictEqual([...res.path], ['t1', 't2', 'h1', 'h2']);
+    const it = kit.applyShortBusRule(res, kit.buildItinerary(res));
+    assert.deepStrictEqual(ridesOf(it), ['T']);
+    const last = it.steps[it.steps.length - 1];
+    assert.ok(last.type === 'walk' && last.dest, 'ends with the walk to the door');
+    near(last.mins, W(10) + W(370), 'egress walk past the hop start');
+    near(it.total, W(50) + 1 + 8 + 1 + W(380), 'total: the tram exit minute stays'); }
+  // ONLY leg: a route whose last ride disappears is the walk option, door to door.
+  { const kit = hopKit('only'), o = pointAt(0, 0), d = pointAt(520, 0);
+    const res = kit.routeXY(o, d, null, 600);
+    assert.deepStrictEqual([...res.path], ['h1', 'h2']);
+    const it = kit.applyShortBusRule(res, kit.buildItinerary(res));
+    assert.strictEqual(it.walkOnly, true);
+    assert.deepStrictEqual([...it.steps.map(s => s.type)], ['walk'], 'only a walk');
+    near(it.total, W(520), 'door to door x1.35'); }
+});
+
+test('routing-b: step-free keeps the short bus', () => {
+  const kit = hopKit('first', kk => { kk.ctx.stepFreePref = true; });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(4050, 0), null, 600);
+  const it = kit.applyShortBusRule(res, kit.buildItinerary(res));
+  assert.deepStrictEqual(ridesOf(it), ['H', 'T'], 'the bus stays');
+  near(it.doorTotal, res.doorTotal, 'and so does the time');
+});
+
+test('routing-b: 46T and 46KT on the same street are one card that names both', () => {
+  const kit = engineKit({ nodes: {}, edges: {} });
+  const ride = (ref, dLat) => ({ type:'ride', ref, bus:true, stops:4, fromLat:41.0370 + dLat, fromLng:28.9850, toLat:41.0505, toLng:28.9945 });
+  const opt = (ref, door, dLat) => ({ it: { steps:[ride(ref, dLat || 0)], total:door - 5, doorTotal:door, transfers:0 }, res:{}, sig:'b' + ref });
+  const m = kit.mergeDuplicates([opt('46T', 27), opt('46KT', 28, 0.0004), opt('54K', 29, 0.01)]);
+  assert.strictEqual(m.length, 2, 'two cards: 46T (or 46KT) and 54K');
+  assert.strictEqual(m[0].it.steps[0].ref, '46T', 'the quicker one is kept');
+  assert.deepStrictEqual([...m[0].it.also], ['46KT']);
+  assert.ok(!m[1].it.also || !m[1].it.also.length, '54K stands alone');
+  const r = kit.mergeDuplicates([opt('46T', 28), opt('46KT', 27)]);
+  assert.strictEqual(r.length, 1);
+  assert.strictEqual(r[0].it.steps[0].ref, '46KT', 'the lower door time wins whichever came first');
+  assert.deepStrictEqual([...r[0].it.also], ['46T']);
+});
+
+test('routing-b: a short trip offers walking', () => {
+  const kit = engineKit({ nodes: {}, edges: {} });
+  const o = pointAt(0, 0);
+  const w = kit.walkOption(o, pointAt(1000, 0));
+  assert.ok(w, '1.0 km: 16.9 minutes on foot');
+  near(w.it.total, 1000 * 1.35 / 80, "straight line x1.35 at the rider's pace");
+  assert.strictEqual(w.it.walkOnly, true);
+  assert.deepStrictEqual([...w.it.steps.map(s => s.type)], ['walk'], 'no station, no ride');
+  assert.strictEqual(w.it.waitTotal, 0);
+  near(w.it.doorTotal, w.it.total, 'no wait, no access');
+  assert.strictEqual(w.it.transfers, 0);
+  assert.deepStrictEqual([...w.res.path], [], 'no station on the drawn path');
+  assert.strictEqual(kit.walkOption(o, pointAt(1200, 0)), null, '1.2 km at Normal pace is 20.25 min, over 20');
+  kit.ctx.WALK = 100;
+  assert.ok(kit.walkOption(o, pointAt(1200, 0)), '1.2 km at Fast pace is 16.2 min');
+  kit.ctx.WALK = 80;
+  assert.strictEqual(kit.walkOption(o, pointAt(3000, 0)), null, '3 km: no walk card');
+  assert.strictEqual(kit.walkOption(o, pointAt(1000, 0), 10), null, 'more than 5 minutes slower than the fastest');
+  assert.ok(kit.walkOption(o, pointAt(1000, 0), 12), 'within 5 minutes of the fastest');
+});
+
+test('routing-b: "or" and "Walk" are written in all four languages', () => {
+  const v = H.i18nValues();
+  const want = { optOr: { en:'or {l}', tr:'veya {l}', ar:'أو {l}', fr:'ou {l}' },
+                 optWalkOnly: { en:'Walk', tr:'Yürü', ar:'سيرًا', fr:'À pied' } };
+  for (const key in want) for (const lang in want[key]) assert.strictEqual(v[lang][key], want[key][lang], lang + '.' + key);
+  const lines = fnSrcAll('renderOptChips') + APP.slice(APP.indexOf('const optLines'), APP.indexOf('function renderOptChips('));
+  assert.ok(/t\('optOr'\)/.test(lines) && /\.also/.test(lines), 'the chip text names the merged lines through optOr');
+  assert.ok(/t\('optWalkOnly'\)/.test(lines), 'the walk option is labelled through optWalkOnly');
 });

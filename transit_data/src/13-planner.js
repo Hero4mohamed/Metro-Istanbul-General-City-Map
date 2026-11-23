@@ -233,7 +233,10 @@ function legTerminus(ref, fromIdx, toIdx){
   const end = (toIdx >= fromIdx) ? sts[sts.length-1] : sts[0];
   return (end && end.name) || null;
 }
-function buildItinerary(res){
+/* lazy = true leaves a bus leg's siblings out (siblings: undefined). Finding them scans every bus line in the city, which was
+   two thirds of the time behind one request (measured on trip G3: 200 of 303 ms for 8 searches), so the option search builds
+   lazily and fills them in for the cards it keeps (fillSiblings). */
+function buildItinerary(res, lazy){
   const p = res.path.map(k=>nodeMeta[k]);
   const steps=[], segs=[]; let i=0;
   while(i<p.length){
@@ -246,7 +249,7 @@ function buildItinerary(res){
       } else {
         segs.push({ ref, s0:p[i].s, s1:p[j].s });
       }
-      const sibs = isBus ? siblingBuses([p[i].lat,p[i].lng],[p[j].lat,p[j].lng], ref) : null;
+      const sibs = !isBus ? null : lazy ? undefined : siblingBuses([p[i].lat,p[i].lng],[p[j].lat,p[j].lng], ref);
       /* Boarding and alighting COORDINATES ride along with the leg. The transfer check needs a
          measured walk between the platform you step onto and the one you leave from, and the
          station name alone cannot give that — two lines sharing a name can be 200 m apart. */
@@ -387,10 +390,143 @@ async function upgradeRoute(legs, token, baseTotal){
   if(note && token===routeToken) note.remove();
   if(refined && token===routeToken) updatePlanEta(Math.round(total));
 }
+/* ==PLANOPTS-START== */
+/* Route planner B, task 5: the rules that turn search results into the cards a rider is offered.
+     - applyShortBusRule  a bus leg of 1-2 stops that walking beats (shortBusWalkWins, 07b) is walked instead, and the
+                          itinerary is re-costed on the engine's real clock. Kept when Settings -> Prefer step-free is on.
+     - mergeDuplicates    two cards on the same street or between the same piers (sameOption, 07b) are one card; the quicker
+                          door-to-door one is kept and names the other ("46T or 46KT").
+     - walkOption         a walk-only card, door to door: straight line x WALK_DETOUR at the rider's pace, with no station, no
+                          wait, no access minutes and no fare. Offered when it takes <= 20 min and <= the fastest card + 5.
+   Design: docs/superpowers/specs/2026-11-23-route-planner-b-design.md (stage 1, items 3, 10 and 11). */
+const WALK_ONLY_MAX = 20, WALK_ONLY_SLACK = 5;
+function planAcc(m){ return stationAccessMin(m.ref, m.kind, m.name); }
+/* The shown minutes from one path node to the next: the graph edge (edgeMin) when there is one. A gap the short-bus rule left
+   (a hop taken out between two other legs) is one change on foot between the two stops, timed like every other change. */
+function planStepMin(a, b){
+  const am = nodeMeta[a], bm = nodeMeta[b]; let w = Infinity;
+  for(const e of (G[a]||[])) if(e.to === b){ const x = edgeMin(e, am, bm); if(x < w) w = x; }
+  if(w < Infinity) return w;
+  return changeMin(am.name, am.kind, am.ref, bm.name, bm.kind, bm.ref, metersBetween([am.lat,am.lng],[bm.lat,bm.lng]), WALK);
+}
+/* routeXY's own re-sum, for a path the short-bus rule cut: moving time (walks, access, rides, changes) and the waits, each
+   wait read on the real clock when you reach that boarding stop. */
+function planReclock(res, path, oWalk, oAcc, dWalk, dAcc){
+  const t0 = res.startMin, first = nodeMeta[path[0]];
+  let total = oWalk + oAcc;
+  let wait = waitAt(first.ref, first.kind==='bus', t0 + total, first.refId);
+  for(let i=1; i<path.length; i++){
+    const am = nodeMeta[path[i-1]], bm = nodeMeta[path[i]];
+    total += planStepMin(path[i-1], path[i]);
+    if(bm.ref !== am.ref) wait += waitAt(bm.ref, bm.kind==='bus', t0 + total + wait, bm.refId);
+  }
+  total += dAcc + dWalk;
+  return { path, total, waitTotal: wait, doorTotal: total + wait, startMin: t0,
+           oWalk, dWalk, accessMin: [oAcc, dAcc], origin: res.origin, dest: res.dest };
+}
+/* The legs of a result (runs of one line, as buildItinerary groups them), each with the short-bus rule's inputs: the wait when
+   you reach its stop, the ride minutes along the path, the stops ridden and the straight metres from boarding to alighting. */
+function planLegs(res){
+  const P = res.path, pm = P.map(k=>nodeMeta[k]), legs = [];
+  for(let i=0; i<pm.length; ){
+    const ref = pm[i].ref, bus = pm[i].kind==='bus'; let j = i;
+    while(j+1<pm.length && pm[j+1].ref===ref && (pm[j+1].kind==='bus')===bus) j++;
+    legs.push({ i, j, ref, bus }); i = j+1;
+  }
+  let clock = res.oWalk + (res.accessMin ? res.accessMin[0] : planAcc(pm[0]));
+  legs.forEach((L, li) => {
+    if(li) clock += planStepMin(P[legs[li-1].j], P[L.i]);
+    L.waitMin = waitAt(pm[L.i].ref, L.bus, res.startMin + clock, pm[L.i].refId); clock += L.waitMin;
+    L.rideMin = 0; for(let k=L.i; k<L.j; k++) L.rideMin += planStepMin(P[k], P[k+1]);
+    clock += L.rideMin;
+    L.stops = Math.abs(pm[L.j].idx - pm[L.i].idx);
+    L.metres = metersBetween([pm[L.i].lat,pm[L.i].lng], [pm[L.j].lat,pm[L.j].lng]);
+  });
+  return legs;
+}
+/* The result an itinerary was built from rides along with it (not enumerable, so the itinerary still serialises as before):
+   the map, Go mode and the benchmark draw and time THAT path, not the search's. */
+function planAttach(it, res){ Object.defineProperty(it, 'res', { value: res, enumerable: false, configurable: true, writable: true }); return it; }
+function applyShortBusRule(res, it){
+  if(!res || !res.path || res.path.length < 2 || (it && it.walkOnly)) return it;
+  let cur = res, changed = false;
+  /* Replacing a leg moves the clock, and with it the waits of the legs after it, so the rule runs again on the re-costed
+     route until nothing more changes (a route has a handful of legs; four passes is more than any needs). */
+  for(let pass=0; pass<4; pass++){
+    const legs = planLegs(cur), P = cur.path, pm = P.map(k=>nodeMeta[k]);
+    const win = legs.map(L => L.bus && L.j > L.i &&
+      shortBusWalkWins({ bus:true, stops:L.stops, metres:L.metres, waitMin:L.waitMin, rideMin:L.rideMin }, WALK, stepFreePref));
+    /* Two kept legs of the SAME line either side of a walked hop would read as one ride with the wrong stops: keep the hop. */
+    let kept = legs.filter((L, li) => !win[li]);
+    for(let x=1; x<kept.length; x++) if(kept[x].ref===kept[x-1].ref && kept[x].bus===kept[x-1].bus)
+      for(let li=legs.indexOf(kept[x-1])+1; li<legs.indexOf(kept[x]); li++) win[li] = false;
+    if(!win.some(Boolean)) break;
+    changed = true;
+    kept = legs.filter((L, li) => !win[li]);
+    // the last ride is gone: this route is a walk, door to door
+    if(!kept.length) return walkOption(cur.origin, cur.dest, null, true, cur.startMin).it;
+    const first = legs.indexOf(kept[0]), last = legs.indexOf(kept[kept.length-1]);
+    const o = cur.origin, d = cur.dest, pt = m => [m.lat, m.lng], perM = WALK_DETOUR / WALK;
+    let oWalk = cur.oWalk, oAcc = cur.accessMin ? cur.accessMin[0] : planAcc(pm[0]);
+    let dWalk = cur.dWalk, dAcc = cur.accessMin ? cur.accessMin[1] : planAcc(pm[pm.length-1]);
+    /* A first hop walked: from the door straight to where the hop would have ended, then along the street to the next line's
+       stop (as a seeded start is costed: a street walk, no change floor), and that stop's own access minutes. */
+    if(first > 0){ const end = pm[legs[first-1].j], b = pm[kept[0].i];
+      oWalk = metersBetween([o.lat,o.lng], pt(end))*perM + metersBetween(pt(end), pt(b))*perM; oAcc = planAcc(b); }
+    /* A last hop walked: from where the last kept line stops to where the hop would have started, then to the door. */
+    if(last < legs.length-1){ const a = pm[kept[kept.length-1].j], start = pm[legs[last+1].i];
+      dWalk = metersBetween(pt(a), pt(start))*perM + metersBetween(pt(start), [d.lat,d.lng])*perM; dAcc = planAcc(a); }
+    // a middle hop walked leaves a gap in the path: planStepMin times it as one change on foot
+    const path = []; kept.forEach(L => { for(let k=L.i; k<=L.j; k++) path.push(P[k]); });
+    cur = planReclock(cur, path, oWalk, oAcc, dWalk, dAcc);
+  }
+  return changed ? planAttach(buildItinerary(cur, true), cur) : it;
+}
+/* The sibling buses of each bus leg (buildItinerary's lazy mode left them out), for a card that is kept. */
+function fillSiblings(it){
+  ((it && it.steps) || []).forEach(s => { if(s.type==='ride' && s.bus && s.siblings === undefined)
+    s.siblings = siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref); });
+  return it;
+}
+/* An option's ride legs in the shape sameOption compares (mode: 'bus' or the line's kind). */
+function optLegs(it){
+  return ((it && it.steps) || []).filter(s=>s.type==='ride').map(s=>({ ref:s.ref,
+    mode: s.bus ? 'bus' : ((lineByRef[s.ref] && lineByRef[s.ref].kind) || 'rail'),
+    fromLat:s.fromLat, fromLng:s.fromLng, toLat:s.toLat, toLng:s.toLng }));
+}
+function optDoor(x){ return (x.it.doorTotal != null) ? x.it.doorTotal : x.it.total; }
+function mergeDuplicates(opts){
+  const out = [];
+  for(const x of opts){
+    const lx = optLegs(x.it);
+    const j = out.findIndex(y => sameOption(optLegs(y.it), lx));
+    if(j < 0){ out.push(x); continue; }
+    let keep = out[j], drop = x;
+    if(optDoor(x) < optDoor(keep)){ keep = x; drop = out[j]; out[j] = keep; }
+    // the dropped card is named by the lines where it differs ("46KT"; "34A › M2" when two legs differ)
+    const kl = optLegs(keep.it), dl = optLegs(drop.it), own = new Set(kl.map(l=>l.ref));
+    const name = dl.filter((l, i) => l.ref !== kl[i].ref).map(l=>l.ref).join(' › ');
+    const also = [...(keep.it.also || []), ...(name ? [name] : []), ...(drop.it.also || [])];
+    keep.it.also = [...new Set(also)].filter(n => !own.has(n));
+  }
+  return out;
+}
+function walkOption(o, d, fastest, always, startMin){
+  if(!o || !d) return null;
+  const mins = metersBetween([o.lat,o.lng], [d.lat,d.lng]) * WALK_DETOUR / WALK;
+  if(!(mins >= 0)) return null;
+  if(!always && (mins > WALK_ONLY_MAX || (fastest != null && mins > fastest + WALK_ONLY_SLACK))) return null;
+  const res = { path:[], total:mins, waitTotal:0, doorTotal:mins, startMin: (startMin != null) ? startMin : searchStartMin(),
+                oWalk:mins, dWalk:0, accessMin:[0,0], origin:o, dest:d, walkOnly:true };
+  const it = { steps:[{ type:'walk', mins, from:(o.name || null), dest:true }], segs:[], total:mins, walkOnly:true,
+               waitTotal:0, doorTotal:mins, transfers:0, stops:0 };
+  return { res, it: planAttach(it, res), sig:'walk' };
+}
+/* ==PLANOPTS-END== */
 let currentOpts=[], currentOptIdx=0;
 // build up to N distinct itineraries by penalising lines used in earlier options
 function routeOptions(o,d,maxOpts){
-  const opts=[], sigs=new Set(), penalty=new Set();
+  let opts=[]; const sigs=new Set(), penalty=new Set();
   /* One clock for the whole set. Each alternative must be judged against the same departure
      moment or they are not comparable, and the wait cache is only sound within one anchor. */
   clearWaitCache();
@@ -416,25 +552,49 @@ function routeOptions(o,d,maxOpts){
   const ALT_BUDGET_MS = 1200;   // measured: the pre-existing code spent ~1200 ms here anyway
   const started = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
   const elapsed = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - started;
+  /* Route planner B: each result has the short-bus rule applied, and duplicates are merged BEFORE the list is capped, so the
+     search keeps going until maxOpts DISTINCT cards exist (three 34-series buses on one street are one card, and the slots
+     they freed go to genuinely different routes). Within the same budget as before: at most maxOpts+4 searches, and the time
+     budget above. */
+  let collapsed = false;
   for(let k=0; k<maxOpts+4 && opts.length<maxOpts; k++){
     if(opts.length >= 1 && elapsed() > ALT_BUDGET_MS) break;
     const res=routeXY(o,d, penalty.size?penalty:null, t0);
     if(!res) break;
-    const it=buildItinerary(res);
-    const rides=it.steps.filter(s=>s.type==='ride');
-    const sig=it.walkOnly ? 'walk' : rides.map(s=>(s.bus?'b':'')+s.ref).join('>');   // a 0-stop ride is a walk option
-    if(!sigs.has(sig)){ sigs.add(sig); opts.push({res,it,sig}); }
-    if(!rides.length) break;
-    rides.forEach(s=> penalty.add(s.ref));         // steer the next search onto other lines
+    const it0=buildItinerary(res, true);
+    it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
+    /* The engine's 0-stop "ride" (a single-node path) is a walk; the door-to-door walk option below replaces it. */
+    if(it0.walkOnly) continue;
+    const it=applyShortBusRule(res, it0);
+    if(it.walkOnly){ collapsed = true; continue; }   // every ride was a hop walking beats: offer the walk instead
+    const sig=it.steps.filter(s=>s.type==='ride').map(s=>(s.bus?'b':'')+s.ref).join('>');
+    if(sigs.has(sig)) continue;
+    sigs.add(sig);
+    opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));
   }
   // drop unreasonable detours (>2.2× the fastest) so alternatives stay useful — measured
   // door-to-door, or a route whose whole cost is an overnight wait survives the filter
-  if(opts.length>1){ const dt=x=>(x.it.doorTotal!=null?x.it.doorTotal:x.it.total);
-    const best=dt(opts[0]);
-    return opts.filter((o,i)=> i===0 || dt(o)<=best*2.2); }
+  if(opts.length>1){ const best=optDoor(opts[0]);
+    opts = opts.filter((o,i)=> i===0 || optDoor(o)<=best*2.2); }
+  /* The walk card: when walking door to door takes <= 20 min and <= the fastest card + 5, or when a route collapsed into a walk.
+     It takes a slot of its own; over the cap, the slowest alternative (never the first) makes room. */
+  const fastest = opts.length ? Math.min(...opts.map(optDoor)) : null;
+  const walk = walkOption(o, d, fastest, collapsed, t0);
+  if(walk){
+    opts.push(walk);
+    if(opts.length > maxOpts){ let worst = -1;
+      opts.forEach((x,i)=>{ if(i>0 && x!==walk && (worst<0 || optDoor(x)>optDoor(opts[worst]))) worst=i; });
+      if(worst > 0) opts.splice(worst, 1); }
+  }
+  opts.forEach(x => fillSiblings(x.it));
   return opts;
 }
-const optLines = it => it.walkOnly ? 'Walk' : it.steps.filter(s=>s.type==='ride').map(s=> s.bus?('🚌'+s.ref):s.ref).join(' › ') || 'Walk';
+/* The card's line text: the walk card is "Walk"; a merged card names the other lines ("🚌46T or 46KT"). */
+const optLines = it => {
+  if(it.walkOnly) return t('optWalkOnly');
+  const s = it.steps.filter(s=>s.type==='ride').map(s=> s.bus?('🚌'+s.ref):s.ref).join(' › ') || t('optWalkOnly');
+  return (it.also && it.also.length) ? s + ' ' + t('optOr').replace('{l}', it.also.join(', ')) : s;
+};
 function renderOptChips(){
   const el=document.getElementById('rOpts');
   if(currentOpts.length<2){ el.innerHTML=''; return; }
@@ -465,6 +625,10 @@ function selectOption(idx){
 function drawItin(res, it, allPts, legs){
   const o=res.origin, d=res.dest;
   const pm=res.path.map(k=>nodeMeta[k]);
+  if(!pm.length){                     // the walk card: door to door, no station
+    const a=[o.lat,o.lng], b=[d.lat,d.lng];
+    legs.push({kind:'walk',a,b,estWalkMin:it.total,placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); return;
+  }
   const firstStop=[pm[0].lat,pm[0].lng], lastStop=[pm[pm.length-1].lat,pm[pm.length-1].lng];
   if(res.oWalk>0.5){ const a=[o.lat,o.lng]; legs.push({kind:'walk',a,b:firstStop,estWalkMin:res.oWalk,placeholders:[drawWalkLeg(a,firstStop)]}); allPts.push(a,firstStop); }
   if(res.dWalk>0.5){ const b=[d.lat,d.lng]; legs.push({kind:'walk',a:lastStop,b,estWalkMin:res.dWalk,placeholders:[drawWalkLeg(lastStop,b)]}); allPts.push(lastStop,b); }
@@ -745,6 +909,7 @@ function buildGoPlan(res, it){
     prevAlight=ls[ls.length-1].name; i=j+1;
   }
   if(res.dWalk>0.5) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:res.dWalk});
+  if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});   // the walk card
   return { steps, oName, dName, total:it.total, startedAt:Date.now() };
 }
 function startGo(){
