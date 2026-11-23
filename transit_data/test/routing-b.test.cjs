@@ -489,7 +489,7 @@ test('routing-b: a 1-stop bus hop that walking beats is shown as a walk', () => 
     assert.deepStrictEqual(ridesOf(it), ['T'], 'the hop is gone');
     assert.strictEqual(it.transfers, 0);
     assert.strictEqual(it.steps[0].type, 'walk');
-    near(it.steps[0].mins, W(380) + W(10), 'the access walk reaches the tram by the street');
+    near(it.steps[0].mins, W(380) + W(10) + 1, 'the access walk reaches the tram by the street, plus its 1 minute to the platform (task 6)');
     near(it.total, W(390) + 1 + 8 + 1 + W(50), 'total re-costed: walk + tram access + ride + access + walk');
     near(it.waitTotal, 3, 'only the tram wait');
     near(it.doorTotal, it.total + 3, 'door time recomputed');
@@ -514,7 +514,7 @@ test('routing-b: a 1-stop bus hop that walking beats is shown as a walk', () => 
     assert.deepStrictEqual(ridesOf(it), ['T']);
     const last = it.steps[it.steps.length - 1];
     assert.ok(last.type === 'walk' && last.dest, 'ends with the walk to the door');
-    near(last.mins, W(10) + W(370), 'egress walk past the hop start');
+    near(last.mins, W(10) + W(370) + 1, 'egress walk past the hop start, plus the tram exit minute (task 6)');
     near(it.total, W(50) + 1 + 8 + 1 + W(380), 'total: the tram exit minute stays'); }
   // ONLY leg: a route whose last ride disappears is the walk option, door to door.
   { const kit = hopKit('only'), o = pointAt(0, 0), d = pointAt(520, 0);
@@ -680,4 +680,128 @@ test('routing-b: "or" and "Walk" are written in all four languages', () => {
   const lines = fnSrcAll('renderOptChips') + APP.slice(APP.indexOf('const optLines'), APP.indexOf('function renderOptChips('));
   assert.ok(/t\('optOr'\)/.test(lines) && /\.also/.test(lines), 'the chip text names the merged lines through optOr');
   assert.ok(/t\('optWalkOnly'\)/.test(lines), 'the walk option is labelled through optWalkOnly');
+});
+
+/* ===================== task 6: one honest number everywhere ===================== */
+/* itinKit: engineKit plus the app's own itinPlan (the timeline). The timetable side (departureInfo, checkTransfer, legArrival) is
+ * stubbed to "frequency only": no exact departures, so the timeline must live on the engine's own waits. */
+function itinKit(graph, o) {
+  o = o || {};
+  const kit = engineKit(graph);
+  Object.assign(kit.ctx, {
+    lineByRef: o.lineByRef || {},
+    expectedWaitFor: h => h / 2,
+    lineTiming: () => ({ hwMin: 12 }),                               // the AVERAGE headway: the rush-hour answer is NOT this
+    transferBuffer: () => (o.buffer != null ? o.buffer : 1),
+    departureInfo: () => ({ exact: false, next: null, waitMin: 6, headwayMin: 12, source: 'frequency', confidence: 'low' }),
+    checkTransfer: (arr) => ({ walkM: 0, walkMin: 0, bufferMin: 1, readyMin: arr + 1, verdict: 'frequency', waitMin: 6, lines: 1 }),
+    legArrival: () => null,
+    journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
+  });
+  vm.runInContext(fnSrcAll('itinPlan') + '\nthis.plan = itinPlan;', kit.ctx);
+  kit.itinPlan = (it, start) => kit.ctx.plan(it, start);
+  return kit;
+}
+/* Two subway lines: 200 m to A, ride, change (30 m) to B, ride, 200 m to the door. */
+function railTrip() {
+  const nodes = {
+    a1: stop('A', 'subway', 200, 0, 0, 'Alpha'),    a2: stop('A', 'subway', 2200, 0, 6, 'Hubname'),
+    b1: stop('B', 'subway', 2230, 0, 0, 'Hubname'), b2: stop('B', 'subway', 4200, 0, 5, 'Omega'),
+  };
+  const edges = { a1: [{ to: 'a2', w: 8 }], a2: [{ to: 'a1', w: 8 }, { to: 'b1', w: 4 + 30 / 80, xm: 30 }],
+                  b1: [{ to: 'b2', w: 7 }, { to: 'a2', w: 4 + 30 / 80, xm: 30 }], b2: [{ to: 'b1', w: 7 }] };
+  return { nodes, edges };
+}
+const peakWaits = (ref, isBus, atMin) => { const m = ((atMin % 1440) + 1440) % 1440; return (m >= 420 && m < 600) ? 3 : 9; };
+const railLines = { A: { kind: 'subway' }, B: { kind: 'subway' } };
+
+test('routing-b: the card shows door-to-door minutes', () => {
+  // the option chip, the headline and the timeline strip all quote waiting-included minutes
+  assert.ok(/function itDoor\(/.test(APP), 'one helper names the door-to-door minutes');
+  const chips = fnSrcAll('renderOptChips');
+  assert.ok(/itDoor\(o\.it\)/.test(chips) && !/o\.it\.total/.test(chips), 'the chip shows door to door, not moving time');
+  const show = fnSrcAll('showItinerary');
+  assert.ok(/getElementById\('rEta'\)\.textContent=Math\.round\(itDoor\(it\)\)/.test(show), 'the headline starts from door to door');
+  assert.ok(/upgradeRoute\(legs, token, itDoor\(it\),/.test(show), 'and the geometry upgrade refines THAT number');
+  const tt = fnSrcAll('timetableHTML');
+  assert.ok(/p\.end - p\.start/.test(tt) && !/p\.travelMin/.test(tt), 'the timeline writes its own span (waiting included) into the headline');
+  assert.ok(/so\.shown = Math\.round\(p\.end - p\.start\)/.test(tt) && /o\.shown/.test(chips), 'the selected chip follows the timeline where exact departures replace the expected waits');
+  assert.ok(/total:itDoor\(it\)/.test(fnSrcAll('buildGoPlan')), 'Go mode arrives when the card said');
+  assert.ok(/itDoor\(it\)/.test(fnSrcAll('shareTrip')), 'the shared text quotes the card');
+  assert.ok(/itDoor\(it\)/.test(fnSrcAll('remindLeave')) && /itDoor\(best\)/.test(fnSrcAll('runRoute')), 'the reminder and the history row too');
+});
+
+test('routing-b: the timeline matches the engine at rush hour, so chip = headline = last arrival - first departure', () => {
+  const g = railTrip(), kit = itinKit(g, { lineByRef: railLines });
+  kit.ctx.waitAt = peakWaits;
+  const o = pointAt(0, 0), d = pointAt(4400, 0);
+  const res = kit.routeXY(o, d, null, 510);                                // 08:30
+  assert.ok(res && res.path.length === 4, 'the two-line route');
+  const it = kit.buildItinerary(res);
+  const p = kit.itinPlan(it, 510);
+  assert.ok(Math.abs((p.end - p.start) - res.doorTotal) < 0.01, 'timeline span ' + (p.end - p.start) + ' = engine door-to-door ' + res.doorTotal);
+  assert.ok(Math.abs(p.wait - res.waitTotal) < 0.01, 'the waits are the rush-hour ones (3 + 3), not half the average headway (6 + 6): ' + p.wait);
+  assert.ok(Math.abs(it.doorTotal - res.doorTotal) < 1e-9, 'the itinerary carries the engine door total');
+  // off-peak the same trip waits longer, and the timeline follows
+  kit.ctx.waitAt = () => 9;
+  const res2 = kit.routeXY(o, d, null, 700), p2 = kit.itinPlan(kit.buildItinerary(res2), 700);
+  assert.ok(Math.abs((p2.end - p2.start) - res2.doorTotal) < 0.01, 'off-peak: ' + (p2.end - p2.start) + ' vs ' + res2.doorTotal);
+});
+
+test('routing-b: the timeline never shows a hub change shorter than the hub time', () => {
+  const src = fnSrcAll('itinPlan');
+  assert.ok(/Math\.max\(transferBuffer\(/.test(src) && /changeMin\(/.test(src), 'the change takes at least the hub time (changeMin) and the interchange buffer');
+  // Yenikapı is a hub: two deep platforms = 3 minutes, though the interchange buffer says 1
+  const g = railTrip(); g.nodes.a2.name = 'Yenikapı'; g.nodes.b1.name = 'Yenikapı';
+  const kit = itinKit(g, { lineByRef: railLines, buffer: 1 });
+  kit.ctx.waitAt = () => 0;                                                // no waiting: the gap is the change itself
+  const res = kit.routeXY(pointAt(0, 0), pointAt(4400, 0), null, 510);
+  const it = kit.buildItinerary(res), p = kit.itinPlan(it, 510);
+  const rides = p.rows.filter(r => r.s.type === 'ride');
+  const gap = rides[1].board - rides[0].off;
+  assert.ok(gap >= 3 - 1e-9, 'the change is at least the 3 minute hub time, got ' + gap);
+  assert.ok(Math.abs((p.end - p.start) - res.doorTotal) < 0.01, 'and the span still equals the engine: ' + (p.end - p.start) + ' vs ' + res.doorTotal);
+});
+
+test('routing-b: getting to the platform is a visible step, in minutes, at both ends', () => {
+  const g = railTrip(), kit = engineKit({ nodes: g.nodes, edges: g.edges });
+  kit.ctx.waitAt = peakWaits;
+  const res = kit.routeXY(pointAt(0, 0), pointAt(4400, 0), null, 510);
+  const it = kit.buildItinerary(res);
+  const w = it.steps.filter(s => s.type === 'walk');
+  assert.strictEqual(w.length, 2, 'a walk at each end');
+  assert.deepStrictEqual([...res.accessMin], [2.5, 2.5], 'subway access, both ends');
+  assert.ok(Math.abs(w[0].mins - (res.oWalk + 2.5)) < 1e-9 && w[0].accessMin === 2.5, 'the first walk carries its platform minutes: ' + w[0].mins);
+  assert.ok(Math.abs(w[1].mins - (res.dWalk + 2.5)) < 1e-9 && w[1].accessMin === 2.5, 'and so does the last: ' + w[1].mins);
+  const html = fnSrcAll('stepsHTML');
+  assert.ok(/accessMin/.test(html) && /t\('walkInclAccess'\)/.test(html), 'the card says how much of the walk is the platform');
+  const v = H.i18nValues();
+  const want = { en: 'incl. {n} min to the platform', tr: '{n} dk peron yürüyüşü dahil', ar: 'تشمل {n} دقيقة للوصول إلى الرصيف', fr: 'dont {n} min pour rejoindre le quai' };
+  for (const lang in want) assert.strictEqual(v[lang].walkInclAccess, want[lang], lang + '.walkInclAccess');
+});
+
+test('routing-b: online walking paths use their distance at your pace', () => {
+  const up = fnSrcAll('upgradeRoute'), foot = fnSrcAll('fetchFoot');
+  assert.ok(/\.dist\s*\/\s*WALK/.test(up), 'the walk minutes are the router distance over the rider pace');
+  assert.ok(!/dur/i.test(up), 'upgradeRoute never reads a router duration');
+  assert.ok(!/\.duration|dur\s*:/.test(foot) && /\.distance/.test(foot), 'fetchFoot keeps the distance and drops the duration');
+  // behaviour: an 800 m path at 80 m/min is 10 minutes, whatever the server's own clock said
+  const text = {}, doc = { getElementById: id => (text[id] || (text[id] = { textContent: '', remove() {} })) };
+  const ctx = { Math, WALK: 80, routeToken: 1, document: doc, routeLayer: { removeLayer() {} }, drawWalkPath: () => ({}),
+    drawBusPath: () => [{}], fetchBusGeom: async () => null, _busPortion: () => null, updatePlanEta(v) { ctx.eta = v; }, eta: null,
+    fetchFoot: async () => ({ pts: [[0, 0], [1, 1]], dist: 800, dur: 9999 }) };
+  vm.createContext(ctx);
+  vm.runInContext('async ' + up + '\nthis.up = upgradeRoute;', ctx);
+  const leg = { kind: 'walk', a: [0, 0], b: [1, 1], estWalkMin: 6, placeholders: [] };
+  return ctx.up([leg], 1, 20).then(async () => {
+    assert.strictEqual(text.rEta.textContent, 24, 'base 20, the walk was guessed at 6 and is really 10: 24 (not 20 + 9999/60)');
+    assert.strictEqual(ctx.eta, 24);
+    // the walk a card shows is a step; opening the same card again must not count the same refinement twice
+    const step = { type: 'walk', mins: 6 + 2.5, accessMin: 2.5 }, got = [];
+    const leg2 = () => ({ kind: 'walk', a: [0, 0], b: [1, 1], estWalkMin: 6, step, placeholders: [] });
+    await ctx.up([leg2()], 1, 20, d => got.push(d));
+    await ctx.up([leg2()], 1, 20, d => got.push(d));
+    assert.ok(Math.abs(step.mins - 12.5) < 1e-9, 'street 10 + platform 2.5: ' + step.mins);
+    assert.deepStrictEqual(got.map(x => Math.round(x * 1000) / 1000), [4, 0], 'the second pass finds nothing left to refine');
+  });
 });

@@ -258,11 +258,11 @@ function buildItinerary(res, lazy){
          the engine cannot tell a traveller's train from the one on the opposite platform. */
       steps.push({type:"ride", ref, bus:isBus, from:p[i].name, to:p[j].name, stops:Math.abs(p[j].idx-p[i].idx), siblings:sibs,
                   fromLat:p[i].lat, fromLng:p[i].lng, toLat:p[j].lat, toLng:p[j].lng,
-                  fromIdx:p[i].idx, toIdx:p[j].idx,
+                  fromIdx:p[i].idx, toIdx:p[j].idx, refId:p[i].refId,
                   towards:legTerminus(ref, p[i].idx, p[j].idx)});
     } else if(steps.length===0){
       steps.push({type:"ride", ref, bus:isBus, from:p[i].name, to:p[i].name, stops:0,
-                  fromLat:p[i].lat, fromLng:p[i].lng, toLat:p[i].lat, toLng:p[i].lng});
+                  fromLat:p[i].lat, fromLng:p[i].lng, toLat:p[i].lat, toLng:p[i].lng, refId:p[i].refId});
     }
     if(j+1<p.length) steps.push({type:"transfer", at:p[j+1].name, ref:p[j+1].ref, bus:p[j+1].kind==='bus'});
     i=j+1;
@@ -276,9 +276,13 @@ function buildItinerary(res, lazy){
   }
   // wrap the ride with access-walk legs (origin → first stop, last stop → destination)
   const out=[];
-  if(res.oWalk!=null && res.oWalk>0.5 && p.length) out.push({type:'walk', mins:res.oWalk, to:p[0].name});
+  /* The minutes to get between the street and the platform (res.accessMin, route planner B) are part of the journey, so they are
+     part of the walk step at that end: mins = the street walk + the platform, and accessMin says how much of it is the platform
+     (the card prints "incl. 3 min to the platform"). Without them the steps shown would not add up to the headline. */
+  const oAcc = (res.accessMin && res.accessMin[0] > 0) ? res.accessMin[0] : 0, dAcc = (res.accessMin && res.accessMin[1] > 0) ? res.accessMin[1] : 0;
+  if(res.oWalk!=null && res.oWalk + oAcc > 0.5 && p.length){ const w={type:'walk', mins:res.oWalk + oAcc, to:p[0].name}; if(oAcc) w.accessMin=oAcc; out.push(w); }
   for(const s of cleaned) out.push(s);
-  if(res.dWalk!=null && res.dWalk>0.5 && p.length) out.push({type:'walk', mins:res.dWalk, from:p[p.length-1].name, dest:true});
+  if(res.dWalk!=null && res.dWalk + dAcc > 0.5 && p.length){ const w={type:'walk', mins:res.dWalk + dAcc, from:p[p.length-1].name, dest:true}; if(dAcc) w.accessMin=dAcc; out.push(w); }
   const rideSteps=cleaned.filter(s=>s.type==="ride");
   return { steps:out, segs, total:res.total,
            /* Every ride has 0 stops: you board and get off at the same stop, so this is a walk. */
@@ -352,7 +356,7 @@ async function fetchFoot(a,b){                           // FOSSGIS public OSRM 
     const u=`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
     const r=await fetch(u); const j=await r.json();
     if(j.code!=='Ok'||!j.routes||!j.routes[0]) return footCache[key]=null;
-    return footCache[key]={ pts:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]), dur:j.routes[0].duration };
+    return footCache[key]={ pts:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]), dist:j.routes[0].distance };   // metres: the server's own clock is not used
   }catch(e){ return footCache[key]=null; }
 }
 function drawWalkPath(pts){ return L.polyline(pts,{color:'#9fb0c0',weight:3,opacity:.9,dashArray:'1,7',lineCap:'round'}).addTo(routeLayer); }
@@ -362,6 +366,10 @@ function drawBusPath(pts,dashed){
   const c=L.polyline(pts,{color:BUS_COLOR,weight:4,opacity:1,lineCap:'round',lineJoin:'round',dashArray:dashed?'2,8':null}).addTo(routeLayer);
   return [w,c];
 }
+/* The minutes a card quotes: the whole door-to-door journey, waiting and getting to the platform included. `total` is the moving
+   time alone and is what the search and the share of each leg are built from; the card, the headline and the timeline all quote
+   this one. A walk card has no waiting, so there it is the same number. */
+function itDoor(it){ return (it && it.doorTotal != null) ? it.doorTotal : (it ? it.total : 0); }
 // write the refined ETA back to the most-recent history row (and matching favourite)
 function updatePlanEta(eta){
   if(planHistory[0]){ planHistory[0].eta=eta; lsSet(LS_HIST,planHistory); }
@@ -369,26 +377,38 @@ function updatePlanEta(eta){
   renderPlanLists();
 }
 // progressively swap straight placeholders for real geometry + refine ETA with real walk times
-async function upgradeRoute(legs, token, baseTotal){
+/* A walk's minutes here are the router's DISTANCE at the rider's own pace (distance / WALK); the router's duration is never read, so
+   the walking-pace setting and the card agree. onRefine(delta) lets the caller redraw what shows the minutes. */
+async function upgradeRoute(legs, token, baseTotal, onRefine){
   const note=document.getElementById('refineNote');
   let total=baseTotal, refined=false;
   for(const leg of legs){
     if(token!==routeToken) return;
     let real=null, realWalkMin=null;
     if(leg.kind==='bus'){ const full=await fetchBusGeom(leg.ref); if(full) real=_busPortion(full,leg.a,leg.b); }
-    else { const fr=await fetchFoot(leg.a,leg.b); if(fr&&fr.pts.length>1){ real=fr.pts; realWalkMin=fr.dur/60; } }
+    else { const fr=await fetchFoot(leg.a,leg.b); if(fr&&fr.pts.length>1){ real=fr.pts; if(fr.dist>0) realWalkMin=fr.dist/WALK; } }
     if(token!==routeToken) return;
     if(real&&real.length>1){
       leg.placeholders.forEach(p=>routeLayer.removeLayer(p));
       leg.placeholders = leg.kind==='bus' ? drawBusPath(real,false) : [drawWalkPath(real)];
     }
-    if(realWalkMin!=null && leg.estWalkMin!=null){   // swap modelled walk-minutes for the router's real time
-      total += realWalkMin - leg.estWalkMin; refined=true;
-      const el=document.getElementById('rEta'); if(el) el.textContent=Math.round(total);
+    /* the walk it replaces is what its step shows NOW (street minutes only: the platform minutes stay), so opening the same card
+       twice never counts the same refinement twice */
+    const est = leg.step ? Math.max(0, leg.step.mins - (leg.step.accessMin || 0)) : leg.estWalkMin;
+    if(realWalkMin!=null && est!=null){   // swap modelled walk-minutes for the router's real time
+      const delta = realWalkMin - est;
+      total += delta; refined=true;
+      if(leg.step) leg.step.mins += delta;                                  // the step shows the refined walk
+      if(onRefine && token===routeToken) onRefine(delta);
+      if(!onRefine){ const el=document.getElementById('rEta'); if(el) el.textContent=Math.round(total); }   // with onRefine the timeline writes the headline
     }
   }
   if(note && token===routeToken) note.remove();
-  if(refined && token===routeToken) updatePlanEta(Math.round(total));
+  if(refined && token===routeToken){
+    let eta = Math.round(total);
+    if(onRefine){ const el = document.getElementById('rEta'), v = el && parseInt(el.textContent, 10); if(isFinite(v) && v > 0) eta = v; }   // the history keeps what the card says
+    updatePlanEta(eta);
+  }
 }
 /* ==PLANOPTS-START== */
 /* Route planner B, task 5: the rules that turn search results into the cards a rider is offered.
@@ -619,7 +639,7 @@ function renderOptChips(){
     +`<div class="ropts-sort">${sorts.map(sv=>`<button data-sort="${sv[0]}" class="${optSort===sv[0]?'on':''}">${sv[1]}</button>`).join('')}</div>`
     +currentOpts.map((o,i)=>`<div class="ropt${i===currentOptIdx?' sel':''}" data-i="${i}">
       <div class="ro-t">${i===0?(routePref==='easy'?t('easiest'):t('fastest')):t('option')+' '+(i+1)}</div>
-      <div class="ro-m">${Math.round(o.it.total)}<small> ${t('minUnit')}</small></div>
+      <div class="ro-m">${Math.round(o.shown != null ? o.shown : itDoor(o.it))}<small> ${t('minUnit')}</small></div>
       <div class="ro-s">${optLines(o.it)}</div></div>`).join('');
   el.querySelectorAll('.ropt').forEach(c=> c.addEventListener('click', ()=> selectOption(+c.dataset.i)));
 }
@@ -643,16 +663,17 @@ function drawItin(res, it, allPts, legs){
   const pm=res.path.map(k=>nodeMeta[k]);
   if(!pm.length){                     // the walk card: door to door, no station
     const a=[o.lat,o.lng], b=[d.lat,d.lng];
-    legs.push({kind:'walk',a,b,estWalkMin:it.total,placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); return;
+    legs.push({kind:'walk',a,b,estWalkMin:it.total,step:(it.steps||[])[0],placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); return;
   }
+  const wsteps=(it.steps||[]).filter(x=>x.type==='walk');
   const firstStop=[pm[0].lat,pm[0].lng], lastStop=[pm[pm.length-1].lat,pm[pm.length-1].lng];
-  if(res.oWalk>0.5){ const a=[o.lat,o.lng]; legs.push({kind:'walk',a,b:firstStop,estWalkMin:res.oWalk,placeholders:[drawWalkLeg(a,firstStop)]}); allPts.push(a,firstStop); }
-  if(res.dWalk>0.5){ const b=[d.lat,d.lng]; legs.push({kind:'walk',a:lastStop,b,estWalkMin:res.dWalk,placeholders:[drawWalkLeg(lastStop,b)]}); allPts.push(lastStop,b); }
+  if(res.oWalk>0.5){ const a=[o.lat,o.lng]; legs.push({kind:'walk',a,b:firstStop,estWalkMin:res.oWalk,step:wsteps.find(x=>!x.dest),placeholders:[drawWalkLeg(a,firstStop)]}); allPts.push(a,firstStop); }
+  if(res.dWalk>0.5){ const b=[d.lat,d.lng]; legs.push({kind:'walk',a:lastStop,b,estWalkMin:res.dWalk,step:wsteps.find(x=>x.dest),placeholders:[drawWalkLeg(lastStop,b)]}); allPts.push(lastStop,b); }
   // transfer walks: every boundary where the line/mode changes along the path
   { let i=0; while(i<pm.length){ const ref=pm[i].ref, bus=pm[i].kind==='bus'; let j=i;
       while(j+1<pm.length && pm[j+1].ref===ref && (pm[j+1].kind==='bus')===bus) j++;
       if(j+1<pm.length){ const a=[pm[j].lat,pm[j].lng], b=[pm[j+1].lat,pm[j+1].lng];
-        if(metersBetween(a,b)>25){ legs.push({kind:'walk',a,b,estWalkMin:metersBetween(a,b)/80,placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); } }
+        if(metersBetween(a,b)>25){ legs.push({kind:'walk',a,b,placeholders:[drawWalkLeg(a,b)]});   /* a change keeps the engine's own minutes (hub time or street walk): only its path is drawn */ allPts.push(a,b); } }
       i=j+1; } }
   it.segs.forEach(seg=>{
     const pts = seg.bus ? seg.coords : subPath(lineByRef[seg.ref], seg.s0, seg.s1);
@@ -707,18 +728,11 @@ function rideWait(step, atMin){
                                       bus: !!step.bus, lat: step.fromLat, lng: step.fromLng });
   return (d.waitMin != null) ? d.waitMin : expectedWaitFor(lineTiming(step.ref).hwMin || 10);
 }
-function itinWaitTotal(it){
-  // used only to anchor an "arrive by" plan before the real timeline is built, so the cheap
-  // frequency estimate is the right tool: the exact pass happens in itinPlan once a start
-  // minute exists, and a departure oracle answer depends on the very time being solved for
-  return (it.steps||[]).filter(s=>s.type==='ride')
-    .reduce((a,s)=>a + expectedWaitFor(lineTiming(s.ref).hwMin || 10), 0);
-}
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
   if(planWhen.mode === 'depart') return planWhen.min;
-  return planWhen.min - (it.total || 0) - itinWaitTotal(it);   // arrive by → work backwards
+  return planWhen.min - itDoor(it);   // arrive by → work backwards from the door-to-door minutes (the engine's own waits)
 }
 /* Walk the journey forward through the clock, asking the oracle at each boarding rather than
    assuming half a headway. Each ride records WHERE its time came from, so the summary can say
@@ -729,13 +743,27 @@ function plannedStart(it){
    rolls forward to the one that can instead of quietly quoting a time nobody could achieve. */
 function itinPlan(it, startMin){
   const steps = it.steps || [];
-  // shape of each moving leg, then scaled so the parts sum to the router's own total
-  const raw = steps.map(s => s.type==='walk' ? (s.mins||0)
-                          : s.type==='ride' ? Math.max(1, (s.stops||1) * 1.5) : 0);
-  const rawSum = raw.reduce((a,b)=>a+b, 0) || 1;
-  const k = (it.total || rawSum) / rawSum;
+  const kindOf = s => s.bus ? 'bus' : ((lineByRef[s.ref] && lineByRef[s.ref].kind) || 'rail');
+  /* The minutes each change takes are the engine's own (route planner B): changeMin, the hub time inside a big interchange or the
+     street walk at the rider's pace elsewhere, and never under the interchange buffer. The old reading (the straight walk plus the
+     buffer, then a wait on top) counted the change twice, once in the router's total and once here. */
+  const chg = steps.map((s, i) => {
+    if(s.type !== 'transfer') return 0;
+    let a = null, b = null;
+    for(let k = i - 1; k >= 0; k--) if(steps[k].type === 'ride'){ a = steps[k]; break; }
+    for(let k = i + 1; k < steps.length; k++) if(steps[k].type === 'ride'){ b = steps[k]; break; }
+    if(!a || !b) return 0;
+    const m = (a.toLat != null && b.fromLat != null) ? metersBetween([a.toLat, a.toLng], [b.fromLat, b.fromLng]) : 0;
+    return Math.max(transferBuffer(b.from), changeMin(a.to, kindOf(a), a.ref, b.from, kindOf(b), b.ref, m, WALK));
+  });
+  /* The rides share what is left of the router's moving total once the walks (platform minutes included) and the changes are taken
+     out, by stops ridden; so the parts sum to the headline's moving time by construction. */
+  const rideRaw = steps.map(s => s.type === 'ride' ? Math.max(1, (s.stops || 1) * 1.5) : 0);
+  const rideRawSum = rideRaw.reduce((a, b) => a + b, 0);
+  const fixed = steps.reduce((a, s, i) => a + (s.type === 'walk' ? (s.mins || 0) : chg[i]), 0);
+  const rideTotal = (it.total != null) ? Math.max(0, it.total - fixed) : rideRawSum;
   const rows = []; let t = startMin, wait = 0;
-  const sources = []; let prevRide = null, prevExact = false, missed = 0;
+  const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){
@@ -744,32 +772,34 @@ function itinPlan(it, startMin){
         /* Whether a missed connection may be NAMED depends on whether the previous leg's
            arrival was read off a timetable or merely estimated — prevExact carries that
            forward, and the oracle refuses to name a train when it is false. */
-        xfer = checkTransfer(t, { lat:prevRide.toLat, lng:prevRide.toLng, name:prevRide.to },
+        xfer = checkTransfer(prevOff, { lat:prevRide.toLat, lng:prevRide.toLng, name:prevRide.to },
                                 { lat:s.fromLat, lng:s.fromLng, ref:s.ref, bus:!!s.bus,
                                   name:s.from, towards:s.towards,
                                   fromIdx:s.fromIdx, toIdx:s.toIdx, toLat:s.toLat, toLng:s.toLng },
                                 { arrivalExact:prevExact });
         if(xfer.verdict === 'infeasible') missed++;
       }
-      /* You cannot board before you can physically be on the platform. On a change that is
-         arrival + the measured walk + the interchange buffer; on the first leg it is simply
-         now. Boarding from the arrival minute instead would hand the traveller a free walk. */
-      const earliest = xfer ? xfer.readyMin : t;
-      const d = departureInfo(s.ref, { afterMin: earliest, bus: !!s.bus,
+      /* You cannot board before you can physically be on the platform: the change has already moved the clock on (its row), and
+         where an exact departure is held the measured walk plus the buffer must fit too. */
+      const ready = xfer ? Math.max(t, xfer.readyMin) : t;
+      const d = departureInfo(s.ref, { afterMin: ready, bus: !!s.bus,
                                        lat: s.fromLat, lng: s.fromLng,
                                        towards: s.towards, fromIdx: s.fromIdx, toIdx: s.toIdx,
                                        toLat: s.toLat, toLng: s.toLng });
-      // board at the real departure when one is known, otherwise after the expected wait
+      /* Board at the real departure when one is known. Otherwise the wait is the ENGINE's (waitAt at the minute you arrive: the
+         rush-hour headway, or the minutes until the line starts running), so the timeline cannot disagree with the card; only a
+         step with no line id falls back to the oracle's own expectation. */
       const board = (d.exact && d.next != null)
-                  ? Math.max(d.next, earliest)
-                  : earliest + (d.waitMin != null ? d.waitMin : expectedWaitFor(d.headwayMin || 10));
+                  ? Math.max(d.next, ready)
+                  : t + ((s.refId != null) ? waitAt(s.ref, !!s.bus, t, s.refId)
+                                           : (d.waitMin != null ? d.waitMin : expectedWaitFor(d.headwayMin || 10)));
       const w = Math.max(0, board - t); wait += w; t = board;
 
       /* How long the ride itself takes. The scaled share of the router's path cost is the
          physical estimate; where both ends publish a timetable, the operator's own sequences
          give the real run time and the estimate is demoted to picking which of the aliased
          offsets was meant. Null from legArrival is the ordinary case, not a failure. */
-      let dur = raw[i] * k, arrExact = false, run = null;
+      let dur = rideRawSum ? rideRaw[i] / rideRawSum * rideTotal : 0, arrExact = false, run = null;
       if(!s.bus && s.toLat != null){
         const la = legArrival(s.ref, { lat:s.fromLat, lng:s.fromLng }, { lat:s.toLat, lng:s.toLng },
                               { towards:s.towards, fromIdx:s.fromIdx, toIdx:s.toIdx }, t, dur);
@@ -778,18 +808,16 @@ function itinPlan(it, startMin){
       sources.push({ ref:s.ref, source:d.source, confidence:d.confidence,
                      exact:d.exact, arrivalExact:arrExact });
       rows.push({ s, wait:w, board:t, off:t + dur, dep:d, xfer, run, arrivalExact:arrExact });
-      t += dur;
+      t += dur; prevOff = t;
       prevRide = s; prevExact = arrExact;
     } else {
-      const dur = raw[i] * k;
+      const dur = s.type === 'walk' ? (s.mins || 0) : chg[i];
       rows.push({ s, board:t, off:t + dur }); t += dur;
-      if(s.type === 'transfer') { /* the walk is inside checkTransfer; nothing extra to add */ }
     }
   });
-  /* travelMin is the journey without the waiting — the number the headline shows. While every
-     leg is a scaled share it equals the router's own total by construction, so quoting it
-     changes nothing; once a leg is trip-matched it becomes the real figure and the headline
-     stops contradicting the steps beneath it. */
+  /* travelMin is the journey without the waiting. While every leg is a share of the router's total it equals the router's own total
+     by construction; once a leg is trip-matched it becomes the real figure. The headline quotes the whole span (end - start), the
+     same door-to-door number the card quotes. */
   return { rows, start:startMin, end:t, wait, sources, travelMin: (t - startMin) - wait,
            conf: journeyConfidence(sources), missedConnections: missed,
            exactArrivals: sources.filter(x=>x.arrivalExact).length };
@@ -800,10 +828,20 @@ function timetableHTML(it){
   /* The old strip said "estimated from published frequencies" on every journey, including ones
      built entirely from published timetables — understating what the app knows as badly as the
      arrivals board once overstated it. Say which it is. */
-  // keep the headline in step with the timeline it summarises
-  if(p.travelMin > 0){
+  /* keep the headline in step with the timeline it summarises: its whole span, waiting included (the card's door-to-door number;
+     the two differ only where exact published departures replace the engine's expected waits) */
+  if(p.end - p.start > 0){
     const eta = document.getElementById('rEta');
-    if(eta) eta.textContent = Math.round(p.travelMin);
+    if(eta) eta.textContent = Math.round(p.end - p.start);
+    /* The card of this option quotes the same number. The search cannot read a timetable, so where exact published departures
+       replace its expected waits the two can differ by a few minutes; what is on screen for the SAME option must not, so the
+       chip follows the timeline (the other options keep the search's own number until they are opened). */
+    const so = (typeof currentOpts !== 'undefined') ? currentOpts[currentOptIdx] : null;
+    if(so && so.it === it){
+      so.shown = Math.round(p.end - p.start);
+      const chip = document.querySelector('#rOpts .ropt.sel .ro-m');
+      if(chip && chip.firstChild) chip.firstChild.textContent = so.shown;
+    }
   }
   const c = p.conf || { level:'low', exactLegs:0, legs:0, allExact:false };
   const basis = c.allExact ? t('ttConfHigh')
@@ -872,7 +910,7 @@ function showItinerary(res, it){
   const stepsEl=document.getElementById('rSteps');
   routeLayer.clearLayers();
   const token=++routeToken;     // invalidate any geometry fetches still in flight
-  document.getElementById('rEta').textContent=Math.round(it.total);
+  document.getElementById('rEta').textContent=Math.round(itDoor(it));
   document.getElementById('rStops').textContent=it.stops;
   document.getElementById('rTr').textContent=it.transfers;
   { const fe=estimateFare(it), fEl=document.getElementById('rFare');
@@ -889,7 +927,14 @@ function showItinerary(res, it){
     const note=document.createElement('div'); note.className='none'; note.id='refineNote';
     note.textContent='⏳ Loading real road & footpath geometry…';
     stepsEl.insertBefore(note, stepsEl.firstChild);
-    upgradeRoute(legs, token, it.total);
+    upgradeRoute(legs, token, itDoor(it), delta => {
+      /* an online walk replaced the modelled one: the card, the chip and the timeline move with it, so they still agree */
+      it.total += delta; if(it.doorTotal != null) it.doorTotal += delta;
+      if(token !== routeToken || !stepsEl.isConnected) return;
+      const note2 = document.getElementById('refineNote');
+      stepsEl.innerHTML = timetableHTML(it) + stepsHTML(it);
+      if(note2) stepsEl.insertBefore(note2, stepsEl.firstChild);
+    });
   }
   /* Fetch the operator's exact timetables for the stations this journey actually boards at,
      then redraw. The plan above is already correct and already labelled — this upgrades it
@@ -925,8 +970,8 @@ function buildGoPlan(res, it){
     prevAlight=ls[ls.length-1].name; i=j+1;
   }
   if(res.dWalk>0.5) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:res.dWalk});
-  if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});   // the walk card
-  return { steps, oName, dName, total:it.total, startedAt:Date.now() };
+  if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});   // the walk card (a walk has no waiting)
+  return { steps, oName, dName, total:itDoor(it), startedAt:Date.now() };
 }
 function startGo(){
   if(!goCurrent) return;
@@ -1020,7 +1065,7 @@ function goReroute(here){
     goState.off=0; goState.rerouting=false;
     if(legs.length) upgradeRoute(legs, ++routeToken, 0);
     renderGo();
-    showToast(t('goRerouted')+' · '+Math.round(it.total)+' '+t('minUnit'));
+    showToast(t('goRerouted')+' · '+Math.round(itDoor(it))+' '+t('minUnit'));
   }, 30);
 }
 function renderGo(){
@@ -1059,7 +1104,7 @@ function tripDeepLink(){
 async function shareTrip(){
   if(!originPt||!destPt){ showToast(t('pickOD'),'err'); return; }
   const it=(currentOpts[currentOptIdx]||{}).it;
-  const text=`${originPt.name} → ${destPt.name}`+(it?` · ${Math.round(it.total)} ${t('minUnit')} · ${optLines(it)}`:'');
+  const text=`${originPt.name} → ${destPt.name}`+(it?` · ${Math.round(itDoor(it))} ${t('minUnit')} · ${optLines(it)}`:'');
   const url=tripDeepLink();
   try{ if(navigator.share){ await navigator.share({title:'İSTANBUL · TURKMAPS', text, url}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
   try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(t('linkCopied')); }catch(e){ showToast(url); }

@@ -3351,6 +3351,47 @@ const MUTATIONS = [
     expect: 'routing-b: "or" and "Walk" are written in all four languages',
     apply: h => h.replace("t('optOr').replace('{l}', it.also.join(', '))", "it.also.join(', ')"),
   },
+  /* ---- route planner B, task 6: one honest number on the card, the headline and the timeline ---- */
+  {
+    name: 'routing-b: the option chip goes back to the moving time',
+    expect: 'routing-b: the card shows door-to-door minutes',
+    apply: h => h.replace("${Math.round(o.shown != null ? o.shown : itDoor(o.it))}<small>", "${Math.round(o.it.total)}<small>"),
+  },
+  {
+    name: 'routing-b: the headline goes back to the timeline without its waiting',
+    expect: 'routing-b: the card shows door-to-door minutes',
+    apply: h => h.replace("if(eta) eta.textContent = Math.round(p.end - p.start);", "if(eta) eta.textContent = Math.round(p.travelMin);"),
+  },
+  {
+    name: 'routing-b: the selected chip stops following the timeline',
+    expect: 'routing-b: the card shows door-to-door minutes',
+    apply: h => h.replace("so.shown = Math.round(p.end - p.start);", "so.shown = null;"),
+  },
+  {
+    name: 'routing-b: the timeline waits half the average headway again',
+    expect: 'routing-b: the timeline matches the engine at rush hour, so chip = headline = last arrival - first departure',
+    apply: h => h.replace("? waitAt(s.ref, !!s.bus, t, s.refId)", "? expectedWaitFor(lineTiming(s.ref).hwMin || 10)"),
+  },
+  {
+    name: 'routing-b: the timeline drops the hub time from a change',
+    expect: 'routing-b: the timeline never shows a hub change shorter than the hub time',
+    apply: h => h.replace("Math.max(transferBuffer(b.from), changeMin(", "Math.max(transferBuffer(b.from), 0 * changeMin("),
+  },
+  {
+    name: 'routing-b: the first walk step forgets its platform minutes',
+    expect: 'routing-b: getting to the platform is a visible step, in minutes, at both ends',
+    apply: h => h.replace("mins:res.oWalk + oAcc, to:p[0].name", "mins:res.oWalk, to:p[0].name"),
+  },
+  {
+    name: "routing-b: an online walk takes the server's own clock again",
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("realWalkMin=fr.dist/WALK;", "realWalkMin=(fr.dur||0)/60;"),
+  },
+  {
+    name: 'routing-b: opening a card twice counts an online walk twice',
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("const est = leg.step ? Math.max(0, leg.step.mins - (leg.step.accessMin || 0)) : leg.estWalkMin;", "const est = leg.estWalkMin;"),
+  },
   /* ---- V4.8.3: the Alerts badge counts only what you have not seen (14b-ann-seen.js, 17-boot.js) ---- */
   {
     name: "opening Alerts does not mark anything seen",

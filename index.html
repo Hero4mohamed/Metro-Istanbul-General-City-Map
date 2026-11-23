@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y0Bxs8QWfPiuDFWNosp7AyqoNVwQUZ/uvN4K0X89gf0='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HYXuOM/Cgc1WfH00h9yMiwEgi62oCi/uP3+KYhuhWbA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261123140942";
+const BUILD = "20261123143612";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -3018,7 +3018,7 @@ const I18N = {
     busNotices:"Notices for this line", detourDrawn:"The detour is drawn on the map as a dashed amber line.",
     serviceHours:"Service hours", every:"every", hours24:"24 hours", interchange:"Interchange", transferWord:"transfer",
     schedDep:"Scheduled departures", official:"OFFICIAL", schedLoading:"Loading official timetable…",
-    schedNone:"No more departures today.", firstDep:"first", lastDep:"last", alternatives:"Alternatives", optOr:"or {l}", optWalkOnly:"Walk",
+    schedNone:"No more departures today.", firstDep:"first", lastDep:"last", alternatives:"Alternatives", optOr:"or {l}", optWalkOnly:"Walk", walkInclAccess:"incl. {n} min to the platform",
     tripTab:"Trip", advTab:"✦ Adventure", stopN:"Stop", addStop:"+ Add stop", planAdv:"✦ Plan Adventure",
     leg:"Leg", advEmpty:"Set every stop — search a place or tap 📍 to drop a point on the map.",
     tabWeather:"☀ Weather", wxTitle:"İstanbul · District Weather", istTime:"İstanbul time (GMT+3)",
@@ -3257,7 +3257,7 @@ const I18N = {
     busNotices:"Bu hat için duyurular", detourDrawn:"Güzergâh değişikliği haritada kesikli turuncu çizgiyle gösterilir.",
     serviceHours:"Servis saatleri", every:"her", hours24:"24 saat", interchange:"Aktarma noktası", transferWord:"aktarma",
     schedDep:"Planlı kalkışlar", official:"RESMÎ", schedLoading:"Resmî tarife yükleniyor…",
-    schedNone:"Bugün başka sefer yok.", firstDep:"ilk", lastDep:"son", alternatives:"Alternatifler", optOr:"veya {l}", optWalkOnly:"Yürü",
+    schedNone:"Bugün başka sefer yok.", firstDep:"ilk", lastDep:"son", alternatives:"Alternatifler", optOr:"veya {l}", optWalkOnly:"Yürü", walkInclAccess:"{n} dk peron yürüyüşü dahil",
     tripTab:"Yolculuk", advTab:"✦ Macera", stopN:"Durak", addStop:"+ Durak ekle", planAdv:"✦ Macerayı Planla",
     leg:"Etap", advEmpty:"Tüm durakları belirleyin — bir yer arayın ya da haritaya 📍 bırakın.",
     tabWeather:"☀ Hava", wxTitle:"İstanbul · İlçe Hava Durumu", istTime:"İstanbul saati (GMT+3)",
@@ -3439,7 +3439,7 @@ const I18N = {
     busNotices:"إشعارات هذا الخط", detourDrawn:"يظهر التحويل على الخريطة كخط برتقالي متقطع.",
     serviceHours:"ساعات الخدمة", every:"كل", hours24:"على مدار الساعة", interchange:"محطة تحويل", transferWord:"تحويل",
     schedDep:"المغادرات المجدولة", official:"رسمي", schedLoading:"جارٍ تحميل الجدول الرسمي…",
-    schedNone:"لا مغادرات أخرى اليوم.", firstDep:"الأولى", lastDep:"الأخيرة", alternatives:"البدائل", optOr:"أو {l}", optWalkOnly:"سيرًا",
+    schedNone:"لا مغادرات أخرى اليوم.", firstDep:"الأولى", lastDep:"الأخيرة", alternatives:"البدائل", optOr:"أو {l}", optWalkOnly:"سيرًا", walkInclAccess:"تشمل {n} دقيقة للوصول إلى الرصيف",
     tripTab:"رحلة", advTab:"✦ مغامرة", stopN:"محطة", addStop:"+ إضافة محطة", planAdv:"✦ خطّط المغامرة",
     leg:"مرحلة", advEmpty:"حدّد كل المحطات — ابحث عن مكان أو المس 📍.",
     tabWeather:"☀ الطقس", wxTitle:"إسطنبول · طقس البلديات", istTime:"توقيت إسطنبول (GMT+3)",
@@ -3689,7 +3689,7 @@ const I18N = {
     busNotices:"Avis pour cette ligne", detourDrawn:"La déviation est tracée sur la carte en pointillés orange.",
     serviceHours:"Horaires de service", every:"toutes les", hours24:"24h/24", interchange:"Pôle d'échange", transferWord:"correspondance",
     schedDep:"Départs programmés", official:"OFFICIEL", schedLoading:"Chargement des horaires officiels…",
-    schedNone:"Plus de départs aujourd'hui.", firstDep:"premier", lastDep:"dernier", alternatives:"Alternatives", optOr:"ou {l}", optWalkOnly:"À pied",
+    schedNone:"Plus de départs aujourd'hui.", firstDep:"premier", lastDep:"dernier", alternatives:"Alternatives", optOr:"ou {l}", optWalkOnly:"À pied", walkInclAccess:"dont {n} min pour rejoindre le quai",
     tripTab:"Trajet", advTab:"✦ Aventure", stopN:"Étape", addStop:"+ Ajouter une étape", planAdv:"✦ Planifier l'aventure",
     leg:"Étape", advEmpty:"Définissez chaque étape — cherchez un lieu ou touchez 📍.",
     tabWeather:"☀ Météo", wxTitle:"İstanbul · Météo par district", istTime:"Heure d'İstanbul (GMT+3)",
@@ -5422,7 +5422,7 @@ const ACCESS_RAW = HAS.access ? [{"name":"4.LEVENT","elevators":5,"escalators":2
 /* Where every shipped dataset came from and when, measured at build time. The app uses this
    to say what it knows and how well it knows it, rather than presenting a community-mapped
    route and an operator timetable with the same confidence. */
-const PROVENANCE = {"note":"Where every shipped dataset comes from and how far it can be trusted. build.cjs adds each file's real modification time, so freshness is measured rather than claimed. kind drives how the app words itself: 'operator' data may be stated plainly, 'community' and 'scraped' must be labelled.","kinds":{"operator":"Published by the transport operator. Exact; may be stated without qualification.","official":"Published by a public authority, but not the operator's own timetable.","community":"OpenStreetMap. Real, but coverage is uneven and there are no timetables — must be labelled.","scraped":"Read from a provider's web page with no open-data licence. Accurate when fetched, no guarantee of continuity.","curated":"Compiled by hand for this project from published sources. Subject to human error and to change."},"datasets":{"lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İstanbul rail geometry and stations","covers_tr":"İstanbul raylı sistem geometrisi ve istasyonları","covers_ar":"هندسة شبكة السكك في إسطنبول ومحطاتها","covers_fr":"Géométrie et stations du réseau ferré d’İstanbul","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"b2-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"B2 suburban line","covers_tr":"B2 banliyö hattı","covers_ar":"خط الضواحي B2","covers_fr":"Ligne de banlieue B2","present":true,"updated":"2026-07-20T16:49:38+03:00","updatedFrom":"commit"},"ferry-lines.json":{"kind":"community","source":"OpenStreetMap + hand-drawn Bosphorus shore lines","licence":"ODbL 1.0","covers":"İstanbul ferries; two shore routes have no OSM geometry and are approximated","covers_tr":"İstanbul vapurları; iki kıyı hattının OSM geometrisi yok, yaklaşık çizildi","covers_ar":"عبّارات إسطنبول؛ خطان ساحليان بلا هندسة في OpenStreetMap ورُسما تقريبيًا","covers_fr":"Ferries d’İstanbul ; deux lignes côtières sans géométrie OSM, tracées approximativement","present":true,"updated":"2026-07-20T22:07:41+03:00","updatedFrom":"commit"},"cable-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"TF1/TF2 aerial cable cars","covers_tr":"TF1/TF2 teleferik hatları","covers_ar":"خطا التلفريك TF1/TF2","covers_fr":"Téléphériques TF1/TF2","present":true,"updated":"2026-07-05T05:29:15+03:00","updatedFrom":"commit"},"planned-lines.json":{"kind":"curated","source":"Generated by process-planned.cjs: OpenStreetMap alignments and stations + Metro İstanbul project pages + planned-registry.json","licence":"ODbL 1.0 (geometry); claims carry their own sources","covers":"Vision tab: projects under construction, planned, on hold or long-term, in all six cities","covers_tr":"Vision sekmesi: altı kentte yapım aşamasındaki, planlanan, askıdaki veya uzun vadeli projeler","covers_ar":"تبويب الرؤية: مشاريع قيد الإنشاء أو مخطَّطة أو متوقفة أو بعيدة المدى في ست مدن","covers_fr":"Onglet Vision : projets en construction, planifiés, suspendus ou à long terme, dans six villes","present":true,"updated":"2026-11-02T13:56:20Z","updatedFrom":"commit"},"ankara-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"EGO metro, Ankaray, Başkentray","covers_tr":"EGO metrosu, Ankaray, Başkentray","covers_ar":"مترو EGO وAnkaray وBaşkentray","covers_fr":"Métro EGO, Ankaray, Başkentray","present":true,"updated":"2026-07-31T04:36:15+03:00","updatedFrom":"commit"},"izmir-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İzmir Metro, İZBAN, trams","covers_tr":"İzmir Metrosu, İZBAN, tramvaylar","covers_ar":"مترو İzmir وİZBAN والترام","covers_fr":"Métro d’İzmir, İZBAN, tramways","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"bursa-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"BursaRay and trams","covers_tr":"BursaRay ve tramvaylar","covers_ar":"BursaRay والترام","covers_fr":"BursaRay et tramways","present":true,"updated":"2026-07-30T02:25:56+03:00","updatedFrom":"commit"},"antalya-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"AntRay tram lines","covers_tr":"AntRay tramvay hatları","covers_ar":"خطوط ترام AntRay","covers_fr":"Lignes de tramway AntRay","present":true,"updated":"2026-07-29T21:16:25+03:00","updatedFrom":"commit"},"kocaeli-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Akçaray trams and projects","covers_tr":"Akçaray tramvayları ve projeleri","covers_ar":"ترام Akçaray ومشاريعه","covers_fr":"Tramways Akçaray et projets","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"intercity-lines.json":{"kind":"curated","source":"TCDD Taşımacılık published routes","licence":"n/a","covers":"National rail, YHT and main line","covers_tr":"Ulusal demiryolu, YHT ve ana hat","covers_ar":"السكك الوطنية وقطارات YHT السريعة والخط الرئيسي","covers_fr":"Réseau ferré national, YHT et ligne principale","present":true,"updated":"2026-07-22T21:30:59+03:00","updatedFrom":"commit"},"bus-directory.json":{"kind":"operator","source":"İETT line list","licence":"İBB Open Data terms","covers":"İstanbul bus routes; 40 rows are reconstructed from the GTFS graph because the line list omits them","covers_tr":"İstanbul otobüs güzergâhları; hat listesinde yer almayan 40 kayıt GTFS grafiğinden yeniden oluşturuldu","covers_ar":"خطوط حافلات إسطنبول؛ أُعيد بناء 40 سجلًا من رسم GTFS لأن قائمة الخطوط تغفلها","covers_fr":"Itinéraires de bus d’İstanbul ; 40 entrées reconstituées depuis le graphe GTFS, absentes de la liste des lignes","present":true,"updated":"2026-06-23T00:10:50+03:00","updatedFrom":"commit"},"bus-graph.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus stops in order","covers_tr":"İstanbul otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات إسطنبول بالترتيب","covers_fr":"Arrêts de bus d’İstanbul, dans l’ordre","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-schedules.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus first/last/headway per day type — exact","covers_tr":"İstanbul otobüs ilk/son sefer ve sefer sıklığı, gün tipine göre — kesin","covers_ar":"أول وآخر رحلة ووتيرة حافلات إسطنبول حسب نوع اليوم — بيانات دقيقة","covers_fr":"Premier/dernier départ et fréquence des bus d’İstanbul par type de jour — exact","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-geom.json":{"kind":"operator","source":"İETT GTFS shapes","licence":"İBB Open Data terms","covers":"İstanbul bus road geometry","covers_tr":"İstanbul otobüs güzergâh geometrisi","covers_ar":"هندسة مسارات حافلات إسطنبول","covers_fr":"Tracé routier des bus d’İstanbul","present":true,"updated":"2026-08-01T09:35:58+03:00","updatedFrom":"commit"},"kocaeli-bus-directory.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus routes","covers_tr":"Kocaeli otobüs güzergâhları","covers_ar":"خطوط حافلات Kocaeli","covers_fr":"Itinéraires de bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-graph.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus stops in order","covers_tr":"Kocaeli otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Kocaeli بالترتيب","covers_fr":"Arrêts de bus de Kocaeli, dans l’ordre","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-schedules.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus timetables","covers_tr":"Kocaeli otobüs tarifeleri","covers_ar":"جداول مواعيد حافلات Kocaeli","covers_fr":"Horaires des bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"ankara-bus-directory.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"264 EGO routes; coverage may be incomplete and there are NO timetables","covers_tr":"264 EGO güzergâhı; kapsam eksik olabilir ve tarife YOKTUR","covers_ar":"264 خط EGO؛ قد تكون التغطية ناقصة ولا تتوفّر جداول مواعيد إطلاقًا","covers_fr":"264 itinéraires EGO ; couverture possiblement incomplète, AUCUN horaire","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-graph.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Ankara bus stops in order","covers_tr":"Ankara otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Ankara بالترتيب","covers_fr":"Arrêts de bus d’Ankara, dans l’ordre","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-schedules.json":{"kind":"community","source":"none — OSM has no timetables","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"disruptions.json":{"kind":"scraped","source":"metro.istanbul service status","licence":"no open-data licence","covers":"Live faults and closures; refreshed every 30 min","covers_tr":"Anlık arıza ve kapanmalar; 30 dakikada bir yenilenir","covers_ar":"الأعطال والإغلاقات المباشرة؛ تُحدَّث كل 30 دقيقة","covers_fr":"Pannes et fermetures en direct ; actualisé toutes les 30 min","present":true,"updated":"2026-11-19T11:52:01+03:00","updatedFrom":"commit"},"accessibility.json":{"kind":"official","source":"İBB Open Data, enriched with OSM wheelchair tags","licence":"İBB Open Data terms + ODbL","covers":"Lift and escalator counts, step-free flags — İstanbul only","covers_tr":"Asansör ve yürüyen merdiven sayıları, basamaksız erişim işaretleri — yalnızca İstanbul","covers_ar":"أعداد المصاعد والسلالم المتحركة ومؤشرات الوصول بلا درجات — إسطنبول فقط","covers_fr":"Nombre d’ascenseurs et d’escaliers mécaniques, accès sans marches — İstanbul uniquement","present":true,"updated":"2026-07-12T01:58:53+03:00","updatedFrom":"commit"},"mi-stations.json":{"kind":"official","source":"Metro İstanbul station registry","licence":"İBB Open Data terms","covers":"Official station ids used for exact departures","covers_tr":"Kesin sefer saatleri için kullanılan resmî istasyon kimlikleri","covers_ar":"معرّفات المحطات الرسمية المستخدَمة لمواعيد المغادرة الدقيقة","covers_fr":"Identifiants officiels de stations utilisés pour les départs exacts","present":true,"updated":"2026-07-02T01:08:31+03:00","updatedFrom":"commit"},"attractions.json":{"kind":"curated","source":"Compiled for this project","licence":"n/a","covers":"İstanbul landmarks for the Explore layer","covers_tr":"Keşfet katmanı için İstanbul simge yapıları","covers_ar":"معالم إسطنبول لطبقة الاستكشاف","covers_fr":"Lieux remarquables d’İstanbul pour la couche Explorer","present":true,"updated":"2026-07-13T09:31:56+03:00","updatedFrom":"commit"},"openings.json":{"kind":"curated","source":"Derived from planned-registry.json: projects under construction with a stated target","licence":"n/a","covers":"Announced targets, which slip; a quarter or year is shown as the END of that period","covers_tr":"Açıklanan hedef tarihler; değişebilir. Bir çeyrek veya yıl, o dönemin SONU olarak gösterilir","covers_ar":"المواعيد المعلنة، وهي عرضة للتأجيل؛ يُعرض الربع أو العام على أنه نهاية تلك الفترة","covers_fr":"Échéances annoncées, sujettes à report ; un trimestre ou une année est affiché comme la FIN de cette période","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"card-images.json":{"kind":"curated","source":"Wikimedia Commons (public domain / Belbim)","licence":"see Commons per file","covers":"Fare card artwork","covers_tr":"Bilet kartı görselleri","covers_ar":"صور بطاقات الأجرة","covers_fr":"Visuels des cartes de transport","present":true,"updated":"2026-11-04T16:36:56+03:00","updatedFrom":"commit"},"cities.json":{"kind":"curated","source":"Operator tariffs and published figures","licence":"n/a","covers":"Per-city centre, bounds, fares, feature flags","covers_tr":"Şehir bazında merkez, sınırlar, ücretler ve özellik ayarları","covers_ar":"مركز كل مدينة وحدودها وأجورها وخياراتها","covers_fr":"Centre, limites, tarifs et options par ville","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-directory.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"441 ESHOT bus lines with endpoints","covers_tr":"Uç noktalarıyla birlikte 441 ESHOT otobüs hattı","covers_ar":"441 خط حافلات ESHOT مع نقاط بدايتها ونهايتها","covers_fr":"441 lignes de bus ESHOT avec leurs terminus","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-graph.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus stops in order, derived by projecting stops onto each line’s published route geometry","covers_tr":"İzmir otobüs durakları, sırasıyla; duraklar her hattın yayımlanan güzergâh geometrisine izdüşürülerek elde edildi","covers_ar":"مواقف حافلات İzmir بالترتيب، مستنتجة بإسقاط المواقف على هندسة المسار المنشورة لكل خط","covers_fr":"Arrêts de bus d’İzmir, dans l’ordre, obtenus en projetant les arrêts sur le tracé publié de chaque ligne","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-schedules.json":{"kind":"official","source":"none — İzmir publishes no bus timetable","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"izmir-bus-geom.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus road geometry, simplified to 12 m","covers_tr":"İzmir otobüs güzergâh geometrisi, 12 m’ye sadeleştirildi","covers_ar":"هندسة مسارات حافلات İzmir، مبسّطة إلى 12 م","covers_fr":"Tracé routier des bus d’İzmir, simplifié à 12 m","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"planned-registry.json":{"kind":"curated","source":"Compiled for this project from dated public statements, each with its source","licence":"n/a","covers":"Status, opening targets and progress figures for Vision projects, and the rules that match them to OpenStreetMap","covers_tr":"Vision projelerinin durumu, açılış hedefleri ve ilerleme oranları; OpenStreetMap ile eşleştirme kuralları","covers_ar":"حالة مشاريع الرؤية ومواعيد افتتاحها ونسب الإنجاز، وقواعد مطابقتها مع OpenStreetMap","covers_fr":"État, échéances d’ouverture et avancement des projets Vision, et règles de mise en correspondance avec OpenStreetMap","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"planned-facts-mi.json":{"kind":"scraped","source":"metro.istanbul project pages (Proje Halindeki / İnşa Halindeki Hatlar)","licence":"No published open-data licence","covers":"Official length, station list, contractor, capacity and journey time for İstanbul projects","covers_tr":"İstanbul projeleri için resmî uzunluk, istasyon listesi, yüklenici, kapasite ve yolculuk süresi","covers_ar":"الطول الرسمي وقائمة المحطات والمقاول والسعة ومدة الرحلة لمشاريع إسطنبول","covers_fr":"Longueur officielle, liste des stations, entrepreneur, capacité et temps de trajet des projets d’İstanbul","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"t6-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"T6 Sirkeci–Kazlıçeşme tram (operational since 26 Feb 2024)","covers_tr":"T6 Sirkeci–Kazlıçeşme tramvayı (26 Şubat 2024’ten beri hizmette)","covers_ar":"ترام T6 سيركجي–قازليتشيشمه (قيد التشغيل منذ 26 فبراير 2024)","covers_fr":"Tramway T6 Sirkeci–Kazlıçeşme (en service depuis le 26 février 2024)","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"places-istanbul.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İstanbul, for the search","covers_tr":"İstanbul için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إسطنبول للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İstanbul, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-ankara.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Ankara, for the search","covers_tr":"Ankara için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنقرة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Ankara, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-izmir.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İzmir, for the search","covers_tr":"İzmir için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إزمير للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İzmir, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-bursa.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Bursa, for the search","covers_tr":"Bursa için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في بورصة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Bursa, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-antalya.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Antalya, for the search","covers_tr":"Antalya için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنطاليا للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Antalya, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-kocaeli.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Kocaeli, for the search","covers_tr":"Kocaeli için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في قوجه إيلي للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Kocaeli, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"water-mask.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema), water polygons; data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"Where the sea is around İstanbul, the Gulf of İzmit and İzmir bay, used to keep ferry lines on water","covers_tr":"İstanbul çevresi, İzmit Körfezi ve İzmir Körfezi'nde denizin nerede olduğu; vapur hatlarını suda tutmak için","covers_ar":"مواضع البحر حول إسطنبول وخليج إزميت وخليج إزمير، لإبقاء خطوط العبّارات فوق الماء","covers_fr":"Où se trouve la mer autour d'İstanbul, du golfe d'İzmit et de la baie d'İzmir, pour garder les lignes de ferry sur l'eau","present":true,"updated":"2026-11-10T15:42:32+03:00","updatedFrom":"commit"},"packs.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema); data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"The offline base map of each city (streets, water, green areas and names), kept on the device","covers_tr":"Her şehrin cihazda tutulan çevrimdışı altlık haritası (sokaklar, su, yeşil alanlar ve adlar)","covers_ar":"خريطة الأساس دون اتصال لكل مدينة (الشوارع والمياه والمساحات الخضراء والأسماء)، محفوظة على الجهاز","covers_fr":"Le fond de carte hors ligne de chaque ville (rues, eau, espaces verts et noms), gardé sur l'appareil","present":false,"updated":null}}};
+const PROVENANCE = {"note":"Where every shipped dataset comes from and how far it can be trusted. build.cjs adds each file's real modification time, so freshness is measured rather than claimed. kind drives how the app words itself: 'operator' data may be stated plainly, 'community' and 'scraped' must be labelled.","kinds":{"operator":"Published by the transport operator. Exact; may be stated without qualification.","official":"Published by a public authority, but not the operator's own timetable.","community":"OpenStreetMap. Real, but coverage is uneven and there are no timetables — must be labelled.","scraped":"Read from a provider's web page with no open-data licence. Accurate when fetched, no guarantee of continuity.","curated":"Compiled by hand for this project from published sources. Subject to human error and to change."},"datasets":{"lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İstanbul rail geometry and stations","covers_tr":"İstanbul raylı sistem geometrisi ve istasyonları","covers_ar":"هندسة شبكة السكك في إسطنبول ومحطاتها","covers_fr":"Géométrie et stations du réseau ferré d’İstanbul","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"b2-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"B2 suburban line","covers_tr":"B2 banliyö hattı","covers_ar":"خط الضواحي B2","covers_fr":"Ligne de banlieue B2","present":true,"updated":"2026-07-20T16:49:38+03:00","updatedFrom":"commit"},"ferry-lines.json":{"kind":"community","source":"OpenStreetMap + hand-drawn Bosphorus shore lines","licence":"ODbL 1.0","covers":"İstanbul ferries; two shore routes have no OSM geometry and are approximated","covers_tr":"İstanbul vapurları; iki kıyı hattının OSM geometrisi yok, yaklaşık çizildi","covers_ar":"عبّارات إسطنبول؛ خطان ساحليان بلا هندسة في OpenStreetMap ورُسما تقريبيًا","covers_fr":"Ferries d’İstanbul ; deux lignes côtières sans géométrie OSM, tracées approximativement","present":true,"updated":"2026-07-20T22:07:41+03:00","updatedFrom":"commit"},"cable-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"TF1/TF2 aerial cable cars","covers_tr":"TF1/TF2 teleferik hatları","covers_ar":"خطا التلفريك TF1/TF2","covers_fr":"Téléphériques TF1/TF2","present":true,"updated":"2026-07-05T05:29:15+03:00","updatedFrom":"commit"},"planned-lines.json":{"kind":"curated","source":"Generated by process-planned.cjs: OpenStreetMap alignments and stations + Metro İstanbul project pages + planned-registry.json","licence":"ODbL 1.0 (geometry); claims carry their own sources","covers":"Vision tab: projects under construction, planned, on hold or long-term, in all six cities","covers_tr":"Vision sekmesi: altı kentte yapım aşamasındaki, planlanan, askıdaki veya uzun vadeli projeler","covers_ar":"تبويب الرؤية: مشاريع قيد الإنشاء أو مخطَّطة أو متوقفة أو بعيدة المدى في ست مدن","covers_fr":"Onglet Vision : projets en construction, planifiés, suspendus ou à long terme, dans six villes","present":true,"updated":"2026-11-02T13:56:20Z","updatedFrom":"commit"},"ankara-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"EGO metro, Ankaray, Başkentray","covers_tr":"EGO metrosu, Ankaray, Başkentray","covers_ar":"مترو EGO وAnkaray وBaşkentray","covers_fr":"Métro EGO, Ankaray, Başkentray","present":true,"updated":"2026-07-31T04:36:15+03:00","updatedFrom":"commit"},"izmir-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İzmir Metro, İZBAN, trams","covers_tr":"İzmir Metrosu, İZBAN, tramvaylar","covers_ar":"مترو İzmir وİZBAN والترام","covers_fr":"Métro d’İzmir, İZBAN, tramways","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"bursa-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"BursaRay and trams","covers_tr":"BursaRay ve tramvaylar","covers_ar":"BursaRay والترام","covers_fr":"BursaRay et tramways","present":true,"updated":"2026-07-30T02:25:56+03:00","updatedFrom":"commit"},"antalya-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"AntRay tram lines","covers_tr":"AntRay tramvay hatları","covers_ar":"خطوط ترام AntRay","covers_fr":"Lignes de tramway AntRay","present":true,"updated":"2026-07-29T21:16:25+03:00","updatedFrom":"commit"},"kocaeli-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Akçaray trams and projects","covers_tr":"Akçaray tramvayları ve projeleri","covers_ar":"ترام Akçaray ومشاريعه","covers_fr":"Tramways Akçaray et projets","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"intercity-lines.json":{"kind":"curated","source":"TCDD Taşımacılık published routes","licence":"n/a","covers":"National rail, YHT and main line","covers_tr":"Ulusal demiryolu, YHT ve ana hat","covers_ar":"السكك الوطنية وقطارات YHT السريعة والخط الرئيسي","covers_fr":"Réseau ferré national, YHT et ligne principale","present":true,"updated":"2026-07-22T21:30:59+03:00","updatedFrom":"commit"},"bus-directory.json":{"kind":"operator","source":"İETT line list","licence":"İBB Open Data terms","covers":"İstanbul bus routes; 40 rows are reconstructed from the GTFS graph because the line list omits them","covers_tr":"İstanbul otobüs güzergâhları; hat listesinde yer almayan 40 kayıt GTFS grafiğinden yeniden oluşturuldu","covers_ar":"خطوط حافلات إسطنبول؛ أُعيد بناء 40 سجلًا من رسم GTFS لأن قائمة الخطوط تغفلها","covers_fr":"Itinéraires de bus d’İstanbul ; 40 entrées reconstituées depuis le graphe GTFS, absentes de la liste des lignes","present":true,"updated":"2026-06-23T00:10:50+03:00","updatedFrom":"commit"},"bus-graph.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus stops in order","covers_tr":"İstanbul otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات إسطنبول بالترتيب","covers_fr":"Arrêts de bus d’İstanbul, dans l’ordre","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-schedules.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus first/last/headway per day type — exact","covers_tr":"İstanbul otobüs ilk/son sefer ve sefer sıklığı, gün tipine göre — kesin","covers_ar":"أول وآخر رحلة ووتيرة حافلات إسطنبول حسب نوع اليوم — بيانات دقيقة","covers_fr":"Premier/dernier départ et fréquence des bus d’İstanbul par type de jour — exact","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-geom.json":{"kind":"operator","source":"İETT GTFS shapes","licence":"İBB Open Data terms","covers":"İstanbul bus road geometry","covers_tr":"İstanbul otobüs güzergâh geometrisi","covers_ar":"هندسة مسارات حافلات إسطنبول","covers_fr":"Tracé routier des bus d’İstanbul","present":true,"updated":"2026-08-01T09:35:58+03:00","updatedFrom":"commit"},"kocaeli-bus-directory.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus routes","covers_tr":"Kocaeli otobüs güzergâhları","covers_ar":"خطوط حافلات Kocaeli","covers_fr":"Itinéraires de bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-graph.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus stops in order","covers_tr":"Kocaeli otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Kocaeli بالترتيب","covers_fr":"Arrêts de bus de Kocaeli, dans l’ordre","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-schedules.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus timetables","covers_tr":"Kocaeli otobüs tarifeleri","covers_ar":"جداول مواعيد حافلات Kocaeli","covers_fr":"Horaires des bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"ankara-bus-directory.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"264 EGO routes; coverage may be incomplete and there are NO timetables","covers_tr":"264 EGO güzergâhı; kapsam eksik olabilir ve tarife YOKTUR","covers_ar":"264 خط EGO؛ قد تكون التغطية ناقصة ولا تتوفّر جداول مواعيد إطلاقًا","covers_fr":"264 itinéraires EGO ; couverture possiblement incomplète, AUCUN horaire","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-graph.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Ankara bus stops in order","covers_tr":"Ankara otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Ankara بالترتيب","covers_fr":"Arrêts de bus d’Ankara, dans l’ordre","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-schedules.json":{"kind":"community","source":"none — OSM has no timetables","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"disruptions.json":{"kind":"scraped","source":"metro.istanbul service status","licence":"no open-data licence","covers":"Live faults and closures; refreshed every 30 min","covers_tr":"Anlık arıza ve kapanmalar; 30 dakikada bir yenilenir","covers_ar":"الأعطال والإغلاقات المباشرة؛ تُحدَّث كل 30 دقيقة","covers_fr":"Pannes et fermetures en direct ; actualisé toutes les 30 min","present":true,"updated":"2026-11-23T16:11:00+03:00","updatedFrom":"commit"},"accessibility.json":{"kind":"official","source":"İBB Open Data, enriched with OSM wheelchair tags","licence":"İBB Open Data terms + ODbL","covers":"Lift and escalator counts, step-free flags — İstanbul only","covers_tr":"Asansör ve yürüyen merdiven sayıları, basamaksız erişim işaretleri — yalnızca İstanbul","covers_ar":"أعداد المصاعد والسلالم المتحركة ومؤشرات الوصول بلا درجات — إسطنبول فقط","covers_fr":"Nombre d’ascenseurs et d’escaliers mécaniques, accès sans marches — İstanbul uniquement","present":true,"updated":"2026-07-12T01:58:53+03:00","updatedFrom":"commit"},"mi-stations.json":{"kind":"official","source":"Metro İstanbul station registry","licence":"İBB Open Data terms","covers":"Official station ids used for exact departures","covers_tr":"Kesin sefer saatleri için kullanılan resmî istasyon kimlikleri","covers_ar":"معرّفات المحطات الرسمية المستخدَمة لمواعيد المغادرة الدقيقة","covers_fr":"Identifiants officiels de stations utilisés pour les départs exacts","present":true,"updated":"2026-07-02T01:08:31+03:00","updatedFrom":"commit"},"attractions.json":{"kind":"curated","source":"Compiled for this project","licence":"n/a","covers":"İstanbul landmarks for the Explore layer","covers_tr":"Keşfet katmanı için İstanbul simge yapıları","covers_ar":"معالم إسطنبول لطبقة الاستكشاف","covers_fr":"Lieux remarquables d’İstanbul pour la couche Explorer","present":true,"updated":"2026-07-13T09:31:56+03:00","updatedFrom":"commit"},"openings.json":{"kind":"curated","source":"Derived from planned-registry.json: projects under construction with a stated target","licence":"n/a","covers":"Announced targets, which slip; a quarter or year is shown as the END of that period","covers_tr":"Açıklanan hedef tarihler; değişebilir. Bir çeyrek veya yıl, o dönemin SONU olarak gösterilir","covers_ar":"المواعيد المعلنة، وهي عرضة للتأجيل؛ يُعرض الربع أو العام على أنه نهاية تلك الفترة","covers_fr":"Échéances annoncées, sujettes à report ; un trimestre ou une année est affiché comme la FIN de cette période","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"card-images.json":{"kind":"curated","source":"Wikimedia Commons (public domain / Belbim)","licence":"see Commons per file","covers":"Fare card artwork","covers_tr":"Bilet kartı görselleri","covers_ar":"صور بطاقات الأجرة","covers_fr":"Visuels des cartes de transport","present":true,"updated":"2026-11-04T16:36:56+03:00","updatedFrom":"commit"},"cities.json":{"kind":"curated","source":"Operator tariffs and published figures","licence":"n/a","covers":"Per-city centre, bounds, fares, feature flags","covers_tr":"Şehir bazında merkez, sınırlar, ücretler ve özellik ayarları","covers_ar":"مركز كل مدينة وحدودها وأجورها وخياراتها","covers_fr":"Centre, limites, tarifs et options par ville","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-directory.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"441 ESHOT bus lines with endpoints","covers_tr":"Uç noktalarıyla birlikte 441 ESHOT otobüs hattı","covers_ar":"441 خط حافلات ESHOT مع نقاط بدايتها ونهايتها","covers_fr":"441 lignes de bus ESHOT avec leurs terminus","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-graph.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus stops in order, derived by projecting stops onto each line’s published route geometry","covers_tr":"İzmir otobüs durakları, sırasıyla; duraklar her hattın yayımlanan güzergâh geometrisine izdüşürülerek elde edildi","covers_ar":"مواقف حافلات İzmir بالترتيب، مستنتجة بإسقاط المواقف على هندسة المسار المنشورة لكل خط","covers_fr":"Arrêts de bus d’İzmir, dans l’ordre, obtenus en projetant les arrêts sur le tracé publié de chaque ligne","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-schedules.json":{"kind":"official","source":"none — İzmir publishes no bus timetable","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"izmir-bus-geom.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus road geometry, simplified to 12 m","covers_tr":"İzmir otobüs güzergâh geometrisi, 12 m’ye sadeleştirildi","covers_ar":"هندسة مسارات حافلات İzmir، مبسّطة إلى 12 م","covers_fr":"Tracé routier des bus d’İzmir, simplifié à 12 m","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"planned-registry.json":{"kind":"curated","source":"Compiled for this project from dated public statements, each with its source","licence":"n/a","covers":"Status, opening targets and progress figures for Vision projects, and the rules that match them to OpenStreetMap","covers_tr":"Vision projelerinin durumu, açılış hedefleri ve ilerleme oranları; OpenStreetMap ile eşleştirme kuralları","covers_ar":"حالة مشاريع الرؤية ومواعيد افتتاحها ونسب الإنجاز، وقواعد مطابقتها مع OpenStreetMap","covers_fr":"État, échéances d’ouverture et avancement des projets Vision, et règles de mise en correspondance avec OpenStreetMap","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"planned-facts-mi.json":{"kind":"scraped","source":"metro.istanbul project pages (Proje Halindeki / İnşa Halindeki Hatlar)","licence":"No published open-data licence","covers":"Official length, station list, contractor, capacity and journey time for İstanbul projects","covers_tr":"İstanbul projeleri için resmî uzunluk, istasyon listesi, yüklenici, kapasite ve yolculuk süresi","covers_ar":"الطول الرسمي وقائمة المحطات والمقاول والسعة ومدة الرحلة لمشاريع إسطنبول","covers_fr":"Longueur officielle, liste des stations, entrepreneur, capacité et temps de trajet des projets d’İstanbul","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"t6-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"T6 Sirkeci–Kazlıçeşme tram (operational since 26 Feb 2024)","covers_tr":"T6 Sirkeci–Kazlıçeşme tramvayı (26 Şubat 2024’ten beri hizmette)","covers_ar":"ترام T6 سيركجي–قازليتشيشمه (قيد التشغيل منذ 26 فبراير 2024)","covers_fr":"Tramway T6 Sirkeci–Kazlıçeşme (en service depuis le 26 février 2024)","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"places-istanbul.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İstanbul, for the search","covers_tr":"İstanbul için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إسطنبول للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İstanbul, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-ankara.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Ankara, for the search","covers_tr":"Ankara için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنقرة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Ankara, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-izmir.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İzmir, for the search","covers_tr":"İzmir için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إزمير للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İzmir, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-bursa.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Bursa, for the search","covers_tr":"Bursa için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في بورصة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Bursa, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-antalya.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Antalya, for the search","covers_tr":"Antalya için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنطاليا للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Antalya, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-kocaeli.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Kocaeli, for the search","covers_tr":"Kocaeli için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في قوجه إيلي للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Kocaeli, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"water-mask.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema), water polygons; data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"Where the sea is around İstanbul, the Gulf of İzmit and İzmir bay, used to keep ferry lines on water","covers_tr":"İstanbul çevresi, İzmit Körfezi ve İzmir Körfezi'nde denizin nerede olduğu; vapur hatlarını suda tutmak için","covers_ar":"مواضع البحر حول إسطنبول وخليج إزميت وخليج إزمير، لإبقاء خطوط العبّارات فوق الماء","covers_fr":"Où se trouve la mer autour d'İstanbul, du golfe d'İzmit et de la baie d'İzmir, pour garder les lignes de ferry sur l'eau","present":true,"updated":"2026-11-10T15:42:32+03:00","updatedFrom":"commit"},"packs.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema); data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"The offline base map of each city (streets, water, green areas and names), kept on the device","covers_tr":"Her şehrin cihazda tutulan çevrimdışı altlık haritası (sokaklar, su, yeşil alanlar ve adlar)","covers_ar":"خريطة الأساس دون اتصال لكل مدينة (الشوارع والمياه والمساحات الخضراء والأسماء)، محفوظة على الجهاز","covers_fr":"Le fond de carte hors ligne de chaque ville (rues, eau, espaces verts et noms), gardé sur l'appareil","present":false,"updated":null}}};
 /* V4.6.3: the PUBLIC Firebase web config ({apiKey, projectId}), or null until the project is set up (build.cjs checks it) */
 const FIREBASE = {"apiKey":"AIzaSyBmobXNvkK25eR6PJYFqXFl7L_cSFYfzb8","projectId":"turkmaps"};
 /* --- curated İstanbul landmarks for the "Explore" layer (real places; the app computes the
@@ -11266,11 +11266,11 @@ function buildItinerary(res, lazy){
          the engine cannot tell a traveller's train from the one on the opposite platform. */
       steps.push({type:"ride", ref, bus:isBus, from:p[i].name, to:p[j].name, stops:Math.abs(p[j].idx-p[i].idx), siblings:sibs,
                   fromLat:p[i].lat, fromLng:p[i].lng, toLat:p[j].lat, toLng:p[j].lng,
-                  fromIdx:p[i].idx, toIdx:p[j].idx,
+                  fromIdx:p[i].idx, toIdx:p[j].idx, refId:p[i].refId,
                   towards:legTerminus(ref, p[i].idx, p[j].idx)});
     } else if(steps.length===0){
       steps.push({type:"ride", ref, bus:isBus, from:p[i].name, to:p[i].name, stops:0,
-                  fromLat:p[i].lat, fromLng:p[i].lng, toLat:p[i].lat, toLng:p[i].lng});
+                  fromLat:p[i].lat, fromLng:p[i].lng, toLat:p[i].lat, toLng:p[i].lng, refId:p[i].refId});
     }
     if(j+1<p.length) steps.push({type:"transfer", at:p[j+1].name, ref:p[j+1].ref, bus:p[j+1].kind==='bus'});
     i=j+1;
@@ -11284,9 +11284,13 @@ function buildItinerary(res, lazy){
   }
   // wrap the ride with access-walk legs (origin → first stop, last stop → destination)
   const out=[];
-  if(res.oWalk!=null && res.oWalk>0.5 && p.length) out.push({type:'walk', mins:res.oWalk, to:p[0].name});
+  /* The minutes to get between the street and the platform (res.accessMin, route planner B) are part of the journey, so they are
+     part of the walk step at that end: mins = the street walk + the platform, and accessMin says how much of it is the platform
+     (the card prints "incl. 3 min to the platform"). Without them the steps shown would not add up to the headline. */
+  const oAcc = (res.accessMin && res.accessMin[0] > 0) ? res.accessMin[0] : 0, dAcc = (res.accessMin && res.accessMin[1] > 0) ? res.accessMin[1] : 0;
+  if(res.oWalk!=null && res.oWalk + oAcc > 0.5 && p.length){ const w={type:'walk', mins:res.oWalk + oAcc, to:p[0].name}; if(oAcc) w.accessMin=oAcc; out.push(w); }
   for(const s of cleaned) out.push(s);
-  if(res.dWalk!=null && res.dWalk>0.5 && p.length) out.push({type:'walk', mins:res.dWalk, from:p[p.length-1].name, dest:true});
+  if(res.dWalk!=null && res.dWalk + dAcc > 0.5 && p.length){ const w={type:'walk', mins:res.dWalk + dAcc, from:p[p.length-1].name, dest:true}; if(dAcc) w.accessMin=dAcc; out.push(w); }
   const rideSteps=cleaned.filter(s=>s.type==="ride");
   return { steps:out, segs, total:res.total,
            /* Every ride has 0 stops: you board and get off at the same stop, so this is a walk. */
@@ -11360,7 +11364,7 @@ async function fetchFoot(a,b){                           // FOSSGIS public OSRM 
     const u=`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
     const r=await fetch(u); const j=await r.json();
     if(j.code!=='Ok'||!j.routes||!j.routes[0]) return footCache[key]=null;
-    return footCache[key]={ pts:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]), dur:j.routes[0].duration };
+    return footCache[key]={ pts:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]), dist:j.routes[0].distance };   // metres: the server's own clock is not used
   }catch(e){ return footCache[key]=null; }
 }
 function drawWalkPath(pts){ return L.polyline(pts,{color:'#9fb0c0',weight:3,opacity:.9,dashArray:'1,7',lineCap:'round'}).addTo(routeLayer); }
@@ -11370,6 +11374,10 @@ function drawBusPath(pts,dashed){
   const c=L.polyline(pts,{color:BUS_COLOR,weight:4,opacity:1,lineCap:'round',lineJoin:'round',dashArray:dashed?'2,8':null}).addTo(routeLayer);
   return [w,c];
 }
+/* The minutes a card quotes: the whole door-to-door journey, waiting and getting to the platform included. `total` is the moving
+   time alone and is what the search and the share of each leg are built from; the card, the headline and the timeline all quote
+   this one. A walk card has no waiting, so there it is the same number. */
+function itDoor(it){ return (it && it.doorTotal != null) ? it.doorTotal : (it ? it.total : 0); }
 // write the refined ETA back to the most-recent history row (and matching favourite)
 function updatePlanEta(eta){
   if(planHistory[0]){ planHistory[0].eta=eta; lsSet(LS_HIST,planHistory); }
@@ -11377,26 +11385,38 @@ function updatePlanEta(eta){
   renderPlanLists();
 }
 // progressively swap straight placeholders for real geometry + refine ETA with real walk times
-async function upgradeRoute(legs, token, baseTotal){
+/* A walk's minutes here are the router's DISTANCE at the rider's own pace (distance / WALK); the router's duration is never read, so
+   the walking-pace setting and the card agree. onRefine(delta) lets the caller redraw what shows the minutes. */
+async function upgradeRoute(legs, token, baseTotal, onRefine){
   const note=document.getElementById('refineNote');
   let total=baseTotal, refined=false;
   for(const leg of legs){
     if(token!==routeToken) return;
     let real=null, realWalkMin=null;
     if(leg.kind==='bus'){ const full=await fetchBusGeom(leg.ref); if(full) real=_busPortion(full,leg.a,leg.b); }
-    else { const fr=await fetchFoot(leg.a,leg.b); if(fr&&fr.pts.length>1){ real=fr.pts; realWalkMin=fr.dur/60; } }
+    else { const fr=await fetchFoot(leg.a,leg.b); if(fr&&fr.pts.length>1){ real=fr.pts; if(fr.dist>0) realWalkMin=fr.dist/WALK; } }
     if(token!==routeToken) return;
     if(real&&real.length>1){
       leg.placeholders.forEach(p=>routeLayer.removeLayer(p));
       leg.placeholders = leg.kind==='bus' ? drawBusPath(real,false) : [drawWalkPath(real)];
     }
-    if(realWalkMin!=null && leg.estWalkMin!=null){   // swap modelled walk-minutes for the router's real time
-      total += realWalkMin - leg.estWalkMin; refined=true;
-      const el=document.getElementById('rEta'); if(el) el.textContent=Math.round(total);
+    /* the walk it replaces is what its step shows NOW (street minutes only: the platform minutes stay), so opening the same card
+       twice never counts the same refinement twice */
+    const est = leg.step ? Math.max(0, leg.step.mins - (leg.step.accessMin || 0)) : leg.estWalkMin;
+    if(realWalkMin!=null && est!=null){   // swap modelled walk-minutes for the router's real time
+      const delta = realWalkMin - est;
+      total += delta; refined=true;
+      if(leg.step) leg.step.mins += delta;                                  // the step shows the refined walk
+      if(onRefine && token===routeToken) onRefine(delta);
+      if(!onRefine){ const el=document.getElementById('rEta'); if(el) el.textContent=Math.round(total); }   // with onRefine the timeline writes the headline
     }
   }
   if(note && token===routeToken) note.remove();
-  if(refined && token===routeToken) updatePlanEta(Math.round(total));
+  if(refined && token===routeToken){
+    let eta = Math.round(total);
+    if(onRefine){ const el = document.getElementById('rEta'), v = el && parseInt(el.textContent, 10); if(isFinite(v) && v > 0) eta = v; }   // the history keeps what the card says
+    updatePlanEta(eta);
+  }
 }
 /* ==PLANOPTS-START== */
 /* Route planner B, task 5: the rules that turn search results into the cards a rider is offered.
@@ -11627,7 +11647,7 @@ function renderOptChips(){
     +`<div class="ropts-sort">${sorts.map(sv=>`<button data-sort="${sv[0]}" class="${optSort===sv[0]?'on':''}">${sv[1]}</button>`).join('')}</div>`
     +currentOpts.map((o,i)=>`<div class="ropt${i===currentOptIdx?' sel':''}" data-i="${i}">
       <div class="ro-t">${i===0?(routePref==='easy'?t('easiest'):t('fastest')):t('option')+' '+(i+1)}</div>
-      <div class="ro-m">${Math.round(o.it.total)}<small> ${t('minUnit')}</small></div>
+      <div class="ro-m">${Math.round(o.shown != null ? o.shown : itDoor(o.it))}<small> ${t('minUnit')}</small></div>
       <div class="ro-s">${optLines(o.it)}</div></div>`).join('');
   el.querySelectorAll('.ropt').forEach(c=> c.addEventListener('click', ()=> selectOption(+c.dataset.i)));
 }
@@ -11651,16 +11671,17 @@ function drawItin(res, it, allPts, legs){
   const pm=res.path.map(k=>nodeMeta[k]);
   if(!pm.length){                     // the walk card: door to door, no station
     const a=[o.lat,o.lng], b=[d.lat,d.lng];
-    legs.push({kind:'walk',a,b,estWalkMin:it.total,placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); return;
+    legs.push({kind:'walk',a,b,estWalkMin:it.total,step:(it.steps||[])[0],placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); return;
   }
+  const wsteps=(it.steps||[]).filter(x=>x.type==='walk');
   const firstStop=[pm[0].lat,pm[0].lng], lastStop=[pm[pm.length-1].lat,pm[pm.length-1].lng];
-  if(res.oWalk>0.5){ const a=[o.lat,o.lng]; legs.push({kind:'walk',a,b:firstStop,estWalkMin:res.oWalk,placeholders:[drawWalkLeg(a,firstStop)]}); allPts.push(a,firstStop); }
-  if(res.dWalk>0.5){ const b=[d.lat,d.lng]; legs.push({kind:'walk',a:lastStop,b,estWalkMin:res.dWalk,placeholders:[drawWalkLeg(lastStop,b)]}); allPts.push(lastStop,b); }
+  if(res.oWalk>0.5){ const a=[o.lat,o.lng]; legs.push({kind:'walk',a,b:firstStop,estWalkMin:res.oWalk,step:wsteps.find(x=>!x.dest),placeholders:[drawWalkLeg(a,firstStop)]}); allPts.push(a,firstStop); }
+  if(res.dWalk>0.5){ const b=[d.lat,d.lng]; legs.push({kind:'walk',a:lastStop,b,estWalkMin:res.dWalk,step:wsteps.find(x=>x.dest),placeholders:[drawWalkLeg(lastStop,b)]}); allPts.push(lastStop,b); }
   // transfer walks: every boundary where the line/mode changes along the path
   { let i=0; while(i<pm.length){ const ref=pm[i].ref, bus=pm[i].kind==='bus'; let j=i;
       while(j+1<pm.length && pm[j+1].ref===ref && (pm[j+1].kind==='bus')===bus) j++;
       if(j+1<pm.length){ const a=[pm[j].lat,pm[j].lng], b=[pm[j+1].lat,pm[j+1].lng];
-        if(metersBetween(a,b)>25){ legs.push({kind:'walk',a,b,estWalkMin:metersBetween(a,b)/80,placeholders:[drawWalkLeg(a,b)]}); allPts.push(a,b); } }
+        if(metersBetween(a,b)>25){ legs.push({kind:'walk',a,b,placeholders:[drawWalkLeg(a,b)]});   /* a change keeps the engine's own minutes (hub time or street walk): only its path is drawn */ allPts.push(a,b); } }
       i=j+1; } }
   it.segs.forEach(seg=>{
     const pts = seg.bus ? seg.coords : subPath(lineByRef[seg.ref], seg.s0, seg.s1);
@@ -11715,18 +11736,11 @@ function rideWait(step, atMin){
                                       bus: !!step.bus, lat: step.fromLat, lng: step.fromLng });
   return (d.waitMin != null) ? d.waitMin : expectedWaitFor(lineTiming(step.ref).hwMin || 10);
 }
-function itinWaitTotal(it){
-  // used only to anchor an "arrive by" plan before the real timeline is built, so the cheap
-  // frequency estimate is the right tool: the exact pass happens in itinPlan once a start
-  // minute exists, and a departure oracle answer depends on the very time being solved for
-  return (it.steps||[]).filter(s=>s.type==='ride')
-    .reduce((a,s)=>a + expectedWaitFor(lineTiming(s.ref).hwMin || 10), 0);
-}
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
   if(planWhen.mode === 'depart') return planWhen.min;
-  return planWhen.min - (it.total || 0) - itinWaitTotal(it);   // arrive by → work backwards
+  return planWhen.min - itDoor(it);   // arrive by → work backwards from the door-to-door minutes (the engine's own waits)
 }
 /* Walk the journey forward through the clock, asking the oracle at each boarding rather than
    assuming half a headway. Each ride records WHERE its time came from, so the summary can say
@@ -11737,13 +11751,27 @@ function plannedStart(it){
    rolls forward to the one that can instead of quietly quoting a time nobody could achieve. */
 function itinPlan(it, startMin){
   const steps = it.steps || [];
-  // shape of each moving leg, then scaled so the parts sum to the router's own total
-  const raw = steps.map(s => s.type==='walk' ? (s.mins||0)
-                          : s.type==='ride' ? Math.max(1, (s.stops||1) * 1.5) : 0);
-  const rawSum = raw.reduce((a,b)=>a+b, 0) || 1;
-  const k = (it.total || rawSum) / rawSum;
+  const kindOf = s => s.bus ? 'bus' : ((lineByRef[s.ref] && lineByRef[s.ref].kind) || 'rail');
+  /* The minutes each change takes are the engine's own (route planner B): changeMin, the hub time inside a big interchange or the
+     street walk at the rider's pace elsewhere, and never under the interchange buffer. The old reading (the straight walk plus the
+     buffer, then a wait on top) counted the change twice, once in the router's total and once here. */
+  const chg = steps.map((s, i) => {
+    if(s.type !== 'transfer') return 0;
+    let a = null, b = null;
+    for(let k = i - 1; k >= 0; k--) if(steps[k].type === 'ride'){ a = steps[k]; break; }
+    for(let k = i + 1; k < steps.length; k++) if(steps[k].type === 'ride'){ b = steps[k]; break; }
+    if(!a || !b) return 0;
+    const m = (a.toLat != null && b.fromLat != null) ? metersBetween([a.toLat, a.toLng], [b.fromLat, b.fromLng]) : 0;
+    return Math.max(transferBuffer(b.from), changeMin(a.to, kindOf(a), a.ref, b.from, kindOf(b), b.ref, m, WALK));
+  });
+  /* The rides share what is left of the router's moving total once the walks (platform minutes included) and the changes are taken
+     out, by stops ridden; so the parts sum to the headline's moving time by construction. */
+  const rideRaw = steps.map(s => s.type === 'ride' ? Math.max(1, (s.stops || 1) * 1.5) : 0);
+  const rideRawSum = rideRaw.reduce((a, b) => a + b, 0);
+  const fixed = steps.reduce((a, s, i) => a + (s.type === 'walk' ? (s.mins || 0) : chg[i]), 0);
+  const rideTotal = (it.total != null) ? Math.max(0, it.total - fixed) : rideRawSum;
   const rows = []; let t = startMin, wait = 0;
-  const sources = []; let prevRide = null, prevExact = false, missed = 0;
+  const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){
@@ -11752,32 +11780,34 @@ function itinPlan(it, startMin){
         /* Whether a missed connection may be NAMED depends on whether the previous leg's
            arrival was read off a timetable or merely estimated — prevExact carries that
            forward, and the oracle refuses to name a train when it is false. */
-        xfer = checkTransfer(t, { lat:prevRide.toLat, lng:prevRide.toLng, name:prevRide.to },
+        xfer = checkTransfer(prevOff, { lat:prevRide.toLat, lng:prevRide.toLng, name:prevRide.to },
                                 { lat:s.fromLat, lng:s.fromLng, ref:s.ref, bus:!!s.bus,
                                   name:s.from, towards:s.towards,
                                   fromIdx:s.fromIdx, toIdx:s.toIdx, toLat:s.toLat, toLng:s.toLng },
                                 { arrivalExact:prevExact });
         if(xfer.verdict === 'infeasible') missed++;
       }
-      /* You cannot board before you can physically be on the platform. On a change that is
-         arrival + the measured walk + the interchange buffer; on the first leg it is simply
-         now. Boarding from the arrival minute instead would hand the traveller a free walk. */
-      const earliest = xfer ? xfer.readyMin : t;
-      const d = departureInfo(s.ref, { afterMin: earliest, bus: !!s.bus,
+      /* You cannot board before you can physically be on the platform: the change has already moved the clock on (its row), and
+         where an exact departure is held the measured walk plus the buffer must fit too. */
+      const ready = xfer ? Math.max(t, xfer.readyMin) : t;
+      const d = departureInfo(s.ref, { afterMin: ready, bus: !!s.bus,
                                        lat: s.fromLat, lng: s.fromLng,
                                        towards: s.towards, fromIdx: s.fromIdx, toIdx: s.toIdx,
                                        toLat: s.toLat, toLng: s.toLng });
-      // board at the real departure when one is known, otherwise after the expected wait
+      /* Board at the real departure when one is known. Otherwise the wait is the ENGINE's (waitAt at the minute you arrive: the
+         rush-hour headway, or the minutes until the line starts running), so the timeline cannot disagree with the card; only a
+         step with no line id falls back to the oracle's own expectation. */
       const board = (d.exact && d.next != null)
-                  ? Math.max(d.next, earliest)
-                  : earliest + (d.waitMin != null ? d.waitMin : expectedWaitFor(d.headwayMin || 10));
+                  ? Math.max(d.next, ready)
+                  : t + ((s.refId != null) ? waitAt(s.ref, !!s.bus, t, s.refId)
+                                           : (d.waitMin != null ? d.waitMin : expectedWaitFor(d.headwayMin || 10)));
       const w = Math.max(0, board - t); wait += w; t = board;
 
       /* How long the ride itself takes. The scaled share of the router's path cost is the
          physical estimate; where both ends publish a timetable, the operator's own sequences
          give the real run time and the estimate is demoted to picking which of the aliased
          offsets was meant. Null from legArrival is the ordinary case, not a failure. */
-      let dur = raw[i] * k, arrExact = false, run = null;
+      let dur = rideRawSum ? rideRaw[i] / rideRawSum * rideTotal : 0, arrExact = false, run = null;
       if(!s.bus && s.toLat != null){
         const la = legArrival(s.ref, { lat:s.fromLat, lng:s.fromLng }, { lat:s.toLat, lng:s.toLng },
                               { towards:s.towards, fromIdx:s.fromIdx, toIdx:s.toIdx }, t, dur);
@@ -11786,18 +11816,16 @@ function itinPlan(it, startMin){
       sources.push({ ref:s.ref, source:d.source, confidence:d.confidence,
                      exact:d.exact, arrivalExact:arrExact });
       rows.push({ s, wait:w, board:t, off:t + dur, dep:d, xfer, run, arrivalExact:arrExact });
-      t += dur;
+      t += dur; prevOff = t;
       prevRide = s; prevExact = arrExact;
     } else {
-      const dur = raw[i] * k;
+      const dur = s.type === 'walk' ? (s.mins || 0) : chg[i];
       rows.push({ s, board:t, off:t + dur }); t += dur;
-      if(s.type === 'transfer') { /* the walk is inside checkTransfer; nothing extra to add */ }
     }
   });
-  /* travelMin is the journey without the waiting — the number the headline shows. While every
-     leg is a scaled share it equals the router's own total by construction, so quoting it
-     changes nothing; once a leg is trip-matched it becomes the real figure and the headline
-     stops contradicting the steps beneath it. */
+  /* travelMin is the journey without the waiting. While every leg is a share of the router's total it equals the router's own total
+     by construction; once a leg is trip-matched it becomes the real figure. The headline quotes the whole span (end - start), the
+     same door-to-door number the card quotes. */
   return { rows, start:startMin, end:t, wait, sources, travelMin: (t - startMin) - wait,
            conf: journeyConfidence(sources), missedConnections: missed,
            exactArrivals: sources.filter(x=>x.arrivalExact).length };
@@ -11808,10 +11836,20 @@ function timetableHTML(it){
   /* The old strip said "estimated from published frequencies" on every journey, including ones
      built entirely from published timetables — understating what the app knows as badly as the
      arrivals board once overstated it. Say which it is. */
-  // keep the headline in step with the timeline it summarises
-  if(p.travelMin > 0){
+  /* keep the headline in step with the timeline it summarises: its whole span, waiting included (the card's door-to-door number;
+     the two differ only where exact published departures replace the engine's expected waits) */
+  if(p.end - p.start > 0){
     const eta = document.getElementById('rEta');
-    if(eta) eta.textContent = Math.round(p.travelMin);
+    if(eta) eta.textContent = Math.round(p.end - p.start);
+    /* The card of this option quotes the same number. The search cannot read a timetable, so where exact published departures
+       replace its expected waits the two can differ by a few minutes; what is on screen for the SAME option must not, so the
+       chip follows the timeline (the other options keep the search's own number until they are opened). */
+    const so = (typeof currentOpts !== 'undefined') ? currentOpts[currentOptIdx] : null;
+    if(so && so.it === it){
+      so.shown = Math.round(p.end - p.start);
+      const chip = document.querySelector('#rOpts .ropt.sel .ro-m');
+      if(chip && chip.firstChild) chip.firstChild.textContent = so.shown;
+    }
   }
   const c = p.conf || { level:'low', exactLegs:0, legs:0, allExact:false };
   const basis = c.allExact ? t('ttConfHigh')
@@ -11880,7 +11918,7 @@ function showItinerary(res, it){
   const stepsEl=document.getElementById('rSteps');
   routeLayer.clearLayers();
   const token=++routeToken;     // invalidate any geometry fetches still in flight
-  document.getElementById('rEta').textContent=Math.round(it.total);
+  document.getElementById('rEta').textContent=Math.round(itDoor(it));
   document.getElementById('rStops').textContent=it.stops;
   document.getElementById('rTr').textContent=it.transfers;
   { const fe=estimateFare(it), fEl=document.getElementById('rFare');
@@ -11897,7 +11935,14 @@ function showItinerary(res, it){
     const note=document.createElement('div'); note.className='none'; note.id='refineNote';
     note.textContent='⏳ Loading real road & footpath geometry…';
     stepsEl.insertBefore(note, stepsEl.firstChild);
-    upgradeRoute(legs, token, it.total);
+    upgradeRoute(legs, token, itDoor(it), delta => {
+      /* an online walk replaced the modelled one: the card, the chip and the timeline move with it, so they still agree */
+      it.total += delta; if(it.doorTotal != null) it.doorTotal += delta;
+      if(token !== routeToken || !stepsEl.isConnected) return;
+      const note2 = document.getElementById('refineNote');
+      stepsEl.innerHTML = timetableHTML(it) + stepsHTML(it);
+      if(note2) stepsEl.insertBefore(note2, stepsEl.firstChild);
+    });
   }
   /* Fetch the operator's exact timetables for the stations this journey actually boards at,
      then redraw. The plan above is already correct and already labelled — this upgrades it
@@ -11933,8 +11978,8 @@ function buildGoPlan(res, it){
     prevAlight=ls[ls.length-1].name; i=j+1;
   }
   if(res.dWalk>0.5) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:res.dWalk});
-  if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});   // the walk card
-  return { steps, oName, dName, total:it.total, startedAt:Date.now() };
+  if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});   // the walk card (a walk has no waiting)
+  return { steps, oName, dName, total:itDoor(it), startedAt:Date.now() };
 }
 function startGo(){
   if(!goCurrent) return;
@@ -12028,7 +12073,7 @@ function goReroute(here){
     goState.off=0; goState.rerouting=false;
     if(legs.length) upgradeRoute(legs, ++routeToken, 0);
     renderGo();
-    showToast(t('goRerouted')+' · '+Math.round(it.total)+' '+t('minUnit'));
+    showToast(t('goRerouted')+' · '+Math.round(itDoor(it))+' '+t('minUnit'));
   }, 30);
 }
 function renderGo(){
@@ -12067,7 +12112,7 @@ function tripDeepLink(){
 async function shareTrip(){
   if(!originPt||!destPt){ showToast(t('pickOD'),'err'); return; }
   const it=(currentOpts[currentOptIdx]||{}).it;
-  const text=`${originPt.name} → ${destPt.name}`+(it?` · ${Math.round(it.total)} ${t('minUnit')} · ${optLines(it)}`:'');
+  const text=`${originPt.name} → ${destPt.name}`+(it?` · ${Math.round(itDoor(it))} ${t('minUnit')} · ${optLines(it)}`:'');
   const url=tripDeepLink();
   try{ if(navigator.share){ await navigator.share({title:'İSTANBUL · TURKMAPS', text, url}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
   try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(t('linkCopied')); }catch(e){ showToast(url); }
@@ -12182,7 +12227,7 @@ function checkDisruptionAlerts(silent){
 function remindLeave(mins){
   if(!originPt||!destPt){ showToast(t('pickOD'),'err'); return; }
   askNotify(); clearTimeout(leaveTimer);
-  const o=originPt.name, d=destPt.name, it=(currentOpts[currentOptIdx]||{}).it, dur=it?Math.round(it.total):null;
+  const o=originPt.name, d=destPt.name, it=(currentOpts[currentOptIdx]||{}).it, dur=it?Math.round(itDoor(it)):null;
   leaveTimer=setTimeout(()=>{ notify('🔔 '+t('timeToLeave'), o+' → '+d+(dur?` · ~${dur} ${t('minUnit')}`:'')); }, mins*60000);
   showToast(t('reminderSet').replace('{n}', mins));
 }
@@ -12267,7 +12312,7 @@ function buildPrintSheet(mode){
              [lastAdv.totTr, t('transfers')], [fare.tl+' ₺', t('fareApprox')]];
     body  = lastAdv.legs.map((L,i)=>
       '<div class="ps-leg"><span class="ps-legn">'+(i+1)+'</span>'+svgEsc(L.from.name)+' → '+svgEsc(L.to.name)+
-      '<b>'+Math.round(L.it.total)+' '+t('minUnit')+'</b></div>'+_psRows(L.it, fare.legs[i])).join('');
+      '<b>'+Math.round(itDoor(L.it))+' '+t('minUnit')+'</b></div>'+_psRows(L.it, fare.legs[i])).join('');
   } else {
     const cur=currentOpts[currentOptIdx]; if(!cur) return false;
     const it=cur.it, res=cur.res;
@@ -12275,7 +12320,7 @@ function buildPrintSheet(mode){
     title=svgEsc((res.origin&&res.origin.name)||t('from'))+' → '+svgEsc((res.dest&&res.dest.name)||t('to'));
     sub=t('tripTab');
     const shown=(function(){ const e=document.getElementById('rEta'); const v=e&&parseInt(e.textContent,10);
-      return isFinite(v)&&v>0 ? v : Math.round(it.total); })();
+      return isFinite(v)&&v>0 ? v : Math.round(itDoor(it)); })();
     kpis=[[shown,t('min')],[it.stops,t('stops')],[it.transfers,t('transfers')],[fare.tl+' ₺',t('fareApprox')]];
     body=_psRows(it, fare);
   }
@@ -12320,7 +12365,7 @@ function stepsHTML(it){
     if(s.type==="walk"){
       return `<div class="step"><div class="rail"><span class="nd" style="border-color:#9fb0c0"></span><span class="pipe" style="background:#9fb0c0"></span></div>
         <div class="tx"><div class="nm">🚶 ${t('walk')} ~${Math.max(1,Math.round(s.mins))} ${t('minUnit')}</div>
-        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}</div></div></div>`;
+        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}${s.accessMin>=0.5 ? ' · '+t('walkInclAccess').replace('{n}', Math.max(1,Math.round(s.accessMin))) : ''}</div></div></div>`;
     } else if(s.type==="ride"){
       const c = s.bus ? BUS_COLOR : colorForLine(s.ref);
       const label = s.bus ? t('busLabel') : kindLabel(lineByRef[s.ref].kind);
@@ -12526,10 +12571,10 @@ function planAdventure(){
     const res=routeXY(pts[i], pts[i+1]);
     if(!res){ parts.push(`<div class="leg-h fail">${t('leg')} ${i+1} · ${pts[i].name} → ${pts[i+1].name} · ${t('noRoute')}</div>`); failed=true; continue; }
     const it=buildItinerary(res);
-    totMin+=it.total; totStops+=it.stops; totTr+=it.transfers;
+    totMin+=itDoor(it); totStops+=it.stops; totTr+=it.transfers;
     advLegs.push({res,it,from:pts[i],to:pts[i+1]});
     drawItin(res, it, allPts, legsUp);
-    parts.push(`<div class="leg-h"><span class="leg-n">${i+1}</span>${pts[i].name} → ${pts[i+1].name} · <b>${Math.round(it.total)} ${t('minUnit')}</b></div>`+journeyHTML(it,res)+stepsHTML(it));
+    parts.push(`<div class="leg-h"><span class="leg-n">${i+1}</span>${pts[i].name} → ${pts[i+1].name} · <b>${Math.round(itDoor(it))} ${t('minUnit')}</b></div>`+journeyHTML(it,res)+stepsHTML(it));
   }
   document.getElementById('aEta').textContent = failed ? '—' : Math.round(totMin);
   document.getElementById('aStops').textContent = totStops;
@@ -12601,7 +12646,7 @@ function runRoute(){
   selectOption(0);
   out.classList.add('show');
   const best=currentOpts[0].it;
-  recordPlan(o, d, { eta: Math.round(best.total), stops: best.stops, transfers: best.transfers });
+  recordPlan(o, d, { eta: Math.round(itDoor(best)), stops: best.stops, transfers: best.transfers });
   updateFavBtn();
 }
 

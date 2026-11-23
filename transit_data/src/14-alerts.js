@@ -76,7 +76,7 @@ function checkDisruptionAlerts(silent){
 function remindLeave(mins){
   if(!originPt||!destPt){ showToast(t('pickOD'),'err'); return; }
   askNotify(); clearTimeout(leaveTimer);
-  const o=originPt.name, d=destPt.name, it=(currentOpts[currentOptIdx]||{}).it, dur=it?Math.round(it.total):null;
+  const o=originPt.name, d=destPt.name, it=(currentOpts[currentOptIdx]||{}).it, dur=it?Math.round(itDoor(it)):null;
   leaveTimer=setTimeout(()=>{ notify('🔔 '+t('timeToLeave'), o+' → '+d+(dur?` · ~${dur} ${t('minUnit')}`:'')); }, mins*60000);
   showToast(t('reminderSet').replace('{n}', mins));
 }
@@ -161,7 +161,7 @@ function buildPrintSheet(mode){
              [lastAdv.totTr, t('transfers')], [fare.tl+' ₺', t('fareApprox')]];
     body  = lastAdv.legs.map((L,i)=>
       '<div class="ps-leg"><span class="ps-legn">'+(i+1)+'</span>'+svgEsc(L.from.name)+' → '+svgEsc(L.to.name)+
-      '<b>'+Math.round(L.it.total)+' '+t('minUnit')+'</b></div>'+_psRows(L.it, fare.legs[i])).join('');
+      '<b>'+Math.round(itDoor(L.it))+' '+t('minUnit')+'</b></div>'+_psRows(L.it, fare.legs[i])).join('');
   } else {
     const cur=currentOpts[currentOptIdx]; if(!cur) return false;
     const it=cur.it, res=cur.res;
@@ -169,7 +169,7 @@ function buildPrintSheet(mode){
     title=svgEsc((res.origin&&res.origin.name)||t('from'))+' → '+svgEsc((res.dest&&res.dest.name)||t('to'));
     sub=t('tripTab');
     const shown=(function(){ const e=document.getElementById('rEta'); const v=e&&parseInt(e.textContent,10);
-      return isFinite(v)&&v>0 ? v : Math.round(it.total); })();
+      return isFinite(v)&&v>0 ? v : Math.round(itDoor(it)); })();
     kpis=[[shown,t('min')],[it.stops,t('stops')],[it.transfers,t('transfers')],[fare.tl+' ₺',t('fareApprox')]];
     body=_psRows(it, fare);
   }
@@ -214,7 +214,7 @@ function stepsHTML(it){
     if(s.type==="walk"){
       return `<div class="step"><div class="rail"><span class="nd" style="border-color:#9fb0c0"></span><span class="pipe" style="background:#9fb0c0"></span></div>
         <div class="tx"><div class="nm">🚶 ${t('walk')} ~${Math.max(1,Math.round(s.mins))} ${t('minUnit')}</div>
-        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}</div></div></div>`;
+        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}${s.accessMin>=0.5 ? ' · '+t('walkInclAccess').replace('{n}', Math.max(1,Math.round(s.accessMin))) : ''}</div></div></div>`;
     } else if(s.type==="ride"){
       const c = s.bus ? BUS_COLOR : colorForLine(s.ref);
       const label = s.bus ? t('busLabel') : kindLabel(lineByRef[s.ref].kind);
@@ -420,10 +420,10 @@ function planAdventure(){
     const res=routeXY(pts[i], pts[i+1]);
     if(!res){ parts.push(`<div class="leg-h fail">${t('leg')} ${i+1} · ${pts[i].name} → ${pts[i+1].name} · ${t('noRoute')}</div>`); failed=true; continue; }
     const it=buildItinerary(res);
-    totMin+=it.total; totStops+=it.stops; totTr+=it.transfers;
+    totMin+=itDoor(it); totStops+=it.stops; totTr+=it.transfers;
     advLegs.push({res,it,from:pts[i],to:pts[i+1]});
     drawItin(res, it, allPts, legsUp);
-    parts.push(`<div class="leg-h"><span class="leg-n">${i+1}</span>${pts[i].name} → ${pts[i+1].name} · <b>${Math.round(it.total)} ${t('minUnit')}</b></div>`+journeyHTML(it,res)+stepsHTML(it));
+    parts.push(`<div class="leg-h"><span class="leg-n">${i+1}</span>${pts[i].name} → ${pts[i+1].name} · <b>${Math.round(itDoor(it))} ${t('minUnit')}</b></div>`+journeyHTML(it,res)+stepsHTML(it));
   }
   document.getElementById('aEta').textContent = failed ? '—' : Math.round(totMin);
   document.getElementById('aStops').textContent = totStops;
@@ -495,7 +495,7 @@ function runRoute(){
   selectOption(0);
   out.classList.add('show');
   const best=currentOpts[0].it;
-  recordPlan(o, d, { eta: Math.round(best.total), stops: best.stops, transfers: best.transfers });
+  recordPlan(o, d, { eta: Math.round(itDoor(best)), stops: best.stops, transfers: best.transfers });
   updateFavBtn();
 }
 
