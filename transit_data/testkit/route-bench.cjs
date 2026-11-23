@@ -45,11 +45,12 @@ const minOfDay = t => +t.slice(0, 2) * 60 + +t.slice(2);
 /* ------------------------------------------------------------------ minimal CDP client */
 class CDP {
   constructor(url) { this.url = url; this.id = 0; this.pending = new Map(); this.listeners = []; }
-  open() {
+  open(timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
       const ws = this.ws = new WebSocket(this.url);
-      ws.addEventListener('open', () => resolve(this));
-      ws.addEventListener('error', e => reject(new Error('websocket error ' + (e.message || ''))));
+      const timer = setTimeout(() => { try { ws.close(); } catch (e) { /* never opened */ } reject(new Error('websocket connect timeout: ' + this.url)); }, timeoutMs);
+      ws.addEventListener('open', () => { clearTimeout(timer); resolve(this); });
+      ws.addEventListener('error', e => { clearTimeout(timer); reject(new Error('websocket error ' + (e.message || ''))); });
       ws.addEventListener('message', ev => {
         const m = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString());
         if (m.id && this.pending.has(m.id)) {
@@ -207,11 +208,12 @@ async function openNewTab(base, url, fetchImpl = fetch, cdp = browserCdp, pollMs
   const refusal = target + ' -> HTTP ' + r.status;
   /* Chrome 158 on the phone answers 500 "Could not create new page" to /json/new for every URL, but the browser-level
      Target.createTarget works. Fallback: create the tab that way, then find its page socket in /json/list by id. Nothing else is sent. */
+  let ver = null, id = null;
   try {
-    const ver = await (await fetchImpl(base + '/json/version')).json();
+    ver = await (await fetchImpl(base + '/json/version')).json();
     if (!ver || !ver.webSocketDebuggerUrl) throw new Error('no browser websocket in /json/version');
     const made = await cdp(ver.webSocketDebuggerUrl, 'Target.createTarget', { url });
-    const id = made && made.targetId;
+    id = made && made.targetId;
     if (!id) throw new Error('Target.createTarget returned no targetId');
     for (let i = 0; i < 40; i++) {
       const list = await (await fetchImpl(base + '/json/list')).json();
@@ -220,7 +222,11 @@ async function openNewTab(base, url, fetchImpl = fetch, cdp = browserCdp, pollMs
       await sleep(pollMs);
     }
     throw new Error('new tab ' + id + ' never appeared in /json/list');
-  } catch (e) { throw new Error(refusal + '; Target.createTarget fallback failed: ' + e.message); }
+  } catch (e) {
+    /* we may have created a tab the caller will never hear about: close exactly that one, best effort */
+    if (id && ver && ver.webSocketDebuggerUrl) { try { await cdp(ver.webSocketDebuggerUrl, 'Target.closeTarget', { targetId: id }); } catch (e2) { /* nothing more we can do */ } }
+    throw new Error(refusal + '; Target.createTarget fallback failed: ' + e.message);
+  }
 }
 
 /* One browser-level CDP command over the browser websocket, then the socket is closed. Never Browser.close. */
@@ -294,7 +300,10 @@ async function main() {
         const loaded = page.once('Page.loadEventFired', 90000);
         await page.send('Page.navigate', { url: SITE + '?city=' + trip.city });
         await loaded.catch(() => {});
-        await waitFor(() => page.eval('typeof routeOptions === "function" && typeof busDataPromise !== "undefined" && location.search.includes("city=' + trip.city + '")'), 'the app (' + trip.city + ')', 90000);
+        /* the phone reloads another city's data slowly over USB: wait longer, and bound each poll so a hung evaluate during
+           the reload cannot eat the whole wait. Laptop defaults unchanged. Page.navigate goes down OUR tab's socket only. */
+        const dev = h.kind === 'device';
+        await waitFor(() => page.eval('typeof routeOptions === "function" && typeof busDataPromise !== "undefined" && location.search.includes("city=' + trip.city + '")', dev ? 10000 : undefined), 'the app (' + trip.city + ')', dev ? 120000 : 90000);
         loadedCity = trip.city;
       }
       const row = { id: trip.id, city: trip.city, name: trip.name, km: trip.km, runs: {} };
@@ -316,7 +325,7 @@ async function main() {
   } finally {
     if (page) page.close();
     if (h && h.kind === 'edge') leftover = await closeEdge(h);
-    else if (h) { try { await closeDeviceTab(h); } catch (e) { /* tab already gone */ } }
+    else if (h) { try { await closeDeviceTab(h); } catch (e) { console.error('Could not close the benchmark tab on the phone (' + e.message + '). Please close it by hand in Chrome on the phone.'); } }
   }
   if (failure) {
     if (h && h.kind === 'edge') console.error('Edge profile folder: ' + path.basename(h.profile) + (leftover.length ? '\nLEFTOVER processes with it in their command line (not killed): PID ' + leftover.join(', ') : '\nleftover-process check: none'));

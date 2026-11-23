@@ -80,6 +80,33 @@ test('runner: a 500 from /json/new falls back to Target.createTarget and takes t
   assert.deepStrictEqual(cdpCalls, [{ ws: 'ws://127.0.0.1:9223/devtools/browser', method: 'Target.createTarget', params: { url: 'http://localhost:8470/?city=istanbul' } }]);
 });
 
+test('runner: a created tab that never appears in /json/list is closed with Target.closeTarget, and the original error text is kept', async () => {
+  const calls = [], cdpCalls = [];
+  const cdp = async (ws, method, params) => { cdpCalls.push({ method, params }); return method === 'Target.createTarget' ? { targetId: 'T9' } : {}; };
+  await assert.rejects(openNewTab('http://127.0.0.1:9223', 'u', routedFetch(500, calls, [[]]), cdp, 0), /HTTP 500.*never appeared/);
+  assert.deepStrictEqual(cdpCalls.map(c => c.method), ['Target.createTarget', 'Target.closeTarget']);
+  assert.deepStrictEqual(cdpCalls[1].params, { targetId: 'T9' });
+});
+
+test('runner: if /json/list throws after the tab was created, it is closed and the error is kept; a failed close is swallowed', async () => {
+  const cdpCalls = [];
+  const cdp = async (ws, method, params) => { cdpCalls.push({ method, params }); if (method === 'Target.closeTarget') throw new Error('close refused'); return { targetId: 'T7' }; };
+  const f = async (url, init) => {
+    if (url.includes('/json/new')) return { status: 500, ok: false, json: async () => ({}) };
+    if (url.endsWith('/json/version')) return { status: 200, ok: true, json: async () => ({ webSocketDebuggerUrl: 'ws://b' }) };
+    throw new Error('list exploded');
+  };
+  await assert.rejects(openNewTab('http://d', 'u', f, cdp, 0), /HTTP 500.*list exploded/);
+  assert.deepStrictEqual(cdpCalls.map(c => c.method), ['Target.createTarget', 'Target.closeTarget']);
+});
+
+test('runner: if createTarget itself fails, there is nothing to close', async () => {
+  const cdpCalls = [];
+  const cdp = async (ws, method) => { cdpCalls.push(method); throw new Error('nope'); };
+  await assert.rejects(openNewTab('http://127.0.0.1:9223', 'u', routedFetch(500, [], [[]]), cdp, 0), /HTTP 500.*nope/);
+  assert.deepStrictEqual(cdpCalls, ['Target.createTarget']);
+});
+
 test('runner: a 200 from /json/new makes no CDP call at all', async () => {
   const calls = []; let cdpUsed = false;
   const tab = await openNewTab('http://127.0.0.1:9223', 'u', routedFetch(200, calls, [[]]), async () => { cdpUsed = true; return {}; });
