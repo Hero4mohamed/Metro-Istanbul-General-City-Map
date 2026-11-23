@@ -55,7 +55,7 @@ test('runner: openNewTab does not mask other failures, and a failing GET fallbac
   await assert.rejects(openNewTab('http://b', 'u', fakeFetch([405, 405], [])), /HTTP 405/);
 });
 
-test('runner: a failed start (nothing on the port) skips Browser.close, and the PID report finds the process by its edgecdp- folder', async () => {
+test('runner: a failed start (nothing on the port) skips Browser.close, and the PID report finds the process by its edgecdp- folder', { skip: process.platform !== 'win32' && 'needs Windows PowerShell' }, async () => {
   const name = 'edgecdp-test' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
   const profile = path.join(os.tmpdir(), name);
   fs.mkdirSync(profile);
@@ -76,7 +76,7 @@ test('runner: a failed start (nothing on the port) skips Browser.close, and the 
     assert.ok(process.kill(stub.pid, 0), 'and nothing was killed');
   } finally {
     try { process.kill(stub.pid); } catch (e) { /* already gone */ }   // exact PID, our own child
-    await new Promise(r => stub.exitCode !== null ? r() : stub.once('exit', r));
+    if (stub.exitCode === null && stub.signalCode === null) await new Promise(r => stub.once('exit', r));
     fs.rmSync(profile, { recursive: true, force: true });
   }
 });
