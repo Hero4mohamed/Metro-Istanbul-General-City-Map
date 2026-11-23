@@ -3327,7 +3327,12 @@ const MUTATIONS = [
   {
     name: "routing-b: the engine's walk answer is dropped unless it is short",
     expect: "routing-b: when the engine's answer is walking, a walk card is always offered",
-    apply: h => h.replace("if(it0.walkOnly){ walked = true;", "if(it0.walkOnly){"),
+    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){"),
+  },
+  {
+    name: 'routing-b: any penalised search that walks forces the walk card again',
+    expect: 'routing-b: a walk the search falls back to once the good lines are penalised is not forced onto the cards',
+    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){ walked = true;"),
   },
   {
     name: 'routing-b: the time budget waits for a ride card again',

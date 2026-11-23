@@ -554,9 +554,9 @@ function routeOptions(o,d,maxOpts){
   const elapsed = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - started;
   /* Route planner B: each result has the short-bus rule applied, and duplicates are merged BEFORE the list is capped, so the
      search keeps going until maxOpts DISTINCT cards exist (three 34-series buses on one street are one card, and the slots
-     they freed go to genuinely different routes). Within the same budget as before: maxOpts+4 searches and the time budget
-     above. A result absorbed into an existing card does not count against the search count (it found nothing new); the hard
-     ceiling (3 x (maxOpts+4)) and the time budget still bound the loop. */
+     they freed go to genuinely different routes). At most maxOpts+4 searches that COUNT: a result absorbed into an existing
+     card does not count (it found nothing new). Every search, counted or not, stays under the hard ceiling
+     (3 x (maxOpts+4)) and the time budget above. */
   let walked = false, counted = 0;
   const SEARCH_CEILING = 3*(maxOpts+4);
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
@@ -566,11 +566,14 @@ function routeOptions(o,d,maxOpts){
     if(!res) break;
     const it0=buildItinerary(res, true), penBefore=penalty.size;
     it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
-    /* The engine's 0-stop "ride" (a single-node path) is a walk: the door-to-door walk card below replaces it, and is then
-       ALWAYS offered (whatever its length), so an answer the engine finds is never lost. */
-    if(it0.walkOnly){ walked = true; counted++; if(penalty.size === penBefore) break; continue; }
+    /* The engine's 0-stop "ride" (a single-node path) is a walk: the door-to-door walk card below replaces it. When it is the
+       engine's OWN answer (the first, unpenalised search) the card is ALWAYS offered, whatever its length, so an answer the
+       engine finds is never lost. A walk a later search falls back to only because the good lines now carry +45 is no such
+       answer: the card then follows the normal rule (<= 20 min and <= fastest + 5). The same holds for a route the short-bus
+       rule collapsed into a walk. */
+    if(it0.walkOnly){ if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const it=applyShortBusRule(res, it0);
-    if(it.walkOnly){ walked = true; counted++; if(penalty.size === penBefore) break; continue; }   // hops walking beats: the walk card instead
+    if(it.walkOnly){ if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const sig=it.steps.filter(s=>s.type==='ride').map(s=>(s.bus?'b':'')+s.ref).join('>');
     /* A route seen before whose lines were all penalised already: the penalty did not change, so the next search would
        return it again. Nothing new can come, stop. */

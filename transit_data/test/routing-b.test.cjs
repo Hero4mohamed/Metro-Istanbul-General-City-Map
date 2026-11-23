@@ -642,6 +642,27 @@ test("routing-b: when the engine's answer is walking, a walk card is always offe
   assert.strictEqual(kit.calls, 2, 'the second identical walk answer ends the search: ' + kit.calls);
 });
 
+test("routing-b: a walk the search falls back to once the good lines are penalised is not forced onto the cards", () => {
+  // Bus B is the engine's own answer. Search 2 penalises B (+45) and the engine falls back to a 0-stop "walk" through
+  // station M. That walk is no answer of the engine's own: the walk card is judged by the normal rule (<= 20 min and
+  // <= fastest + 5), and here it fails it.
+  const trip = (len, ride) => ({
+    nodes: { b1: stop('B', 'bus', 30, 0, 0, 'B start'), b2: stop('B', 'bus', len - 20, 0, 5, 'B end'),
+             m: stop('M4', 'subway', len / 2, 0, 3, 'Midway') },
+    edges: { b1: [{ to: 'b2', w: ride }], b2: [{ to: 'b1', w: ride }], m: [] },
+    waits: { B: 2 },
+  });
+  // 1.7 km: the walk is 28.7 min, over 20
+  { const kit = optionsKit(trip(1700, 8));
+    const opts = kit.routeOptions(pointAt(0, 0), pointAt(1700, 0), 4);
+    assert.ok(kit.calls >= 2, 'the penalised search ran: ' + kit.calls);
+    assert.ok(opts.length >= 1 && !opts.some(x => x.it.walkOnly), 'no 28.7-minute walk card: ' + opts.map(x => x.it.walkOnly ? 'walk' : 'ride').join(',')); }
+  // 1.1 km: the walk is 18.6 min (under 20) but the bus is 7.8 door to door, so the walk is over fastest + 5
+  { const kit = optionsKit(trip(1100, 5));
+    const opts = kit.routeOptions(pointAt(0, 0), pointAt(1100, 0), 4);
+    assert.ok(!opts.some(x => x.it.walkOnly), 'no walk card more than 5 minutes slower than the bus'); }
+});
+
 test('routing-b: the time budget still stops extra searches when the only card so far is a walk', () => {
   const kit = optionsKit(walkGraph());
   let clock = 0;
