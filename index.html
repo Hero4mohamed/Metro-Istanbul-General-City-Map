@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ULBrdaEgZUXD8xy+VA9WXzOzqbU7+O3RuWQOv1r73XU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-erv94hhuMOFTTJCNxllS6yJAXXVUwraTtthnxxPr/nk='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261123202810";
+const BUILD = "20261123203728";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -7300,8 +7300,15 @@ for(let i=0;i<allKeys.length;i++){
 // planner is rail/ferry-only; afterwards bus nodes + walking transfers join the same graph.
 const BUS_SPEED = 18;     // km/h commercial city-bus average
 const BUS_DWELL = 0.45;   // minutes per stop
+/* Route planner B (C2): the İETT Metrobüs routes sit in the İstanbul bus data as ordinary buses (18 km/h + dwell), but the real
+   Metrobüs is already in the graph as the trunk line "Metrobüs". Routed as buses they only made phantom "34AS, 1 stop" cards that
+   duplicate or beat the real one. This list is read ONLY by the routing layer below: BUS_GRAPH itself, the bus panels, lists and
+   live-bus features still show these lines. Keyed by city id, so another city's line named "34" is never touched. */
+const ROUTE_SKIP_BUS_REFS = { istanbul: new Set(['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z']) };
 function integrateBuses(){
+const skipRefs = ROUTE_SKIP_BUS_REFS[CITY_ID];
 BUS_GRAPH.forEach((line, li) => {
+  if(skipRefs && skipRefs.has(line.ref)) return;   // the Metrobüs trunk line stands for these
   const st = line.stops;
   for(let i=0;i<st.length;i++){
     G['b'+li+'_'+i] = [];

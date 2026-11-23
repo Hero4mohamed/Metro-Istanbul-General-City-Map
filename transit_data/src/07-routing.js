@@ -48,8 +48,15 @@ for(let i=0;i<allKeys.length;i++){
 // planner is rail/ferry-only; afterwards bus nodes + walking transfers join the same graph.
 const BUS_SPEED = 18;     // km/h commercial city-bus average
 const BUS_DWELL = 0.45;   // minutes per stop
+/* Route planner B (C2): the İETT Metrobüs routes sit in the İstanbul bus data as ordinary buses (18 km/h + dwell), but the real
+   Metrobüs is already in the graph as the trunk line "Metrobüs". Routed as buses they only made phantom "34AS, 1 stop" cards that
+   duplicate or beat the real one. This list is read ONLY by the routing layer below: BUS_GRAPH itself, the bus panels, lists and
+   live-bus features still show these lines. Keyed by city id, so another city's line named "34" is never touched. */
+const ROUTE_SKIP_BUS_REFS = { istanbul: new Set(['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z']) };
 function integrateBuses(){
+const skipRefs = ROUTE_SKIP_BUS_REFS[CITY_ID];
 BUS_GRAPH.forEach((line, li) => {
+  if(skipRefs && skipRefs.has(line.ref)) return;   // the Metrobüs trunk line stands for these
   const st = line.stops;
   for(let i=0;i<st.length;i++){
     G['b'+li+'_'+i] = [];

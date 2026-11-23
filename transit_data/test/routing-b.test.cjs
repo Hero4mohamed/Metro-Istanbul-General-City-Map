@@ -907,3 +907,41 @@ test('routing-b: arrive-by in timetable mode arrives by the time asked, and the 
   assert.strictEqual(k2.plannedStart(k2.A.it), s1, 'stable on a redraw');
   assert.ok(/engineDoor\(it\)/.test(fnSrcAll('plannedStart')) && !/itDoor\(/.test(fnSrcAll('plannedStart')), 'anchored on the engine number');
 });
+
+/* ===================== Task 7b (C2): the Metrobüs is routed once ===================== */
+function integrateKit(cityId, graph) {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const metersBetween = (a, b) => {
+    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+    return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2));
+  };
+  const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
+  assert.ok(a >= 0 && b > a, 'the bus-integration block was not found');
+  const ctx = { Map, Math, Object, metersBetween, TRANSFER_MIN: 4, CITY_ID: cityId, G: {}, nodeMeta: {}, BUS_GRAPH: graph, registerBusPlaces() {} };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, b) + '\nthis.f = { integrateBuses, ROUTE_SKIP_BUS_REFS };', ctx);
+  ctx.f.integrateBuses();
+  return { ctx, refsInGraph: new Set(Object.values(ctx.nodeMeta).map(m => m.ref)), skip: ctx.f.ROUTE_SKIP_BUS_REFS };
+}
+const busLine = (ref, n) => ({ ref, dir: 0, head: ref, stops: Array.from({ length: n || 3 }, (_, i) => [41.0 + i * 0.004, 29.0, ref + ' stop ' + i]) });
+const METROBUS_REFS = ['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z'];
+test('routing-b: Metrobüs routes are not also routed as buses', () => {
+  const graph = [...METROBUS_REFS.map(r => busLine(r)), busLine('500T'), busLine('15F'), busLine('34Q')];
+  const k2 = integrateKit('istanbul', graph);
+  for (const r of METROBUS_REFS) assert.ok(!k2.refsInGraph.has(r), 'bus ' + r + ' is not a node in the routing graph');
+  assert.ok(k2.refsInGraph.has('500T') && k2.refsInGraph.has('15F'), 'the ordinary buses are still routed');
+  assert.ok(k2.refsInGraph.has('34Q'), 'only the listed refs are skipped, not everything starting with 34');
+  assert.strictEqual(graph.length, 11, 'BUS_GRAPH itself is untouched: the bus panels still list the Metrobüs routes');
+  assert.ok(METROBUS_REFS.every(r => graph.some(l => l.ref === r && l.stops.length === 3)), 'and their stops');
+  // keyed by city: another city with a line named "34" keeps it
+  const other = integrateKit('izmir', [busLine('34'), busLine('34AS'), busLine('500T')]);
+  assert.ok(other.refsInGraph.has('34') && other.refsInGraph.has('34AS'), 'another city is not affected');
+  assert.deepStrictEqual(Object.keys(k2.skip), ['istanbul'], 'the skip list is İstanbul-only');
+});
+test('routing-b: the bus panel data (busDirs, siblingBuses, the loader) still reads every line of BUS_GRAPH', () => {
+  assert.ok(/function busDirs\(ref\)\{ return BUS_GRAPH\.filter\(l=>l\.ref===ref\); \}/.test(APP), 'busDirs is unfiltered');
+  assert.ok(!/ROUTE_SKIP_BUS_REFS/.test(fnSrcAll('busDirs')) && !/ROUTE_SKIP_BUS_REFS/.test(fnSrcAll('siblingBuses')), 'panel readers do not skip');
+  assert.ok(/BUS_GRAPH = d\.graph \|\| \[\];/.test(APP), 'the loader keeps the whole graph');
+  const uses = APP.split('ROUTE_SKIP_BUS_REFS').length - 1;
+  assert.strictEqual(uses, 2, 'ROUTE_SKIP_BUS_REFS appears only in its declaration and in integrateBuses');
+});

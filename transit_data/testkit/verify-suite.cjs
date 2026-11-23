@@ -3221,6 +3221,11 @@ const MUTATIONS = [
     apply: h => h.replace("if(prev[u]===null) continue;", ""),
   },
   {
+    name: 'routing-b: the Metrobüs routes are routed as buses again',
+    expect: 'routing-b: Metrobüs routes are not also routed as buses',
+    apply: h => h.replace("if(skipRefs && skipRefs.has(line.ref)) return;", ""),
+  },
+  {
     name: 'routing-b: a bus-to-bus change is free in the search again',
     expect: 'routing-b: a bus-to-bus change must save real time to beat waiting for the direct bus',
     apply: h => h.replace("nd = du + (rv - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail');", "nd = du + (rv - ru) + XFER_PREF;"),
