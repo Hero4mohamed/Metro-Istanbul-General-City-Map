@@ -3144,6 +3144,37 @@ const MUTATIONS = [
     expect: "v4.8.2: the developer options are off for everyone",
     apply: h => h.replace('html:not(.dev-on) [data-pin="N"]', 'html:not(.dev-on) [data-pin="Z"]'),
   },
+  /* ---- Route planner B: the route rules ---- */
+  {
+    name: 'routing-b: a bus-to-bus change costs the search no more than a rail change',
+    expect: 'routing-b: bus-to-bus changes cost more in the search than rail-to-rail',
+    apply: h => h.replace("return a && b ? 7 : (a || b) ? 4 : 2;", "return a && b ? 2 : (a || b) ? 4 : 2;"),
+  },
+  {
+    name: 'routing-b: Yenikapı drops off the list of deep Marmaray stations',
+    expect: 'routing-b: getting to a deep platform takes time, a surface stop little',
+    apply: h => h.replace("['Kazlıçeşme', 'Yenikapı', 'Sirkeci',", "['Kazlıçeşme', 'Sirkeci',"),
+  },
+  {
+    name: 'routing-b: a change inside a big hub is timed as a street walk',
+    expect: 'routing-b: a change inside a big hub uses the hub time, elsewhere the street walk',
+    apply: h => h.replace("if(hub && hub === hubOf(nameB)){", "if(false && hub === hubOf(nameB)){"),
+  },
+  {
+    name: 'routing-b: rail runs at peak frequency at the weekend too',
+    expect: 'routing-b: rail runs at peak frequency only in the weekday rush',
+    apply: h => h.replace("if(dayType !== 'wd') return false;", ""),
+  },
+  {
+    name: 'routing-b: a short bus hop becomes a walk even when step-free is on',
+    expect: 'routing-b: a short bus hop that walking beats becomes a walk, unless step-free is on',
+    apply: h => h.replace("if(stepFree || !leg || !leg.bus", "if(!leg || !leg.bus"),
+  },
+  {
+    name: 'routing-b: two options 1,200 m apart count as one',
+    expect: 'routing-b: two options on the same street or between the same piers are one option',
+    apply: h => h.split("> 120) return false;").join("> 1200) return false;"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
@@ -3152,7 +3183,9 @@ const problems = [];
 
 console.log('Mutation check - each row must FAIL the named test.\n');
 
+const ONLY = process.env.MUT_ONLY || '';   // MUT_ONLY="routing-b" runs only the rows whose name contains the text
 for (const m of MUTATIONS) {
+  if (ONLY && !m.name.includes(ONLY)) continue;
   const mutated = m.apply(original);
   if (mutated === original) {
     console.log('  ??  ' + m.name);
@@ -3164,7 +3197,7 @@ for (const m of MUTATIONS) {
 
   let out = '';
   try {
-    out = execFileSync(process.execPath, ['--test', ...SUITES], {
+    out = execFileSync(process.execPath, ['--test', '--test-reporter=tap', '--test-timeout=60000', '--test-force-exit', ...SUITES], {
       cwd: ROOT,
       env: { ...process.env, RAYNET_HTML: TMP },
       encoding: 'utf8',
@@ -3205,7 +3238,7 @@ for (const m of MUTATIONS) {
 
 try { fs.unlinkSync(TMP); } catch { /* best effort */ }
 
-console.log('\n' + caughtCount + '/' + MUTATIONS.length + ' defects caught');
+console.log('\n' + caughtCount + '/' + (ONLY ? MUTATIONS.filter(x => x.name.includes(ONLY)).length : MUTATIONS.length) + ' defects caught');
 if (problems.length) {
   console.log('unresolved:\n  - ' + problems.join('\n  - '));
 }

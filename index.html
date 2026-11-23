@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tZ1km08RqE2aEFK/xBb1B9//AWyS//7vcnnyRUyJQtg='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9XucGWySln/yPfer+WOuaARnQ/bWHSouU7w5ZEPXOAU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2752,7 +2752,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261119141416";
+const BUILD = "20261123030113";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -7961,6 +7961,131 @@ function noticeRoutingNow(){
   catch(e){ r = { lines: [], nodes: [], edges: [], avoided: [], warn: [] }; }
   return { lines: new Set(r.lines), nodes: new Set(r.nodes), edges: new Set(r.edges), avoided: r.avoided, warn: r.warn };
 }
+/* ===========================================================================
+   ROUTE RULES (route planner B, stage 1)
+   Pure rules for the planner's costs and for the times it SHOWS. Nothing calls them yet: the engine is wired to them later.
+   Why they exist (the owner's complaint, 23 Nov 2026: the planner's times did not match what a rider lives, and the same trip
+   came back as several near-identical cards):
+     - xferPenalty      a change costs the SEARCH extra minutes by mode pair (rail<->rail 2, rail<->bus 4, bus<->bus 7). It is a
+                        search cost only and is never added to a time the rider sees.
+     - stationAccessMin the minutes it takes to get from the street to a platform (and back). A deep Marmaray or M11 platform is
+                        not a street stop. Shown time.
+     - changeMin        the minutes a change takes. Inside a big hub the table time; elsewhere the real street walk, never below
+                        2 minutes. Shown time.
+     - isPeakRail       which hours use the rail peak headway (weekday rush only).
+     - shortBusWalkWins a one-or-two-stop bus hop that walking beats is shown as a walk (step-free keeps the bus).
+     - sameOption       two cards that board and alight at the same places by the same modes are one option.
+   ESTIMATES: the access minutes (4 / 2.5 / 1 / 0) and the hub change minutes (3.0 / 4.5) are estimates until someone times them
+   with a stopwatch; each value then carries its date. The walking detour factor 1.35 is a rule of thumb, not a measurement.
+   Design: docs/superpowers/specs/2026-11-23-route-planner-b-design.md (Stage 1, items 3-7 and 10)
+   ---------------------------------------------------------------------------
+   Everything between the markers is pure: no DOM, no network, no app state, and nothing declared elsewhere (the accent folding
+   and the distance formula are re-declared inside on purpose). */
+/* ==ROUTERULES-PURE-START== */
+
+/* Streets are not straight lines: a straight-line walk is multiplied by this. */
+const WALK_DETOUR = 1.35;
+
+/* A change costs the search this many extra minutes. Bus is 'bus'; every other kind (subway, tram, marmaray, metrobus, ferry...)
+   counts as rail. Search cost only. */
+function xferPenalty(kindA, kindB){
+  const a = kindA === 'bus', b = kindB === 'bus';
+  return a && b ? 7 : (a || b) ? 4 : 2;
+}
+
+/* Lower-case, accent-free, Turkish-aware: "Ayrılık Çeşmesi", "AYRILIK CESMESI" and "Ayrilik Cesmesi" all become the same text. */
+function routeRulesFold(s){
+  return String(s == null ? '' : s)
+    .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/* Marmaray tunnel stations (ESTIMATE list, hand-made): deep platforms. The other Gebze-Halkali stops are surface. */
+const ACCESS_DEEP_MARMARAY = ['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi'].map(routeRulesFold);
+/* Metro lines that are at the surface or elevated, so they do not get the 2.5 underground time. Starts EMPTY: a line is added
+   here only from the data or from an operator map, never from memory (Bursa B1/B2 and the like are the candidates). */
+const ACCESS_SURFACE_REFS = [];
+
+/* Minutes to get between the street and the platform of one station. ESTIMATES until measured. Never throws: an unknown kind
+   or a missing name gets the 1-minute default. */
+function stationAccessMin(ref, kind, stationName){
+  if(ref === 'M11') return 4;
+  if(kind === 'marmaray') return ACCESS_DEEP_MARMARAY.indexOf(routeRulesFold(stationName)) >= 0 ? 4 : 1;
+  if(kind === 'subway') return ACCESS_SURFACE_REFS.indexOf(ref) >= 0 ? 1 : 2.5;
+  if(kind === 'bus') return 0;
+  return 1;
+}
+
+/* The big interchanges, each under one key, with every name the data may give a station there. */
+const ROUTE_HUBS = {
+  yenikapi:    ['Yenikapı'],
+  uskudar:     ['Üsküdar'],
+  ayrilik:     ['Ayrılık Çeşmesi'],
+  gayrettepe:  ['Gayrettepe'],
+  mecidiyekoy: ['Mecidiyeköy'],
+  taksim:      ['Şişhane', 'Taksim'],
+  kabatas:     ['Kabataş'],
+  sirkeci:     ['Sirkeci'],
+  zeytinburnu: ['Zeytinburnu'],
+  mahmutbey:   ['Mahmutbey'],
+};
+const ROUTE_HUB_BY_NAME = (() => {
+  const m = {};
+  for(const key of Object.keys(ROUTE_HUBS)) for(const n of ROUTE_HUBS[key]) m[routeRulesFold(n)] = key;
+  return m;
+})();
+
+/* The hub key of a station name, or null. */
+function hubOf(stationName){
+  const k = routeRulesFold(stationName);
+  return Object.prototype.hasOwnProperty.call(ROUTE_HUB_BY_NAME, k) ? ROUTE_HUB_BY_NAME[k] : null;
+}
+
+/* The minutes a change takes, as shown. Inside one hub: underground<->underground 3.0, one side underground 4.5 (ESTIMATES).
+   Two surface stops in a hub, or anywhere else: the street walk, never under 2 minutes. */
+function changeMin(nameA, kindA, refA, nameB, kindB, refB, metres, pace){
+  const hub = hubOf(nameA);
+  if(hub && hub === hubOf(nameB)){
+    const deepA = stationAccessMin(refA, kindA, nameA) >= 2.5, deepB = stationAccessMin(refB, kindB, nameB) >= 2.5;
+    if(deepA && deepB) return 3.0;
+    if(deepA || deepB) return 4.5;
+  }
+  return Math.max(2, metres * WALK_DETOUR / pace);
+}
+
+/* Rail runs at the peak headway on weekdays 07:00-10:00 and 16:30-20:00; every other time, and weekends, off-peak. */
+function isPeakRail(minOfDay, dayType){
+  if(dayType !== 'wd') return false;
+  return (minOfDay >= 7*60 && minOfDay < 10*60) || (minOfDay >= 16*60 + 30 && minOfDay < 20*60);
+}
+
+/* A bus leg of 1-2 stops becomes a walk when walking (street detour, rider's pace) takes no longer than the leg's wait + ride + 2
+   minutes. Kept when step-free is on. */
+function shortBusWalkWins(leg, pace, stepFree){
+  if(stepFree || !leg || !leg.bus || leg.stops > 2) return false;
+  return leg.metres * WALK_DETOUR / pace <= leg.waitMin + leg.rideMin + 2;
+}
+
+/* Two options are one when they have the same number of legs, the same mode on every leg, and boarding and alighting each within
+   120 m. The distance is the same haversine as metersBetween, re-declared so this block stays pure. */
+function routeRulesMetres(lat1, lng1, lat2, lng2){
+  const rad = d => d * Math.PI / 180, R = 6371000;
+  const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function sameOption(a, b){
+  if(!a || !b || a.length !== b.length) return false;
+  for(let i = 0; i < a.length; i++){
+    const x = a[i], y = b[i];
+    if(x.mode !== y.mode) return false;
+    if(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) > 120) return false;
+    if(routeRulesMetres(x.toLat, x.toLng, y.toLat, y.toLng) > 120) return false;
+  }
+  return true;
+}
+/* ==ROUTERULES-PURE-END== */
 /* ===========================================================================
    TURNING THE MAP (V4.2) — the part that teaches Leaflet to show its map at an angle.
    Leaflet has no notion of a turned map. Everything it draws is placed in "layer space" (pixels from the map's origin), and the
