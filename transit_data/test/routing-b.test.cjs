@@ -570,6 +570,87 @@ test('routing-b: a short trip offers walking', () => {
   assert.ok(kit.walkOption(o, pointAt(1000, 0), 12), 'within 5 minutes of the fastest');
 });
 
+/* optionsKit: engineKit plus the app's own routeOptions (the loop that builds the cards). The clock (performance.now) and
+ * siblingBuses can be swapped on kit.ctx; kit.calls counts the searches. */
+function optionsKit(graph) {
+  const kit = engineKit(graph);
+  Object.assign(kit.ctx, { clearWaitCache() {}, planWhen: { mode: 'now', min: null } });
+  vm.runInContext(fnSrcAll('routeOptions') + '\nthis.ro = routeOptions;', kit.ctx);
+  kit.calls = 0;
+  const real = kit.ctx.routeXY;
+  kit.ctx.routeXY = function () { kit.calls++; return real.apply(this, arguments); };
+  kit.routeOptions = (o, d, n) => kit.ctx.ro(o, d, n);
+  return kit;
+}
+/* A street bundle: eight buses between the same two stops (50 m from each door), and one tram that is slower but different. */
+function bundleGraph() {
+  const nodes = {}, edges = {}, waits = {}, bundle = [];
+  for (let i = 1; i <= 8; i++) {
+    const r = 'S' + i; bundle.push(r);
+    nodes['a' + i] = stop(r, 'bus', 50, 0, 0, 'Street A'); nodes['b' + i] = stop(r, 'bus', 2950, 0, 4, 'Street B');
+    edges['a' + i] = [{ to: 'b' + i, w: 10 + i / 10 }]; edges['b' + i] = [{ to: 'a' + i, w: 10 + i / 10 }]; waits[r] = 5;
+  }
+  nodes.x1 = stop('X', 'tram', 60, 30, 0, 'Tram A'); nodes.x2 = stop('X', 'tram', 2950, 30, 1, 'Tram B');
+  edges.x1 = [{ to: 'x2', w: 20 }]; edges.x2 = [{ to: 'x1', w: 20 }]; waits.X = 3;
+  // bus U runs along the same street (so a 300 m sibling list names it) but its own best ride boards 150 m the other way and
+  // gets off 250 m short: a different card (G1's U1 beside the DT2)
+  nodes.u1 = stop('U', 'bus', -150, 0, 0, 'U start'); nodes.u2 = stop('U', 'bus', 2700, 0, 6, 'U end');
+  edges.u1 = [{ to: 'u2', w: 14 }]; edges.u2 = [{ to: 'u1', w: 14 }]; waits.U = 5;
+  return { graph: { nodes, edges, waits }, bundle: bundle.concat(['U']) };
+}
+
+test('routing-b: a street bundle of parallel buses does not use up the search for other routes', () => {
+  const { graph, bundle } = bundleGraph();
+  const kit = optionsKit(graph);
+  kit.ctx.siblingBuses = (b, a, ex) => bundle.filter(r => r !== ex);
+  const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 4);
+  const lines = opts.map(x => [...x.it.steps.filter(s => s.type === 'ride').map(s => s.ref)].join('>'));
+  assert.ok(lines.includes('X'), 'the different line is reached: ' + JSON.stringify(lines));
+  assert.ok(lines.includes('U'), 'and so is the bus that shares the street but is a different card: ' + JSON.stringify(lines));
+  const bundleCards = opts.filter(x => x.it.steps.some(s => s.type === 'ride' && /^S/.test(s.ref)));
+  assert.strictEqual(bundleCards.length, 1, 'the eight parallel buses are one card');
+  assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], 'that names the other seven');
+  // 8 bundle searches, U, X, then S1 again with nothing new to penalise: the search stops there instead of repeating it
+  assert.ok(kit.calls <= 11, 'no search repeated once nothing new can come: ' + kit.calls);
+});
+
+test('routing-b: the quick box test in siblingBuses keeps every stop within 300 m', () => {
+  const kit = engineKit({ nodes: {}, edges: {} });
+  const P = (n, e) => { const p = pointAt(n, e); return [p.lat, p.lng]; };
+  const ctx = { Math, Set, metersBetween: kit.ctx.metersBetween, trCmp: (x, y) => (x < y ? -1 : x > y ? 1 : 0),
+    BUS_GRAPH: [
+      { ref: 'N', stops: [P(290, 0), P(2000, 290)] },     // 290 m north of boarding, 290 m east of alighting: a sibling
+      { ref: 'E', stops: [P(0, 295), P(2000, -295)] },    // 295 m east / west: a sibling
+      { ref: 'F', stops: [P(320, 0), P(2000, 0)] },       // boarding stop 320 m away: not
+      { ref: 'X', stops: [P(0, 0), P(2000, 0)] },         // the leg's own line: excluded
+    ] };
+  vm.createContext(ctx);
+  vm.runInContext(fnSrcAll('siblingBuses') + '\nthis.sib = siblingBuses;', ctx);
+  assert.deepStrictEqual([...ctx.sib(P(0, 0), P(2000, 0), 'X')], ['E', 'N']);
+});
+
+/* The engine's answer is a walk: the only station is 1 km from both ends, so its best "route" is a single node (a 0-stop ride). */
+const walkGraph = () => ({ nodes: { m: stop('M4', 'subway', 1000, 0, 3, 'Midway') }, edges: { m: [] } });
+
+test("routing-b: when the engine's answer is walking, a walk card is always offered", () => {
+  const kit = optionsKit(walkGraph());
+  const opts = kit.routeOptions(pointAt(0, 0), pointAt(2000, 0), 4);
+  assert.strictEqual(opts.length, 1, 'one card, not "no route"');
+  assert.strictEqual(opts[0].it.walkOnly, true);
+  assert.deepStrictEqual([...opts[0].it.steps.map(s => s.type)], ['walk'], 'door to door, no station');
+  near(opts[0].it.total, 2000 * 1.35 / 80, 'a 33.75-minute walk is offered although it is over 20 minutes');
+  assert.strictEqual(kit.calls, 2, 'the second identical walk answer ends the search: ' + kit.calls);
+});
+
+test('routing-b: the time budget still stops extra searches when the only card so far is a walk', () => {
+  const kit = optionsKit(walkGraph());
+  let clock = 0;
+  kit.ctx.performance = { now: () => (clock += 2000) };     // every look at the clock: 2 s later, so the budget is spent
+  const opts = kit.routeOptions(pointAt(0, 0), pointAt(2000, 0), 4);
+  assert.strictEqual(kit.calls, 1, 'one search, then the budget stops the extras: ' + kit.calls);
+  assert.strictEqual(opts.length, 1);
+});
+
 test('routing-b: "or" and "Walk" are written in all four languages', () => {
   const v = H.i18nValues();
   const want = { optOr: { en:'or {l}', tr:'veya {l}', ar:'أو {l}', fr:'ou {l}' },

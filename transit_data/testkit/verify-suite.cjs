@@ -3307,6 +3307,38 @@ const MUTATIONS = [
     expect: 'routing-b: an option with missing coordinates or no legs is never the same as another',
     apply: h => h.replace("if(!a || !b || !a.length || a.length !== b.length) return false;", "if(!a || !b || a.length !== b.length) return false;"),
   },
+  /* task 5 fix round 1: the search budget and the engine's walk answer */
+  {
+    name: 'routing-b: a result absorbed into a card counts against the search cap again',
+    expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
+    apply: h => h.replace("if(opts.length > before) counted++;", "counted++;"),
+  },
+  {
+    name: "routing-b: a merge penalises the bundle's sibling buses in advance",
+    expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
+    apply: h => h.replace("if(opts.length > before) counted++;",
+      "if(opts.length > before) counted++; else it.steps.forEach(s=>{ if(s.type==='ride' && s.bus) siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref).forEach(r=>penalty.add(r)); });"),
+  },
+  {
+    name: 'routing-b: a repeated route with nothing new to penalise searches again',
+    expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
+    apply: h => h.replace("if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }", "if(sigs.has(sig)){ counted++; continue; }"),
+  },
+  {
+    name: "routing-b: the engine's walk answer is dropped unless it is short",
+    expect: "routing-b: when the engine's answer is walking, a walk card is always offered",
+    apply: h => h.replace("if(it0.walkOnly){ walked = true;", "if(it0.walkOnly){"),
+  },
+  {
+    name: 'routing-b: the time budget waits for a ride card again',
+    expect: 'routing-b: the time budget still stops extra searches when the only card so far is a walk',
+    apply: h => h.replace("if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;", "if(opts.length >= 1 && elapsed() > ALT_BUDGET_MS) break;"),
+  },
+  {
+    name: "routing-b: siblingBuses' box test is too tight",
+    expect: 'routing-b: the quick box test in siblingBuses keeps every stop within 300 m',
+    apply: h => h.replace("const dLat = R/111195*1.05,", "const dLat = R/111195*0.95,"),
+  },
   {
     name: 'routing-b: the card text leaves out "or"',
     expect: 'routing-b: "or" and "Walk" are written in all four languages',

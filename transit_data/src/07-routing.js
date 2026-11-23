@@ -712,12 +712,18 @@ function routeXY(o, d, penalty, startMin){
 // other bus lines that also connect a leg's boarding & alighting stops (direction-agnostic)
 function siblingBuses(b, a, exclude){
   const R=300, out=new Set();
+  /* A box test before the haversine: a stop more than R/111195 degrees of latitude (or the same in longitude, widened by
+     1/cos) away cannot be within R, and that rejects almost every stop in the city cheaply. The 5% margin keeps every stop
+     the haversine would accept, so the answer is unchanged; it was ~30 ms per call (route planner B task 5, measured). */
+  const dLat = R/111195*1.05, dLngB = dLat/Math.cos(b[0]*Math.PI/180), dLngA = dLat/Math.cos(a[0]*Math.PI/180);
+  const nearB = s => Math.abs(s[0]-b[0])<=dLat && Math.abs(s[1]-b[1])<=dLngB && metersBetween([s[0],s[1]],b)<=R;
+  const nearA = s => Math.abs(s[0]-a[0])<=dLat && Math.abs(s[1]-a[1])<=dLngA && metersBetween([s[0],s[1]],a)<=R;
   for(const line of BUS_GRAPH){
     if(line.ref===exclude) continue;
     let bi=-1, ai=-1;
     for(let i=0;i<line.stops.length;i++){ const s=line.stops[i];
-      if(bi<0 && metersBetween([s[0],s[1]],b)<=R) bi=i;
-      if(ai<0 && metersBetween([s[0],s[1]],a)<=R) ai=i;
+      if(bi<0 && nearB(s)) bi=i;
+      if(ai<0 && nearA(s)) ai=i;
       if(bi>=0 && ai>=0) break; }
     if(bi>=0 && ai>=0 && bi!==ai) out.add(line.ref);
   }

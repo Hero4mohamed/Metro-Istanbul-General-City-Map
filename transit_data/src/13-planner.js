@@ -554,32 +554,45 @@ function routeOptions(o,d,maxOpts){
   const elapsed = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - started;
   /* Route planner B: each result has the short-bus rule applied, and duplicates are merged BEFORE the list is capped, so the
      search keeps going until maxOpts DISTINCT cards exist (three 34-series buses on one street are one card, and the slots
-     they freed go to genuinely different routes). Within the same budget as before: at most maxOpts+4 searches, and the time
-     budget above. */
-  let collapsed = false;
-  for(let k=0; k<maxOpts+4 && opts.length<maxOpts; k++){
-    if(opts.length >= 1 && elapsed() > ALT_BUDGET_MS) break;
+     they freed go to genuinely different routes). Within the same budget as before: maxOpts+4 searches and the time budget
+     above. A result absorbed into an existing card does not count against the search count (it found nothing new); the hard
+     ceiling (3 x (maxOpts+4)) and the time budget still bound the loop. */
+  let walked = false, counted = 0;
+  const SEARCH_CEILING = 3*(maxOpts+4);
+  for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
+    /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
+    if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
     const res=routeXY(o,d, penalty.size?penalty:null, t0);
     if(!res) break;
-    const it0=buildItinerary(res, true);
+    const it0=buildItinerary(res, true), penBefore=penalty.size;
     it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
-    /* The engine's 0-stop "ride" (a single-node path) is a walk; the door-to-door walk option below replaces it. */
-    if(it0.walkOnly) continue;
+    /* The engine's 0-stop "ride" (a single-node path) is a walk: the door-to-door walk card below replaces it, and is then
+       ALWAYS offered (whatever its length), so an answer the engine finds is never lost. */
+    if(it0.walkOnly){ walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const it=applyShortBusRule(res, it0);
-    if(it.walkOnly){ collapsed = true; continue; }   // every ride was a hop walking beats: offer the walk instead
+    if(it.walkOnly){ walked = true; counted++; if(penalty.size === penBefore) break; continue; }   // hops walking beats: the walk card instead
     const sig=it.steps.filter(s=>s.type==='ride').map(s=>(s.bus?'b':'')+s.ref).join('>');
-    if(sigs.has(sig)) continue;
+    /* A route seen before whose lines were all penalised already: the penalty did not change, so the next search would
+       return it again. Nothing new can come, stop. */
+    if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }
     sigs.add(sig);
+    const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));
+    if(opts.length > before) counted++;
+    /* Absorbed into a card on the same street: it found nothing new, so it does not count against maxOpts+4 (G1's street
+       has seven parallel buses; counting them left no search for the U1 / 57UL card). The bundle's other buses are NOT
+       penalised in advance: a sibling list (any line with a stop near both ends, even at 120 m) also names lines whose
+       own best ride is a different card, and penalising them lost exactly that card (G1's U1, measured 23 Nov). */
   }
   // drop unreasonable detours (>2.2× the fastest) so alternatives stay useful — measured
   // door-to-door, or a route whose whole cost is an overnight wait survives the filter
   if(opts.length>1){ const best=optDoor(opts[0]);
     opts = opts.filter((o,i)=> i===0 || optDoor(o)<=best*2.2); }
-  /* The walk card: when walking door to door takes <= 20 min and <= the fastest card + 5, or when a route collapsed into a walk.
-     It takes a slot of its own; over the cap, the slowest alternative (never the first) makes room. */
+  /* The walk card: when walking door to door takes <= 20 min and <= the fastest card + 5, or always when the engine's answer
+     (or a route the short-bus rule collapsed) was a walk. It takes a slot of its own; over the cap, the slowest alternative
+     (never the first) makes room. */
   const fastest = opts.length ? Math.min(...opts.map(optDoor)) : null;
-  const walk = walkOption(o, d, fastest, collapsed, t0);
+  const walk = walkOption(o, d, fastest, walked, t0);
   if(walk){
     opts.push(walk);
     if(opts.length > maxOpts){ let worst = -1;
