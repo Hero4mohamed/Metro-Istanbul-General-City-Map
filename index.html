@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4+SheQhCWzc2IHNqgMn4EHubbq1l1XkJot2U0Tn4QkE='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ULBrdaEgZUXD8xy+VA9WXzOzqbU7+O3RuWQOv1r73XU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261123145442";
+const BUILD = "20261123202810";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -5458,22 +5458,54 @@ const SCHEDULE = {
 };
 // Per-line accurate timings: commercial speed (km/h) drives realistic live ETAs;
 // peak–offpeak headway (min) drives how often trains arrive + the panel frequency.
+/* Route planner B (C1): `spd` is also the speed the ROUTE PLANNER rides a line at (routeRideSpeed below). It is a commercial
+   speed, so it already contains the stops. Each İstanbul value was checked on 23 Nov 2026 against the operator's published
+   one-way run time: implied speed = OUR line length (the sum of the station `_s` gaps the planner rides) ÷ that time. A value
+   more than 10% off was replaced by the implied speed, with the source beside it; "checked" means within 10%, left as it was;
+   "unverified" means no published run time was found, left as it was. metro.istanbul pages = Metro İstanbul "Hat Detay". */
 const LINE_TIMING_IST = {
-  'M1A':{spd:34,peak:5,off:10}, 'M1B':{spd:34,peak:6,off:10},
-  'M2':{spd:38,peak:4,off:9},  'M2S':{spd:30,peak:6,off:12},
-  'M3':{spd:35,peak:5,off:10}, 'M4':{spd:38,peak:4,off:8}, 'M5':{spd:38,peak:4,off:8},
-  'M6':{spd:30,peak:6,off:10}, 'M7':{spd:36,peak:5,off:9}, 'M8':{spd:38,peak:5,off:9},
-  'M9':{spd:36,peak:6,off:10}, 'M11':{spd:50,peak:8,off:12},
-  'Marmaray':{spd:50,peak:5,off:12},
-  'B2':{spd:45,peak:15,off:30,hours:'06:00 – 23:00'},
-  'T1':{spd:18,peak:5,off:10}, 'T2':{spd:10,peak:15,off:20,hours:'07:00 – 21:00'},
-  'T3':{spd:12,peak:12,off:20,hours:'07:00 – 21:00'}, 'T4':{spd:20,peak:7,off:12},
-  'T5':{spd:22,peak:6,off:10}, 'T6':{spd:22,peak:8,off:15},
-  'F1':{spd:25,peak:4,off:5},  'F2':{spd:18,peak:5,off:7}, 'F3':{spd:25,peak:5,off:8}, 'F4':{spd:25,peak:5,off:8},
-  'TF1':{spd:12,peak:8,off:10,hours:'08:00 – 20:00'}, 'TF2':{spd:12,peak:8,off:10,hours:'08:00 – 23:00'},
-  'Metrobüs':{spd:40,peak:1,off:4,hours:'24 hours'}
+  'M1A':{spd:34,peak:5,off:10},     // checked: 35 min, metro.istanbul HatDetay?hat=M1A, read 2026-11-23 (19.81 km -> 34.0 km/h)
+  'M1B':{spd:30.2,peak:6,off:10},   // published: 25 min, metro.istanbul HatDetay?hat=M1B, read 2026-11-23 (12.58 km -> 30.2 km/h; was 34)
+  'M2':{spd:38,peak:4,off:9},       // checked: 32 min, metro.istanbul HatDetay?hat=M2, read 2026-11-23 (19.16 km -> 35.9 km/h)
+  'M2S':{spd:30,peak:6,off:12},     // unverified: the Sanayi–Seyrantepe shuttle has no published run time (M2 page gives only its 8.5-min headway)
+  'M3':{spd:35,peak:5,off:10},      // checked: 44 min, metro.istanbul HatDetay?hat=M3, read 2026-11-23 (25.39 km -> 34.6 km/h)
+  'M4':{spd:38,peak:4,off:8},       // checked: 52 min, metro.istanbul HatDetay?hat=M4, read 2026-11-23 (32.74 km -> 37.8 km/h)
+  'M5':{spd:33.5,peak:4,off:8},     // published: 50 min, metro.istanbul HatDetay?hat=M5, read 2026-11-23 (27.91 km -> 33.5 km/h; was 38)
+  'M6':{spd:24.9,peak:6,off:10},    // published: 7 min, metro.istanbul HatDetay?hat=M6, read 2026-11-23 (2.91 km -> 24.9 km/h; was 30)
+  'M7':{spd:31.5,peak:5,off:9},     // published: 36 min, metro.istanbul HatDetay?hat=M7, read 2026-11-23 (18.88 km -> 31.5 km/h; was 36)
+  'M8':{spd:31.9,peak:5,off:9},     // published: 26 min, metro.istanbul HatDetay?hat=M8, read 2026-11-23 (13.81 km -> 31.9 km/h; was 38)
+  'M9':{spd:36,peak:6,off:10},      // checked: 26 min, metro.istanbul HatDetay?hat=M9, read 2026-11-23 (16.70 km -> 38.5 km/h)
+  'M11':{spd:72.1,peak:8,off:12},   // published: Halkalı–Gayrettepe 57 min, uab.gov.tr (Ministry of Transport) news 17 Jun 2026 "Türkiye'nin en uzun metro ringinin son halkası tamamlandı", read 2026-11-23 (68.50 km -> 72.1 km/h; was 50)
+  'Marmaray':{spd:42,peak:5,off:12}, // published: Gebze–Halkalı 108 min, uab.gov.tr news 25 Jul 2023 "Marmaray Avrupa kıtası nüfusundan daha fazla yolcu taşıdı", read 2026-11-23 (75.65 km -> 42.0 km/h; was 50)
+  'B2':{spd:36.9,peak:15,off:30,hours:'06:00 – 23:00'}, // published: Halkalı–Bahçeşehir 22 min, aa.com.tr 23 May 2022 (Ministry officials), read 2026-11-23 (13.52 km -> 36.9 km/h; was 45)
+  'T1':{spd:18,peak:5,off:10},      // checked: 65 min, metro.istanbul HatDetay?hat=T1, read 2026-11-23 (end to end 17.99 km -> 16.6 km/h; NB our T1 station order is broken at Zeytinburnu, so its gaps sum to 26.8 km)
+  'T2':{spd:12.8,peak:15,off:20,hours:'07:00 – 21:00'}, // published: 6 min one way, iett.istanbul EnRouteDetail?hkod=T2, read 2026-11-23 (1.28 km -> 12.8 km/h; was 10)
+  'T3':{spd:7.3,peak:12,off:20,hours:'07:00 – 21:00'},  // published: 20 min (the loop), metro.istanbul HatDetay?hat=T3, read 2026-11-23 (2.42 km -> 7.3 km/h; was 12)
+  'T4':{spd:20,peak:7,off:12},      // checked: 45 min, metro.istanbul HatDetay?hat=T4, read 2026-11-23 (14.14 km -> 18.8 km/h)
+  'T5':{spd:18.9,peak:6,off:10},    // published: 32 min, metro.istanbul HatDetay?hat=T5, read 2026-11-23 (10.06 km -> 18.9 km/h; was 22)
+  'T6':{spd:22,peak:8,off:15},      // checked: 17 min Sirkeci→Kazlıçeşme / 25 min back (mean 21), uab.gov.tr news 26 Feb 2026 "Sirkeci-Kazlıçeşme hattı 2 yaşında", read 2026-11-23 (8.17 km -> 23.3 km/h)
+  'F1':{spd:13.6,peak:4,off:5},     // published: 2.5 min, metro.istanbul HatDetay?hat=F1, read 2026-11-23 (0.567 km -> 13.6 km/h; was 25)
+  'F2':{spd:18,peak:5,off:7},       // unverified for routing: İETT gives 90 s (iett.istanbul/icerik/Tunnel, read 2026-11-23) but our F2 has no stations, so there is no length to divide
+  'F3':{spd:25,peak:5,off:8},       // unverified: no published run time found
+  'F4':{spd:18.4,peak:5,off:8},     // published: 2.5 min, metro.istanbul HatDetay?hat=F4, read 2026-11-23 (0.765 km -> 18.4 km/h; was 25)
+  'TF1':{spd:5.8,peak:8,off:10,hours:'08:00 – 20:00'},  // published: 3.5 min, metro.istanbul HatDetay?hat=TF1, read 2026-11-23 (0.336 km -> 5.8 km/h; was 12)
+  'TF2':{spd:7.7,peak:8,off:10,hours:'08:00 – 23:00'},  // published: 3.25 min, metro.istanbul HatDetay?hat=TF2, read 2026-11-23 (0.418 km -> 7.7 km/h; was 12)
+  'Metrobüs':{spd:40,peak:1,off:4,hours:'24 hours'}     // checked: 83 min Beylikdüzü–Söğütlüçeşme, iett.istanbul/icerik/Metrobus, read 2026-11-23 (50.46 km -> 36.5 km/h)
 };
 const LINE_TIMING = CITY.timing || LINE_TIMING_IST;   // each city ships its own published timings
+/* Route planner B (C1): how fast the ROUTE PLANNER rides a line, in km/h. A ride edge is track distance ÷ this, with no extra
+   stop time, because a commercial speed already contains the stops. The line's own timing row first (İstanbul's table above, or
+   the city's CITY.timing); a line with no row rides at its mode's default below.
+   ROUTE_SPEED_DEFAULT values are ESTIMATES (commercial speeds, stops included), not measured or published figures.
+   KIND[...].speed is the map's animation speed and is NOT used for ride minutes: metro 70 / Marmaray 95 km/h made rail rides
+   about a third too short (Bostancı→Taksim 31 min against Google's 52). */
+const ROUTE_SPEED_DEFAULT = { subway:35, marmaray:45, suburban:45, tram:18, funicular:15, cable:12, metrobus:40, ferry:25 };   // ESTIMATES
+function routeRideSpeed(ref, kind){
+  const t = HAS.lineTiming && Object.prototype.hasOwnProperty.call(LINE_TIMING, ref) ? LINE_TIMING[ref] : null;
+  if(t && typeof t.spd === 'number' && t.spd > 0) return t.spd;
+  if(Object.prototype.hasOwnProperty.call(ROUTE_SPEED_DEFAULT, kind)) return ROUTE_SPEED_DEFAULT[kind];
+  return (KIND[kind] && KIND[kind].speed) || 30;   // a mode with no routing default (intercity): its own speed
+}
 const HW_FALLBACK = { subway:8, marmaray:10, suburban:20, tram:10, funicular:6, cable:8, metrobus:3, ferry:25 };
 /* Memoised. These are static per line, and the time-dependent router asks for them inside a
    loop that relaxes hundreds of thousands of edges — rebuilding an object and re-formatting a
@@ -7227,7 +7259,9 @@ const nameNodes = {};    // folded name -> [nodeKey]
 const nkey = (ref,idx) => ref+"#"+idx;
 
 liveLines.forEach(line => {
-  const sp = KIND[line.kind].speed;
+  /* Route planner B (C1): the line's COMMERCIAL speed (routeRideSpeed, 03-data.js), stops included, so no dwell is added.
+     Not the KIND table's speed: that is the map's animation speed (metro 70, Marmaray 95 km/h) and made every rail ride too short. */
+  const sp = routeRideSpeed(line.ref, line.kind);
   line.stations.forEach((st,idx) => {
     const k = nkey(line.ref, idx);
     // kind: the line's mode (subway, marmaray, tram...). The route rules need it for station access and hub change minutes.
@@ -7237,7 +7271,7 @@ liveLines.forEach(line => {
   for(let i=0;i<line.stations.length-1;i++){
     const a=nkey(line.ref,i), b=nkey(line.ref,i+1);
     const dist = Math.abs(line.stations[i+1]._s - line.stations[i]._s);
-    const w = (dist/1000)/sp*60 + DWELL/60;     // minutes
+    const w = (dist/1000)/sp*60;     // minutes; the commercial speed already holds the stops
     G[a].push({to:b,w}); G[b].push({to:a,w});
   }
 });
@@ -7631,8 +7665,10 @@ let WALK = 80;        // metres / minute (adjustable via Settings → Walking pa
    Marmaray and quietly broke for intercity rail at 200. Reading it off KIND means a city that
    adds a faster mode cannot silently invalidate the search. */
 const FASTEST_KMH = (() => { let m = 60;
+  /* Rides are timed at routeRideSpeed (route planner B), which a timing row may set above its mode's KIND speed: take both. */
   for(const l of (typeof liveLines !== 'undefined' ? liveLines : []))
-    { const s = KIND[l.kind] && KIND[l.kind].speed; if(s > m) m = s; }
+    { const s = KIND[l.kind] && KIND[l.kind].speed; if(s > m) m = s;
+      const r = routeRideSpeed(l.ref, l.kind); if(r > m) m = r; }
   return m * 1.05;                                // a little headroom, so equality never rounds the wrong way
 })();
 const ACCESS = 1100;  // max access-walk to the first/last stop (m)

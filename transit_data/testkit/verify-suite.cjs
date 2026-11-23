@@ -3417,6 +3417,27 @@ const MUTATIONS = [
     expect: 'routing-b: online walking paths use their distance at your pace',
     apply: h => h.replace("const est = leg.step ? Math.max(0, leg.step.mins - (leg.step.accessMin || 0)) : leg.estWalkMin;", "const est = leg.estWalkMin;"),
   },
+  /* ---- task 7a (C1): rail rides at the line's commercial speed (03-data.js routeRideSpeed, 07-routing.js edge build) ---- */
+  {
+    name: "routing-b: the planner rides at the map's animation speed again",
+    expect: "routing-b: rail rides use the line's commercial speed, not the map's animation speed",
+    apply: h => h.replace("const sp = routeRideSpeed(line.ref, line.kind);", "const sp = KIND[line.kind].speed;"),
+  },
+  {
+    name: "routing-b: a stop's dwell is counted twice (on top of the commercial speed)",
+    expect: "routing-b: rail rides use the line's commercial speed, not the map's animation speed",
+    apply: h => h.replace("const w = (dist/1000)/sp*60;     // minutes; the commercial speed already holds the stops", "const w = (dist/1000)/sp*60 + DWELL/60;"),
+  },
+  {
+    name: "routing-b: a line with no timing row rides at its map speed",
+    expect: "routing-b: a line with no timing row uses its mode's routing default",
+    apply: h => h.replace("if(Object.prototype.hasOwnProperty.call(ROUTE_SPEED_DEFAULT, kind)) return ROUTE_SPEED_DEFAULT[kind];", ""),
+  },
+  {
+    name: "routing-b: a city without timing rows reads the İstanbul table anyway",
+    expect: "routing-b: a line with no timing row uses its mode's routing default",
+    apply: h => h.replace("const t = HAS.lineTiming && Object.prototype.hasOwnProperty.call(LINE_TIMING, ref) ? LINE_TIMING[ref] : null;", "const t = Object.prototype.hasOwnProperty.call(LINE_TIMING, ref) ? LINE_TIMING[ref] : null;"),
+  },
   /* ---- V4.8.3: the Alerts badge counts only what you have not seen (14b-ann-seen.js, 17-boot.js) ---- */
   {
     name: "opening Alerts does not mark anything seen",

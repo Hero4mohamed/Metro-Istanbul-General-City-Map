@@ -7,7 +7,9 @@ const nameNodes = {};    // folded name -> [nodeKey]
 const nkey = (ref,idx) => ref+"#"+idx;
 
 liveLines.forEach(line => {
-  const sp = KIND[line.kind].speed;
+  /* Route planner B (C1): the line's COMMERCIAL speed (routeRideSpeed, 03-data.js), stops included, so no dwell is added.
+     Not the KIND table's speed: that is the map's animation speed (metro 70, Marmaray 95 km/h) and made every rail ride too short. */
+  const sp = routeRideSpeed(line.ref, line.kind);
   line.stations.forEach((st,idx) => {
     const k = nkey(line.ref, idx);
     // kind: the line's mode (subway, marmaray, tram...). The route rules need it for station access and hub change minutes.
@@ -17,7 +19,7 @@ liveLines.forEach(line => {
   for(let i=0;i<line.stations.length-1;i++){
     const a=nkey(line.ref,i), b=nkey(line.ref,i+1);
     const dist = Math.abs(line.stations[i+1]._s - line.stations[i]._s);
-    const w = (dist/1000)/sp*60 + DWELL/60;     // minutes
+    const w = (dist/1000)/sp*60;     // minutes; the commercial speed already holds the stops
     G[a].push({to:b,w}); G[b].push({to:a,w});
   }
 });
@@ -411,8 +413,10 @@ let WALK = 80;        // metres / minute (adjustable via Settings → Walking pa
    Marmaray and quietly broke for intercity rail at 200. Reading it off KIND means a city that
    adds a faster mode cannot silently invalidate the search. */
 const FASTEST_KMH = (() => { let m = 60;
+  /* Rides are timed at routeRideSpeed (route planner B), which a timing row may set above its mode's KIND speed: take both. */
   for(const l of (typeof liveLines !== 'undefined' ? liveLines : []))
-    { const s = KIND[l.kind] && KIND[l.kind].speed; if(s > m) m = s; }
+    { const s = KIND[l.kind] && KIND[l.kind].speed; if(s > m) m = s;
+      const r = routeRideSpeed(l.ref, l.kind); if(r > m) m = r; }
   return m * 1.05;                                // a little headroom, so equality never rounds the wrong way
 })();
 const ACCESS = 1100;  // max access-walk to the first/last stop (m)

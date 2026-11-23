@@ -842,6 +842,62 @@ test('routing-b: with exact departures the order and the chips are on the timeta
   assert.deepStrictEqual(k2.ctx.currentOpts.map(x => Math.round(k2.itDoor(x.it))), [25, 26], 'each chip is its own span');
   assert.ok(k2.ctx.renders >= 1, 'the chips are redrawn');
 });
+/* rideKit (task 7a, C1): the app's OWN rail edge build (07-routing.js, from `const G = {};` to the transfer edges) run in vm over
+ * hand-made lines, with the real KIND, DWELL, ROUTE_SPEED_DEFAULT and routeRideSpeed lifted from the built page. Only the timing
+ * table (LINE_TIMING) and the city flags (HAS) are the test's. An older build without routeRideSpeed runs its own loop, so the
+ * test fails on the minutes it shows, not on a missing name.
+ *   const G = rideKit(lines, timing, has);   lines: [{ ref, kind, stations: [{ name, lat, lng, _s }] }]   -> the graph G */
+function rideKit(lines, timing, has) {
+  const a = APP.indexOf('const G = {};'), b = APP.indexOf('// transfer edges: ANY two stations');
+  assert.ok(a >= 0 && b > a, 'the rail edge build is missing');
+  const kind = /const KIND = (\{[\s\S]*?\n\});/.exec(APP), dwell = /const DWELL = (\d+);/.exec(APP);
+  assert.ok(kind && dwell, 'KIND / DWELL not found');
+  const def = /const ROUTE_SPEED_DEFAULT = (\{[^}]*\});/.exec(APP);
+  const ctx = { Object, Math, liveLines: lines, LINE_TIMING: timing, HAS: has || { lineTiming: true }, fold: s => s };
+  vm.createContext(ctx);
+  vm.runInContext(['const KIND = ' + kind[1] + ';', 'const DWELL = ' + dwell[1] + ';',
+    def ? 'const ROUTE_SPEED_DEFAULT = ' + def[1] + ';' : '', APP.includes('function routeRideSpeed(') ? fnSrcAll('routeRideSpeed') : '',
+    APP.slice(a, b), 'this.G = G;'].join('\n'), ctx);
+  return ctx.G;
+}
+const twoStops = (ref, kind, metres) => ({ ref, kind, stations: [
+  { name: ref + ' a', lat: 41, lng: 29, _s: 1000 }, { name: ref + ' b', lat: 41.01, lng: 29, _s: 1000 + metres }] });
+const rideW = (G, ref) => G[ref + '#0'].find(e => e.to === ref + '#1').w;
+test("routing-b: rail rides use the line's commercial speed, not the map's animation speed", () => {
+  const G = rideKit([twoStops('M2', 'subway', 4660), twoStops('Marmaray', 'marmaray', 16830)],
+                    { M2: { spd: 38, peak: 4, off: 9 }, Marmaray: { spd: 42, peak: 5, off: 12 } });
+  const m2 = rideW(G, 'M2');
+  assert.ok(Math.abs(m2 - 4.66 / 38 * 60) < 1e-9, 'M2 Yenikapı→Taksim, 4.66 km at 38 km/h is 7.36 min, no stop time on top: ' + m2);
+  assert.strictEqual(G['M2#1'].find(e => e.to === 'M2#0').w, m2, 'the same both ways');
+  const mr = rideW(G, 'Marmaray');
+  assert.ok(Math.abs(mr - 16.83 / 42 * 60) < 1e-9, 'Marmaray 16.83 km at its 42 km/h is 24.0 min (the map speed of 95 made it 10.7): ' + mr);
+});
+test('routing-b: a line with no timing row uses its mode\'s routing default', () => {
+  const lines = [twoStops('Kadıköy–Eminönü', 'ferry', 5000), twoStops('X9', 'subway', 3500), twoStops('TFX', 'cable', 600),
+                 twoStops('toString', 'tram', 1800)];
+  const G = rideKit(lines, { M2: { spd: 38, peak: 4, off: 9 } });
+  assert.ok(Math.abs(rideW(G, 'Kadıköy–Eminönü') - 5 / 25 * 60) < 1e-9, 'a ferry with no row: 25 km/h, 12 min');
+  assert.ok(Math.abs(rideW(G, 'X9') - 3.5 / 35 * 60) < 1e-9, 'a metro with no row: 35 km/h, 6 min');
+  assert.ok(Math.abs(rideW(G, 'TFX') - 0.6 / 12 * 60) < 1e-9, 'a cable car with no row: 12 km/h, 3 min');
+  assert.ok(Math.abs(rideW(G, 'toString') - 1.8 / 18 * 60) < 1e-9, 'a ref that is an Object method name is not a timing row: tram 18 km/h');
+  // a city without timing rows (HAS.lineTiming false) ignores the table and rides every line at its mode default
+  const G2 = rideKit([twoStops('M2', 'subway', 3500)], { M2: { spd: 38, peak: 4, off: 9 } }, { lineTiming: false });
+  assert.ok(Math.abs(rideW(G2, 'M2') - 6) < 1e-9, 'no timing flag: the subway default, 6 min');
+});
+test('routing-b: the map keeps its animation speeds; only the planner rides at commercial speed', () => {
+  const kind = /const KIND = (\{[\s\S]*?\n\});/.exec(APP);
+  assert.ok(kind, 'KIND not found');
+  const K = vm.runInNewContext('(' + kind[1] + ')');
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(K).map(([k, v]) => [k, v.speed])),
+    { subway: 70, marmaray: 95, suburban: 80, tram: 32, funicular: 28, cable: 14, metrobus: 42, ferry: 26, intercity: 200 },
+    'the animation speeds are untouched');
+  assert.ok(/const DWELL = 4;/.test(APP), 'the animation dwell is still 4 s');
+  const build = APP.slice(APP.indexOf('const G = {};'), APP.indexOf('// transfer edges: ANY two stations'));
+  assert.ok(!/KIND\[[^\]]*\]\.speed/.test(build) && !/DWELL/.test(build), 'the ride edges read neither the animation speed nor the dwell');
+  const fastest = /const FASTEST_KMH = [\s\S]*?\}\)\(\);/.exec(APP);
+  assert.ok(fastest && /routeRideSpeed\(/.test(fastest[0]) && /KIND\[/.test(fastest[0]),
+    'the search heuristic still bounds every ride speed (routing and map), so it stays admissible');
+});
 test('routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift', () => {
   const k2 = twoCardKit();
   k2.ctx.planWhen = { mode: 'arrive', min: 540 };
