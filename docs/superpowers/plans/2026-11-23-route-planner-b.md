@@ -320,6 +320,12 @@ Every task: TDD, `npm test` green, the 20-trip bench (`--times 0830,1400`) shows
 **Files:** as the root cause dictates.
 - [ ] Use systematic debugging on: G3 Kadıköy Boğa (40.9905,29.0290) → Moda (40.9820,29.0235) — baseline card 1 "15 T3 (4)" vanished in stage 1; G13 Eminönü (41.0165,28.9705) → Eyüp (41.0478,28.9338) — the direct 99A appears only as "42 33ES or 99A" / "99A (5) › 55T". Find the cause of each (dump leg minutes, waits, access, filters); fix the cause, not the symptom; a test that fails before the fix for each. If a "regression" is in fact correct behaviour (e.g. T3 honestly slower than walking after access/waits), prove it with the numbers and leave it.
 
+### Task 7c2: İzmir İZBAN rides (found in Task 7c; owner "go all out")
+- [ ] İZBAN's southern branch: about 70 km ridden in about 0 min (Task 7c's rail-line scan). Find the cause in `transit_data/izmir-lines.json` or the preprocessing (`_s` distances, branch handling); fix it at the source. Add a test: every İzmir rail line's `_s` increases monotonically and its ride time over the full line is within 15% of length ÷ its `CITY.timing` speed. Scan all six cities' rail lines with the same check and report any other line. G19 (İzmir) must still pass the bench; report İZBAN trip times before/after.
+
+### Task 7f2: Missing hubs (Neon's list; owner "go all out")
+- [ ] Add to the hub table in `07b-route-rules.js` (same 3.0 / 4.5 ESTIMATE defaults, names matched as they appear in the data, test like Task 4's): Ünalan/Uzunçayır (M4 / Metrobüs), Altunizade (M5 / Metrobüs), İncirli (M3 / M1A / Metrobüs), Bakırköy/Özgürlük Meydanı (M3 / Marmaray), Kağıthane (M7 / M11), Halkalı (Marmaray / M11), Söğütlüçeşme (Marmaray / Metrobüs). Bench: report G8, G9, G10, G15, G17 before/after.
+
 ### Task 7d: Same-street buses merge (C4)
 **Files:** `transit_data/src/13-planner.js` (`mergeDuplicates`), tests.
 - [ ] Rule: two single-bus options are one card when each option's line is among the other's parallel lines (`siblingBuses`, its existing 300 m), keeping the faster and naming the other ("or …"). Tests incl. G2-like (48N/46KT) and a NOT-merged case (different streets). Bench: no DUPLICATE, G2/G3 cards merged; card counts not reduced where a distinct route exists (the loop refills). Verify row; commit.
