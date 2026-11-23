@@ -172,6 +172,20 @@ A fresh reviewer read this design as its builder and raised ten questions. Each 
     - `gemini-4-neon` checks this design before building, if its quota allows; otherwise as soon as it resets, with changes folded into the plan.
     - The owner's approval of this document covers the three overruled Gemini rules, unless they say otherwise.
 
+## Addendum: stage 1 completion before V5.0 (owner's choice "C", 23 Nov evening)
+
+After stage 1 was built, measured (laptop + Galaxy A02), reviewed by a fresh whole-branch reviewer, and reviewed by gemini-4-neon (owner ran it manually: `Map Building\Ai opinions\Routing\5-Neon-answer.md`), the owner chose to finish these BEFORE stage 1 ships as **V5.0**:
+
+- **C1 — Real rail ride times (root cause of "rail trips 16–23 min under Google").** Ride edges use each mode's *map-animation* speed (`KIND`: metro 70 km/h, Marmaray 95 km/h + a 4-s stop), not the line's commercial speed. Measured: Bostancı→Yenikapı on Marmaray at 83 km/h, Yenikapı→Taksim on M2 at 62 km/h. Fix: routing ride minutes = track distance ÷ the line's **commercial speed** from its timing row (`LINE_TIMING` / `CITY.timing`), which already includes stops (no extra dwell); lines with no row use a per-mode commercial default (marked estimate). Each İstanbul rail line's commercial speed is checked against the operator's published end-to-end run time (source + date in a code comment; unverifiable ones flagged, never invented). The map animation keeps its own speeds.
+- **C2 — The Metrobüs only once.** İETT's Metrobüs routes (34, 34A, 34AS, 34B, 34BZ, 34C, 34G, 34Z) are removed from the routing bus layer (they duplicated the Metrobüs trunk as 18 km/h buses: G4's "34AS, 1 stop", G8's phantom 49-min 34AS). Bus lists/panels that show them stay as they are.
+- **C3 — Two regressions explained and fixed:** G3 Kadıköy→Moda lost its T3 tram card; G13 Eminönü→Eyüp prices the direct 99A at 42 min. Root cause first, then the fix, with a test each.
+- **C4 — Wider duplicate merge for buses:** two single-bus options are one card when each line is among the other's parallel lines (`siblingBuses`, its existing 300 m) — catches G2 48N/46KT and G3 14B/14ŞB.
+- **C5 — Speed bar (owner: re-measure and trim):** G2, G3, G12 re-measured back to back against the V4.9 baseline on the laptop; trimmed (alternatives budget/ceiling) until no trip is more than 25% slower.
+- **C6 — Final-review fixes + polish:** re-anchor the inert 120 m break row; commit the stage-1 benchmark file; version **V5.0** + version tests; fix the stale "Buses stay capped" comment; after timetables load, open the new fastest card if the user hasn't tapped one; Go mode's walk steps include the platform minutes; arrive-by gets a final check on long-headway lines; a 02:00 benchmark run.
+- **C7 — Neon's station facts, only if verified:** Kazlıçeşme deep vs surface — checked against an official source; changed only if confirmed.
+
+Left for stage 2 preparation (not V5.0): hub times per line pair and the missing hubs (Ünalan/Uzunçayır, Altunizade, İncirli, Söğütlüçeşme…), Metrobüs station access minutes, the mid-trip 170 m / 5-line bus transfer cap, peak/off-peak bus headways, water barriers, and Neon's stage-2 search changes (k=0 single-card collapse, real-time dominance, A02 performance work).
+
 ## Left to the builder
 
 - Code structure, names, and where pure blocks go.
