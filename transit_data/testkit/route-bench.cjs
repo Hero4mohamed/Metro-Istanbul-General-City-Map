@@ -182,11 +182,11 @@ async function spawnEdge() {
   return { kind: 'edge', profile, port, browserWs: null, pageWs: null, pid: child.pid, version: '' };
 }
 
-async function edgeReady(h) {
+async function edgeReady(h, t = {}) {
   const base = 'http://127.0.0.1:' + h.port;
-  const ver = await waitFor(() => getJson(base + '/json/version'), 'Edge to open its debugging port', 30000);
+  const ver = await waitFor(() => getJson(base + '/json/version'), 'Edge to open its debugging port', t.portMs || 30000);
   h.browserWs = ver.webSocketDebuggerUrl; h.version = ver.Browser;
-  const page = await waitFor(async () => (await getJson(base + '/json/list')).find(t => t.type === 'page'), 'an Edge page target', 15000);
+  const page = await waitFor(async () => (await getJson(base + '/json/list')).find(t => t.type === 'page'), 'an Edge page target', t.pageMs || 15000);
   h.pageWs = page.webSocketDebuggerUrl;
   return h;
 }
@@ -227,13 +227,13 @@ function leftoverProcesses(profileName) {
   return out.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(Number);
 }
 
-async function closeEdge(h) {
+async function closeEdge(h, t = {}) {
   /* the websocket URL is unknown if Edge never finished starting; ask the port once, else we can only report */
   if (!h.browserWs) { try { h.browserWs = (await getJson('http://127.0.0.1:' + h.port + '/json/version')).webSocketDebuggerUrl; } catch (e) { /* port never opened */ } }
   try { if (!h.browserWs) throw new Error('no socket'); const b = await new CDP(h.browserWs).open(); await b.send('Browser.close', {}, 10000).catch(() => {}); b.close(); } catch (e) { /* already gone */ }
   const name = path.basename(h.profile);
   let left = [];
-  for (let i = 0; i < 20; i++) { await sleep(500); left = leftoverProcesses(name); if (!left.length) break; }
+  for (let i = 0; i < (t.polls || 20); i++) { await sleep(t.pollMs || 500); left = leftoverProcesses(name); if (!left.length) break; }
   if (!left.length) { try { fs.rmSync(h.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { /* a locked cache file is harmless */ } }
   return left;
 }
@@ -308,4 +308,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
-module.exports = { adbMissingMessage, openNewTab };
+module.exports = { adbMissingMessage, openNewTab, edgeReady, closeEdge, leftoverProcesses };

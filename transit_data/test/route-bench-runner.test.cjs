@@ -3,8 +3,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
-const { spawnSync } = require('child_process');
-const { adbMissingMessage, openNewTab } = require('../testkit/route-bench.cjs');
+const os = require('os');
+const fs = require('fs');
+const { spawnSync, spawn } = require('child_process');
+const { adbMissingMessage, openNewTab, edgeReady, closeEdge } = require('../testkit/route-bench.cjs');
 
 const RUNNER = path.resolve(__dirname, '..', 'testkit', 'route-bench.cjs');
 
@@ -51,4 +53,30 @@ test('runner: openNewTab falls back to GET with the same URL on HTTP 405', async
 test('runner: openNewTab does not mask other failures, and a failing GET fallback still throws', async () => {
   await assert.rejects(openNewTab('http://b', 'u', fakeFetch([500], [])), /HTTP 500/);
   await assert.rejects(openNewTab('http://b', 'u', fakeFetch([405, 405], [])), /HTTP 405/);
+});
+
+test('runner: a failed start (nothing on the port) skips Browser.close, and the PID report finds the process by its edgecdp- folder', async () => {
+  const name = 'edgecdp-test' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
+  const profile = path.join(os.tmpdir(), name);
+  fs.mkdirSync(profile);
+  /* our own stand-in for a stray Edge: a long-lived node whose command line carries the unique folder name */
+  const stub = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)', '--', '--user-data-dir=' + profile], { stdio: 'ignore', windowsHide: true });
+  try {
+    /* a port nothing listens on */
+    const srv = require('net').createServer();
+    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    const port = srv.address().port;
+    await new Promise(r => srv.close(r));
+    const h = { kind: 'edge', profile, port, browserWs: null, pageWs: null, pid: stub.pid, version: '' };
+    await assert.rejects(edgeReady(h, { portMs: 600 }), /timed out waiting for Edge to open its debugging port/);
+    assert.strictEqual(h.browserWs, null, 'never got a socket, so Browser.close cannot be sent');
+    const left = await closeEdge(h, { polls: 2, pollMs: 100 });
+    assert.deepStrictEqual(left, [stub.pid], 'reports exactly the stub, by PID');
+    assert.ok(fs.existsSync(profile), 'the profile is kept while a process still holds it');
+    assert.ok(process.kill(stub.pid, 0), 'and nothing was killed');
+  } finally {
+    try { process.kill(stub.pid); } catch (e) { /* already gone */ }   // exact PID, our own child
+    await new Promise(r => stub.exitCode !== null ? r() : stub.once('exit', r));
+    fs.rmSync(profile, { recursive: true, force: true });
+  }
 });
