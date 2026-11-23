@@ -1,0 +1,256 @@
+'use strict';
+/* The 20-trip route benchmark runner (route planner B). Run BY HAND, never in CI:
+ *   npm run bench:routes -- [--out file] [--times 0830,1400,0200] [--device a02] [--runs 3] [--stage 1|2]
+ *
+ * It drives the REAL app over the Chrome DevTools Protocol: headless Edge on this laptop (a temp profile whose folder name
+ * contains "edgecdp-"), or, with --device a02, the Chrome tab on the phone through adb. No npm dependencies (Node's built-in
+ * WebSocket and fetch). Per trip and time it sets "depart at", times routeOptions() (median of --runs), sorts the way the
+ * app does, and maps each option to the benchmark shape (see bench-verdict.cjs).
+ *
+ * Process hygiene (learnt the hard way on this machine): the browser is closed with the CDP Browser.close command, never by
+ * killing it; afterwards any process whose command line still contains OUR profile folder name is REPORTED by PID and left alone.
+ * On a phone only our own tab is closed (Browser.close would close the owner's Chrome).
+ */
+const fs = require('fs');
+const os = require('os');
+const net = require('net');
+const path = require('path');
+const { spawn, execFileSync } = require('child_process');
+const { benchVerdict } = require('./bench-verdict.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const EDGE = process.env.EDGE || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const ADB = process.env.ADB || 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\PlaybackEngines\\AndroidPlayer\\SDK\\platform-tools\\adb.exe';
+const SITE = 'http://localhost:8470/';
+const TRIPS = require('../test/fixtures/route-bench-trips.json');
+
+/* ------------------------------------------------------------------ arguments */
+function parseArgs(argv) {
+  const a = { out: null, times: ['0830'], device: null, runs: 3, stage: 1 };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error('missing value for ' + k); return argv[++i]; };
+    if (k === '--out') a.out = v();
+    else if (k === '--times') a.times = v().split(',').map(s => s.trim()).filter(Boolean);
+    else if (k === '--device') a.device = v();
+    else if (k === '--runs') a.runs = Math.max(1, parseInt(v(), 10) || 1);
+    else if (k === '--stage') a.stage = parseInt(v(), 10) === 2 ? 2 : 1;
+    else throw new Error('unknown argument ' + k);
+  }
+  for (const t of a.times) if (!/^\d{4}$/.test(t) || +t.slice(0, 2) > 23 || +t.slice(2) > 59) throw new Error('bad time "' + t + '" (use HHMM, e.g. 0830)');
+  if (a.device && a.device !== 'a02') throw new Error('--device only knows "a02"');
+  return a;
+}
+const minOfDay = t => +t.slice(0, 2) * 60 + +t.slice(2);
+
+/* ------------------------------------------------------------------ minimal CDP client */
+class CDP {
+  constructor(url) { this.url = url; this.id = 0; this.pending = new Map(); this.listeners = []; }
+  open() {
+    return new Promise((resolve, reject) => {
+      const ws = this.ws = new WebSocket(this.url);
+      ws.addEventListener('open', () => resolve(this));
+      ws.addEventListener('error', e => reject(new Error('websocket error ' + (e.message || ''))));
+      ws.addEventListener('message', ev => {
+        const m = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString());
+        if (m.id && this.pending.has(m.id)) {
+          const p = this.pending.get(m.id); this.pending.delete(m.id);
+          m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result);
+        } else if (m.method) this.listeners.forEach(l => l(m));
+      });
+      ws.addEventListener('close', () => { for (const p of this.pending.values()) p.reject(new Error('socket closed')); this.pending.clear(); });
+    });
+  }
+  send(method, params = {}, timeoutMs = 180000) {
+    return new Promise((resolve, reject) => {
+      const id = ++this.id;
+      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error('CDP timeout: ' + method)); }, timeoutMs);
+      this.pending.set(id, { resolve: r => { clearTimeout(timer); resolve(r); }, reject: e => { clearTimeout(timer); reject(e); } });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  once(method, timeoutMs = 60000) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.listeners = this.listeners.filter(l => l !== h); reject(new Error('timeout waiting for ' + method)); }, timeoutMs);
+      const h = m => { if (m.method === method) { clearTimeout(timer); this.listeners = this.listeners.filter(l => l !== h); resolve(m.params); } };
+      this.listeners.push(h);
+    });
+  }
+  async eval(expr, timeoutMs) {
+    const r = await this.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, timeoutMs);
+    if (r.exceptionDetails) throw new Error('page error: ' + ((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text));
+    return r.result.value;
+  }
+  close() { try { this.ws.close(); } catch (e) { /* already closed */ } }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const freePort = () => new Promise((res, rej) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); s.on('error', rej); });
+async function getJson(url, init) { const r = await fetch(url, init); if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status); return r.json(); }
+
+/* ------------------------------------------------------------------ the part that runs INSIDE the page */
+/* Serialised with Function.toString and evaluated in the app's own global scope, so routeOptions, setPlanWhen, currentOpts,
+   sortOptsByPref, nodeMeta, G, waitAt, lineByRef and metersBetween are the app's real ones. It reproduces the way the
+   baseline document was produced; nothing here changes the engine. */
+async function pageMeasure(arg) {
+  await Promise.race([busDataPromise, new Promise(r => setTimeout(r, 30000))]);
+  setPlanWhen('depart', arg.min);
+  const o = { lat: arg.from[0], lng: arg.from[1], name: 'A' }, d = { lat: arg.to[0], lng: arg.to[1], name: 'B' };
+  const ms = []; let first = null;
+  for (let r = 0; r < arg.runs; r++) {
+    const t = performance.now();
+    const opts = routeOptions(o, d, 4);
+    ms.push(performance.now() - t);
+    if (r === 0) first = opts;       // later runs only time; the first run's options are the ones reported
+  }
+  currentOpts = first; sortOptsByPref();
+  const round1 = x => Math.round(x * 10) / 10;
+  const warnings = [];
+  const options = currentOpts.map((x, oi) => {
+    const it = x.it, res = x.res;
+    const walkMin = it.steps.filter(s => s.type === 'walk').reduce((a, s) => a + (s.mins || 0), 0);
+    const rides = it.steps.filter(s => s.type === 'ride');
+    /* per-leg wait and ride minutes: the same re-sum routeXY does (its realTotal also starts with both access walks) */
+    const p = res.path.map(k => nodeMeta[k]);
+    let real = res.oWalk + res.dWalk, wait = 0;
+    const segs = [];
+    let cur = { i: 0, wait: waitAt(p[0].ref, p[0].kind === 'bus', res.startMin + res.oWalk, p[0].refId), ride: 0, from: 0, to: 0 };
+    wait += cur.wait;
+    for (let n = 1; n < p.length; n++) {
+      const a = res.path[n - 1], b = res.path[n];
+      let w = Infinity; for (const e of (G[a] || [])) if (e.to === b && e.w < w) w = e.w;
+      if (w === Infinity) w = 0;
+      real += w;
+      if (p[n].ref !== p[n - 1].ref) {
+        segs.push(cur);
+        const wt = waitAt(p[n].ref, p[n].kind === 'bus', res.startMin + real + wait, p[n].refId);
+        wait += wt;
+        cur = { i: n, wait: wt, ride: 0, from: n, to: n };
+      } else { cur.ride += w; cur.to = n; }
+    }
+    segs.push(cur);
+    /* buildItinerary keeps a leg when it spans 2+ nodes, or when it is the very first one */
+    const kept = segs.filter((s, si) => s.to > s.from || si === 0);
+    if (kept.length !== rides.length) warnings.push('option ' + oi + ': ' + kept.length + ' timed legs vs ' + rides.length + ' rides');
+    if (Math.abs(wait - (res.waitTotal || 0)) > 0.05) warnings.push('option ' + oi + ': wait re-sum ' + round1(wait) + ' vs engine ' + round1(res.waitTotal || 0));
+    const legs = rides.map((s, li) => {
+      const t = kept[li] || { wait: 0, ride: 0 };
+      const ln = lineByRef[s.ref];
+      return { ref: s.ref, bus: !!s.bus, mode: s.bus ? 'bus' : ((ln && ln.kind) || 'rail'), stops: s.stops,
+               fromLat: s.fromLat, fromLng: s.fromLng, toLat: s.toLat, toLng: s.toLng,
+               waitMin: round1(t.wait), rideMin: round1(t.ride),
+               metres: Math.round(metersBetween([s.fromLat, s.fromLng], [s.toLat, s.toLng])) };
+    });
+    const also = [...new Set(rides.flatMap(s => s.siblings || []))];
+    return { door: round1(it.doorTotal != null ? it.doorTotal : it.total), changes: it.transfers, walkMin: round1(walkMin), legs, card: null, also };
+  });
+  return { ms, options, warnings };
+}
+
+/* ------------------------------------------------------------------ launching */
+async function waitFor(fn, what, timeoutMs) {
+  const end = Date.now() + timeoutMs; let last;
+  while (Date.now() < end) { try { const v = await fn(); if (v) return v; } catch (e) { last = e; } await sleep(250); }
+  throw new Error('timed out waiting for ' + what + (last ? ' (' + last.message + ')' : ''));
+}
+
+async function launchEdge() {
+  if (!fs.existsSync(EDGE)) throw new Error('Edge not found at ' + EDGE + ' (set EDGE to override)');
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'edgecdp-'));
+  const port = await freePort();
+  const child = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--remote-allow-origins=*', '--user-data-dir=' + profile,
+    '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', 'about:blank'],
+    { stdio: 'ignore', windowsHide: true });
+  child.unref();
+  const base = 'http://127.0.0.1:' + port;
+  const ver = await waitFor(() => getJson(base + '/json/version'), 'Edge to open its debugging port', 30000);
+  const page = await waitFor(async () => (await getJson(base + '/json/list')).find(t => t.type === 'page'), 'an Edge page target', 15000);
+  return { kind: 'edge', profile, port, browserWs: ver.webSocketDebuggerUrl, pageWs: page.webSocketDebuggerUrl, pid: child.pid, version: ver.Browser };
+}
+
+/* The owner's phone is touched only here and only for our own Chrome tab on the site. Not run unless --device a02 is given. */
+async function launchDevice() {
+  const adb = (...args) => execFileSync(ADB, args, { encoding: 'utf8' });
+  adb('reverse', 'tcp:8470', 'tcp:8470');
+  adb('forward', 'tcp:9223', 'localabstract:chrome_devtools_remote');
+  const base = 'http://127.0.0.1:9223';
+  const ver = await waitFor(() => getJson(base + '/json/version'), "the phone's Chrome devtools socket (is Chrome open on the phone?)", 15000);
+  const tab = await getJson(base + '/json/new?' + SITE + '?city=istanbul', { method: 'PUT' });
+  return { kind: 'device', base, tabId: tab.id, pageWs: tab.webSocketDebuggerUrl, version: ver.Browser, adb };
+}
+
+function leftoverProcesses(profileName) {
+  /* Our own profile folder name only; the powershell doing the looking is excluded by its PID. Never killed here. */
+  const ps = "$me=$PID; Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $me -and $_.CommandLine -like '*" + profileName + "*' } | ForEach-Object { $_.ProcessId }";
+  const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8' });
+  return out.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(Number);
+}
+
+async function closeEdge(h) {
+  try { const b = await new CDP(h.browserWs).open(); await b.send('Browser.close', {}, 10000).catch(() => {}); b.close(); } catch (e) { /* already gone */ }
+  const name = path.basename(h.profile);
+  let left = [];
+  for (let i = 0; i < 20; i++) { await sleep(500); left = leftoverProcesses(name); if (!left.length) break; }
+  if (!left.length) { try { fs.rmSync(h.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { /* a locked cache file is harmless */ } }
+  return left;
+}
+
+/* ------------------------------------------------------------------ formatting */
+function legLabel(l) { return (l.bus ? 'b' : '') + l.ref + '(' + l.stops + ')'; }
+function optLabel(o) { return Math.round(o.door) + ' x' + o.changes + ' w' + Math.round(o.walkMin) + ' ' + (o.legs.map(legLabel).join('>') || 'walk'); }
+const med = xs => { const s = xs.slice().sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+/* ------------------------------------------------------------------ main */
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  try { const r = await fetch(SITE, { signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
+  catch (e) { console.error('The TurkMaps preview does not answer at ' + SITE + ' (' + e.message + ').\nStart the "istanbul-rail" preview (python http.server on port 8470, serving this working tree) and run again.'); process.exit(2); }
+
+  const h = args.device ? await launchDevice() : await launchEdge();
+  console.log('browser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
+  const page = await new CDP(h.pageWs).open();
+  const results = []; let leftover = [];
+  try {
+    await page.send('Page.enable'); await page.send('Runtime.enable');
+    let loadedCity = null;
+    const startedAll = Date.now();
+    for (const trip of TRIPS) {
+      if (loadedCity !== trip.city) {
+        const loaded = page.once('Page.loadEventFired', 90000);
+        await page.send('Page.navigate', { url: SITE + '?city=' + trip.city });
+        await loaded.catch(() => {});
+        await waitFor(() => page.eval('typeof routeOptions === "function" && typeof busDataPromise !== "undefined" && location.search.includes("city=' + trip.city + '")'), 'the app (' + trip.city + ')', 90000);
+        loadedCity = trip.city;
+      }
+      const row = { id: trip.id, city: trip.city, name: trip.name, km: trip.km, runs: {} };
+      for (const t of args.times) {
+        const m = await page.eval('(' + pageMeasure + ')(' + JSON.stringify({ from: trip.from, to: trip.to, min: minOfDay(t), runs: args.runs }) + ')', 240000);
+        const entry = { ms: Math.round(med(m.ms)), msAll: m.ms.map(Math.round), options: m.options, metrobusBest: null, warnings: m.warnings };
+        const v = benchVerdict(trip, entry.options, args.stage, { metrobusBest: entry.metrobusBest });
+        entry.verdict = { stage: args.stage, pass: v.pass, fails: v.fails, flags: v.flags };
+        row.runs[t] = entry;
+        console.log(trip.id.padEnd(4) + t + '  ' + String(entry.ms).padStart(5) + ' ms  ' + (v.pass ? 'PASS' : 'FAIL ' + v.fails.join(',')) + (v.flags.length ? '  [' + v.flags.join(',') + ']' : ''));
+        entry.options.forEach((o, i) => console.log('        ' + (i + 1) + '. ' + optLabel(o)));
+        m.warnings.forEach(w => console.log('        ! ' + w));
+      }
+      results.push(row);
+    }
+    console.log('\nall trips done in ' + Math.round((Date.now() - startedAll) / 1000) + ' s');
+  } finally {
+    page.close();
+    if (h.kind === 'edge') leftover = await closeEdge(h);
+    else { try { await fetch(h.base + '/json/close/' + h.tabId); } catch (e) { /* tab already gone */ } }
+  }
+
+  const doc = { generated: new Date().toISOString(), stage: args.stage, device: args.device || 'laptop-edge', browser: h.version, times: args.times, runs: args.runs, trips: results };
+  if (args.out) { fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true }); fs.writeFileSync(args.out, JSON.stringify(doc, null, 1) + '\n'); console.log('wrote ' + args.out); }
+
+  console.log('\nverdicts (stage ' + args.stage + ')');
+  const tally = {};
+  for (const r of results) for (const t of args.times) { const v = r.runs[t].verdict; for (const f of v.fails) (tally[f] = tally[f] || []).push(r.id + '@' + t); }
+  for (const k of Object.keys(tally)) console.log('  ' + k.padEnd(10) + [...new Set(tally[k])].join(' '));
+  if (!Object.keys(tally).length) console.log('  no failures');
+  if (h.kind === 'edge') console.log(leftover.length ? 'LEFTOVER processes with ' + path.basename(h.profile) + ' in their command line (not killed): PID ' + leftover.join(', ') : 'leftover-process check: none');
+  process.exit(leftover.length ? 3 : 0);
+}
+
+main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
