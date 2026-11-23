@@ -3355,17 +3355,12 @@ const MUTATIONS = [
   {
     name: 'routing-b: the option chip goes back to the moving time',
     expect: 'routing-b: the card shows door-to-door minutes',
-    apply: h => h.replace("${Math.round(o.shown != null ? o.shown : itDoor(o.it))}<small>", "${Math.round(o.it.total)}<small>"),
+    apply: h => h.replace("${Math.round(itDoor(o.it))}<small>", "${Math.round(o.it.total)}<small>"),
   },
   {
     name: 'routing-b: the headline goes back to the timeline without its waiting',
     expect: 'routing-b: the card shows door-to-door minutes',
     apply: h => h.replace("if(eta) eta.textContent = Math.round(p.end - p.start);", "if(eta) eta.textContent = Math.round(p.travelMin);"),
-  },
-  {
-    name: 'routing-b: the selected chip stops following the timeline',
-    expect: 'routing-b: the card shows door-to-door minutes',
-    apply: h => h.replace("so.shown = Math.round(p.end - p.start);", "so.shown = null;"),
   },
   {
     name: 'routing-b: the timeline waits half the average headway again',
@@ -3386,6 +3381,36 @@ const MUTATIONS = [
     name: "routing-b: an online walk takes the server's own clock again",
     expect: 'routing-b: online walking paths use their distance at your pace',
     apply: h => h.replace("realWalkMin=fr.dist/WALK;", "realWalkMin=(fr.dur||0)/60;"),
+  },
+  {
+    name: 'routing-b: an exact departure no longer becomes the option door time',
+    expect: 'routing-b: with exact departures the order and the chips are on the timetable spans',
+    apply: h => h.replace("  it.doorTotal = span; return true;", "  return false;"),
+  },
+  {
+    name: 'routing-b: the re-rank loses the card that is open',
+    expect: 'routing-b: with exact departures the order and the chips are on the timetable spans',
+    apply: h => h.replace("const i = currentOpts.indexOf(sel); currentOptIdx = i >= 0 ? i : 0;", "currentOptIdx = 0;"),
+  },
+  {
+    name: 'routing-b: the arrive-by anchor moves with the timetable span',
+    expect: 'routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift',
+    apply: h => h.replace("let s0 = planWhen.min - engineDoor(it);", "let s0 = planWhen.min - itDoor(it);"),
+  },
+  {
+    name: 'routing-b: arrive-by no longer starts earlier by the overshoot',
+    expect: 'routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift',
+    apply: h => h.replace("s0 -= (p.end - planWhen.min);", "break;"),
+  },
+  {
+    name: 'routing-b: a walk refinement with no base number writes the headline again',
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("if(!onRefine && baseTotal>0){", "if(!onRefine){"),
+  },
+  {
+    name: 'routing-b: a walk refinement with no base number writes the history again',
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("token===routeToken && (onRefine || baseTotal>0)){", "token===routeToken){"),
   },
   {
     name: 'routing-b: opening a card twice counts an online walk twice',

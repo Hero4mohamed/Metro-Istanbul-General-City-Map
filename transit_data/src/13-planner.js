@@ -370,6 +370,50 @@ function drawBusPath(pts,dashed){
    time alone and is what the search and the share of each leg are built from; the card, the headline and the timeline all quote
    this one. A walk card has no waiting, so there it is the same number. */
 function itDoor(it){ return (it && it.doorTotal != null) ? it.doorTotal : (it ? it.total : 0); }
+/* The search's own door-to-door minutes, kept when exact departures replace them in doorTotal (retimeOption). */
+function engineDoor(it){ return (it && it.engineDoor != null) ? it.engineDoor : itDoor(it); }
+/* Where exact published departures are used, the timeline's span IS the option's door-to-door time: the chip, the order, the
+   headline, share/Go/reminder/history all read it from doorTotal. Returns true when the number moved. */
+function retimeOption(it, p){
+  if(!p || !p.sources.some(x => x.exact || x.arrivalExact)) return false;
+  if(it.engineDoor == null) it.engineDoor = itDoor(it);
+  const span = p.end - p.start;
+  if(Math.abs(span - itDoor(it)) <= 1e-6) return false;
+  it.doorTotal = span; return true;
+}
+/* Rank the cards again on their (now timetable) door times; the card being looked at stays the one being looked at. */
+function reRankOptions(){
+  if(!currentOpts || !currentOpts.length) return;
+  const sel = currentOpts[currentOptIdx];
+  sortOptsByPref();
+  const i = currentOpts.indexOf(sel); currentOptIdx = i >= 0 ? i : 0;
+  renderOptChips();
+}
+let optsGen = 0;
+/* After the cards are drawn: read the timetables for EVERY card's rail stations once, time each card on them, and re-rank, so the
+   order and the chips are on the same numbers for all cards, not only the open one. A newer search discards a late answer. */
+async function warmAllOptions(gen){
+  try{
+    const opts = currentOpts.slice(), pts = [];
+    for(const x of opts) for(const s of (x.it.steps||[])){
+      if(s.type!=='ride' || s.bus || s.fromLat==null) continue;
+      pts.push({ ref:s.ref, lat:s.fromLat, lng:s.fromLng, bus:false });
+      if(s.toLat!=null) pts.push({ ref:s.ref, lat:s.toLat, lng:s.toLng, bus:false });
+    }
+    if(!pts.length) return;
+    await warmTimetables(pts, 6000);
+    if(gen !== optsGen || currentOpts.length !== opts.length) return;
+    let changed = false;
+    for(const x of opts) if(retimeOption(x.it, itinPlan(x.it, plannedStart(x.it)))) changed = true;
+    if(!changed) return;
+    reRankOptions();
+    const cur = currentOpts[currentOptIdx], stepsEl = document.getElementById('rSteps');
+    if(cur && stepsEl){ const note = document.getElementById('refineNote');
+      stepsEl.innerHTML = timetableHTML(cur.it) + stepsHTML(cur.it);
+      if(note && !document.getElementById('refineNote')) stepsEl.insertBefore(note, stepsEl.firstChild); }
+    updatePlanEta(Math.round(itDoor(currentOpts[0].it)));
+  }catch(e){ /* the cards keep the search's own numbers */ }
+}
 // write the refined ETA back to the most-recent history row (and matching favourite)
 function updatePlanEta(eta){
   if(planHistory[0]){ planHistory[0].eta=eta; lsSet(LS_HIST,planHistory); }
@@ -400,11 +444,11 @@ async function upgradeRoute(legs, token, baseTotal, onRefine){
       total += delta; refined=true;
       if(leg.step) leg.step.mins += delta;                                  // the step shows the refined walk
       if(onRefine && token===routeToken) onRefine(delta);
-      if(!onRefine){ const el=document.getElementById('rEta'); if(el) el.textContent=Math.round(total); }   // with onRefine the timeline writes the headline
+      if(!onRefine && baseTotal>0){ const el=document.getElementById('rEta'); if(el) el.textContent=Math.round(total); }   // with onRefine the timeline writes the headline
     }
   }
   if(note && token===routeToken) note.remove();
-  if(refined && token===routeToken){
+  if(refined && token===routeToken && (onRefine || baseTotal>0)){   // a caller with no base number (Go reroute, adventure) owns its own display: never write a sum of deltas as the trip's minutes
     let eta = Math.round(total);
     if(onRefine){ const el = document.getElementById('rEta'), v = el && parseInt(el.textContent, 10); if(isFinite(v) && v > 0) eta = v; }   // the history keeps what the card says
     updatePlanEta(eta);
@@ -639,7 +683,7 @@ function renderOptChips(){
     +`<div class="ropts-sort">${sorts.map(sv=>`<button data-sort="${sv[0]}" class="${optSort===sv[0]?'on':''}">${sv[1]}</button>`).join('')}</div>`
     +currentOpts.map((o,i)=>`<div class="ropt${i===currentOptIdx?' sel':''}" data-i="${i}">
       <div class="ro-t">${i===0?(routePref==='easy'?t('easiest'):t('fastest')):t('option')+' '+(i+1)}</div>
-      <div class="ro-m">${Math.round(o.shown != null ? o.shown : itDoor(o.it))}<small> ${t('minUnit')}</small></div>
+      <div class="ro-m">${Math.round(itDoor(o.it))}<small> ${t('minUnit')}</small></div>
       <div class="ro-s">${optLines(o.it)}</div></div>`).join('');
   el.querySelectorAll('.ropt').forEach(c=> c.addEventListener('click', ()=> selectOption(+c.dataset.i)));
 }
@@ -732,7 +776,12 @@ function rideWait(step, atMin){
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
   if(planWhen.mode === 'depart') return planWhen.min;
-  return planWhen.min - itDoor(it);   // arrive by → work backwards from the door-to-door minutes (the engine's own waits)
+  /* arrive by: work back from the ENGINE's door-to-door minutes (stable: itDoor becomes the timetable span once exact departures
+     are read, and an anchor that moved with it would move on every redraw), then, where exact departures make the trip longer,
+     start earlier by the overshoot so it still arrives by the time asked (a few passes: each shift changes the gaps a little) */
+  let s0 = planWhen.min - engineDoor(it);
+  try{ for(let k=0; k<4; k++){ const p = itinPlan(it, s0); if(!(p.end > planWhen.min + 0.01)) break; s0 -= (p.end - planWhen.min); } }catch(e){ /* the plain anchor stands */ }
+  return s0;
 }
 /* Walk the journey forward through the clock, asking the oracle at each boarding rather than
    assuming half a headway. Each ride records WHERE its time came from, so the summary can say
@@ -833,15 +882,8 @@ function timetableHTML(it){
   if(p.end - p.start > 0){
     const eta = document.getElementById('rEta');
     if(eta) eta.textContent = Math.round(p.end - p.start);
-    /* The card of this option quotes the same number. The search cannot read a timetable, so where exact published departures
-       replace its expected waits the two can differ by a few minutes; what is on screen for the SAME option must not, so the
-       chip follows the timeline (the other options keep the search's own number until they are opened). */
-    const so = (typeof currentOpts !== 'undefined') ? currentOpts[currentOptIdx] : null;
-    if(so && so.it === it){
-      so.shown = Math.round(p.end - p.start);
-      const chip = document.querySelector('#rOpts .ropt.sel .ro-m');
-      if(chip && chip.firstChild) chip.firstChild.textContent = so.shown;
-    }
+    /* Exact published departures make this the option's door time everywhere (retimeOption), and the cards are ranked again. */
+    if(retimeOption(it, p) && typeof currentOpts !== 'undefined' && currentOpts.some(o => o.it === it)) reRankOptions();
   }
   const c = p.conf || { level:'low', exactLegs:0, legs:0, allExact:false };
   const basis = c.allExact ? t('ttConfHigh')
@@ -929,11 +971,12 @@ function showItinerary(res, it){
     stepsEl.insertBefore(note, stepsEl.firstChild);
     upgradeRoute(legs, token, itDoor(it), delta => {
       /* an online walk replaced the modelled one: the card, the chip and the timeline move with it, so they still agree */
-      it.total += delta; if(it.doorTotal != null) it.doorTotal += delta;
+      it.total += delta; if(it.doorTotal != null) it.doorTotal += delta; if(it.engineDoor != null) it.engineDoor += delta;
       if(token !== routeToken || !stepsEl.isConnected) return;
       const note2 = document.getElementById('refineNote');
       stepsEl.innerHTML = timetableHTML(it) + stepsHTML(it);
       if(note2) stepsEl.insertBefore(note2, stepsEl.firstChild);
+      if(currentOpts.some(o => o.it === it)) reRankOptions();      // the chips and the order move with the refined walk
     });
   }
   /* Fetch the operator's exact timetables for the stations this journey actually boards at,

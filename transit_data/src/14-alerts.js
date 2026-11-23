@@ -497,5 +497,6 @@ function runRoute(){
   const best=currentOpts[0].it;
   recordPlan(o, d, { eta: Math.round(itDoor(best)), stops: best.stops, transfers: best.transfers });
   updateFavBtn();
+  warmAllOptions(++optsGen);     // read every card's timetables, then rank on those
 }
 

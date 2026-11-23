@@ -725,7 +725,7 @@ test('routing-b: the card shows door-to-door minutes', () => {
   assert.ok(/upgradeRoute\(legs, token, itDoor\(it\),/.test(show), 'and the geometry upgrade refines THAT number');
   const tt = fnSrcAll('timetableHTML');
   assert.ok(/p\.end - p\.start/.test(tt) && !/p\.travelMin/.test(tt), 'the timeline writes its own span (waiting included) into the headline');
-  assert.ok(/so\.shown = Math\.round\(p\.end - p\.start\)/.test(tt) && /o\.shown/.test(chips), 'the selected chip follows the timeline where exact departures replace the expected waits');
+  assert.ok(/retimeOption\(it, p\)/.test(tt) && /reRankOptions\(\)/.test(tt) && !/\.shown/.test(tt + chips), 'exact departures re-time the option and re-rank the cards; no per-chip patch');
   assert.ok(/total:itDoor\(it\)/.test(fnSrcAll('buildGoPlan')), 'Go mode arrives when the card said');
   assert.ok(/itDoor\(it\)/.test(fnSrcAll('shareTrip')), 'the shared text quotes the card');
   assert.ok(/itDoor\(it\)/.test(fnSrcAll('remindLeave')) && /itDoor\(best\)/.test(fnSrcAll('runRoute')), 'the reminder and the history row too');
@@ -801,7 +801,53 @@ test('routing-b: online walking paths use their distance at your pace', () => {
     const leg2 = () => ({ kind: 'walk', a: [0, 0], b: [1, 1], estWalkMin: 6, step, placeholders: [] });
     await ctx.up([leg2()], 1, 20, d => got.push(d));
     await ctx.up([leg2()], 1, 20, d => got.push(d));
+    // a caller with no base number (Go reroute, adventure) must never write a sum of deltas as the trip's minutes
+    text.rEta.textContent = 'untouched'; ctx.eta = 'untouched';
+    await ctx.up([{ kind: 'walk', a: [0, 0], b: [1, 1], estWalkMin: 6, placeholders: [] }], 1, 0);
+    assert.strictEqual(text.rEta.textContent, 'untouched', 'the headline is left alone when there is no base number');
+    assert.strictEqual(ctx.eta, 'untouched', 'and so is the history');
     assert.ok(Math.abs(step.mins - 12.5) < 1e-9, 'street 10 + platform 2.5: ' + step.mins);
     assert.deepStrictEqual(got.map(x => Math.round(x * 1000) / 1000), [4, 0], 'the second pass finds nothing left to refine');
   });
+});
+
+/* Two cards; the engine-faster one (FAST) has an exact published departure that makes it the slower. After the re-time the order flips,
+ * each chip is its own span, and an arrive-by trip lands by the time asked. */
+function twoCardKit() {
+  const kit = itinKit({ nodes: {}, edges: {} }, {});
+  const ride = (ref, refId) => ({ type: 'ride', ref, stops: 4, refId, bus: false, from: 'A', to: 'B', fromLat: 41, fromLng: 29, toLat: 41.01, toLng: 29 });
+  const mk = (ref, refId, total, wait) => ({ steps: [{ type: 'walk', mins: 3 }, ride(ref, refId), { type: 'walk', mins: 3 }], total, waitTotal: wait, doorTotal: total + wait, transfers: 0 });
+  const A = { it: mk('FAST', 1, 14, 6) }, B = { it: mk('SLOW', 2, 20, 5) };       // engine: A 20, B 25
+  const ctx = kit.ctx;
+  Object.assign(ctx, { currentOpts: [A, B], currentOptIdx: 0, optSort: 'pref', routePref: 'fast', optWalkMin: () => 0, optFare: () => 0,
+    planWhen: { mode: 'depart', min: 510 }, nowIstanbulMin: () => 510, renders: 0, renderOptChips() { ctx.renders++; } });
+  ctx.waitAt = () => 5;
+  ctx.departureInfo = (ref, o) => ref === 'FAST' ? { exact: true, next: o.afterMin + 12, waitMin: 12, source: 'timetable', confidence: 'high' }
+                                                  : { exact: false, next: null, waitMin: 5, headwayMin: 10, source: 'frequency', confidence: 'low' };
+  vm.runInContext([fnSrcAll('itDoor'), fnSrcAll('engineDoor'), fnSrcAll('retimeOption'), fnSrcAll('reRankOptions'), fnSrcAll('sortOptsByPref'),
+    fnSrcAll('plannedStart'), 'this.api = { itDoor, retimeOption, reRankOptions, plannedStart };'].join(String.fromCharCode(10)), ctx);
+  return { ctx, A, B, ...ctx.api };
+}
+test('routing-b: with exact departures the order and the chips are on the timetable spans', () => {
+  const k2 = twoCardKit();
+  assert.deepStrictEqual([k2.A, k2.B].map(x => k2.itDoor(x.it)), [20, 25], 'the engine ranks FAST first');
+  const sel = k2.A;                                               // the card the rider has open
+  const pa = k2.ctx.plan(k2.A.it, 510), pb = k2.ctx.plan(k2.B.it, 510);
+  assert.ok(k2.retimeOption(k2.A.it, pa), 'FAST has an exact departure: its door time is the span');
+  assert.ok(!k2.retimeOption(k2.B.it, pb), 'SLOW has none: the engine number stands');
+  assert.ok(Math.abs(pa.end - pa.start - 26) < 1e-9 && k2.A.it.engineDoor === 20);
+  k2.reRankOptions();
+  assert.strictEqual(k2.ctx.currentOpts[0], k2.B, 'the order flips: 25 now beats 26');
+  assert.strictEqual(k2.ctx.currentOpts[k2.ctx.currentOptIdx], sel, 'the open card stays the open card');
+  assert.deepStrictEqual(k2.ctx.currentOpts.map(x => Math.round(k2.itDoor(x.it))), [25, 26], 'each chip is its own span');
+  assert.ok(k2.ctx.renders >= 1, 'the chips are redrawn');
+});
+test('routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift', () => {
+  const k2 = twoCardKit();
+  k2.ctx.planWhen = { mode: 'arrive', min: 540 };
+  const s1 = k2.plannedStart(k2.A.it), p = k2.ctx.plan(k2.A.it, s1);
+  assert.ok(p.end <= 540 + 1e-6 && p.end > 539.5, 'arrives at 09:00, not 09:06: ' + p.end);
+  k2.retimeOption(k2.A.it, p);                                    // doorTotal becomes the span: the anchor must not move with it
+  assert.strictEqual(k2.plannedStart(k2.A.it), s1, 'stable on a redraw');
+  assert.ok(/engineDoor\(it\)/.test(fnSrcAll('plannedStart')) && !/itDoor\(/.test(fnSrcAll('plannedStart')), 'anchored on the engine number');
 });
