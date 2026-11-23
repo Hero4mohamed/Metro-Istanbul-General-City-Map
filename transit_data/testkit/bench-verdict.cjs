@@ -34,7 +34,7 @@ function benchVerdict(trip, options, stage, ctx) {
 
   for (const o of opts) {
     for (const l of o.legs || []) {
-      if (l.stops === 0) add('ZERO_STOP');
+      if (l.stops === 0 && !o.walkOnly) add('ZERO_STOP');   // a walkOnly option is an honest walk, not a 0-stop ride
       if (R.shortBusWalkWins(l, PACE, false)) add('SHORT_HOP');
     }
   }

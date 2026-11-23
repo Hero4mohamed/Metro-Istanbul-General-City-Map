@@ -141,7 +141,7 @@ async function pageMeasure(arg) {
                metres: Math.round(metersBetween([s.fromLat, s.fromLng], [s.toLat, s.toLng])) };
     });
     const also = [...new Set(rides.flatMap(s => s.siblings || []))];
-    return { door: round1(it.doorTotal != null ? it.doorTotal : it.total), changes: it.transfers, walkMin: round1(walkMin), legs, card: null, also };
+    return { door: round1(it.doorTotal != null ? it.doorTotal : it.total), changes: it.transfers, walkMin: round1(walkMin), walkOnly: !!it.walkOnly, legs, card: null, also };
   });
   return { ms, options, warnings };
 }

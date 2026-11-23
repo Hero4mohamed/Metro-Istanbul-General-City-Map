@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9XucGWySln/yPfer+WOuaARnQ/bWHSouU7w5ZEPXOAU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ua8PtDINKGB3b+fYf7gS50GKN7UGJi7gkK5VHDlfjVw='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2752,7 +2752,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261123030113";
+const BUILD = "20261123032432";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -7344,7 +7344,13 @@ function nearbyNodes(lat,lng,radius,cap){
   // Rail/BRT/ferry lines are few, so take ALL of them — a hub like Avcılar has 40+ bus lines
   // within walking distance, and capping by distance alone pushed the Metrobüs stop 750 m away
   // out of the candidate set entirely, hiding the obvious one-vehicle ride. Buses stay capped.
-  return rail.concat(bus.slice(0, cap||12));
+  /* Every bus line whose nearest stop is within 400 m of the door is a candidate; `cap` only
+     limits the lines BEYOND that. The old plain cap of 12 dropped a line standing 60 m away
+     behind 12 other lines at the same stop, so the search boarded one of those, rode 0 stops
+     and changed onto the one it wanted: two waits and a change for what is a walk. */
+  const NEAR_BUS = 400;
+  let nNear = 0; while(nNear < bus.length && bus[nNear][1] <= NEAR_BUS) nNear++;
+  return rail.concat(bus.slice(0, nNear + (cap||12)));
 }
 // query-side folding: ALSO strips Turkish diacritics, so a visitor without a Turkish
 // keyboard can type "sisli" / "uskudar" / "kadikoy" and still find Şişli / Üsküdar / Kadıköy.
@@ -7788,8 +7794,12 @@ function routeXY(o, d, penalty, startMin){
      blind search expands most of the city before it reaches ANY candidate, which is what took a
      02:20 request to three and a half seconds. Reaching a candidate early gives `best` a real
      value, and `best` is what prunes everything else. */
+  /* Flat-earth distance, not haversine: this runs for every relaxed edge, and over a city-sized
+     search the trig was a large share of the time. The two differ by well under 0.1% at these
+     distances, far inside the slack in FASTEST_KMH, so the heuristic stays a lower bound. */
+  const M_LAT = 111195/1000/FASTEST_KMH*60, M_LNG = M_LAT*Math.cos(d.lat*Math.PI/180);
   const hOf = k => { const m=nodeMeta[k];
-    return m ? metersBetween([m.lat,m.lng],[d.lat,d.lng])/1000/FASTEST_KMH*60 : 0; };
+    if(!m) return 0; const dy=(m.lat-d.lat)*M_LAT, dx=(m.lng-d.lng)*M_LNG; return Math.sqrt(dx*dx+dy*dy); };
   const dist={}, prev={}, done={}, h=new MinHeap();
   srcs.forEach(([k,mm])=>{ if(blocked(k)) return; let w=mm/WALK; if(pen && pen.has(nodeMeta[k].ref)) w+=45;   // discourage starting on a used line
     if(sfBad && sfBad(nodeMeta[k].name)) w+=SF_PEN;
@@ -7813,6 +7823,9 @@ function routeXY(o, d, penalty, startMin){
       if(nrEdges && nrEdges.has(u + '>' + e.to)) continue;           // track a notice closes (V4.9)
       let nd=du+e.w;
       if(vm.ref!==um.ref){                       // this edge is a CHANGE of vehicle
+        /* A starting node may not change vehicle: that is "board here, ride 0 stops, change", a
+           walk dressed up as a ride. If the line you want is nearby it is a source in its own right. */
+        if(prev[u]===null) continue;
         // the wait depends on WHEN you get here, which is what makes the search time-dependent
         nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', t0 + du, vm.refId);
         if(pen && pen.has(vm.ref)) nd+=45;       // discourage re-boarding a line used by a previous option
@@ -11176,7 +11189,10 @@ function buildItinerary(res){
   if(res.oWalk!=null && res.oWalk>0.5 && p.length) out.push({type:'walk', mins:res.oWalk, to:p[0].name});
   for(const s of cleaned) out.push(s);
   if(res.dWalk!=null && res.dWalk>0.5 && p.length) out.push({type:'walk', mins:res.dWalk, from:p[p.length-1].name, dest:true});
+  const rideSteps=cleaned.filter(s=>s.type==="ride");
   return { steps:out, segs, total:res.total,
+           /* Every ride has 0 stops: you board and get off at the same stop, so this is a walk. */
+           walkOnly: rideSteps.length>0 && rideSteps.every(s=>s.stops===0),
            /* What the door-to-door journey costs including waiting. `total` stays travel plus
               walking because that is what the headline has always meant; comparisons between
               options use this instead, since waiting is most of the difference between a route
@@ -11319,7 +11335,7 @@ function routeOptions(o,d,maxOpts){
     if(!res) break;
     const it=buildItinerary(res);
     const rides=it.steps.filter(s=>s.type==='ride');
-    const sig=rides.map(s=>(s.bus?'b':'')+s.ref).join('>');
+    const sig=it.walkOnly ? 'walk' : rides.map(s=>(s.bus?'b':'')+s.ref).join('>');   // a 0-stop ride is a walk option
     if(!sigs.has(sig)){ sigs.add(sig); opts.push({res,it,sig}); }
     if(!rides.length) break;
     rides.forEach(s=> penalty.add(s.ref));         // steer the next search onto other lines
@@ -11331,7 +11347,7 @@ function routeOptions(o,d,maxOpts){
     return opts.filter((o,i)=> i===0 || dt(o)<=best*2.2); }
   return opts;
 }
-const optLines = it => it.steps.filter(s=>s.type==='ride').map(s=> s.bus?('🚌'+s.ref):s.ref).join(' › ') || 'Walk';
+const optLines = it => it.walkOnly ? 'Walk' : it.steps.filter(s=>s.type==='ride').map(s=> s.bus?('🚌'+s.ref):s.ref).join(' › ') || 'Walk';
 function renderOptChips(){
   const el=document.getElementById('rOpts');
   if(currentOpts.length<2){ el.innerHTML=''; return; }

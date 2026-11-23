@@ -58,3 +58,120 @@ test('routing-b: two options on the same street or between the same piers are on
   assert.strictEqual(k.sameOption(a, [{ ...a[0], fromLat:41.0435 }]), true);      // ~55 m apart
   assert.strictEqual(k.sameOption(a, [{ ...a[0], toLat:41.0500 }]), false);       // ~290 m apart
   assert.strictEqual(k.sameOption(a, [{ ...a[0], mode:'ferry' }]), false); });
+
+/* ===================== engineKit: the real routing engine over a hand-built graph =====================
+ * Lifts MinHeap, routeXY, nearbyNodes (and buildItinerary) out of the BUILT page and runs them in vm
+ * against stub globals, so a test drives the real search without booting the app or its data.
+ * Later route-planner-b tasks reuse this, so extend it, do not copy it.
+ *
+ *   const kit = engineKit({ nodes, edges, waits });
+ *     nodes: { id: { ref, kind, lat, lng, name, idx, refId? } }   kind 'bus' | 'subway' | 'brt' | ...
+ *     edges: { id: [ { to, w } ] }                                w in minutes; add BOTH directions yourself
+ *     waits: { ref: minutes }                                     waitAt(ref) returns this (default 5)
+ *   kit.routeXY(o, d, penalty, startMin)     o, d = { lat, lng }   -> { path:[ids], total, ... } or null
+ *   kit.nearbyNodes(lat, lng, radius, cap)   -> [[id, metres], ...]
+ *   kit.buildItinerary(res)                  -> itinerary { steps, walkOnly, ... }
+ * Stubs are only what the run demanded; they are set on kit.ctx (a vm context) and can be overridden
+ * there (for example kit.ctx.tripAvoidLines.add('10')). The engine code is never changed to suit a test. */
+function fnSrcAll(name) {
+  const i = APP.indexOf('function ' + name + '(');
+  assert.ok(i >= 0, 'function ' + name + ' not found');
+  let depth = 0;
+  for (let j = APP.indexOf('{', APP.indexOf(')', i)); j < APP.length; j++) {
+    if (APP[j] === '{') depth++; else if (APP[j] === '}' && --depth === 0) return APP.slice(i, j + 1);
+  }
+  throw new Error('unbalanced ' + name);
+}
+function minHeapSrc() {   // the constructor AND its prototype methods, which live outside the function body
+  const a = APP.indexOf('function MinHeap('), b = APP.indexOf('function dijkstra(');
+  assert.ok(a >= 0 && b > a, 'MinHeap block not found');
+  return APP.slice(a, b);
+}
+function engineKit(graph) {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const metersBetween = (a, b) => {
+    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const GCELL = 0.0022, nodeGrid = new Map(), nodeMeta = {}, G = {};
+  for (const id in graph.nodes) {
+    nodeMeta[id] = { refId: graph.nodes[id].ref, ...graph.nodes[id] };
+    G[id] = (graph.edges && graph.edges[id]) || [];
+    const m = nodeMeta[id], ck = Math.round(m.lat / GCELL) + '_' + Math.round(m.lng / GCELL);
+    let a = nodeGrid.get(ck); if (!a) { a = []; nodeGrid.set(ck, a); } a.push(id);
+  }
+  const waits = graph.waits || {};
+  const ctx = {
+    Map, Set, Math, Infinity, performance, nodeMeta, G, nodeGrid, GCELL, metersBetween,
+    WALK: 80, FASTEST_KMH: 60, ACCESS: 1100,
+    avoidModes: new Set(), tripAvoidLines: new Set(), ensureRefIds() {}, suspendedRefs: () => new Set(),
+    markBlocked: () => false, searchStartMin: () => 600, stepFreePref: false, routePref: 'fast',
+    waitAt: ref => (ref in waits ? waits[ref] : 5),
+    // V4.9 notice routing: nothing closed (routeXY reads .edges, .lines, .nodes)
+    noticeRoutingNow: () => ({ edges: new Set(), lines: new Set(), nodes: new Set() }),
+    accByStation: new Map(), fold: s => s,
+    // buildItinerary's helpers: not under test here
+    siblingBuses: () => [], legTerminus: () => null,
+  };
+  vm.createContext(ctx);
+  vm.runInContext([region('ROUTERULES'), minHeapSrc(), fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
+    fnSrcAll('buildItinerary'), 'this.api = { routeXY, nearbyNodes, buildItinerary };'].join('\n'), ctx);
+  return { ctx, ...ctx.api };
+}
+const BASE = [41.0, 29.0];
+const pointAt = (n, e) => ({ lat: BASE[0] + n / 111195, lng: BASE[1] + e / (111195 * Math.cos(BASE[0] * Math.PI / 180)) });
+const stop = (ref, kind, n, e, idx, name) => ({ ref, kind, name: name || ref + ' stop', idx: idx || 0, ...pointAt(n, e) });
+
+function nearBusGraph() {
+  const nodes = {}, edges = {};
+  // the stop is at 45 m (line 10) / 60 m (line 522); 12 filler lines sit at 50 m, so 522 is the 14th nearest
+  nodes.a10 = stop('10', 'bus', 45, 0, 0); nodes.a522 = stop('522', 'bus', 60, 0, 0); nodes.b522 = stop('522', 'bus', 3000, 0, 5);
+  edges.a10 = [{ to: 'a522', w: 1 }]; edges.a522 = [{ to: 'a10', w: 1 }, { to: 'b522', w: 10 }]; edges.b522 = [{ to: 'a522', w: 10 }];
+  for (let i = 0; i < 12; i++) { nodes['f' + i] = stop('F' + i, 'bus', 50, 0.3 * i, 0); edges['f' + i] = []; }
+  return { nodes, edges };
+}
+
+test('routing-b: you are never told to board a bus and get off at the same stop', () => {
+  const kit = engineKit(nearBusGraph());
+  const o = pointAt(0, 0), d = pointAt(3000, 0);
+  const res = kit.routeXY(o, d, null, 600);
+  assert.ok(res, 'a route exists');
+  assert.strictEqual(res.path[0], 'a522', 'the ride starts on 522, not on 10 followed by a change');
+  const it = kit.buildItinerary(res);
+  const rides = it.steps.filter(s => s.type === 'ride');
+  assert.ok(rides.length >= 1 && rides.every(s => s.stops > 0), 'no ride of 0 stops: ' + JSON.stringify(rides.map(s => [s.ref, s.stops])));
+});
+test('routing-b: you are never told to board a bus and get off at the same stop (a starting stop cannot change)', () => {
+  // 522 is beyond the 400 m door zone AND behind 12 nearer lines, so it is not a starting node; only line 10 is
+  // reachable at the door, and the only way on is a change at its own stop. That is a walk, not a ride: no route.
+  const g = nearBusGraph();
+  g.nodes.a522 = stop('522', 'bus', 700, 0, 0);
+  for (let i = 0; i < 12; i++) g.nodes['f' + i] = stop('F' + i, 'bus', 500, 0.3 * i, 0);
+  const kit = engineKit(g);
+  const res = kit.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600);
+  if (res) assert.ok(kit.buildItinerary(res).steps.filter(s => s.type === 'ride').every(s => s.stops > 0), 'a 0-stop ride was returned');
+});
+test('routing-b: a route whose only ride is 0 stops is a walk', () => {
+  const kit = engineKit({ nodes: { m4: stop('M4', 'subway', 30, 0, 7, 'Kadıköy') }, edges: { m4: [] } });
+  const o = pointAt(0, 0), d = pointAt(60, 0);
+  const it = kit.buildItinerary(kit.routeXY(o, d, null, 600));
+  assert.strictEqual(it.steps.filter(s => s.type === 'ride').length, 1);
+  assert.strictEqual(it.walkOnly, true);
+  // and a real ride is not flagged
+  const k2 = engineKit(nearBusGraph());
+  const r2 = k2.buildItinerary(k2.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600));
+  assert.ok(!r2.walkOnly);
+});
+test('routing-b: every bus line within 400 m of the door is a candidate', () => {
+  const nodes = {};
+  for (let i = 0; i < 30; i++) nodes['b' + i] = stop('B' + i, 'bus', 50 + i * 12, 0, 0);   // 50 .. 398 m
+  nodes.mb = stop('34', 'brt', 900, 0, 0, 'Metrobüs');
+  const kit = engineKit({ nodes, edges: {} });
+  const got = kit.nearbyNodes(BASE[0], BASE[1], 1100, 12);
+  assert.strictEqual(got.filter(e => nodes[e[0]].kind === 'bus').length, 30);
+  assert.ok(got.some(e => e[0] === 'mb'), 'the Metrobüs stop is kept');
+  // beyond 400 m the cap still applies
+  const far = {}; for (let i = 0; i < 20; i++) far['x' + i] = stop('X' + i, 'bus', 500 + i * 20, 0, 0);
+  assert.strictEqual(engineKit({ nodes: far, edges: {} }).nearbyNodes(BASE[0], BASE[1], 1100, 12).length, 12);
+});

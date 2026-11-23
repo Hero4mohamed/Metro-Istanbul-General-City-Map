@@ -28,6 +28,11 @@ test('bench: a leg that rides zero stops is a ZERO_STOP failure', () => {
   assert.strictEqual(v.pass, false);
 });
 
+test('bench: a walkOnly option (its only ride is 0 stops) is an honest walk, not a ZERO_STOP failure', () => {
+  const v = benchVerdict(trip('G2'), [{ ...opt([leg({ ref:'M4', bus:false, mode:'subway', stops:0, metres:0 })]), walkOnly:true }], 1);
+  assert.ok(!v.fails.includes('ZERO_STOP'));
+});
+
 test('bench: a one-stop bus hop that walking beats is SHORT_HOP (5.9 min walk, 8 min of bus)', () => {
   const hop = leg({ ref:'30M', bus:true, mode:'bus', stops:1, waitMin:4, rideMin:2, metres:350 });
   const v = benchVerdict(trip('G2'), [opt([hop])], 1);

@@ -129,7 +129,13 @@ function nearbyNodes(lat,lng,radius,cap){
   // Rail/BRT/ferry lines are few, so take ALL of them — a hub like Avcılar has 40+ bus lines
   // within walking distance, and capping by distance alone pushed the Metrobüs stop 750 m away
   // out of the candidate set entirely, hiding the obvious one-vehicle ride. Buses stay capped.
-  return rail.concat(bus.slice(0, cap||12));
+  /* Every bus line whose nearest stop is within 400 m of the door is a candidate; `cap` only
+     limits the lines BEYOND that. The old plain cap of 12 dropped a line standing 60 m away
+     behind 12 other lines at the same stop, so the search boarded one of those, rode 0 stops
+     and changed onto the one it wanted: two waits and a change for what is a walk. */
+  const NEAR_BUS = 400;
+  let nNear = 0; while(nNear < bus.length && bus[nNear][1] <= NEAR_BUS) nNear++;
+  return rail.concat(bus.slice(0, nNear + (cap||12)));
 }
 // query-side folding: ALSO strips Turkish diacritics, so a visitor without a Turkish
 // keyboard can type "sisli" / "uskudar" / "kadikoy" and still find Şişli / Üsküdar / Kadıköy.
@@ -573,8 +579,12 @@ function routeXY(o, d, penalty, startMin){
      blind search expands most of the city before it reaches ANY candidate, which is what took a
      02:20 request to three and a half seconds. Reaching a candidate early gives `best` a real
      value, and `best` is what prunes everything else. */
+  /* Flat-earth distance, not haversine: this runs for every relaxed edge, and over a city-sized
+     search the trig was a large share of the time. The two differ by well under 0.1% at these
+     distances, far inside the slack in FASTEST_KMH, so the heuristic stays a lower bound. */
+  const M_LAT = 111195/1000/FASTEST_KMH*60, M_LNG = M_LAT*Math.cos(d.lat*Math.PI/180);
   const hOf = k => { const m=nodeMeta[k];
-    return m ? metersBetween([m.lat,m.lng],[d.lat,d.lng])/1000/FASTEST_KMH*60 : 0; };
+    if(!m) return 0; const dy=(m.lat-d.lat)*M_LAT, dx=(m.lng-d.lng)*M_LNG; return Math.sqrt(dx*dx+dy*dy); };
   const dist={}, prev={}, done={}, h=new MinHeap();
   srcs.forEach(([k,mm])=>{ if(blocked(k)) return; let w=mm/WALK; if(pen && pen.has(nodeMeta[k].ref)) w+=45;   // discourage starting on a used line
     if(sfBad && sfBad(nodeMeta[k].name)) w+=SF_PEN;
@@ -598,6 +608,9 @@ function routeXY(o, d, penalty, startMin){
       if(nrEdges && nrEdges.has(u + '>' + e.to)) continue;           // track a notice closes (V4.9)
       let nd=du+e.w;
       if(vm.ref!==um.ref){                       // this edge is a CHANGE of vehicle
+        /* A starting node may not change vehicle: that is "board here, ride 0 stops, change", a
+           walk dressed up as a ride. If the line you want is nearby it is a source in its own right. */
+        if(prev[u]===null) continue;
         // the wait depends on WHEN you get here, which is what makes the search time-dependent
         nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', t0 + du, vm.refId);
         if(pen && pen.has(vm.ref)) nd+=45;       // discourage re-boarding a line used by a previous option

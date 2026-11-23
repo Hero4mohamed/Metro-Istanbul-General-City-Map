@@ -3175,6 +3175,22 @@ const MUTATIONS = [
     expect: 'routing-b: two options on the same street or between the same piers are one option',
     apply: h => h.split("> 120) return false;").join("> 1200) return false;"),
   },
+  /* ---- Route planner B: no 0-stop rides ---- */
+  {
+    name: 'routing-b: the 12-line cap counts the buses at the door again',
+    expect: 'routing-b: every bus line within 400 m of the door is a candidate',
+    apply: h => h.replace("rail.concat(bus.slice(0, nNear + (cap||12)))", "rail.concat(bus.slice(0, (cap||12)))"),
+  },
+  {
+    name: 'routing-b: a starting stop may change vehicle again',
+    expect: 'routing-b: you are never told to board a bus and get off at the same stop',
+    apply: h => h.replace("if(prev[u]===null) continue;", ""),
+  },
+  {
+    name: 'routing-b: a 0-stop ride is never marked as a walk',
+    expect: 'routing-b: a route whose only ride is 0 stops is a walk',
+    apply: h => h.replace("walkOnly: rideSteps.length>0 && rideSteps.every(s=>s.stops===0),", "walkOnly: false,"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

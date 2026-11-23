@@ -276,7 +276,10 @@ function buildItinerary(res){
   if(res.oWalk!=null && res.oWalk>0.5 && p.length) out.push({type:'walk', mins:res.oWalk, to:p[0].name});
   for(const s of cleaned) out.push(s);
   if(res.dWalk!=null && res.dWalk>0.5 && p.length) out.push({type:'walk', mins:res.dWalk, from:p[p.length-1].name, dest:true});
+  const rideSteps=cleaned.filter(s=>s.type==="ride");
   return { steps:out, segs, total:res.total,
+           /* Every ride has 0 stops: you board and get off at the same stop, so this is a walk. */
+           walkOnly: rideSteps.length>0 && rideSteps.every(s=>s.stops===0),
            /* What the door-to-door journey costs including waiting. `total` stays travel plus
               walking because that is what the headline has always meant; comparisons between
               options use this instead, since waiting is most of the difference between a route
@@ -419,7 +422,7 @@ function routeOptions(o,d,maxOpts){
     if(!res) break;
     const it=buildItinerary(res);
     const rides=it.steps.filter(s=>s.type==='ride');
-    const sig=rides.map(s=>(s.bus?'b':'')+s.ref).join('>');
+    const sig=it.walkOnly ? 'walk' : rides.map(s=>(s.bus?'b':'')+s.ref).join('>');   // a 0-stop ride is a walk option
     if(!sigs.has(sig)){ sigs.add(sig); opts.push({res,it,sig}); }
     if(!rides.length) break;
     rides.forEach(s=> penalty.add(s.ref));         // steer the next search onto other lines
@@ -431,7 +434,7 @@ function routeOptions(o,d,maxOpts){
     return opts.filter((o,i)=> i===0 || dt(o)<=best*2.2); }
   return opts;
 }
-const optLines = it => it.steps.filter(s=>s.type==='ride').map(s=> s.bus?('🚌'+s.ref):s.ref).join(' › ') || 'Walk';
+const optLines = it => it.walkOnly ? 'Walk' : it.steps.filter(s=>s.type==='ride').map(s=> s.bus?('🚌'+s.ref):s.ref).join(' › ') || 'Walk';
 function renderOptChips(){
   const el=document.getElementById('rOpts');
   if(currentOpts.length<2){ el.innerHTML=''; return; }
