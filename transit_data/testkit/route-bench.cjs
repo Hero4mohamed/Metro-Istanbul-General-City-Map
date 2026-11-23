@@ -109,15 +109,21 @@ async function pageMeasure(arg) {
     const it = x.it, res = x.res;
     const walkMin = it.steps.filter(s => s.type === 'walk').reduce((a, s) => a + (s.mins || 0), 0);
     const rides = it.steps.filter(s => s.type === 'ride');
-    /* per-leg wait and ride minutes: the same re-sum routeXY does (its realTotal also starts with both access walks) */
+    /* per-leg wait and ride minutes: the same re-sum routeXY does, on the engine's REAL clock (route planner B task 4): the
+       clock starts with the walk to the first stop and its station access minutes (res.accessMin[0]), a change edge is timed
+       by edgeMin (changeMin at the rider's pace), and every wait is read when you reach that boarding stop. The access walk
+       and access minutes at the far end come last. An older build (no edgeMin, no accessMin) is re-summed the old way. */
     const p = res.path.map(k => nodeMeta[k]);
-    let real = res.oWalk + res.dWalk, wait = 0;
+    const acc = res.accessMin || [0, 0];
+    const timed = typeof edgeMin === 'function';
+    let real = res.oWalk + acc[0] + (timed ? 0 : res.dWalk), wait = 0;
     const segs = [];
-    let cur = { i: 0, wait: waitAt(p[0].ref, p[0].kind === 'bus', res.startMin + res.oWalk, p[0].refId), ride: 0, from: 0, to: 0 };
+    let cur = { i: 0, wait: waitAt(p[0].ref, p[0].kind === 'bus', res.startMin + res.oWalk + acc[0], p[0].refId), ride: 0, from: 0, to: 0 };
     wait += cur.wait;
     for (let n = 1; n < p.length; n++) {
       const a = res.path[n - 1], b = res.path[n];
-      let w = Infinity; for (const e of (G[a] || [])) if (e.to === b && e.w < w) w = e.w;
+      let w = Infinity;
+      for (const e of (G[a] || [])) if (e.to === b) { const x = timed ? edgeMin(e, p[n - 1], p[n]) : e.w; if (x < w) w = x; }
       if (w === Infinity) w = 0;
       real += w;
       if (p[n].ref !== p[n - 1].ref) {
@@ -128,6 +134,10 @@ async function pageMeasure(arg) {
       } else { cur.ride += w; cur.to = n; }
     }
     segs.push(cur);
+    if (timed) {
+      real += acc[1] + res.dWalk;
+      if (Math.abs(real - res.total) > 0.05) warnings.push('option ' + oi + ': moving-time re-sum ' + round1(real) + ' vs engine ' + round1(res.total));
+    }
     /* buildItinerary keeps a leg when it spans 2+ nodes, or when it is the very first one */
     const kept = segs.filter((s, si) => s.to > s.from || si === 0);
     if (kept.length !== rides.length) warnings.push('option ' + oi + ': ' + kept.length + ' timed legs vs ' + rides.length + ' rides');

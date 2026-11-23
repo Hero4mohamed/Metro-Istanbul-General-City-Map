@@ -66,8 +66,14 @@ test('routing-b: two options on the same street or between the same piers are on
  *
  *   const kit = engineKit({ nodes, edges, waits });
  *     nodes: { id: { ref, kind, lat, lng, name, idx, refId? } }   kind 'bus' | 'subway' | 'brt' | ...
- *     edges: { id: [ { to, w } ] }                                w in minutes; add BOTH directions yourself
- *     waits: { ref: minutes }                                     waitAt(ref) returns this (default 5)
+ *     edges: { id: [ { to, w } ] }                                w in minutes; add BOTH directions yourself.
+ *                                                                 A CHANGE edge built like the app's has its metres too:
+ *                                                                 { to, w: 4 + m/80, xm: m } (use xfer(to, m) below);
+ *                                                                 the engine then times it with changeMin at the rider's pace.
+ *     waits: { ref: minutes | { exp, start, end } }               waitAt(ref) returns the number (default 5). The object form
+ *                                                                 is time-dependent like the app's waitAt: exp while the line
+ *                                                                 runs (start <= clock < end, minutes of the day), otherwise
+ *                                                                 the minutes until the next start (at most 360).
  *   kit.routeXY(o, d, penalty, startMin)     o, d = { lat, lng }   -> { path:[ids], total, ... } or null
  *   kit.nearbyNodes(lat, lng, radius, cap)   -> [[id, metres], ...]
  *   kit.buildItinerary(res)                  -> itinerary { steps, walkOnly, ... }
@@ -107,7 +113,16 @@ function engineKit(graph) {
     WALK: 80, FASTEST_KMH: 60, ACCESS: 1100,
     avoidModes: new Set(), tripAvoidLines: new Set(), ensureRefIds() {}, suspendedRefs: () => new Set(),
     markBlocked: () => false, searchStartMin: () => 600, stepFreePref: false, routePref: 'fast',
-    waitAt: ref => (ref in waits ? waits[ref] : 5),
+    depDayType: () => 'wd',
+    waitAt: (ref, isBus, atMin) => {
+      const w = ref in waits ? waits[ref] : 5;
+      if (typeof w === 'number') return w;
+      const now = ((atMin % 1440) + 1440) % 1440;
+      const running = w.start <= w.end ? (now >= w.start && now < w.end) : (now >= w.start || now < w.end);
+      if (running) return w.exp;
+      let until = w.start - now; if (until < 0) until += 1440;
+      return Math.min(360, until);
+    },
     // V4.9 notice routing: nothing closed (routeXY reads .edges, .lines, .nodes)
     noticeRoutingNow: () => ({ edges: new Set(), lines: new Set(), nodes: new Set() }),
     accByStation: new Map(), fold: s => s,
@@ -115,10 +130,13 @@ function engineKit(graph) {
     siblingBuses: () => [], legTerminus: () => null,
   };
   vm.createContext(ctx);
-  vm.runInContext([region('ROUTERULES'), minHeapSrc(), fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
+  // edgeMin (task 4) is lifted when the build has it, so the older tests still run against an older build
+  const edgeMinSrc = APP.includes('function edgeMin(') ? fnSrcAll('edgeMin') : '';
+  vm.runInContext([region('ROUTERULES'), minHeapSrc(), edgeMinSrc, fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
     fnSrcAll('buildItinerary'), 'this.api = { routeXY, nearbyNodes, buildItinerary };'].join('\n'), ctx);
   return { ctx, ...ctx.api };
 }
+const xfer = (to, m) => ({ to, w: 4 + m / 80, xm: m });   // a change edge as the app builds it (TRANSFER_MIN + m/80 for old readers)
 const BASE = [41.0, 29.0];
 const pointAt = (n, e) => ({ lat: BASE[0] + n / 111195, lng: BASE[1] + e / (111195 * Math.cos(BASE[0] * Math.PI / 180)) });
 const stop = (ref, kind, n, e, idx, name) => ({ ref, kind, name: name || ref + ' stop', idx: idx || 0, ...pointAt(n, e) });
@@ -153,7 +171,8 @@ test('routing-b: you are never told to board a bus and get off at the same stop 
   const res = kit.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600);
   assert.ok(res, 'the 522 route exists');
   assert.strictEqual(res.path[0], 'a522');
-  assert.ok(Math.abs(res.oWalk - (45 / 80 + 1)) < 0.05, 'the access walk includes the change walk: ' + res.oWalk);
+  // task 4: the street walk carries the 1.35 detour; the change edge here has no metres, so it keeps its graph minute
+  assert.ok(Math.abs(res.oWalk - (45 * 1.35 / 80 + 1)) < 0.05, 'the access walk includes the change walk: ' + res.oWalk);
   const it = kit.buildItinerary(res), rides = it.steps.filter(s => s.type === 'ride');
   assert.ok(rides.length === 1 && rides[0].ref === '522' && rides[0].stops > 0, 'one ride on 522, no 0-stop leg');
   assert.ok(Math.abs(it.steps[0].mins - res.oWalk) < 1e-9, 'the first walk step shows the full walk');
@@ -169,7 +188,7 @@ test('routing-b: a line one change-walk past a starting stop is reachable even w
   assert.strictEqual(res.path[0], 'sB');
   const rides = kit.buildItinerary(res).steps.filter(s => s.type === 'ride');
   assert.ok(rides.length === 1 && rides[0].ref === 'B' && rides[0].stops > 0, 'no 0-stop leg');
-  assert.ok(Math.abs(res.oWalk - (350 / 80 + 2)) < 0.05, 'access walk = walk to the first stop + change walk: ' + res.oWalk);
+  assert.ok(Math.abs(res.oWalk - (350 * 1.35 / 80 + 2)) < 0.05, 'access walk = walk to the first stop + change walk: ' + res.oWalk);
 });
 test('routing-b: a route whose only ride is 0 stops is a walk', () => {
   const kit = engineKit({ nodes: { m4: stop('M4', 'subway', 30, 0, 7, 'Kadıköy') }, edges: { m4: [] } });
@@ -193,4 +212,168 @@ test('routing-b: every bus line within 400 m of the door is a candidate', () => 
   // beyond 400 m the cap still applies
   const far = {}; for (let i = 0; i < 20; i++) far['x' + i] = stop('X' + i, 'bus', 500 + i * 20, 0, 0);
   assert.strictEqual(engineKit({ nodes: far, edges: {} }).nearbyNodes(BASE[0], BASE[1], 1100, 12).length, 12);
+});
+
+/* ===================== task 4: honest costs =====================
+ * Shown times are real minutes only (walks x1.35, station access, rides, change minutes, waits); the mode-pair change
+ * penalty is search cost only. Waits are read on the REAL clock, at the moment you reach the boarding stop. */
+
+test('routing-b: a bus-to-bus change must save real time to beat waiting for the direct bus', () => {
+  // Direct: bus 22 from a stop 200 m away, wait 6, ride 10. Alternative: bus 30M from a stop 30 m away, 1 stop (wait 3,
+  // ride 2), a 0 m change onto the same 22, wait 6, ride the last 1.5. The change saves about 4 real minutes, less than the
+  // 7 a bus-to-bus change costs the search, so the direct bus wins.
+  const nodes = {
+    s22: stop('22', 'bus', 200, 0, 0), m22: stop('22', 'bus', 3500, 0, 1), d22: stop('22', 'bus', 5000, 0, 2),
+    s30: stop('30M', 'bus', 30, 0, 0), t30: stop('30M', 'bus', 3500, 0, 1),
+  };
+  const edges = {
+    s22: [{ to: 'm22', w: 8.5 }], m22: [{ to: 's22', w: 8.5 }, { to: 'd22', w: 1.5 }, xfer('t30', 0)], d22: [{ to: 'm22', w: 1.5 }],
+    s30: [{ to: 't30', w: 2 }], t30: [{ to: 's30', w: 2 }, xfer('m22', 0)],
+  };
+  const kit = engineKit({ nodes, edges, waits: { '22': 6, '30M': 3 } });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(5000, 0), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.deepStrictEqual([...res.path], ['s22', 'm22', 'd22'], 'the direct 22, not 30M and a change: ' + res.path.join('>'));
+});
+
+test('routing-b: the shown time contains no search penalty', () => {
+  // walk 100 m to tram T9 "Alpha" (surface, 1 min access), ride 5, change 50 m to bus 77 (changeMin = 2), ride 4, walk 80 m.
+  // Bus 77's first departure is 10:16, so the wait at the bus stop depends on WHEN you reach it.
+  const nodes = {
+    r0: stop('T9', 'tram', 100, 0, 0, 'Alpha'), r1: stop('T9', 'tram', 2000, 0, 1, 'Beta'),
+    b1: stop('77', 'bus', 2000, 50, 0, 'Gamma'), b2: stop('77', 'bus', 4000, 50, 1, 'Delta'),
+  };
+  const edges = {
+    r0: [{ to: 'r1', w: 5 }], r1: [{ to: 'r0', w: 5 }, xfer('b1', 50)],
+    b1: [xfer('r1', 50), { to: 'b2', w: 4 }], b2: [{ to: 'b1', w: 4 }],
+  };
+  const kit = engineKit({ nodes, edges, waits: { T9: 3, '77': { exp: 6, start: 616, end: 1380 } } });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(4080, 50), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.deepStrictEqual([...res.path], ['r0', 'r1', 'b1', 'b2']);
+  const walkO = 100 * 1.35 / 80, walkD = 80 * 1.35 / 80, change = 2;
+  const moving = walkO + 1 + 5 + change + 4 + walkD + 0;
+  assert.ok(Math.abs(res.total - moving) < 1e-4, 'total = walks x1.35 + access + rides + changeMin, no +4: ' + res.total + ' vs ' + moving);
+  assert.ok(Math.abs(res.oWalk - walkO) < 1e-4 && Math.abs(res.dWalk - walkD) < 1e-4, 'both walks carry the detour');
+  assert.deepStrictEqual([...res.accessMin], [1, 0], 'tram 1 minute in, bus stop 0 out');
+  // (1e-4: the test's metres-per-degree and the haversine differ by a few millimetres)
+  // the real clock: at the bus stop at 600 + walkO + 1 + 3 (wait) + 5 + 2 (change walk) = 612.6875; first bus 616
+  const busWait = 616 - (600 + walkO + 1 + 3 + 5 + change);
+  assert.ok(Math.abs(res.waitTotal - (3 + busWait)) < 1e-4, 'the change wait is read when you reach the bus stop: ' + res.waitTotal);
+  assert.ok(Math.abs(res.doorTotal - (moving + 3 + busWait)) < 1e-4);
+});
+
+test('routing-b: the search reads a change wait when you reach the stop, after the change walk', () => {
+  // As above, but at Beta two buses go on: X (ride 4) runs only until 10:11.5, Y (ride 9) runs all day. You step off the tram
+  // at 10:10.7 and reach X's stop at 10:12.7, after its last bus, so the trip must take Y. Asking about X at 10:10.7 (before
+  // the change walk) would see it still running and pick it.
+  const nodes = {
+    r0: stop('T9', 'tram', 100, 0, 0, 'Alpha'), r1: stop('T9', 'tram', 2000, 0, 1, 'Beta'),
+    x1: stop('X', 'bus', 2000, 50, 0, 'Gamma'), x2: stop('X', 'bus', 4000, 50, 1, 'Delta'),
+    y1: stop('Y', 'bus', 2000, -50, 0, 'Epsilon'), y2: stop('Y', 'bus', 4000, -50, 1, 'Zeta'),
+  };
+  const edges = {
+    r0: [{ to: 'r1', w: 5 }], r1: [{ to: 'r0', w: 5 }, xfer('x1', 50), xfer('y1', 50)],
+    x1: [xfer('r1', 50), { to: 'x2', w: 4 }], x2: [{ to: 'x1', w: 4 }],
+    y1: [xfer('r1', 50), { to: 'y2', w: 9 }], y2: [{ to: 'y1', w: 9 }],
+  };
+  const kit = engineKit({ nodes, edges, waits: { T9: 3, X: { exp: 6, start: 360, end: 611.5 }, Y: 6 } });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(4080, 0), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.deepStrictEqual([...res.path], ['r0', 'r1', 'y1', 'y2'], 'Y, not the X that has stopped by then: ' + res.path.join('>'));
+});
+
+test('routing-b: Marmaray at Yenikapı costs 4 minutes to reach from the street', () => {
+  const nodes = { y: stop('Marmaray', 'marmaray', 100, 0, 0, 'Yenikapı'), k: stop('Marmaray', 'marmaray', 5000, 0, 1, 'Bostancı') };
+  const kit = engineKit({ nodes, edges: { y: [{ to: 'k', w: 6 }], k: [{ to: 'y', w: 6 }] }, waits: { Marmaray: 4 } });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(5050, 0), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.deepStrictEqual([...res.accessMin], [4, 1], 'deep Yenikapı 4 minutes down, surface Bostancı 1 minute up');
+  assert.ok(Math.abs(res.total - (100 * 1.35 / 80 + 4 + 6 + 1 + 50 * 1.35 / 80)) < 1e-4, 'and the minutes are in the total: ' + res.total);
+});
+
+test("routing-b: a starting stop never changes vehicle, even just before a line's first departure", () => {
+  // Bus A's stop is 30 m from the door and its bus is due now (wait 0); subway B's platform is 100 m away (2.5 min down).
+  // B's first train is at 10:03. Walking straight to B you reach the platform at 10:04.2, after it starts: a typical wait.
+  // "Board A, ride 0 stops, change to B" reaches B at 10:02.5 and waits half a minute for the first train, so it LOOKS
+  // cheaper, but it is a walk dressed up as a ride. The source rule forbids it.
+  const nodes = { u: stop('A', 'bus', 30, 0, 0, 'Bus stop'), v: stop('B', 'subway', 100, 0, 0, 'Platform'),
+                  w: stop('B', 'subway', 3000, 0, 1, 'Far') };
+  const edges = { u: [xfer('v', 70)], v: [xfer('u', 70), { to: 'w', w: 5 }], w: [{ to: 'v', w: 5 }] };
+  const kit = engineKit({ nodes, edges, waits: { A: 0, B: { exp: 10, start: 603, end: 1380 } } });
+  const res = kit.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.strictEqual(res.path[0], 'v', 'the trip starts on B: ' + res.path.join('>'));
+  const rides = kit.buildItinerary(res).steps.filter(s => s.type === 'ride');
+  assert.ok(rides.every(s => s.stops > 0), 'no 0-stop ride: ' + JSON.stringify(rides.map(s => [s.ref, s.stops])));
+});
+
+/* waitKit: the app's own waitFacts / waitAt with the real İstanbul timing table (LINE_TIMING_IST), lineTiming and lineHours,
+ * lifted from the built page. Only the day type is stubbed (a weekday), so the test does not depend on today's date. */
+function waitKit() {
+  const lt = /const LINE_TIMING_IST = (\{[\s\S]*?\n\});/.exec(APP);
+  assert.ok(lt, 'LINE_TIMING_IST not found');
+  const cap = /const WAIT_CAP_MIN = (\d+);/.exec(APP);
+  assert.ok(cap, 'WAIT_CAP_MIN not found');
+  const ctx = {
+    Math, Object, Date, HAS: { lineTiming: true }, lineByRef: { M2: { kind: 'subway' } }, DISRUPTIONS: [],
+    disruptionActive: () => true, SCHEDULE: {}, HW_FALLBACK: {}, KIND: {}, _routeDay: null,
+    depDayType: () => 'wd', WAIT_HORIZON: 360, WAIT_CAP_MIN: +cap[1], _waitFacts: [],
+    _lineTimingMemo: Object.create(null), _lineHoursMemo: Object.create(null),
+  };
+  vm.createContext(ctx);
+  const keySrc = APP.includes('function waitKey(') ? fnSrcAll('waitKey') : '';
+  vm.runInContext(['const LINE_TIMING_IST = ' + lt[1] + ';', 'const LINE_TIMING = LINE_TIMING_IST;', region('ROUTERULES'),
+    fnSrcAll('expectedWaitFor'), fnSrcAll('lineTiming'), fnSrcAll('lineHours'), keySrc, fnSrcAll('waitFacts'), fnSrcAll('waitAt'),
+    'this.api = { waitAt, LINE_TIMING_IST };'].join('\n'), ctx);
+  return ctx.api;
+}
+test('routing-b: rail waits follow the rush hour', () => {
+  const w = waitKit();
+  const peak = w.waitAt('M2', false, 8 * 60 + 30, 0), off = w.waitAt('M2', false, 14 * 60, 0);
+  assert.ok(peak < off, 'M2 at 08:30 (' + peak + ') waits less than at 14:00 (' + off + ')');
+  assert.strictEqual(peak, w.LINE_TIMING_IST.M2.peak / 2, 'half the peak headway');
+  assert.strictEqual(off, w.LINE_TIMING_IST.M2.off / 2, 'half the off-peak headway');
+  assert.strictEqual(w.waitAt('M2', false, 8 * 60 + 30, 0), peak, 'and the cached answer is the peak one again');
+});
+
+test('routing-b: the hub and deep-station names, as the data spells them, are recognised', () => {
+  /* Every name is read OUT OF the built page's İstanbul lines (H.cities()), by line and station, and that string is what goes
+   * through hubOf / stationAccessMin. Checked 23 Nov 2026: M2's station at Mecidiyeköy is called "Şişli" in the data. */
+  const ist = H.cities().istanbul.lines;
+  const named = (ref, name) => {
+    const line = ist.find(l => l.ref === ref);
+    assert.ok(line, 'İstanbul line ' + ref + ' is in the data');
+    const s = (line.stations || []).find(x => x.name === name);
+    assert.ok(s, ref + ' has a station called "' + name + '" in the data');
+    return s;
+  };
+  const hubs = {
+    yenikapi:    [['M1A', 'Yenikapı'], ['M1B', 'Yenikapı'], ['M2', 'Yenikapı'], ['Marmaray', 'Yenikapı'], ['T6', 'Yenikapı']],
+    uskudar:     [['M5', 'Üsküdar'], ['Marmaray', 'Üsküdar'], ['Üsküdar–Kabataş', 'Üsküdar']],
+    ayrilik:     [['M4', 'Ayrılık Çeşmesi'], ['Marmaray', 'Ayrılık Çeşmesi']],
+    gayrettepe:  [['M2', 'Gayrettepe'], ['M11', 'Gayrettepe']],
+    mecidiyekoy: [['M7', 'Mecidiyeköy'], ['M2', 'Şişli'], ['Metrobüs', 'Mecidiyeköy']],
+    taksim:      [['M2', 'Şişhane'], ['M2', 'Taksim'], ['F1', 'Taksim'], ['T2', 'Taksim']],
+    kabatas:     [['T1', 'Kabataş'], ['F1', 'Kabataş'], ['Kadıköy–Kabataş', 'Kabataş']],
+    sirkeci:     [['Marmaray', 'Sirkeci'], ['T1', 'Sirkeci'], ['T6', 'Sirkeci']],
+    zeytinburnu: [['M1A', 'Zeytinburnu'], ['T1', 'Zeytinburnu'], ['Metrobüs', 'Zeytinburnu']],
+    mahmutbey:   [['M3', 'Mahmutbey'], ['M7', 'Mahmutbey']],
+  };
+  for (const key in hubs) for (const [ref, name] of hubs[key]) {
+    const s = named(ref, name);
+    assert.strictEqual(k.hubOf(s.name), key, ref + ' "' + s.name + '" is in the ' + key + ' hub');
+  }
+  // Marmaray: exactly the five tunnel stations are deep (4 minutes), every other Marmaray station in the data is surface (1)
+  const deep = ['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi'];
+  for (const n of deep) assert.strictEqual(k.stationAccessMin('Marmaray', 'marmaray', named('Marmaray', n).name), 4, n + ' is deep');
+  const marmaray = ist.find(l => l.ref === 'Marmaray').stations;
+  assert.deepStrictEqual(marmaray.filter(s => k.stationAccessMin('Marmaray', 'marmaray', s.name) === 4).map(s => s.name).sort(),
+    deep.slice().sort(), 'no other Marmaray station is deep');
+  // the M7 <-> M2 change at Mecidiyeköy is a hub change between two underground lines
+  assert.strictEqual(k.changeMin(named('M7', 'Mecidiyeköy').name, 'subway', 'M7', named('M2', 'Şişli').name, 'subway', 'M2', 220, 80), 3);
+  // Marmaray's Zeytinburnu-Fişekhane is about 2 km from the Zeytinburnu interchange: a surface stop, not part of it
+  const fis = named('Marmaray', 'Zeytinburnu-Fişekhane');
+  assert.strictEqual(k.hubOf(fis.name), null);
+  assert.strictEqual(k.stationAccessMin('Marmaray', 'marmaray', fis.name), 1);
 });

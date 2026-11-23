@@ -1,6 +1,7 @@
 /* ===========================================================================
    ROUTE RULES (route planner B, stage 1)
-   Pure rules for the planner's costs and for the times it SHOWS. Nothing calls them yet: the engine is wired to them later.
+   Pure rules for the planner's costs and for the times it SHOWS. The routing engine (07-routing.js: routeXY, edgeMin, waitAt)
+   uses WALK_DETOUR, xferPenalty, stationAccessMin, changeMin and isPeakRail; the rest are wired in later.
    Why they exist (the owner's complaint, 23 Nov 2026: the planner's times did not match what a rider lives, and the same trip
    came back as several near-identical cards):
      - xferPenalty      a change costs the SEARCH extra minutes by mode pair (rail<->rail 2, rail<->bus 4, bus<->bus 7). It is a
@@ -54,13 +55,15 @@ function stationAccessMin(ref, kind, stationName){
   return 1;
 }
 
-/* The big interchanges, each under one key, with every name the data may give a station there. */
+/* The big interchanges, each under one key, with every name the data may give a station there. Checked against the İstanbul
+   station names in the app's own data on 23 Nov 2026: M2's station at Mecidiyeköy is called "Şişli" there (M7 Mecidiyeköy is
+   220 m from it). Marmaray's "Zeytinburnu-Fişekhane" is about 2 km from the Zeytinburnu interchange and is NOT part of it. */
 const ROUTE_HUBS = {
   yenikapi:    ['Yenikapı'],
   uskudar:     ['Üsküdar'],
   ayrilik:     ['Ayrılık Çeşmesi'],
   gayrettepe:  ['Gayrettepe'],
-  mecidiyekoy: ['Mecidiyeköy'],
+  mecidiyekoy: ['Mecidiyeköy', 'Şişli'],
   taksim:      ['Şişhane', 'Taksim'],
   kabatas:     ['Kabataş'],
   sirkeci:     ['Sirkeci'],
@@ -73,10 +76,18 @@ const ROUTE_HUB_BY_NAME = (() => {
   return m;
 })();
 
-/* The hub key of a station name, or null. */
+/* The hub key of a station name, or null. Remembered per name: the planner asks for every change edge it times, and the
+   folding (a regex pass and a Unicode normalisation) costs far more than the lookup. */
+const ROUTE_HUB_MEMO = new Map();
 function hubOf(stationName){
-  const k = routeRulesFold(stationName);
-  return Object.prototype.hasOwnProperty.call(ROUTE_HUB_BY_NAME, k) ? ROUTE_HUB_BY_NAME[k] : null;
+  const raw = String(stationName == null ? '' : stationName);
+  const hit = ROUTE_HUB_MEMO.get(raw);
+  if(hit !== undefined) return hit;
+  const k = routeRulesFold(raw);
+  const v = Object.prototype.hasOwnProperty.call(ROUTE_HUB_BY_NAME, k) ? ROUTE_HUB_BY_NAME[k] : null;
+  if(ROUTE_HUB_MEMO.size > 50000) ROUTE_HUB_MEMO.clear();
+  ROUTE_HUB_MEMO.set(raw, v);
+  return v;
 }
 
 /* The minutes a change takes, as shown. Inside one hub: underground<->underground 3.0, one side underground 4.5 (ESTIMATES).

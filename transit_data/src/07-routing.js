@@ -10,7 +10,8 @@ liveLines.forEach(line => {
   const sp = KIND[line.kind].speed;
   line.stations.forEach((st,idx) => {
     const k = nkey(line.ref, idx);
-    G[k] = []; nodeMeta[k] = { ref:line.ref, idx, name:st.name, lat:st.lat, lng:st.lng, s:st._s };
+    // kind: the line's mode (subway, marmaray, tram...). The route rules need it for station access and hub change minutes.
+    G[k] = []; nodeMeta[k] = { ref:line.ref, idx, name:st.name, lat:st.lat, lng:st.lng, s:st._s, kind:line.kind };
     (nameNodes[fold(st.name)] = nameNodes[fold(st.name)]||[]).push(k);
   });
   for(let i=0;i<line.stations.length-1;i++){
@@ -23,6 +24,10 @@ liveLines.forEach(line => {
 // transfer edges: ANY two stations on different lines within walking distance.
 // Purely distance-gated, so same-named-but-distant stations never link (no
 // Bosphorus teleports via name collisions like "Göztepe" / "Bahariye").
+/* Route planner B: a change edge keeps its METRES (xm). The planner times it at search time with changeMin at the rider's
+   own pace (edgeMin below), because the pace is a setting and a hub change is not a street walk. `w` keeps the old
+   TRANSFER_MIN + metres/80 for older readers (dijkstra). p/m are edgeMin's per-pace cache, created here so every change
+   edge has one shape. */
 const allKeys = Object.keys(nodeMeta);
 for(let i=0;i<allKeys.length;i++){
   for(let j=i+1;j<allKeys.length;j++){
@@ -31,7 +36,7 @@ for(let i=0;i<allKeys.length;i++){
     const d = metersBetween([a.lat,a.lng],[b.lat,b.lng]);
     if(d < TRANSFER_M){
       const w = TRANSFER_MIN + d/80;  // base penalty + walking minutes (~80 m/min)
-      G[allKeys[i]].push({to:allKeys[j], w}); G[allKeys[j]].push({to:allKeys[i], w});
+      G[allKeys[i]].push({to:allKeys[j], w, xm:d, p:0, m:0}); G[allKeys[j]].push({to:allKeys[i], w, xm:d, p:0, m:0});
     }
   }
 }
@@ -70,7 +75,7 @@ BUS_GRAPH.forEach((line, li) => {
     }
     cands.sort((a,b)=>a[0]-b[0]);
     for(let n=0;n<Math.min(cands.length,5);n++){ const dd=cands[n][0], k2=cands[n][1], w=TRANSFER_MIN+dd/80;
-      G[k].push({to:k2,w}); G[k2].push({to:k,w}); }
+      G[k].push({to:k2,w,xm:dd,p:0,m:0}); G[k2].push({to:k,w,xm:dd,p:0,m:0}); }   // metres for edgeMin, as the rail edges
   }
   registerBusPlaces();   // late bus stops join place search + the door-to-door spatial grid
 }
@@ -462,8 +467,15 @@ function clearWaitCache(){ ensureRefIds(); _waitFacts.length = 0; }
    The headway and the service window still come from the same places the timeline uses —
    lineHours() for rail, the operator's own first/last for a bus — so the search and the
    timeline cannot drift apart about when a line runs. */
-function waitFacts(ref, isBus, refId){
-  const hit = _waitFacts[refId];
+/* Route planner B: rail runs at its PEAK headway in the weekday rush (isPeakRail) and its off-peak one otherwise, so a rail
+   line has two sets of facts, cached apart. Buses are unchanged (peak is always false for them). */
+function waitKey(refId, peak){ return refId*2 + (peak ? 1 : 0); }
+/* The day type the waits use. depDayType() builds an Intl formatter, far too slow to call per relaxation, so routeXY reads it
+   once per search and waitAt reuses it. */
+let _routeDay = null;
+function waitFacts(ref, isBus, refId, peak){
+  const key = waitKey(refId, peak);
+  const hit = _waitFacts[key];
   if(hit) return hit;
   const h = lineHours(ref);
   let start = h.start, end = h.end, hw = null;
@@ -481,13 +493,19 @@ function waitFacts(ref, isBus, refId){
     }
     if(bestFirst != null){ start = bestFirst; end = (bestLast != null ? bestLast : null); }
   }
+  if(hw == null && !isBus){
+    // rail with a published timing row: the peak or the off-peak headway, not their average
+    const t = (HAS.lineTiming && LINE_TIMING[ref]) || null;
+    if(t && t.peak != null && t.off != null) hw = peak ? t.peak : t.off;
+  }
   if(hw == null) hw = (isBus && typeof busHeadway === 'function' && busHeadway(ref)) || (lineTiming(ref).hwMin || 10);
-  return _waitFacts[refId] = { always: h.always, start, end, expWait: expectedWaitFor(hw) };
+  return _waitFacts[key] = { always: h.always, start, end, expWait: expectedWaitFor(hw) };
 }
 function waitAt(ref, isBus, atMin, refId){
-  const f = _waitFacts[refId] || waitFacts(ref, isBus, refId);
-  if(f.always || f.start == null) return f.expWait;
   const now = ((atMin % 1440) + 1440) % 1440;
+  const peak = !isBus && isPeakRail(now, _routeDay || (_routeDay = depDayType()));
+  const f = _waitFacts[waitKey(refId, peak)] || waitFacts(ref, isBus, refId, peak);
+  if(f.always || f.start == null) return f.expWait;
   const end = (f.end == null) ? f.start : f.end;
   // service windows may run past midnight, which is why this is not a simple range test
   const running = (f.start <= end) ? (now >= f.start && now < end) : (now >= f.start || now < end);
@@ -541,6 +559,15 @@ function searchStartMin(){
   }catch(e){}
   return nowIstanbulMin();
 }
+/* The minutes an edge takes, as shown. A change edge carries its metres (xm) and is timed by changeMin at the rider's pace
+   (WALK, a setting): the hub table time inside a big interchange, the street walk x1.35 elsewhere, never under 2 minutes.
+   The answer is cached on the edge per pace, because one search relaxes the same edge many times. A ride edge keeps its
+   graph minutes. */
+function edgeMin(e, um, vm){
+  if(e.xm == null) return e.w;
+  if(e.p !== WALK){ e.m = changeMin(um.name, um.kind, um.ref, vm.name, vm.kind, vm.ref, e.xm, WALK); e.p = WALK; }
+  return e.m;
+}
 function routeXY(o, d, penalty, startMin){
   const srcs = nearbyNodes(o.lat,o.lng,ACCESS,12);
   const dArr = nearbyNodes(d.lat,d.lng,ACCESS,12);
@@ -555,6 +582,7 @@ function routeXY(o, d, penalty, startMin){
   const nr = noticeRoutingNow();
   const nrEdges = nr.edges.size ? nr.edges : null;
   const t0 = (startMin != null) ? startMin : searchStartMin();
+  _routeDay = depDayType();                                      // weekday or weekend, for the rail peak (once per search)
   const anyBlocked = markBlocked(avoid, noLine, nr.lines, nr.nodes);
   const blocked = anyBlocked ? (k=>{ const m=nodeMeta[k]; return !!(m && m._blk); }) : (()=>false);
   // Settings → Prefer step-free: bias away from boarding/alighting/transferring at a
@@ -568,7 +596,12 @@ function routeXY(o, d, penalty, startMin){
   // the final sort — hunts for a one-vehicle ride. Both are synthetic: realTotal below re-sums
   // the graph weights only, so the quoted ETA stays truthful.
   const XFER_PREF = routePref==='easy' ? 20 : 0;
-  const dsts = new Map(); dArr.forEach(([k,dist])=>{ if(blocked(k)) return; let w=dist/WALK; if(sfBad && sfBad(nodeMeta[k].name)) w+=SF_PEN; dsts.set(k, w); });
+  /* Route planner B, honest costs. Every straight-line walk is multiplied by WALK_DETOUR (streets are not straight), and a
+     station costs its access minutes between the street and the platform (a deep Marmaray platform is not a street stop).
+     Both are REAL minutes and go into the shown time. */
+  const acc = m => stationAccessMin(m.ref, m.kind, m.name);
+  const dsts = new Map(); dArr.forEach(([k,dist])=>{ if(blocked(k)) return; const m=nodeMeta[k];
+    let w=dist*WALK_DETOUR/WALK + acc(m); if(sfBad && sfBad(m.name)) w+=SF_PEN; dsts.set(k, w); });
   if(!dsts.size) return null;
   /* A*, not plain Dijkstra. The heuristic is the straight-line distance to the destination at
      the fastest speed anything on this network travels, so it can never overestimate and the
@@ -585,34 +618,45 @@ function routeXY(o, d, penalty, startMin){
   const M_LAT = 111195/1000/FASTEST_KMH*60, M_LNG = M_LAT*Math.cos(d.lat*Math.PI/180);
   const hOf = k => { const m=nodeMeta[k];
     if(!m) return 0; const dy=(m.lat-d.lat)*M_LAT, dx=(m.lng-d.lng)*M_LNG; return Math.sqrt(dx*dx+dy*dy); };
-  const dist={}, prev={}, done={}, h=new MinHeap();
-  srcs.forEach(([k,mm])=>{ if(blocked(k)) return; let w=mm/WALK; if(pen && pen.has(nodeMeta[k].ref)) w+=45;   // discourage starting on a used line
-    if(sfBad && sfBad(nodeMeta[k].name)) w+=SF_PEN;
+  /* Two clocks per node. dist = SEARCH cost: real minutes plus the synthetic penalties (a used line +45, SF_PEN, XFER_PREF,
+     the mode-pair change penalty). real = REAL minutes only: walks, access, rides, change minutes and waits. Every wait is
+     read on the real clock, at the moment you reach the boarding stop; reading it on the search cost (which carries the
+     penalties) asked the timetable about a moment you are not there. */
+  const dist={}, real={}, prev={}, done={}, h=new MinHeap();
+  srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const m=nodeMeta[k];
+    const r0 = mm*WALK_DETOUR/WALK + acc(m);   // from the door to the platform
     /* The FIRST boarding costs a wait too. Charging it only at changes made starting a journey
        free, which is where the ranking bug bit hardest: at 01:50 a route beginning on a line
        that does not run until 06:00 opened at zero cost and won. */
-    w += waitAt(nodeMeta[k].ref, nodeMeta[k].kind==='bus', t0 + w, nodeMeta[k].refId);
-    if(dist[k]===undefined||w<dist[k]){ dist[k]=w; prev[k]=null; h.push(k, w + hOf(k)); } });
+    const wt = waitAt(m.ref, m.kind==='bus', t0 + r0, m.refId);
+    let w = r0 + wt;
+    if(pen && pen.has(m.ref)) w+=45;   // discourage starting on a used line
+    if(sfBad && sfBad(m.name)) w+=SF_PEN;
+    if(dist[k]===undefined||w<dist[k]){ dist[k]=w; real[k]=r0+wt; prev[k]=null; h.push(k, w + hOf(k)); } });
   /* A starting node may not CHANGE vehicle (that is a 0-stop ride, a walk dressed up as one). A line
      that is only a short change-walk from a starting stop (beyond the 400 m door zone, or behind
      the cap) is therefore seeded as a starting node in its own right. Skipped only when that very
      node is already a starting node: a line's other direction or branch may still need seeding, with the walk to the stop plus
-     the change walk as its access cost. seedWalk keeps that walk so oWalk below reports it honestly. */
-  const seedWalk = {};
+     the change walk as its access cost. seedWalk keeps that walk so oWalk below reports it honestly.
+     Task 4: the seeded start costs exactly what "the starting stop, then the change" costs on the real clock, less that
+     stop's own wait and the change penalty: the walk x1.35 to the starting stop, its access minutes (seedAcc), the change
+     minutes (edgeMin), then the wait read when you reach the seeded line's stop. */
+  const seedWalk = {}, seedAcc = {};
   { const srcNodes = new Set(); srcs.forEach(([k])=>{ if(!blocked(k)) srcNodes.add(k); });
-    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k];
+    srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const um=nodeMeta[k], a0 = acc(um), walk0 = mm*WALK_DETOUR/WALK;
       for(const e of (G[k]||[])){ const vm=nodeMeta[e.to];
         if(!vm || vm.ref===um.ref || srcNodes.has(e.to) || blocked(e.to)) continue;
         if(nrEdges && nrEdges.has(k + '>' + e.to)) continue;
-        const walk = mm/WALK + e.w; let w = walk;
+        const walk = walk0 + edgeMin(e, um, vm), r0 = walk + a0;
+        const wt = waitAt(vm.ref, vm.kind==='bus', t0 + r0, vm.refId);
+        let w = r0 + wt;
         if(pen && pen.has(vm.ref)) w+=45;
         if(sfBad && sfBad(vm.name)) w+=SF_PEN;
-        w += waitAt(vm.ref, vm.kind==='bus', t0 + walk, vm.refId);
-        if(dist[e.to]===undefined||w<dist[e.to]){ dist[e.to]=w; prev[e.to]=null; seedWalk[e.to]=walk; h.push(e.to, w + hOf(e.to)); } } }); }
+        if(dist[e.to]===undefined||w<dist[e.to]){ dist[e.to]=w; real[e.to]=r0+wt; prev[e.to]=null; seedWalk[e.to]=walk; seedAcc[e.to]=a0; h.push(e.to, w + hOf(e.to)); } } }); }
   let best=Infinity, bestEnd=null;
   while(true){ const top=h.pop(); if(!top) break; const u=top[1];
     if(done[u]) continue; done[u]=true;
-    const du=dist[u];
+    const du=dist[u], ru=real[u];
     if(top[0]>best) break;                       // nothing still queued can beat the best found
     if(dsts.has(u)){ const tot=du+dsts.get(u); if(tot<best){ best=tot; bestEnd=u; } }
     const adj=G[u]||[]; const um=nodeMeta[u];
@@ -622,38 +666,47 @@ function routeXY(o, d, penalty, startMin){
       const vm=nodeMeta[e.to];
       if(anyBlocked && vm && vm._blk) continue;
       if(nrEdges && nrEdges.has(u + '>' + e.to)) continue;           // track a notice closes (V4.9)
-      let nd=du+e.w;
+      let nd, rv;
       if(vm.ref!==um.ref){                       // this edge is a CHANGE of vehicle
         /* A starting node may not change vehicle: that is "board here, ride 0 stops, change", a
            walk dressed up as a ride. If the line you want is nearby it is a source in its own right. */
         if(prev[u]===null) continue;
+        const arr = ru + edgeMin(e, um, vm);   // the real clock at the next stop, after the change walk
         // the wait depends on WHEN you get here, which is what makes the search time-dependent
-        nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', t0 + du, vm.refId);
+        rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);
+        /* the search pays the real minutes plus the mode-pair change penalty (rail 2, rail-bus 4, bus-bus 7), which never
+           reaches a shown time */
+        nd = du + (rv - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail');
         if(pen && pen.has(vm.ref)) nd+=45;       // discourage re-boarding a line used by a previous option
-      }
-      if(sfBad && vm.ref!==um.ref && sfBad(vm.name)) nd+=SF_PEN;  // penalise transferring at a non-step-free station
-      if(dist[e.to]===undefined||nd<dist[e.to]){ dist[e.to]=nd; prev[e.to]=u; h.push(e.to, nd + hOf(e.to)); } }
+        if(sfBad && sfBad(vm.name)) nd+=SF_PEN;  // penalise transferring at a non-step-free station
+      } else { rv = ru + e.w; nd = du + e.w; }
+      if(dist[e.to]===undefined||nd<dist[e.to]){ dist[e.to]=nd; real[e.to]=rv; prev[e.to]=u; h.push(e.to, nd + hOf(e.to)); } }
   }
   if(bestEnd===null) return null;
   const path=[]; let cur=bestEnd; while(cur!=null){ path.unshift(cur); cur=prev[cur]; }
   const first=nodeMeta[path[0]], lastN=nodeMeta[bestEnd];
-  /* Re-sum the real graph weights, dropping the synthetic preference penalties so the quoted
-     journey time stays truthful. Waiting is accumulated SEPARATELY: `total` keeps its long
-     standing meaning of travel plus walking, which is what the headline shows, while
-     `waitTotal` carries what the clock costs. Ranking uses their sum — a route that is quick
-     once you are moving but starts with a four-hour wait is not a good route. */
-  const oWalk = (path[0] in seedWalk) ? seedWalk[path[0]] : metersBetween([o.lat,o.lng],[first.lat,first.lng])/WALK;
-  const dWalk = metersBetween([lastN.lat,lastN.lng],[d.lat,d.lng])/WALK;
-  let realTotal = oWalk + dWalk;
-  let waitTotal = waitAt(first.ref, first.kind==='bus', t0 + oWalk, first.refId);
+  /* Re-sum the real minutes along the chosen path, dropping the synthetic penalties so the quoted
+     journey time stays truthful. It retraces the search's real clock step by step, so the two agree. Waiting is accumulated
+     SEPARATELY: `total` keeps its long standing meaning of moving time (walks x1.35, station access, rides, change minutes),
+     which is what the headline shows, while `waitTotal` carries what the clock costs. Ranking uses their sum — a route that
+     is quick once you are moving but starts with a four-hour wait is not a good route. */
+  const seeded = (path[0] in seedWalk);
+  const oWalk = (path[0] in seedWalk) ? seedWalk[path[0]] : metersBetween([o.lat,o.lng],[first.lat,first.lng])*WALK_DETOUR/WALK;
+  const oAcc = seeded ? seedAcc[path[0]] : acc(first);
+  const dWalk = metersBetween([lastN.lat,lastN.lng],[d.lat,d.lng])*WALK_DETOUR/WALK;
+  const dAcc = acc(lastN);
+  let realTotal = oWalk + oAcc;
+  let waitTotal = waitAt(first.ref, first.kind==='bus', t0 + realTotal, first.refId);
   for(let i=1;i<path.length;i++){ const a=path[i-1], b=path[i]; const adj=G[a]||[]; let w=Infinity;
-    for(const e of adj) if(e.to===b && e.w<w) w=e.w; if(w<Infinity) realTotal+=w;
     const am=nodeMeta[a], bm=nodeMeta[b];
+    for(const e of adj) if(e.to===b){ const x=edgeMin(e, am, bm); if(x<w) w=x; }
+    if(w<Infinity) realTotal+=w;
     if(am && bm && bm.ref!==am.ref)
       waitTotal += waitAt(bm.ref, bm.kind==='bus', t0 + realTotal + waitTotal, bm.refId);
   }
+  realTotal += dAcc + dWalk;                     // last: platform to street, then the walk to the door
   return { path, total:realTotal, waitTotal, doorTotal: realTotal + waitTotal, startMin: t0,
-           oWalk, dWalk, origin:o, dest:d };
+           oWalk, dWalk, accessMin:[oAcc, dAcc], origin:o, dest:d };
 }
 // other bus lines that also connect a leg's boarding & alighting stops (direction-agnostic)
 function siblingBuses(b, a, exclude){

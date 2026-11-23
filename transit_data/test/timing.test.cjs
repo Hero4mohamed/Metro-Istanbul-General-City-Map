@@ -356,11 +356,13 @@ test('the search charges a wait that depends on the clock', () => {
   const src = H.appScript();
   assert.ok(/function waitAt\(ref, isBus, atMin, refId\)/.test(src),
     'waitAt no longer takes a time — the search would be time-independent again');
-  assert.ok(/nd \+= XFER_PREF \+ waitAt\(vm\.ref, vm\.kind==='bus', t0 \+ du, vm\.refId\)/.test(src),
+  /* Route planner B task 4: the change wait is read on the REAL clock when you reach the next stop (arr = real minutes so
+     far + the change minutes), no longer on the search cost (t0 + du), which carries the synthetic penalties. */
+  assert.ok(/rv = arr \+ waitAt\(vm\.ref, vm\.kind==='bus', t0 \+ arr, vm\.refId\)/.test(src),
     'a change no longer costs a time-dependent wait');
   /* The FIRST boarding must cost a wait too. Charging only at changes made starting a journey
      free, which is where the ranking bug bit hardest. */
-  assert.ok(/w \+= waitAt\(nodeMeta\[k\]\.ref, nodeMeta\[k\]\.kind==='bus', t0 \+ w, nodeMeta\[k\]\.refId\)/.test(src),
+  assert.ok(/const wt = waitAt\(m\.ref, m\.kind==='bus', t0 \+ r0, m\.refId\);\s*\n\s*let w = r0 \+ wt;/.test(src),
     'the first boarding is free again, so a route starting on a shut line costs nothing to begin');
 });
 

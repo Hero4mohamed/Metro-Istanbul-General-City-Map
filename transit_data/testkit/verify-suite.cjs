@@ -885,13 +885,13 @@ const MUTATIONS = [
        that could not move until morning outranked one running now. */
     name: 'charge the same wait whatever the hour',
     expect: 'the search charges a wait that depends on the clock',
-    apply: h => h.replace("nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', t0 + du, vm.refId);",
-                          "nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', 9*60, vm.refId);"),
+    apply: h => h.replace("rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);",
+                          "rv = arr + waitAt(vm.ref, vm.kind==='bus', 9*60, vm.refId);"),
   },
   {
     name: 'make the first boarding free again',
     expect: 'the search charges a wait that depends on the clock',
-    apply: h => h.replace("    w += waitAt(nodeMeta[k].ref, nodeMeta[k].kind==='bus', t0 + w, nodeMeta[k].refId);", ''),
+    apply: h => h.replace("const wt = waitAt(m.ref, m.kind==='bus', t0 + r0, m.refId);", 'const wt = 0;'),
   },
   {
     name: 'route onto a line a major disruption has suspended',
@@ -3195,6 +3195,48 @@ const MUTATIONS = [
     name: 'routing-b: a seeded start forgets the change walk in the access walk',
     expect: 'routing-b: a line one change-walk past a starting stop is reachable even when beyond the cap',
     apply: h => h.replace("const oWalk = (path[0] in seedWalk) ? seedWalk[path[0]] :", "const oWalk = false ? 0 :"),
+  },
+  /* ---- Route planner B: honest costs (task 4) ---- */
+  {
+    name: 'routing-b: the change penalty leaks into the shown total',
+    expect: 'routing-b: the shown time contains no search penalty',
+    apply: h => h.replace("if(w<Infinity) realTotal+=w;", "if(w<Infinity) realTotal+=w + (bm.ref!==am.ref ? xferPenalty(am.kind||'rail', bm.kind||'rail') : 0);"),
+  },
+  {
+    name: 'routing-b: the street-walk detour is dropped on the starting walk',
+    expect: 'routing-b: the shown time contains no search penalty',
+    apply: h => h.replace("const r0 = mm*WALK_DETOUR/WALK + acc(m);", "const r0 = mm/WALK + acc(m);")
+                 .replace("metersBetween([o.lat,o.lng],[first.lat,first.lng])*WALK_DETOUR/WALK;", "metersBetween([o.lat,o.lng],[first.lat,first.lng])/WALK;"),
+  },
+  {
+    name: 'routing-b: the peak cache key ignores peak',
+    expect: 'routing-b: rail waits follow the rush hour',
+    apply: h => h.replace("function waitKey(refId, peak){ return refId*2 + (peak ? 1 : 0); }", "function waitKey(refId, peak){ return refId*2; }"),
+  },
+  {
+    name: 'routing-b: a starting stop may change vehicle again',
+    expect: "routing-b: a starting stop never changes vehicle, even just before a line's first departure",
+    apply: h => h.replace("if(prev[u]===null) continue;", ""),
+  },
+  {
+    name: 'routing-b: a bus-to-bus change is free in the search again',
+    expect: 'routing-b: a bus-to-bus change must save real time to beat waiting for the direct bus',
+    apply: h => h.replace("nd = du + (rv - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail');", "nd = du + (rv - ru) + XFER_PREF;"),
+  },
+  {
+    name: 'routing-b: a change wait is read before the change walk again',
+    expect: 'routing-b: the search reads a change wait when you reach the stop, after the change walk',
+    apply: h => h.replace("rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);", "rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + ru, vm.refId);"),
+  },
+  {
+    name: "routing-b: M2's station at Mecidiyeköy (\"Şişli\" in the data) drops out of the hub",
+    expect: 'routing-b: the hub and deep-station names, as the data spells them, are recognised',
+    apply: h => h.replace("mecidiyekoy: ['Mecidiyeköy', 'Şişli'],", "mecidiyekoy: ['Mecidiyeköy'],"),
+  },
+  {
+    name: 'routing-b: a change edge is timed by its old graph minutes again',
+    expect: 'routing-b: the shown time contains no search penalty',
+    apply: h => h.replace("if(e.xm == null) return e.w;", "return e.w;"),
   },
 ];
 
