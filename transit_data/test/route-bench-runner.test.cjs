@@ -6,7 +6,7 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 const { spawnSync, spawn } = require('child_process');
-const { adbMissingMessage, openNewTab, edgeReady, closeEdge } = require('../testkit/route-bench.cjs');
+const { adbMissingMessage, openNewTab, closeDeviceTab, edgeReady, closeEdge } = require('../testkit/route-bench.cjs');
 
 const RUNNER = path.resolve(__dirname, '..', 'testkit', 'route-bench.cjs');
 
@@ -51,8 +51,53 @@ test('runner: openNewTab falls back to GET with the same URL on HTTP 405', async
 });
 
 test('runner: openNewTab does not mask other failures, and a failing GET fallback still throws', async () => {
-  await assert.rejects(openNewTab('http://b', 'u', fakeFetch([500], [])), /HTTP 500/);
-  await assert.rejects(openNewTab('http://b', 'u', fakeFetch([405, 405], [])), /HTTP 405/);
+  const noCdp = async () => { throw new Error('cdp refused'); };
+  await assert.rejects(openNewTab('http://b', 'u', fakeFetch([500], []), noCdp), /HTTP 500.*cdp refused/);
+  await assert.rejects(openNewTab('http://b', 'u', fakeFetch([405, 405], []), noCdp), /HTTP 405/);
+});
+
+/* routes-by-URL fetch stub for the Target.createTarget fallback */
+function routedFetch(newStatus, calls, listBodies) {
+  return async (url, init) => {
+    const method = (init && init.method) || 'GET';
+    calls.push({ url, method });
+    if (url.includes('/json/new')) return { status: newStatus, ok: newStatus < 300, json: async () => ({ id: 'tabPut', webSocketDebuggerUrl: 'ws://put' }) };
+    if (url.endsWith('/json/version')) return { status: 200, ok: true, json: async () => ({ webSocketDebuggerUrl: 'ws://127.0.0.1:9223/devtools/browser' }) };
+    if (url.endsWith('/json/list')) return { status: 200, ok: true, json: async () => (listBodies.length > 1 ? listBodies.shift() : listBodies[0]) };
+    return { status: 404, ok: false, json: async () => ({}) };
+  };
+}
+
+test('runner: a 500 from /json/new falls back to Target.createTarget and takes the page socket from /json/list by id', async () => {
+  const calls = [], cdpCalls = [];
+  const cdp = async (ws, method, params) => { cdpCalls.push({ ws, method, params }); return { targetId: 'T42' }; };
+  const list = [[{ id: 'other', webSocketDebuggerUrl: 'ws://other' }], [{ id: 'other', webSocketDebuggerUrl: 'ws://other' }, { id: 'T42', webSocketDebuggerUrl: 'ws://127.0.0.1:9223/devtools/page/T42' }]];
+  const tab = await openNewTab('http://127.0.0.1:9223', 'http://localhost:8470/?city=istanbul', routedFetch(500, calls, list), cdp, 1);
+  assert.strictEqual(tab.id, 'T42');
+  assert.strictEqual(tab.webSocketDebuggerUrl, 'ws://127.0.0.1:9223/devtools/page/T42');
+  assert.strictEqual(tab.viaCdp, true);
+  assert.strictEqual(tab.browserWs, 'ws://127.0.0.1:9223/devtools/browser');
+  assert.deepStrictEqual(cdpCalls, [{ ws: 'ws://127.0.0.1:9223/devtools/browser', method: 'Target.createTarget', params: { url: 'http://localhost:8470/?city=istanbul' } }]);
+});
+
+test('runner: a 200 from /json/new makes no CDP call at all', async () => {
+  const calls = []; let cdpUsed = false;
+  const tab = await openNewTab('http://127.0.0.1:9223', 'u', routedFetch(200, calls, [[]]), async () => { cdpUsed = true; return {}; });
+  assert.strictEqual(tab.id, 'tabPut');
+  assert.strictEqual(cdpUsed, false);
+  assert.deepStrictEqual(calls.map(c => c.method + ' ' + c.url.replace('http://127.0.0.1:9223', '').split('?')[0]), ['PUT /json/new']);
+});
+
+test('runner: closeDeviceTab uses Target.closeTarget for a CDP-made tab and /json/close/<id> otherwise, never Browser.close', async () => {
+  const cdpCalls = [], urls = [];
+  const cdp = async (ws, method, params) => { cdpCalls.push({ ws, method, params }); return {}; };
+  const f = async u => { urls.push(u); return { ok: true }; };
+  await closeDeviceTab({ viaCdp: true, browserWs: 'ws://b', tabId: 'T42', base: 'http://d' }, f, cdp);
+  assert.deepStrictEqual(cdpCalls, [{ ws: 'ws://b', method: 'Target.closeTarget', params: { targetId: 'T42' } }]);
+  assert.deepStrictEqual(urls, []);
+  await closeDeviceTab({ viaCdp: false, tabId: 'tabPut', base: 'http://d' }, f, cdp);
+  assert.deepStrictEqual(urls, ['http://d/json/close/tabPut']);
+  assert.strictEqual(cdpCalls.length, 1);
 });
 
 test('runner: a failed start (nothing on the port) skips Browser.close, and the PID report finds the process by its edgecdp- folder', { skip: process.platform !== 'win32' && 'needs Windows PowerShell' }, async () => {

@@ -199,12 +199,40 @@ function adbMissingMessage(adbPath, exists = fs.existsSync) {
 
 /* Pure-ish: open a new tab on the phone's Chrome. Newer Chrome wants PUT on /json/new, older builds only answered GET; the
    phone's build is untested, so a 405 on PUT falls back to the same URL with GET. Any other failure is an error. */
-async function openNewTab(base, url, fetchImpl = fetch) {
+async function openNewTab(base, url, fetchImpl = fetch, cdp = browserCdp, pollMs = 250) {
   const target = base + '/json/new?' + url;
   let r = await fetchImpl(target, { method: 'PUT' });
   if (r.status === 405) r = await fetchImpl(target);
-  if (!r.ok) throw new Error(target + ' -> HTTP ' + r.status);
-  return r.json();
+  if (r.ok) return r.json();
+  const refusal = target + ' -> HTTP ' + r.status;
+  /* Chrome 158 on the phone answers 500 "Could not create new page" to /json/new for every URL, but the browser-level
+     Target.createTarget works. Fallback: create the tab that way, then find its page socket in /json/list by id. Nothing else is sent. */
+  try {
+    const ver = await (await fetchImpl(base + '/json/version')).json();
+    if (!ver || !ver.webSocketDebuggerUrl) throw new Error('no browser websocket in /json/version');
+    const made = await cdp(ver.webSocketDebuggerUrl, 'Target.createTarget', { url });
+    const id = made && made.targetId;
+    if (!id) throw new Error('Target.createTarget returned no targetId');
+    for (let i = 0; i < 40; i++) {
+      const list = await (await fetchImpl(base + '/json/list')).json();
+      const t = (list || []).find(x => x.id === id && x.webSocketDebuggerUrl);
+      if (t) return { id, webSocketDebuggerUrl: t.webSocketDebuggerUrl, viaCdp: true, browserWs: ver.webSocketDebuggerUrl };
+      await sleep(pollMs);
+    }
+    throw new Error('new tab ' + id + ' never appeared in /json/list');
+  } catch (e) { throw new Error(refusal + '; Target.createTarget fallback failed: ' + e.message); }
+}
+
+/* One browser-level CDP command over the browser websocket, then the socket is closed. Never Browser.close. */
+async function browserCdp(browserWs, method, params) {
+  const b = await new CDP(browserWs).open();
+  try { return await b.send(method, params, 15000); } finally { b.close(); }
+}
+
+/* Close exactly OUR tab: Target.closeTarget when we made it that way, else /json/close/<id>. */
+async function closeDeviceTab(h, fetchImpl = fetch, cdp = browserCdp) {
+  if (h.viaCdp) return cdp(h.browserWs, 'Target.closeTarget', { targetId: h.tabId });
+  return fetchImpl(h.base + '/json/close/' + h.tabId);
 }
 
 /* The owner's phone is touched only here and only for our own Chrome tab on the site. Not run unless --device a02 is given. */
@@ -217,7 +245,7 @@ async function launchDevice() {
   const base = 'http://127.0.0.1:9223';
   const ver = await waitFor(() => getJson(base + '/json/version'), "the phone's Chrome devtools socket (is Chrome open on the phone?)", 15000);
   const tab = await openNewTab(base, SITE + '?city=istanbul');
-  return { kind: 'device', base, tabId: tab.id, pageWs: tab.webSocketDebuggerUrl, version: ver.Browser, adb };
+  return { kind: 'device', base, tabId: tab.id, pageWs: tab.webSocketDebuggerUrl, version: ver.Browser, adb, viaCdp: !!tab.viaCdp, browserWs: tab.browserWs };
 }
 
 function leftoverProcesses(profileName) {
@@ -288,7 +316,7 @@ async function main() {
   } finally {
     if (page) page.close();
     if (h && h.kind === 'edge') leftover = await closeEdge(h);
-    else if (h) { try { await fetch(h.base + '/json/close/' + h.tabId); } catch (e) { /* tab already gone */ } }
+    else if (h) { try { await closeDeviceTab(h); } catch (e) { /* tab already gone */ } }
   }
   if (failure) {
     if (h && h.kind === 'edge') console.error('Edge profile folder: ' + path.basename(h.profile) + (leftover.length ? '\nLEFTOVER processes with it in their command line (not killed): PID ' + leftover.join(', ') : '\nleftover-process check: none'));
@@ -308,4 +336,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
-module.exports = { adbMissingMessage, openNewTab, edgeReady, closeEdge, leftoverProcesses };
+module.exports = { adbMissingMessage, openNewTab, closeDeviceTab, edgeReady, closeEdge, leftoverProcesses };
