@@ -169,28 +169,54 @@ async function waitFor(fn, what, timeoutMs) {
   throw new Error('timed out waiting for ' + what + (last ? ' (' + last.message + ')' : ''));
 }
 
-async function launchEdge() {
+/* Step 1 of two: spawn only. The handle exists (profile folder, port, pid) the moment the process does, so main() can put it
+   under its try/finally BEFORE any wait that could time out. Step 2 (edgeReady) waits for the debugging port. */
+async function spawnEdge() {
   if (!fs.existsSync(EDGE)) throw new Error('Edge not found at ' + EDGE + ' (set EDGE to override)');
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'edgecdp-'));
   const port = await freePort();
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'edgecdp-'));
   const child = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--remote-allow-origins=*', '--user-data-dir=' + profile,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', 'about:blank'],
     { stdio: 'ignore', windowsHide: true });
   child.unref();
-  const base = 'http://127.0.0.1:' + port;
+  return { kind: 'edge', profile, port, browserWs: null, pageWs: null, pid: child.pid, version: '' };
+}
+
+async function edgeReady(h) {
+  const base = 'http://127.0.0.1:' + h.port;
   const ver = await waitFor(() => getJson(base + '/json/version'), 'Edge to open its debugging port', 30000);
+  h.browserWs = ver.webSocketDebuggerUrl; h.version = ver.Browser;
   const page = await waitFor(async () => (await getJson(base + '/json/list')).find(t => t.type === 'page'), 'an Edge page target', 15000);
-  return { kind: 'edge', profile, port, browserWs: ver.webSocketDebuggerUrl, pageWs: page.webSocketDebuggerUrl, pid: child.pid, version: ver.Browser };
+  h.pageWs = page.webSocketDebuggerUrl;
+  return h;
+}
+
+/* Pure: the refusal text when adb is not where we look, or null when it is there. `exists` is injectable for tests. */
+function adbMissingMessage(adbPath, exists = fs.existsSync) {
+  if (exists(adbPath)) return null;
+  return 'adb not found at ' + adbPath + '.\nSet the ADB environment variable to the full path of adb.exe (Android platform-tools) and run again. Nothing was sent to the phone.';
+}
+
+/* Pure-ish: open a new tab on the phone's Chrome. Newer Chrome wants PUT on /json/new, older builds only answered GET; the
+   phone's build is untested, so a 405 on PUT falls back to the same URL with GET. Any other failure is an error. */
+async function openNewTab(base, url, fetchImpl = fetch) {
+  const target = base + '/json/new?' + url;
+  let r = await fetchImpl(target, { method: 'PUT' });
+  if (r.status === 405) r = await fetchImpl(target);
+  if (!r.ok) throw new Error(target + ' -> HTTP ' + r.status);
+  return r.json();
 }
 
 /* The owner's phone is touched only here and only for our own Chrome tab on the site. Not run unless --device a02 is given. */
 async function launchDevice() {
+  const refusal = adbMissingMessage(ADB);
+  if (refusal) throw new Error(refusal);
   const adb = (...args) => execFileSync(ADB, args, { encoding: 'utf8' });
   adb('reverse', 'tcp:8470', 'tcp:8470');
   adb('forward', 'tcp:9223', 'localabstract:chrome_devtools_remote');
   const base = 'http://127.0.0.1:9223';
   const ver = await waitFor(() => getJson(base + '/json/version'), "the phone's Chrome devtools socket (is Chrome open on the phone?)", 15000);
-  const tab = await getJson(base + '/json/new?' + SITE + '?city=istanbul', { method: 'PUT' });
+  const tab = await openNewTab(base, SITE + '?city=istanbul');
   return { kind: 'device', base, tabId: tab.id, pageWs: tab.webSocketDebuggerUrl, version: ver.Browser, adb };
 }
 
@@ -202,7 +228,9 @@ function leftoverProcesses(profileName) {
 }
 
 async function closeEdge(h) {
-  try { const b = await new CDP(h.browserWs).open(); await b.send('Browser.close', {}, 10000).catch(() => {}); b.close(); } catch (e) { /* already gone */ }
+  /* the websocket URL is unknown if Edge never finished starting; ask the port once, else we can only report */
+  if (!h.browserWs) { try { h.browserWs = (await getJson('http://127.0.0.1:' + h.port + '/json/version')).webSocketDebuggerUrl; } catch (e) { /* port never opened */ } }
+  try { if (!h.browserWs) throw new Error('no socket'); const b = await new CDP(h.browserWs).open(); await b.send('Browser.close', {}, 10000).catch(() => {}); b.close(); } catch (e) { /* already gone */ }
   const name = path.basename(h.profile);
   let left = [];
   for (let i = 0; i < 20; i++) { await sleep(500); left = leftoverProcesses(name); if (!left.length) break; }
@@ -218,14 +246,18 @@ const med = xs => { const s = xs.slice().sort((a, b) => a - b); const m = s.leng
 /* ------------------------------------------------------------------ main */
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  /* before anything else, and before the first adb call: a clean refusal if adb is not there */
+  if (args.device) { const refusal = adbMissingMessage(ADB); if (refusal) { console.error(refusal); process.exit(2); } }
   try { const r = await fetch(SITE, { signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
   catch (e) { console.error('The TurkMaps preview does not answer at ' + SITE + ' (' + e.message + ').\nStart the "istanbul-rail" preview (python http.server on port 8470, serving this working tree) and run again.'); process.exit(2); }
 
-  const h = args.device ? await launchDevice() : await launchEdge();
-  console.log('browser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
-  const page = await new CDP(h.pageWs).open();
+  /* Everything that can leave a browser behind is inside the guarded region: the spawn, the waits for its port, the page open. */
+  let h = null, page = null, failure = null;
   const results = []; let leftover = [];
   try {
+    if (args.device) h = await launchDevice(); else { h = await spawnEdge(); await edgeReady(h); }
+    console.log('browser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
+    page = await new CDP(h.pageWs).open();
     await page.send('Page.enable'); await page.send('Runtime.enable');
     let loadedCity = null;
     const startedAll = Date.now();
@@ -251,10 +283,16 @@ async function main() {
       results.push(row);
     }
     console.log('\nall trips done in ' + Math.round((Date.now() - startedAll) / 1000) + ' s');
+  } catch (e) {
+    failure = e;
   } finally {
-    page.close();
-    if (h.kind === 'edge') leftover = await closeEdge(h);
-    else { try { await fetch(h.base + '/json/close/' + h.tabId); } catch (e) { /* tab already gone */ } }
+    if (page) page.close();
+    if (h && h.kind === 'edge') leftover = await closeEdge(h);
+    else if (h) { try { await fetch(h.base + '/json/close/' + h.tabId); } catch (e) { /* tab already gone */ } }
+  }
+  if (failure) {
+    if (h && h.kind === 'edge') console.error('Edge profile folder: ' + path.basename(h.profile) + (leftover.length ? '\nLEFTOVER processes with it in their command line (not killed): PID ' + leftover.join(', ') : '\nleftover-process check: none'));
+    throw failure;
   }
 
   const doc = { generated: new Date().toISOString(), stage: args.stage, device: args.device || 'laptop-edge', browser: h.version, times: args.times, runs: args.runs, trips: results };
@@ -269,4 +307,5 @@ async function main() {
   process.exit(leftover.length ? 3 : 0);
 }
 
-main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
+module.exports = { adbMissingMessage, openNewTab };
