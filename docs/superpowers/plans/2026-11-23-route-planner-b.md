@@ -297,6 +297,47 @@ test('routing-b: two options on the same street or between the same piers are on
 - [ ] **Step 3:** `npm run verify` (build, test, the full break-check in the background). Expected: green, all rows caught.
 - [ ] **Step 4: STOP and ask the owner for the version name.** Then bump `appVersion`, update the version tests, push the branch and open the PR (no label until the owner says "merge once green").
 
+## Stage 1 completion (spec addendum C1–C7; owner: "C", version V5.0) — Tasks 7a–7g run BEFORE Task 7 Step 4
+
+Every task: TDD, `npm test` green, the 20-trip bench (`--times 0830,1400`) shows the stage-1 verdict still passing, verify rows named "routing-b: …" run with `MUT_ONLY`. Never invent a number: every operator figure carries its source and date in a code comment, and anything unverifiable is reported, not guessed.
+
+### Task 7a: Real rail ride times (C1 + C7)
+**Files:** `transit_data/src/07-routing.js` (rail edge build, ~lines 9-24: `sp = KIND[line.kind].speed`, `w = dist/sp + DWELL/60`), `transit_data/src/03-data.js` (`LINE_TIMING_IST` comments/values; a new `ROUTE_SPEED_DEFAULT` per kind), `transit_data/src/07b-route-rules.js` (Kazlıçeşme only if verified), tests.
+**Interfaces — Produces:** `routeRideSpeed(ref, kind) -> km/h`: the line's timing row `spd` (`LINE_TIMING[ref].spd`, which also serves other cities via `CITY.timing`), else `ROUTE_SPEED_DEFAULT[kind]` (estimates: subway 35, marmaray 45, suburban 45, tram 18, funicular 15, cable 12, metrobus 40, ferry 25 — marked ESTIMATE). Rail ride edge minutes = `dist_km / routeRideSpeed * 60` with NO extra dwell (commercial speed includes stops). The map animation keeps `KIND[...].speed`.
+- [ ] Step 1: tests — `'routing-b: rail rides use the line's commercial speed, not the map's animation speed'` (an edge of a line with `spd` 38 over 4.66 km = 7.36 min); `'routing-b: a line with no timing row uses its mode's routing default'`; the animation constants are untouched (source check).
+- [ ] Step 2: for EACH İstanbul rail line in `LINE_TIMING_IST` (M1A…M11, Marmaray, T1–T6, F1–F4, TF1–TF2, Metrobüs): find the operator's published end-to-end run time (Metro İstanbul line pages, TCDD Taşımacılık/Marmaray, İETT Metrobüs; date them). Compute the implied commercial speed = our line length (from the station `_s` distances) ÷ that time. If it differs from the table's `spd` by more than 10%, update `spd`, with a comment `// published: <run time> <source> <date>`. Report every line: table spd, published time, implied speed, action. Unfindable = flagged, unchanged.
+- [ ] Step 3: C7 — Kazlıçeşme: deep (tunnel) or surface? Change `stationAccessMin`'s deep list only if an official/primary source confirms; report the source either way.
+- [ ] Step 4: build, `npm test`, bench. Report G9/G14/G15 (and all rail trips) before/after vs Google; RAIL_BAND flags before/after.
+- [ ] Step 5: verify rows (the animation speed back in routing; dwell double-counted); commit.
+
+### Task 7b: The Metrobüs only once (C2)
+**Files:** `transit_data/src/07-routing.js` (`integrateBuses`), tests.
+**Produces:** `ROUTE_SKIP_BUS_REFS` (İstanbul: `34, 34A, 34AS, 34B, 34BZ, 34C, 34G, 34Z`), used only when building the ROUTING bus layer; bus panels/lists unchanged.
+- [ ] Tests: `'routing-b: Metrobüs routes are not also routed as buses'` (an integrated graph has no node with those refs); the bus panel's data still lists them (source/data check).
+- [ ] Bench: G4, G8, G10 cards no longer contain `🚌34*`; the stage-1 verdict passes. Verify row; commit.
+
+### Task 7c: Two regressions explained (C3)
+**Files:** as the root cause dictates.
+- [ ] Use systematic debugging on: G3 Kadıköy Boğa (40.9905,29.0290) → Moda (40.9820,29.0235) — baseline card 1 "15 T3 (4)" vanished in stage 1; G13 Eminönü (41.0165,28.9705) → Eyüp (41.0478,28.9338) — the direct 99A appears only as "42 33ES or 99A" / "99A (5) › 55T". Find the cause of each (dump leg minutes, waits, access, filters); fix the cause, not the symptom; a test that fails before the fix for each. If a "regression" is in fact correct behaviour (e.g. T3 honestly slower than walking after access/waits), prove it with the numbers and leave it.
+
+### Task 7d: Same-street buses merge (C4)
+**Files:** `transit_data/src/13-planner.js` (`mergeDuplicates`), tests.
+- [ ] Rule: two single-bus options are one card when each option's line is among the other's parallel lines (`siblingBuses`, its existing 300 m), keeping the faster and naming the other ("or …"). Tests incl. G2-like (48N/46KT) and a NOT-merged case (different streets). Bench: no DUPLICATE, G2/G3 cards merged; card counts not reduced where a distinct route exists (the loop refills). Verify row; commit.
+
+### Task 7e: Speed trim (C5)
+- [ ] Re-measure G2, G3, G12 (and all 20) back to back: baseline commit `2522967`'s build vs HEAD, laptop, `--runs 5`, same machine state. Trim the alternatives loop (`ALT_BUDGET_MS`, search ceiling, early stop) until no trip is >25% slower than baseline, without losing a distinct card any trip has now (compare card lists). Report the before/after table; commit.
+
+### Task 7f: Review fixes and polish (C6 code part)
+- [ ] Re-anchor the inert verify row "routing-b: two options 1,200 m apart count as one" to the new `!(… <= 120)` text, run it.
+- [ ] Fix the stale "Buses stay capped" comment in `nearbyNodes`.
+- [ ] After the timetables load (`warmAllOptions`), if the user has not tapped a chip since `runRoute`, open the new first card (test).
+- [ ] Go mode walk steps include the platform minutes (`res.accessMin`) like the card (test).
+- [ ] Arrive-by in timetable mode: after the shift loop, if still late, step back to the departure before the one caught (or by one headway) and re-plan once (test with a fixed 30-min schedule).
+- [ ] Commit.
+
+### Task 7g: V5.0 gate (controller)
+- [ ] Laptop bench `--times 0830,1400,0200 --runs 3` → `route-bench-stage1.json` (committed); A02 bench `--device a02 --times 0830,1400`; full `npm run verify` (all rows caught); `appVersion` V5.0 + version tests; records (stage-1 record, journal, Changelog); then Task 7 Step 4 (push, PR, no label).
+
 ### Task 8: The labelled search (stage 2)
 
 **Files:**
