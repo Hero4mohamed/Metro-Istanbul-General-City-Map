@@ -3233,7 +3233,44 @@ const MUTATIONS = [
   {
     name: 'routing-b: the Metrobüs routes are routed as buses again',
     expect: 'routing-b: Metrobüs routes are not also routed as buses',
-    apply: h => h.replace("if(skipRefs && skipRefs.has(line.ref)) return;", ""),
+    apply: h => h.replace("if(routeSkipsBus(line.ref)) return;", ""),   // task 7d: the skip reads through routeSkipsBus
+  },
+  /* ---- route planner B, task 7d (C4): same-street buses merge; the routing skip list also keeps siblingBuses honest ---- */
+  {
+    name: 'routing-b: the İETT "T2" bus (the nostalgic tram) is routed as a bus again',
+    expect: 'routing-b: Metrobüs routes are not also routed as buses',
+    apply: h => h.replace("'34G', '34Z', 'T2']) };", "'34G', '34Z']) };"),
+  },
+  {
+    name: 'routing-b: the routing skip list applies in every city',
+    expect: 'routing-b: Metrobüs routes are not also routed as buses',
+    apply: h => h.replace("const s = ROUTE_SKIP_BUS_REFS[CITY_ID];", "const s = ROUTE_SKIP_BUS_REFS.istanbul;"),
+  },
+  {
+    name: 'routing-b: siblingBuses names the Metrobüs routes as "or ..." again',
+    expect: 'routing-b: a street bus never names a Metrobüs route (or the T2 tram\'s bus copy) as "or ..."',
+    apply: h => h.replace("if(line.ref===exclude || routeSkipsBus(line.ref)) continue;", "if(line.ref===exclude) continue;"),
+  },
+  {
+    name: 'routing-b: parallel buses at bays more than 120 m apart are two cards again',
+    expect: 'routing-b: parallel buses at neighbouring bays more than 120 m apart are one card (G2: 48N and 46KT)',
+    apply: h => h.replace("sameOption(optLegs(y.it), lx) || sameStreetBus(y.it, x.it)", "sameOption(optLegs(y.it), lx)"),
+  },
+  {
+    name: 'routing-b: the same-street merge refills nothing once it is gone',
+    expect: 'routing-b: once parallel buses are one card, the search goes on to a different route',
+    apply: h => h.replace("sameOption(optLegs(y.it), lx) || sameStreetBus(y.it, x.it)", "sameOption(optLegs(y.it), lx)"),
+  },
+  {
+    name: 'routing-b: the same-street merge needs only one line to name the other',
+    expect: 'routing-b: buses on different streets stay separate cards',
+    apply: h => h.replace("return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);",
+                          "return legSiblings(x).includes(y.ref) || legSiblings(y).includes(x.ref);"),
+  },
+  {
+    name: 'routing-b: the same-street merge folds any two single-bus cards',
+    expect: 'routing-b: buses on different streets stay separate cards',
+    apply: h => h.replace("return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);", "return true;"),
   },
   {
     name: 'routing-b: the door keeps one candidate per bus REF again (the other direction is lost)',

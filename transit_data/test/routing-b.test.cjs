@@ -549,6 +549,74 @@ test('routing-b: 46T and 46KT on the same street are one card that names both', 
   assert.deepStrictEqual([...r[0].it.also], ['46T']);
 });
 
+/* Task 7d (C4): the app's real siblingBuses (and the routing skip list it reads) put on a kit, over a hand-made BUS_GRAPH
+ * ({ ref, stops:[[lat, lng, name], ...] }), in place of engineKit's "no siblings" stub. */
+function withRealSiblings(kit, busGraph, cityId) {
+  Object.assign(kit.ctx, { BUS_GRAPH: busGraph, CITY_ID: cityId || 'istanbul', trCmp: (x, y) => (x < y ? -1 : x > y ? 1 : 0) });
+  const decl = APP.match(/const ROUTE_SKIP_BUS_REFS = [^\n]*\n/);
+  assert.ok(decl, 'the ROUTE_SKIP_BUS_REFS declaration was not found');
+  // routeSkipsBus is lifted when the build has it, so an older build fails on the assertions, not on a missing function
+  const skipSrc = APP.includes('function routeSkipsBus(') ? fnSrcAll('routeSkipsBus') + '\n' : '';
+  vm.runInContext(decl[0] + skipSrc + fnSrcAll('siblingBuses') + '\nthis.siblingBuses = siblingBuses;', kit.ctx);
+  return kit;
+}
+const P2 = (n, e, name) => { const p = pointAt(n, e); return [p.lat, p.lng, name || '']; };
+/* a single-bus option, boarding at (n0, e0) and getting off at (n1, e1), metres from BASE */
+const busOpt = (ref, door, n0, e0, n1, e1) => { const a = pointAt(n0, e0), b = pointAt(n1, e1);
+  return { it: { steps:[{ type:'ride', ref, bus:true, stops:4, fromLat:a.lat, fromLng:a.lng, toLat:b.lat, toLng:b.lng }],
+                 total:door - 5, doorTotal:door, transfers:0 }, res:{}, sig:'b' + ref }; };
+
+test('routing-b: parallel buses at neighbouring bays more than 120 m apart are one card (G2: 48N and 46KT)', () => {
+  // G2 as measured: the two boarding bays are 264 m apart, both get off at the same stop; each line stops near both ends of
+  // the other's ride, so each is among the other's sibling buses
+  const kit = withRealSiblings(engineKit({ nodes: {}, edges: {} }), [
+    { ref: '48N',  stops: [P2(0, 0), P2(600, 0), P2(1250, 0)] },
+    { ref: '46KT', stops: [P2(-264, 0), P2(600, 20), P2(1250, 0)] },
+  ]);
+  const m = kit.mergeDuplicates([busOpt('48N', 29.3, 0, 0, 1250, 0), busOpt('46KT', 30.2, -264, 0, 1250, 0)]);
+  assert.strictEqual(m.length, 1, 'one card, not two: ' + m.map(x => x.sig).join(','));
+  assert.strictEqual(m[0].it.steps[0].ref, '48N', 'the quicker one is kept');
+  assert.deepStrictEqual([...m[0].it.also], ['46KT'], 'and names the other ("48N or 46KT")');
+  const r = kit.mergeDuplicates([busOpt('48N', 31, 0, 0, 1250, 0), busOpt('46KT', 30.2, -264, 0, 1250, 0)]);
+  assert.strictEqual(r.length, 1);
+  assert.strictEqual(r[0].it.steps[0].ref, '46KT', 'the lower door time wins whichever came first');
+  assert.deepStrictEqual([...r[0].it.also], ['48N']);
+});
+
+test('routing-b: buses on different streets stay separate cards', () => {
+  const kit = withRealSiblings(engineKit({ nodes: {}, edges: {} }), [
+    { ref: 'A', stops: [P2(0, 0), P2(1000, 0), P2(2000, 0)] },
+    { ref: 'B', stops: [P2(0, 1000), P2(1000, 1000), P2(2000, 1000)] },          // a street 1 km east: no stop near A's
+    // C passes both of A's stops, but its own ride boards 1.5 km further south, where A never stops: one way only
+    { ref: 'C', stops: [P2(-1500, 0), P2(0, 0), P2(2000, 0)] },
+  ]);
+  const m = kit.mergeDuplicates([busOpt('A', 20, 0, 0, 2000, 0), busOpt('B', 21, 0, 1000, 2000, 1000)]);
+  assert.strictEqual(m.length, 2, 'boarding and alighting stops that do not overlap: two cards');
+  assert.ok(m.every(x => !x.it.also || !x.it.also.length), 'neither names the other');
+  const c = kit.mergeDuplicates([busOpt('A', 20, 0, 0, 2000, 0), busOpt('C', 25, -1500, 0, 2000, 0)]);
+  assert.strictEqual(c.length, 2, 'C is among A\'s siblings but A is not among C\'s: two cards');
+});
+
+test('routing-b: once parallel buses are one card, the search goes on to a different route', () => {
+  // 48N and 46KT on one street (bays 264 m apart, the same stop at the end), and a slower tram X that is a different route.
+  // With room for two cards, the two buses used to fill both and X was never offered.
+  const nodes = {
+    n1: stop('48N', 'bus', 50, 0, 0, 'Bay 1'), n2: stop('48N', 'bus', 2950, 0, 4, 'End'),
+    k1: stop('46KT', 'bus', -214, 0, 0, 'Bay 2'), k2: stop('46KT', 'bus', 2950, 0, 4, 'End'),
+    x1: stop('X', 'tram', 60, 30, 0, 'Tram A'), x2: stop('X', 'tram', 2950, 30, 1, 'Tram B'),
+  };
+  const edges = { n1: [{ to: 'n2', w: 10 }], n2: [{ to: 'n1', w: 10 }], k1: [{ to: 'k2', w: 10.5 }], k2: [{ to: 'k1', w: 10.5 }],
+                  x1: [{ to: 'x2', w: 20 }], x2: [{ to: 'x1', w: 20 }] };
+  const kit = withRealSiblings(optionsKit({ nodes, edges, waits: { X: 3 } }), [
+    { ref: '48N', stops: [P2(50, 0), P2(1500, 0), P2(2950, 0)] },
+    { ref: '46KT', stops: [P2(-214, 0), P2(1500, 15), P2(2950, 0)] },
+  ]);
+  const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 2);
+  const lines = [...opts.map(x => x.it.steps.filter(s => s.type === 'ride').map(s => s.ref).join('>'))];
+  assert.deepStrictEqual(lines, ['48N', 'X'], 'the bus card and the tram: ' + JSON.stringify(lines));
+  assert.deepStrictEqual([...opts[0].it.also], ['46KT']);
+});
+
 test('routing-b: a short trip offers walking', () => {
   const kit = engineKit({ nodes: {}, edges: {} });
   const o = pointAt(0, 0);
@@ -606,10 +674,12 @@ test('routing-b: a street bundle of parallel buses does not use up the search fo
   const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 4);
   const lines = opts.map(x => [...x.it.steps.filter(s => s.type === 'ride').map(s => s.ref)].join('>'));
   assert.ok(lines.includes('X'), 'the different line is reached: ' + JSON.stringify(lines));
-  assert.ok(lines.includes('U'), 'and so is the bus that shares the street but is a different card: ' + JSON.stringify(lines));
+  /* U was found by its own search (penalising the bundle in advance lost it: G1's U1, task 5). Since task 7d (C4) a bus that is
+     among the bundle's siblings, with the bundle among its own, is the same street: it is named on the bundle card ("or U"). */
+  assert.ok(!lines.includes('U'), 'the bus that shares the street is not a card of its own: ' + JSON.stringify(lines));
   const bundleCards = opts.filter(x => x.it.steps.some(s => s.type === 'ride' && /^S/.test(s.ref)));
   assert.strictEqual(bundleCards.length, 1, 'the eight parallel buses are one card');
-  assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], 'that names the other seven');
+  assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'U'], 'that names the other seven and U');
   // 8 bundle searches, U, X, then S1 again with nothing new to penalise: the search stops there instead of repeating it
   assert.ok(kit.calls <= 11, 'no search repeated once nothing new can come: ' + kit.calls);
 });
@@ -618,6 +688,7 @@ test('routing-b: the quick box test in siblingBuses keeps every stop within 300 
   const kit = engineKit({ nodes: {}, edges: {} });
   const P = (n, e) => { const p = pointAt(n, e); return [p.lat, p.lng]; };
   const ctx = { Math, Set, metersBetween: kit.ctx.metersBetween, trCmp: (x, y) => (x < y ? -1 : x > y ? 1 : 0),
+    routeSkipsBus: () => false,   // the routing skip list (task 7d) has its own test; this one is the box test
     BUS_GRAPH: [
       { ref: 'N', stops: [P(290, 0), P(2000, 290)] },     // 290 m north of boarding, 290 m east of alighting: a sibling
       { ref: 'E', stops: [P(0, 295), P(2000, -295)] },    // 295 m east / west: a sibling
@@ -924,26 +995,46 @@ function integrateKit(cityId, graph) {
   return { ctx, refsInGraph: new Set(Object.values(ctx.nodeMeta).map(m => m.ref)), skip: ctx.f.ROUTE_SKIP_BUS_REFS };
 }
 const busLine = (ref, n) => ({ ref, dir: 0, head: ref, stops: Array.from({ length: n || 3 }, (_, i) => [41.0 + i * 0.004, 29.0, ref + ' stop ' + i]) });
+/* The İETT Metrobüs routes, and (task 7d) the İETT "T2", which is the Taksim–Tünel nostalgic tram already routed as the T2 tram */
 const METROBUS_REFS = ['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z'];
+const SKIP_REFS = [...METROBUS_REFS, 'T2'];
 test('routing-b: Metrobüs routes are not also routed as buses', () => {
-  const graph = [...METROBUS_REFS.map(r => busLine(r)), busLine('500T'), busLine('15F'), busLine('34Q')];
+  const graph = [...SKIP_REFS.map(r => busLine(r)), busLine('500T'), busLine('15F'), busLine('34Q'), busLine('T4')];
   const k2 = integrateKit('istanbul', graph);
-  for (const r of METROBUS_REFS) assert.ok(!k2.refsInGraph.has(r), 'bus ' + r + ' is not a node in the routing graph');
+  for (const r of SKIP_REFS) assert.ok(!k2.refsInGraph.has(r), 'bus ' + r + ' is not a node in the routing graph');
   assert.ok(k2.refsInGraph.has('500T') && k2.refsInGraph.has('15F'), 'the ordinary buses are still routed');
   assert.ok(k2.refsInGraph.has('34Q'), 'only the listed refs are skipped, not everything starting with 34');
-  assert.strictEqual(graph.length, 11, 'BUS_GRAPH itself is untouched: the bus panels still list the Metrobüs routes');
-  assert.ok(METROBUS_REFS.every(r => graph.some(l => l.ref === r && l.stops.length === 3)), 'and their stops');
-  // keyed by city: another city with a line named "34" keeps it
-  const other = integrateKit('izmir', [busLine('34'), busLine('34AS'), busLine('500T')]);
-  assert.ok(other.refsInGraph.has('34') && other.refsInGraph.has('34AS'), 'another city is not affected');
+  assert.ok(k2.refsInGraph.has('T4'), 'nor everything starting with T');
+  assert.strictEqual(graph.length, 13, 'BUS_GRAPH itself is untouched: the bus panels still list the Metrobüs routes');
+  assert.ok(SKIP_REFS.every(r => graph.some(l => l.ref === r && l.stops.length === 3)), 'and their stops');
+  // keyed by city: another city with a line named "34" (or "T2") keeps it
+  const other = integrateKit('izmir', [busLine('34'), busLine('34AS'), busLine('T2'), busLine('500T')]);
+  assert.ok(other.refsInGraph.has('34') && other.refsInGraph.has('34AS') && other.refsInGraph.has('T2'), 'another city is not affected');
   assert.deepStrictEqual(Object.keys(k2.skip), ['istanbul'], 'the skip list is İstanbul-only');
+  assert.deepStrictEqual([...k2.skip.istanbul].sort(), [...SKIP_REFS].sort(), 'the İstanbul list is exactly these');
 });
-test('routing-b: the bus panel data (busDirs, siblingBuses, the loader) still reads every line of BUS_GRAPH', () => {
+test('routing-b: the bus panel data (busDirs, the loader) still reads every line of BUS_GRAPH; only the routing layer skips', () => {
   assert.ok(/function busDirs\(ref\)\{ return BUS_GRAPH\.filter\(l=>l\.ref===ref\); \}/.test(APP), 'busDirs is unfiltered');
-  assert.ok(!/ROUTE_SKIP_BUS_REFS/.test(fnSrcAll('busDirs')) && !/ROUTE_SKIP_BUS_REFS/.test(fnSrcAll('siblingBuses')), 'panel readers do not skip');
+  assert.ok(!/ROUTE_SKIP_BUS_REFS|routeSkipsBus/.test(fnSrcAll('busDirs')), 'the panel reader does not skip');
   assert.ok(/BUS_GRAPH = d\.graph \|\| \[\];/.test(APP), 'the loader keeps the whole graph');
+  // the planner's two readers (the graph, and the "or ..." sibling list) ask one helper
+  assert.ok(/routeSkipsBus\(/.test(fnSrcAll('integrateBuses')) && /routeSkipsBus\(/.test(fnSrcAll('siblingBuses')), 'integrateBuses and siblingBuses skip through routeSkipsBus');
   const uses = APP.split('ROUTE_SKIP_BUS_REFS').length - 1;
-  assert.strictEqual(uses, 2, 'ROUTE_SKIP_BUS_REFS appears only in its declaration and in integrateBuses');
+  assert.strictEqual(uses, 2, 'ROUTE_SKIP_BUS_REFS appears only in its declaration and in routeSkipsBus');
+});
+test('routing-b: a street bus never names a Metrobüs route (or the T2 tram\'s bus copy) as "or ..."', () => {
+  // every line stops at both ends of the ride; the Metrobüs routes and the İETT "T2" are not offered as the same ride
+  const line = ref => ({ ref, stops: [P2(0, 0), P2(2000, 0)] });
+  const busGraph = ['500T', '34AS', '34', '34Z', 'T2', '25G'].map(line);
+  const kit = withRealSiblings(engineKit({ nodes: {}, edges: {} }), busGraph);
+  const sib = () => [...kit.ctx.siblingBuses([P2(0, 0)[0], P2(0, 0)[1]], [P2(2000, 0)[0], P2(2000, 0)[1]], '500T')];
+  assert.deepStrictEqual(sib(), ['25G'], 'İstanbul: only the street bus');
+  kit.ctx.CITY_ID = 'izmir';
+  assert.deepStrictEqual(sib().sort(), ['25G', '34', '34AS', '34Z', 'T2'].sort(), 'another city\'s lines of the same names are kept');
+  // and so the same-street merge never folds a street bus into one of them
+  kit.ctx.CITY_ID = 'istanbul';
+  const m = kit.mergeDuplicates([busOpt('500T', 20, 0, 0, 2000, 0), busOpt('34AS', 21, 0, 0 + 200, 2000, 200)]);
+  assert.strictEqual(m.length, 2, 'not merged');
 });
 
 /* ===================== Task 7c (C3): two regressions explained, and T1's station order ===================== */

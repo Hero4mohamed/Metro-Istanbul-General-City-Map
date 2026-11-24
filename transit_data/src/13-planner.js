@@ -459,7 +459,8 @@ async function upgradeRoute(legs, token, baseTotal, onRefine){
      - applyShortBusRule  a bus leg of 1-2 stops that walking beats (shortBusWalkWins, 07b) is walked instead, and the
                           itinerary is re-costed on the engine's real clock. Kept when Settings -> Prefer step-free is on.
      - mergeDuplicates    two cards on the same street or between the same piers (sameOption, 07b) are one card; the quicker
-                          door-to-door one is kept and names the other ("46T or 46KT").
+                          door-to-door one is kept and names the other ("46T or 46KT"). Task 7d: so are two single-bus cards
+                          whose lines are each among the other's sibling buses (sameStreetBus: bays more than 120 m apart).
      - walkOption         a walk-only card, door to door: straight line x WALK_DETOUR at the rider's pace, with no station, no
                           wait, no access minutes and no fare. Offered when it takes <= 20 min and <= the fastest card + 5.
    Design: docs/superpowers/specs/2026-11-23-route-planner-b-design.md (stage 1, items 3, 10 and 11). */
@@ -559,11 +560,29 @@ function optLegs(it){
     fromLat:s.fromLat, fromLng:s.fromLng, toLat:s.toLat, toLng:s.toLng }));
 }
 function optDoor(x){ return (x.it.doorTotal != null) ? x.it.doorTotal : x.it.total; }
+/* Route planner B task 7d (C4): parallel buses on one street that stop at neighbouring bays more than 120 m apart (G2: 48N and
+   46KT board 264 m apart and get off at the same stop). Two single-bus cards are one when EACH line is among the other's
+   sibling buses (siblingBuses, 07: a stop within 300 m of both the boarding and the alighting stop). Both ways, so a line that
+   merely passes both ends of a short ride, but whose own ride starts far away, stays a card of its own. The siblings are found
+   only for single-bus cards that meet here, and kept on the step (fillSiblings then skips it). */
+function singleBusLeg(it){
+  const r = ((it && it.steps) || []).filter(s => s.type==='ride');
+  return (r.length === 1 && r[0].bus) ? r[0] : null;
+}
+function legSiblings(s){
+  if(s.siblings === undefined) s.siblings = siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref);
+  return s.siblings || [];
+}
+function sameStreetBus(a, b){
+  const x = singleBusLeg(a), y = singleBusLeg(b);
+  if(!x || !y || x.ref === y.ref) return false;
+  return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);
+}
 function mergeDuplicates(opts){
   const out = [];
   for(const x of opts){
     const lx = optLegs(x.it);
-    const j = out.findIndex(y => sameOption(optLegs(y.it), lx));
+    const j = out.findIndex(y => sameOption(optLegs(y.it), lx) || sameStreetBus(y.it, x.it));
     if(j < 0){ out.push(x); continue; }
     let keep = out[j], drop = x;
     if(optDoor(x) < optDoor(keep)){ keep = x; drop = out[j]; out[j] = keep; }
@@ -649,7 +668,8 @@ function routeOptions(o,d,maxOpts){
     /* Absorbed into a card on the same street: it found nothing new, so it does not count against maxOpts+4 (G1's street
        has seven parallel buses; counting them left no search for the U1 / 57UL card). The bundle's other buses are NOT
        penalised in advance: a sibling list (any line with a stop near both ends, even at 120 m) also names lines whose
-       own best ride is a different card, and penalising them lost exactly that card (G1's U1, measured 23 Nov). */
+       own best ride is a different card, and penalising them lost exactly that card (G1's U1, measured 23 Nov). A line is
+       folded into a card only once its own search has found it (task 7d: sameStreetBus, both ways). */
   }
   // drop unreasonable detours (>2.2× the fastest) so alternatives stay useful — measured
   // door-to-door, or a route whose whole cost is an overnight wait survives the filter

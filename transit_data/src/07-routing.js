@@ -50,13 +50,17 @@ const BUS_SPEED = 18;     // km/h commercial city-bus average
 const BUS_DWELL = 0.45;   // minutes per stop
 /* Route planner B (C2): the İETT Metrobüs routes sit in the İstanbul bus data as ordinary buses (18 km/h + dwell), but the real
    Metrobüs is already in the graph as the trunk line "Metrobüs". Routed as buses they only made phantom "34AS, 1 stop" cards that
-   duplicate or beat the real one. This list is read ONLY by the routing layer below: BUS_GRAPH itself, the bus panels, lists and
-   live-bus features still show these lines. Keyed by city id, so another city's line named "34" is never touched. */
-const ROUTE_SKIP_BUS_REFS = { istanbul: new Set(['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z']) };
+   duplicate or beat the real one. Task 7d: the İETT data also has a bus "T2" (TAKSİM MEYDAN ↔ BEYOĞLU TÜNEL), which is the
+   nostalgic tram, already routed as the T2 tram; as a bus it ran at 18 km/h, faster than the real tram.
+   This list is read ONLY by the routing layer, through routeSkipsBus: integrateBuses (the graph) and siblingBuses (the planner's
+   "or ..." lines and its same-street merge: these lines stop only at Metrobüs stations in the D-100 median, so "or 34AS" beside a
+   street bus would mislead). BUS_GRAPH itself, the bus panels, lists and live-bus features still show these lines. Keyed by city
+   id, so another city's line named "34" or "T2" is never touched. */
+const ROUTE_SKIP_BUS_REFS = { istanbul: new Set(['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z', 'T2']) };
+function routeSkipsBus(ref){ const s = ROUTE_SKIP_BUS_REFS[CITY_ID]; return !!(s && s.has(ref)); }
 function integrateBuses(){
-const skipRefs = ROUTE_SKIP_BUS_REFS[CITY_ID];
 BUS_GRAPH.forEach((line, li) => {
-  if(skipRefs && skipRefs.has(line.ref)) return;   // the Metrobüs trunk line stands for these
+  if(routeSkipsBus(line.ref)) return;   // the Metrobüs trunk line (or the T2 tram) stands for these
   const st = line.stops;
   for(let i=0;i<st.length;i++){
     G['b'+li+'_'+i] = [];
@@ -727,7 +731,7 @@ function routeXY(o, d, penalty, startMin){
   return { path, total:realTotal, waitTotal, doorTotal: realTotal + waitTotal, startMin: t0,
            oWalk, dWalk, accessMin:[oAcc, dAcc], origin:o, dest:d };
 }
-// other bus lines that also connect a leg's boarding & alighting stops (direction-agnostic)
+// other bus lines that also connect a leg's boarding & alighting stops (direction-agnostic; routed lines only: routeSkipsBus)
 function siblingBuses(b, a, exclude){
   const R=300, out=new Set();
   /* A box test before the haversine: a stop more than R/111195 degrees of latitude (or the same in longitude, widened by
@@ -737,7 +741,7 @@ function siblingBuses(b, a, exclude){
   const nearB = s => Math.abs(s[0]-b[0])<=dLat && Math.abs(s[1]-b[1])<=dLngB && metersBetween([s[0],s[1]],b)<=R;
   const nearA = s => Math.abs(s[0]-a[0])<=dLat && Math.abs(s[1]-a[1])<=dLngA && metersBetween([s[0],s[1]],a)<=R;
   for(const line of BUS_GRAPH){
-    if(line.ref===exclude) continue;
+    if(line.ref===exclude || routeSkipsBus(line.ref)) continue;   // never "or 34AS": the Metrobüs stops only in the median
     let bi=-1, ai=-1;
     for(let i=0;i<line.stops.length;i++){ const s=line.stops[i];
       if(bi<0 && nearB(s)) bi=i;
