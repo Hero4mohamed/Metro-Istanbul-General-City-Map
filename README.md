@@ -100,6 +100,11 @@ curl -s -A "rail-map/1.0" --data-urlencode "data@geom.overpassql" \
   https://overpass-api.de/api/interpreter -o network.json
 node process.cjs && node build.cjs
 ```
+`process.cjs` puts each line's stations in track order, by where they fall along the line's main path, rather than in the
+order the OSM route relation lists them. The relation once listed T1's Zeytinburnu near the Bağcılar end, so T1's rides added
+up to 26.8 km for an 18 km line. The committed `lines.json` was corrected by hand in November 2026. A re-run now gives the
+same order. A re-run can also drop later hand edits to `lines.json` that OSM lacks, such as T1's Beyazıt and Laleli stations, added by
+hand in July 2026. Compare the result with the committed file before committing it.
 
 ## Data sources
 OpenStreetMap (geometry & stops, including planned alignments), Metro İstanbul project pages

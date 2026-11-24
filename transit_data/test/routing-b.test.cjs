@@ -978,6 +978,28 @@ test("routing-b: T1's stations are in line order, so its rides add up to the lin
   assert.deepStrictEqual([names[z - 1], names[z + 1]], ['Mithatpaşa', 'Mehmet Akif'], 'Zeytinburnu sits between Mithatpaşa and Mehmet Akif');
   assert.deepStrictEqual(names.slice(-4), ['Soğanlı', 'Yavuz Selim', 'Güneştepe', 'Bağcılar'], 'the Bağcılar end runs Soğanlı, Yavuz Selim, Güneştepe, Bağcılar');
 });
+test('routing-b: the line generator puts stations in track order, not in the OSM relation\'s member order', () => {
+  /* process.cjs regenerates lines.json from network.json (README "To refresh the source data"). The OSM relation listed T1's
+     Zeytinburnu near the Bağcılar end; a re-run must not bring that back. */
+  const { orderStopsAlong } = require('../process.cjs');
+  const chain = [[41.0, 29.0], [41.0, 29.01], [41.0, 29.02], [41.0, 29.03], [41.0, 29.04]];   // ~3.4 km due east, [lat, lon]
+  const st = (name, lng, dLat) => ({ name, lat: 41.0 + (dLat || 0), lng });
+  const A = st('A', 29.0), B = st('B', 29.008, 0.0005), C = st('C', 29.019), D = st('D', 29.031, -0.0004), E = st('E', 29.04);
+  const names = xs => xs.map(s => s.name).join(' ');
+  assert.strictEqual(names(orderStopsAlong([A, B, D, C, E], chain)), 'A B C D E', 'a station listed out of place goes back between its neighbours');
+  assert.strictEqual(names(orderStopsAlong([A, C, B, E, D], chain)), 'A B C D E', 'two swapped stations are swapped back');
+  assert.strictEqual(names(orderStopsAlong([E, B, D, C, A], chain)), 'E D C B A', 'the listed direction is kept: the first station stays first');
+  const shuffled = [A, D, C, B, E];
+  orderStopsAlong(shuffled, chain);
+  assert.strictEqual(names(shuffled), 'A D C B E', 'the input array is not changed');
+  // where a projection cannot be trusted, the relation's order is kept
+  const loop = chain.concat([[41.01, 29.04], [41.01, 29.0], [41.0, 29.0]]);
+  assert.strictEqual(names(orderStopsAlong([A, D, C, B, E], loop)), 'A D C B E', 'a closed loop keeps the listed order');
+  assert.strictEqual(names(orderStopsAlong([A, D, C, B, st('F', 29.02, 0.01)], chain)), 'A D C B F', 'a station 1.1 km off the chain (a branch) keeps the listed order');
+  // and the generator uses it on every line it writes (extractLine, on the line's main chain)
+  const src = H.readData('process.cjs');
+  assert.ok(/const stations = orderStopsAlong\(best\.stations, best\.chains\[0\]\)/.test(src), 'extractLine orders the stations along chains[0]');
+});
 test('routing-b: every İstanbul rail line rides its stations in order', () => {
   const bad = projectedIstanbul().map(l => [l.ref, outOfOrder(l)]).filter(([, o]) => o.length);
   assert.deepStrictEqual(bad, [], 'a station out of order makes a ride jump back and forth along the line');
