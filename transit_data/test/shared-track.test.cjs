@@ -191,12 +191,15 @@ function cityLines(...files) {
     .map(l => ({ ref: l.ref, kind: l.kind, color: l.color, scope: l.scope, paths: l.paths, stations: l.stations }));
 }
 function runLen(l) { return ((l._shared && l._shared[0]) || []).reduce((a, r) => a + (r.s1 - r.s0), 0); }
-test('real data: the four rail corridors are found, at the measured lengths, and nothing in Ankara or İzmir', () => {
+test('real data: the five rail corridors are found, at the measured lengths, and nothing in Ankara', () => {
   const api = pure();
   /* İstanbul: M1A/M1B share the same red, so they stay one line (see the colour test); Marmaray and T6 run side by side
-     near Kazlıçeşme–Yedikule and Cerrahpaşa (found in the app on 18 Nov 2026; T6 lives in its own file). */
+     near Kazlıçeşme–Yedikule and Cerrahpaşa (found in the app on 18 Nov 2026; T6 lives in its own file).
+     İzmir: İZBAN and the M1 metro run side by side between Hilal and Halkapınar (1.42 km). It appeared on 24 Nov 2026 (task
+     7c2), when İZBAN's train path gained the real OSM track there; before, İZBAN's geometry had a gap at exactly that place. */
   const cases = [[['lines.json', 't6-line.json'], 'Marmaray', 'T6', 1500, 2600], [['antalya-lines.json'], 'T1A', 'T1B', 17000, 20000],
-    [['bursa-lines.json'], 'B1', 'B2', 9000, 12500], [['kocaeli-lines.json'], 'T1', 'T2', 6500, 9000]];
+    [['bursa-lines.json'], 'B1', 'B2', 9000, 12500], [['kocaeli-lines.json'], 'T1', 'T2', 6500, 9000],
+    [['izmir-lines.json'], 'M1', 'İZBAN', 1200, 1700]];
   for (const [files, a, b, lo, hi] of cases) {
     const file = files.join('+'), ls = cityLines(...files), pairs = api.sharedComputeAll(ls, W);
     assert.deepStrictEqual(Array.from(pairs, x => x.a + '+' + x.b), [a + '+' + b], file + ': exactly one shared pair');
@@ -206,7 +209,7 @@ test('real data: the four rail corridors are found, at the measured lengths, and
     const da = dirAt(api, A, 0, mid), db = dirAt(api, B, 0, sNear(api, B, 0, at));
     assert.ok(da[0] * db[0] + da[1] * db[1] < -0.5, file + ': ' + a + ' and ' + b + ' on opposite sides');
   }
-  for (const f of ['ankara-lines.json', 'izmir-lines.json']) {
+  for (const f of ['ankara-lines.json']) {
     const ls = cityLines(f); api.sharedComputeAll(ls, W);
     assert.ok(ls.every(l => !runLen(l)), f + ' has no shared track');
   }

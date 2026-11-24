@@ -106,6 +106,13 @@ up to 26.8 km for an 18 km line. The committed `lines.json` was corrected by han
 same order. A re-run can also drop later hand edits to `lines.json` that OSM lacks, such as T1's Beyazıt and Laleli stations, added by
 hand in July 2026. Compare the result with the committed file before committing it.
 
+The other cities' rail lines are built by `process-city.cjs`, then `process-city-extra.cjs`, then `fix-fragments.cjs`, then
+`fix-backtracks.cjs`. `fix-fragments.cjs` also joins a line whose stations lie on several separate paths into ONE main path
+(the app measures station distances along the first path only), over the real OSM track between the pieces, never a straight
+line. İZBAN needs this: its relation has no ways just north of Hilal or at Develi, so the stations from Hilal to Selçuk rode
+about 80 km in about 0 minutes until November 2026. The connecting track comes from `izban-gaps.overpassql`, fetched to
+`izban-gaps-geom.json`.
+
 ## Data sources
 OpenStreetMap (geometry & stops, including planned alignments), Metro İstanbul project pages
 (future-line facts), İETT (bus directory). Each Vision entry lists its own sources and dates in the panel;

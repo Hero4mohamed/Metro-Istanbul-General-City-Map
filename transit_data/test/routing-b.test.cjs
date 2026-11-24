@@ -949,19 +949,22 @@ test('routing-b: the bus panel data (busDirs, siblingBuses, the loader) still re
 /* ===================== Task 7c (C3): two regressions explained, and T1's station order ===================== */
 /* The shipped İstanbul lines with the app's own project() (04-preprocess.js) run on them: every station gets the `_s` (metres
    along the line) that the ride edges are built from. */
-function projectedIstanbul() {
+const metersBetween = (a, b) => {
   const R = 6371000, rad = d => d * Math.PI / 180;
-  const metersBetween = (a, b) => {
-    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
-    return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2));
-  };
-  const ctx = { Math, Infinity, metersBetween };
+  const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+  return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2));
+};
+/* Task 7c2: any city's routed rail lines (live, not ferry, not intercity), as the shipped page holds them, projected */
+function projectedCity(city) {
+  const ctx = { Math, Infinity, metersBetween, Date };
   vm.createContext(ctx);
-  vm.runInContext(fnSrcAll('project') + '\nthis.project = project;', ctx);
-  const lines = JSON.parse(JSON.stringify(H.cities().istanbul.lines));
-  return lines.filter(l => l.scope !== 'planned' && l.kind !== 'ferry' && l.stations && l.stations.length >= 2 && l.paths && l.paths.length)
+  vm.runInContext(fnSrcAll('project') + '\n' + fnSrcAll('isLive') + '\nthis.project = project; this.isLive = isLive;', ctx);
+  const lines = JSON.parse(JSON.stringify(H.cities()[city].lines));
+  // the app's liveLines (a planned line counts once its launch date has passed), less ferries
+  return lines.filter(l => ctx.isLive(l) && l.scope !== 'intercity' && l.kind !== 'ferry' && l.stations && l.stations.length >= 2 && l.paths && l.paths.length)
     .map(l => { ctx.project(l); return l; });
 }
+const projectedIstanbul = () => projectedCity('istanbul');
 /* the metres the routing graph rides from the first station to the last: the sum of |_s| gaps, as 07-routing.js builds them */
 const rideMetres = l => l.stations.reduce((sum, s, i) => i ? sum + Math.abs(s._s - l.stations[i - 1]._s) : 0, 0);
 const outOfOrder = l => { const s = l.stations.map(x => x._s), up = s[s.length - 1] >= s[0];
@@ -1039,6 +1042,94 @@ test("routing-b: a bus that shares a metro line's name does not hide the metro s
   const nodes = { bus: { ...stop('M5', 'bus', 50, 0, 0), li: 7 }, metro: stop('M5', 'subway', 120, 0, 16, 'Çarşı') };
   const got = Array.from(engineKit({ nodes, edges: {} }).nearbyNodes(BASE[0], BASE[1], 1100, 12), e => e[0]).sort();
   assert.deepStrictEqual(got, ['bus', 'metro'], 'both the M5 bus stop and the M5 metro station are candidates');
+});
+/* ===================== Task 7c2: every city's rail rides add up to its track (İZBAN rode ~80 km in ~0 min) ===================== */
+const SIX = ['istanbul', 'ankara', 'bursa', 'antalya', 'izmir', 'kocaeli'];
+const LINE_TIMING_IST = vm.runInNewContext('(' + /const LINE_TIMING_IST = (\{[\s\S]*?\n\});/.exec(APP)[1] + ')');
+/* the city's rail lines with the app's own ride edges (rideKit) built over them, and each line's ride speed read off the same
+   build (a 1 km two-stop line with the same ref and kind takes 60/speed minutes) */
+function cityRides(city) {
+  const C = H.cities()[city], lines = projectedCity(city), timing = C.timing || LINE_TIMING_IST;
+  const G = rideKit(lines, timing, C.has);
+  const probe = rideKit(lines.map(l => twoStops(l.ref, l.kind, 1000)), timing, C.has);
+  return lines.map(l => {
+    const kmh = 60 / rideW(probe, l.ref);
+    const mins = l.stations.slice(1).map((s, i) => G[l.ref + '#' + i].find(e => e.to === l.ref + '#' + (i + 1)).w);
+    const s = l.stations.map(x => x._s), lo = Math.min(...s), hi = Math.max(...s);
+    /* the line's track: ALL its paths (_lenAll), less its main path beyond its end stations (a terminal loop like T2's at
+       Taksim, a siding past the last stop). A line whose stations ride only part of its track (İZBAN: 55.7 of 135 km) fails. */
+    const trackM = l._lenAll - lo - (l._len - hi);
+    return { city, l, kmh, mins, trackM };
+  });
+}
+test('routing-b: every rail line in all six cities rides its stations in order', () => {
+  const bad = SIX.flatMap(c => projectedCity(c).map(l => [c + ' ' + l.ref, outOfOrder(l)])).filter(([, o]) => o.length);
+  assert.deepStrictEqual(bad, [], 'a station out of order makes a ride jump back and forth along the line');
+});
+test("routing-b: every rail line's full ride takes its track length at its ride speed, within 15%", () => {
+  const bad = [];
+  for (const c of SIX) for (const r of cityRides(c)) {
+    const ride = r.mins.reduce((a, b) => a + b, 0), want = r.trackM / 1000 / r.kmh * 60;
+    if (Math.abs(ride - want) > 0.15 * want) bad.push(c + ' ' + r.l.ref + ': rides ' + ride.toFixed(1) + ' min, its ' + (r.trackM / 1000).toFixed(1) + ' km at ' + r.kmh + ' km/h is ' + want.toFixed(1));
+  }
+  assert.deepStrictEqual(bad, [], 'the rides cover the whole line');
+  assert.ok(cityRides('izmir').length >= 5 && SIX.every(c => cityRides(c).length), 'every city has rail lines to check');
+});
+test('routing-b: no rail ride between stations more than 300 m apart is 0 min (or under half the straight line)', () => {
+  const bad = [];
+  for (const c of SIX) for (const r of cityRides(c)) r.mins.forEach((w, i) => {
+    const a = r.l.stations[i], b = r.l.stations[i + 1], crow = metersBetween([a.lat, a.lng], [b.lat, b.lng]);
+    if (crow > 300 && w < 0.5 * (crow / 1000 / r.kmh * 60)) bad.push(c + ' ' + r.l.ref + ' ' + a.name + ' -> ' + b.name + ': ' + Math.round(crow) + ' m apart, ' + w.toFixed(2) + ' min');
+  });
+  assert.deepStrictEqual(bad, [], 'a track is never shorter than the straight line between two stations');
+});
+test('routing-b: İZBAN is one train path from Aliağa to Selçuk, about its published 136 km', () => {
+  const z = projectedCity('izmir').find(l => l.ref === 'İZBAN');
+  assert.ok(z, 'İZBAN is in the shipped İzmir lines');
+  const names = z.stations.map(s => s.name);
+  assert.deepStrictEqual([names[0], names[names.length - 1]], ['Aliağa', 'Selçuk'], 'it reads Aliağa → Selçuk, like its official name');
+  /* the order the track gives (each station is within 20 m of it); the stations are OSM's, none added or moved */
+  const i = n => names.indexOf(n);
+  assert.deepStrictEqual(names.slice(i('Karşıyaka'), i('Kemer') + 1), ['Karşıyaka', 'Alaybey', 'Naldöken', 'Turan', 'Bayraklı', 'Salhane', 'Halkapınar', 'Hilal', 'Kemer']);
+  assert.deepStrictEqual(names.slice(i('Cumaovası')), ['Cumaovası', 'Develi', 'Tekeli', 'Pancar', 'Kuşçuburun', 'Torbalı', 'Tepeköy', 'Sağlık', 'Belevi', 'Selçuk']);
+  const far = z.stations.filter(st => {
+    let best = Infinity; const c = z.paths[0], ky = 111195, kx = ky * Math.cos(st.lat * Math.PI / 180);   // metres per degree
+    for (let k = 0; k < c.length - 1; k++) {
+      const ax = (c[k][1] - st.lng) * kx, ay = (c[k][0] - st.lat) * ky, dx = (c[k + 1][1] - c[k][1]) * kx, dy = (c[k + 1][0] - c[k][0]) * ky;
+      const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) || 1)));
+      best = Math.min(best, Math.hypot(ax + dx * t, ay + dy * t));
+    }
+    return best > 150; }).map(st => st.name);
+  assert.deepStrictEqual(far, [], 'every station is on paths[0], the one path project() measures `_s` along');
+  /* izban.com.tr "İstasyonlar" (Single.aspx?MenuId=17), read 2026-11-24: the line is "136 kilometrelik" */
+  const km = rideMetres(z) / 1000;
+  assert.ok(Math.abs(km - 136) <= 136 * 0.05, 'Aliağa → Selçuk rides ' + km.toFixed(1) + ' km, within 5% of the published 136 km');
+  const r = cityRides('izmir').find(x => x.l.ref === 'İZBAN'), at = n => i(n);
+  const min = (a, b) => r.mins.slice(Math.min(at(a), at(b)), Math.max(at(a), at(b))).reduce((x, y) => x + y, 0);
+  assert.ok(min('Halkapınar', 'Cumaovası') > 25, 'Halkapınar → Cumaovası (about 23 km of track) is no longer 1 min: ' + min('Halkapınar', 'Cumaovası').toFixed(1));
+  assert.ok(min('Halkapınar', 'Torbalı') > 45, 'nor Halkapınar → Torbalı (about 45 km) 0.2 min: ' + min('Halkapınar', 'Torbalı').toFixed(1));
+});
+test('routing-b: the İzmir line generator joins a line\'s pieces over the real track between them, never a straight line', () => {
+  const { joinChains } = require('../fix-fragments.cjs');
+  /* two pieces of one east-west line with a 600 m gap; the OSM answer holds the track across it (bent, so it is not the straight line) */
+  const A = [[38.0, 27.00], [38.0, 27.01], [38.0, 27.02]], B = [[38.0, 27.027], [38.0, 27.04], [38.0, 27.05]];
+  const st = (name, lng) => ({ name, lat: 38.0, lng });
+  const line = () => ({ ref: 'X', kind: 'suburban', official: 'X · West – East', paths: [B.map(q => q.slice()), A.map(q => q.slice())],
+    stations: [st('Mid', 27.035), st('East', 27.05), st('West', 27.0), st('Near', 27.015)] });
+  const way = (id, pts, tags) => ({ type: 'way', id, nodes: pts.map((_, k) => id * 100 + k), geometry: pts.map(q => ({ lat: q[0], lon: q[1] })), tags });
+  const elements = [way(1, [[38.0, 27.018], [38.0, 27.02], [38.0005, 27.0235], [38.0, 27.027], [38.0, 27.029]], { railway: 'rail', electrified: 'contact_line' })];
+  elements[0].nodes[1] = 999; elements[0].nodes[3] = 998;   // plain node ids; the graph is built from the ways' own nodes
+  const r = joinChains(line(), elements);
+  assert.ok(r.paths && /joined path/.test(r.action), 'joined: ' + r.action);
+  assert.deepStrictEqual(r.stations.map(s => s.name), ['West', 'Near', 'Mid', 'East'], 'stations in track order, read the way the official name does');
+  const p0 = r.paths[0], len = p0.reduce((s, q, k) => k ? s + metersBetween(p0[k - 1], q) : 0, 0);
+  assert.ok(len > metersBetween(A[0], B[2]) + 1, 'the join follows the bent track, not the straight line (' + Math.round(len) + ' m)');
+  assert.ok(p0.some(q => Math.abs(q[0] - 38.0005) < 1e-6), 'the connector\'s own OSM point is in the path');
+  assert.strictEqual(r.paths.length, 1, 'the joined pieces are not left behind as extra paths');
+  assert.ok(/REVIEW/.test(joinChains(line(), []).action) && !joinChains(line(), []).paths, 'with no connecting track it reports and changes nothing');
+  assert.ok(/REVIEW/.test(joinChains(line(), null).action), 'and with no connector source at all');
+  assert.strictEqual(joinChains({ ...line(), paths: [A.concat(B)] }, null).action, null, 'a line already on one path is left alone');
+  assert.ok(/joinChains\(l, elements\)/.test(H.readData('fix-fragments.cjs')), 'the generator runs it over every İzmir line');
 });
 test('routing-b: the routing graph knows which direction of a bus line a stop is on', () => {
   const k2 = integrateKit('istanbul', [busLine('99A', 3), { ...busLine('99A', 4), dir: 1 }, busLine('500T')]);

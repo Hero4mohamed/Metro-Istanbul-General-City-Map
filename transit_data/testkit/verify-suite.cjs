@@ -35,6 +35,16 @@ const SUITES = fs.readdirSync(TESTS).filter(f => f.endsWith('.test.cjs')).map(f 
    SKIPPED rather than caught, which is how three checks here briefly proved nothing. Chain
    .replace() calls when the edit spans lines. */
 
+/* Task 7c2: İZBAN with its 0.46 km Alsancak loop as paths[0] and its whole Aliağa–Selçuk path second. Returns h unchanged
+   (reported as a stale anchor) if İZBAN no longer has exactly that loop as its second path. */
+function izbanStubFirst(h) {
+  const head = '"ref":"İZBAN","kind":"suburban","color":"#D6001C","paths":[', a = h.indexOf(head);
+  if (a < 0) return h;
+  const p0 = a + head.length, loop = h.indexOf(',[[38.43885,27.14873]', p0), end = h.indexOf('],"stations"', p0);
+  if (loop < 0 || end < 0 || loop > end) return h;
+  return h.slice(0, p0) + h.slice(loop + 1, end) + ',' + h.slice(p0, loop) + h.slice(end);
+}
+
 const MUTATIONS = [
   {
     name: 'let the stop that is shut be the stop buses leave the route at',
@@ -3240,6 +3250,29 @@ const MUTATIONS = [
     expect: "routing-b: T1's stations are in line order, so its rides add up to the line's length",
     apply: h => h.replace('{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},', '')
       .replace('{"name":"Bağcılar","lat":41.03221,"lng":28.86062}', '{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},{"name":"Bağcılar","lat":41.03221,"lng":28.86062}'),
+  },
+  /* Task 7c2: İZBAN's `_s` is measured along paths[0]. The break puts its 0.46 km Alsancak loop first again, so every station
+     projects onto that stub (the same failure as the shipped data before the fix: the south on paths project() never reads). */
+  {
+    name: "routing-b: İZBAN's train path is a stub again (rides 0 min between distant stations)",
+    expect: 'routing-b: no rail ride between stations more than 300 m apart is 0 min',
+    apply: h => izbanStubFirst(h),
+  },
+  {
+    name: "routing-b: İZBAN's train path is a stub again (its rides fall short of its track)",
+    expect: "routing-b: every rail line's full ride takes its track length at its ride speed, within 15%",
+    apply: h => izbanStubFirst(h),
+  },
+  {
+    name: "routing-b: İZBAN's train path is a stub again (stations off paths[0])",
+    expect: 'routing-b: İZBAN is one train path from Aliağa to Selçuk',
+    apply: h => izbanStubFirst(h),
+  },
+  {
+    name: "routing-b: İZBAN's Selçuk goes back between Pancar and Kuşçuburun (the shipped order before task 7c2)",
+    expect: 'routing-b: every rail line in all six cities rides its stations in order',
+    apply: h => h.replace(',{"name":"Selçuk","lat":37.95073,"lng":27.37288}', '')
+      .replace('{"name":"Pancar","lat":38.19742,"lng":27.23954},', '{"name":"Pancar","lat":38.19742,"lng":27.23954},{"name":"Selçuk","lat":37.95073,"lng":27.37288},'),
   },
   {
     name: 'routing-b: a bus-to-bus change is free in the search again',
