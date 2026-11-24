@@ -597,6 +597,26 @@ test('routing-b: buses on different streets stay separate cards', () => {
   assert.strictEqual(c.length, 2, 'C is among A\'s siblings but A is not among C\'s: two cards');
 });
 
+test('routing-b: buses on a parallel avenue 200-350 m away stay separate cards, even when each names the other', () => {
+  // task 7d fix round 1: avenue Q runs 200 m east of avenue P, so each line stops within 300 m of both ends of the other's ride
+  // (mutual siblings), but neither end is a neighbouring bay: "P or Q" would hide Q's own bay and walk
+  const kit = withRealSiblings(engineKit({ nodes: {}, edges: {} }), [
+    { ref: 'P', stops: [P2(0, 0), P2(1000, 0), P2(2000, 0)] },
+    { ref: 'Q', stops: [P2(0, 200), P2(1000, 200), P2(2000, 200)] },
+    { ref: 'R', stops: [P2(0, 330), P2(1000, 330), P2(2000, 330)] },          // a street 330 m east
+    { ref: 'S', stops: [P2(150, 160), P2(1000, 160), P2(2100, 280)] },        // ends 218 m and 297 m from P's
+  ]);
+  const sib = (n0, e0, n1, e1, ex) => [...kit.ctx.siblingBuses(P2(n0, e0).slice(0, 2), P2(n1, e1).slice(0, 2), ex)];
+  assert.ok(sib(0, 0, 2000, 0, 'P').includes('Q') && sib(0, 200, 2000, 200, 'Q').includes('P'), 'P and Q do name each other');
+  assert.strictEqual(kit.mergeDuplicates([busOpt('P', 20, 0, 0, 2000, 0), busOpt('Q', 21, 0, 200, 2000, 200)]).length, 2,
+    'a 200 m avenue, both ends 200 m apart: two cards');
+  assert.strictEqual(kit.mergeDuplicates([busOpt('P', 20, 0, 0, 2000, 0), busOpt('R', 21, 0, 330, 2000, 330)]).length, 2,
+    'a 330 m street: two cards');
+  assert.ok(sib(150, 160, 2100, 280, 'S').includes('P') && sib(0, 0, 2000, 0, 'P').includes('S'), 'P and S name each other');
+  assert.strictEqual(kit.mergeDuplicates([busOpt('P', 20, 0, 0, 2000, 0), busOpt('S', 21, 150, 160, 2100, 280)]).length, 2,
+    'ends 150-300 m apart: two cards');
+});
+
 test('routing-b: once parallel buses are one card, the search goes on to a different route', () => {
   // 48N and 46KT on one street (bays 264 m apart, the same stop at the end), and a slower tram X that is a different route.
   // With room for two cards, the two buses used to fill both and X was never offered.
@@ -674,12 +694,12 @@ test('routing-b: a street bundle of parallel buses does not use up the search fo
   const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 4);
   const lines = opts.map(x => [...x.it.steps.filter(s => s.type === 'ride').map(s => s.ref)].join('>'));
   assert.ok(lines.includes('X'), 'the different line is reached: ' + JSON.stringify(lines));
-  /* U was found by its own search (penalising the bundle in advance lost it: G1's U1, task 5). Since task 7d (C4) a bus that is
-     among the bundle's siblings, with the bundle among its own, is the same street: it is named on the bundle card ("or U"). */
-  assert.ok(!lines.includes('U'), 'the bus that shares the street is not a card of its own: ' + JSON.stringify(lines));
+  /* U names the bundle and the bundle names U (300 m), but neither of its ends is a neighbouring bay (200 m and 250 m from the
+     bundle's): the task 7d same-street merge needs one end within 120 m, so U stays a card of its own */
+  assert.ok(lines.includes('U'), 'and so is the bus that shares the street but is a different card: ' + JSON.stringify(lines));
   const bundleCards = opts.filter(x => x.it.steps.some(s => s.type === 'ride' && /^S/.test(s.ref)));
   assert.strictEqual(bundleCards.length, 1, 'the eight parallel buses are one card');
-  assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'U'], 'that names the other seven and U');
+  assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], 'that names the other seven');
   // 8 bundle searches, U, X, then S1 again with nothing new to penalise: the search stops there instead of repeating it
   assert.ok(kit.calls <= 11, 'no search repeated once nothing new can come: ' + kit.calls);
 });

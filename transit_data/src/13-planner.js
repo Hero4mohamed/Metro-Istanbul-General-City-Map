@@ -573,9 +573,15 @@ function legSiblings(s){
   if(s.siblings === undefined) s.siblings = siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref);
   return s.siblings || [];
 }
+/* Fix round 1: and at least one end must be a neighbouring bay (boarding to boarding, or alighting to alighting, within the
+   120 m of sameOption). Two avenues ~200 m apart name each other's buses at 300 m, but "P or Q" would hide Q's own bay and
+   walk and suggest Q stops at P's bay. The bench's merges hold at the nearer end: G1 76 m, G2 0 m, G4 42 m. NaN never passes. */
+const SAME_STREET_NEAR_END = 120;
 function sameStreetBus(a, b){
   const x = singleBusLeg(a), y = singleBusLeg(b);
   if(!x || !y || x.ref === y.ref) return false;
+  const near = Math.min(metersBetween([x.fromLat,x.fromLng], [y.fromLat,y.fromLng]), metersBetween([x.toLat,x.toLng], [y.toLat,y.toLng]));
+  if(!(near <= SAME_STREET_NEAR_END)) return false;
   return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);
 }
 function mergeDuplicates(opts){

@@ -3272,6 +3272,17 @@ const MUTATIONS = [
     expect: 'routing-b: buses on different streets stay separate cards',
     apply: h => h.replace("return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);", "return true;"),
   },
+  /* task 7d fix round 1: one end must be a neighbouring bay (120 m), or two avenues 200 m apart merge */
+  {
+    name: 'routing-b: the same-street merge forgets the neighbouring-bay end (two avenues 200 m apart merge)',
+    expect: 'routing-b: buses on a parallel avenue 200-350 m away stay separate cards, even when each names the other',
+    apply: h => h.replace("if(!(near <= SAME_STREET_NEAR_END)) return false;", ""),
+  },
+  {
+    name: 'routing-b: the same-street merge needs BOTH ends within 120 m',
+    expect: 'routing-b: parallel buses at neighbouring bays more than 120 m apart are one card (G2: 48N and 46KT)',
+    apply: h => h.replace("const near = Math.min(", "const near = Math.max("),
+  },
   {
     name: 'routing-b: the door keeps one candidate per bus REF again (the other direction is lost)',
     expect: 'routing-b: both directions of a bus line are candidates, so a direct ride on it is found',
