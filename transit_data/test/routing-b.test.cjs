@@ -129,6 +129,9 @@ function engineKit(graph) {
     // buildItinerary's helpers: not under test here
     siblingBuses: () => [], legTerminus: () => null,
   };
+  /* task 7e: routeXY's A* estimate for a bus stop reads BUS_SPEED. By default buses run at the top speed, so the estimate is the
+     plain straight line at FASTEST_KMH, as before (these graphs' buses are not all at 18 km/h); a test sets it itself. */
+  ctx.BUS_SPEED = ctx.FASTEST_KMH / 1.05;
   vm.createContext(ctx);
   // edgeMin (task 4) is lifted when the build has it, so the older tests still run against an older build
   const edgeMinSrc = APP.includes('function edgeMin(') ? fnSrcAll('edgeMin') : '';
@@ -986,8 +989,8 @@ test('routing-b: the map keeps its animation speeds; only the planner rides at c
   const build = APP.slice(APP.indexOf('const G = {};'), APP.indexOf('// transfer edges: ANY two stations'));
   assert.ok(!/KIND\[[^\]]*\]\.speed/.test(build) && !/DWELL/.test(build), 'the ride edges read neither the animation speed nor the dwell');
   const fastest = /const FASTEST_KMH = [\s\S]*?\}\)\(\);/.exec(APP);
-  assert.ok(fastest && /routeRideSpeed\(/.test(fastest[0]) && /KIND\[/.test(fastest[0]),
-    'the search heuristic still bounds every ride speed (routing and map), so it stays admissible');
+  assert.ok(fastest && /routeRideSpeed\(/.test(fastest[0]),
+    'the search heuristic still bounds every ride speed, so it stays admissible (task 7e checks every edge)');
 });
 test('routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift', () => {
   const k2 = twoCardKit();
@@ -1247,4 +1250,204 @@ test('routing-b: the routing graph knows which direction of a bus line a stop is
   const dirs = new Set(Object.entries(k2.ctx.nodeMeta).filter(([, m]) => m.ref === '99A').map(([, m]) => m.li));
   assert.deepStrictEqual([...dirs].sort(), [0, 1], 'each 99A stop carries the BUS_GRAPH index of its direction');
   assert.ok(Object.entries(k2.ctx.nodeMeta).every(([k, m]) => k === 'b' + m.li + '_' + m.idx), 'li matches the node key');
+});
+
+/* ===================== Task 7e (C5): the A* speed bound is a true and tight upper bound ===================== */
+/* FASTEST_KMH as the shipped page derives it, for a given set of live lines (the IIFE lifted out of the built page). */
+function fastestKit(lines, timing, has) {
+  // the derived form, or (a break the mutation check tries) a plain number, which then has to meet the same checks
+  const f = /const FASTEST_KMH = (?:\(\(\) => \{[\s\S]*?\}\)\(\)|[\d.]+);/.exec(APP);
+  assert.ok(f, 'FASTEST_KMH not found');
+  const kind = /const KIND = (\{[\s\S]*?\n\});/.exec(APP), def = /const ROUTE_SPEED_DEFAULT = (\{[^}]*\});/.exec(APP);
+  const bus = /const BUS_SPEED = ([\d.]+);/.exec(APP);
+  assert.ok(kind && def && bus, 'KIND / ROUTE_SPEED_DEFAULT / BUS_SPEED not found');
+  const ctx = { Object, Math, liveLines: lines, LINE_TIMING: timing, HAS: has || { lineTiming: true } };
+  vm.createContext(ctx);
+  vm.runInContext(['const KIND = ' + kind[1] + ';', 'const ROUTE_SPEED_DEFAULT = ' + def[1] + ';', fnSrcAll('routeRideSpeed'),
+    'const BUS_SPEED = ' + bus[1] + ';', f[0], 'this.F = FASTEST_KMH;'].join('\n'), ctx);
+  return ctx.F;
+}
+/* every live, routed line of a city (rail AND ferries: the app's liveLines), projected as the app does */
+function liveCity(city) {
+  const ctx = { Math, Infinity, metersBetween, Date };
+  vm.createContext(ctx);
+  vm.runInContext(fnSrcAll('project') + '\n' + fnSrcAll('isLive') + '\nthis.project = project; this.isLive = isLive;', ctx);
+  return JSON.parse(JSON.stringify(H.cities()[city].lines))
+    .filter(l => ctx.isLive(l) && l.scope !== 'intercity' && l.stations && l.stations.length >= 2 && l.paths && l.paths.length)
+    .map(l => { ctx.project(l); return l; });
+}
+const BUS_DATA_CITIES = ['istanbul', 'ankara', 'izmir', 'kocaeli'];
+test('routing-b: the A* speed bound is at least every edge speed in every city (the heuristic is admissible)', () => {
+  const bad = [], pace = vm.runInNewContext('(' + /const WALK_PACE=(\{[^}]*\})/.exec(APP)[1] + ')');
+  const fastWalk = Math.max(...Object.values(pace));                       // metres per minute, the fastest walking setting
+  const TRANSFER_M = +/const TRANSFER_M = (\d+);/.exec(APP)[1], bus = +/const BUS_SPEED = ([\d.]+);/.exec(APP)[1];
+  /* The heuristic is flat-earth (one cos for the whole search), the edges are haversine: 2% covers the difference across a
+     city (cos 38.0° vs 38.9° on İZBAN is 1%). An edge must not be faster than the bound less that. */
+  const lim = F => F / 1.02;
+  for (const c of SIX) {
+    const C = H.cities()[c], lines = liveCity(c), timing = C.timing || LINE_TIMING_IST;
+    const F = fastestKit(lines, timing, C.has);
+    // ride edges: rail, ferries, funiculars, cable cars, the Metrobüs, as 07-routing.js builds them
+    const G = rideKit(lines, timing, C.has);
+    for (const l of lines) {
+      l.stations.slice(1).forEach((b, i) => {
+        const a = l.stations[i], w = G[l.ref + '#' + i].find(e => e.to === l.ref + '#' + (i + 1)).w;
+        const kmh = metersBetween([a.lat, a.lng], [b.lat, b.lng]) / 1000 / (w / 60);
+        if (kmh > lim(F)) bad.push(c + ' ' + l.ref + ' ' + a.name + ' -> ' + b.name + ': ' + kmh.toFixed(1) + ' km/h over the bound ' + F.toFixed(1));
+      });
+    }
+    // a change between two lines: at most TRANSFER_M in never less than 2 minutes (changeMin's floor), even at the fastest pace
+    const chg = TRANSFER_M / 1000 / (2 / 60);
+    if (chg > lim(F)) bad.push(c + ': a ' + TRANSFER_M + ' m change in 2 min is ' + chg + ' km/h');
+    if (fastWalk * 60 / 1000 > lim(F)) bad.push(c + ': the fastest walking pace beats the bound');
+    // buses: the city's real bus graph through the app's own integrateBuses; bus rides and bus changes (at the fastest pace)
+    if (BUS_DATA_CITIES.includes(c)) {
+      const kb = integrateKit(c, require('../bus-data-' + c + '.json').graph), nm = kb.ctx.nodeMeta;
+      let rides = 0;
+      for (const [u, adj] of Object.entries(kb.ctx.G)) for (const e of adj) {
+        const um = nm[u], vm2 = nm[e.to], m = metersBetween([um.lat, um.lng], [vm2.lat, vm2.lng]);
+        const mins = e.xm != null ? k.changeMin(um.name, um.kind, um.ref, vm2.name, vm2.kind, vm2.ref, e.xm, fastWalk) : e.w;
+        if (e.xm == null) rides++;
+        const kmh = m / 1000 / (mins / 60);
+        if (kmh > lim(F) || kmh > lim(bus * 1.05)) bad.push(c + ' bus ' + um.ref + ' ' + um.name + ' -> ' + vm2.ref + ' ' + vm2.name + ': ' + kmh.toFixed(1) + ' km/h');
+      }
+      assert.ok(rides > 1000, c + ' has its bus rides in the check');
+    }
+  }
+  assert.deepStrictEqual(bad, [], 'nothing on the network is faster than the speed the A* heuristic divides by');
+});
+test('routing-b: the A* speed bound comes from the routing speeds, not the map animation (a tight bound expands less)', () => {
+  // a network of one metro at its published 38 km/h: the bound is 38 x 1.05, not the subway animation speed (70) or a 60 floor
+  assert.ok(Math.abs(fastestKit([twoStops('M2', 'subway', 3000)], { M2: { spd: 38, peak: 4, off: 9 } }) - 38 * 1.05) < 1e-9);
+  // Marmaray at its commercial 42 km/h does not pull the bound up to its 95 km/h animation speed
+  assert.ok(Math.abs(fastestKit([twoStops('Marmaray', 'marmaray', 9000)], { Marmaray: { spd: 42, peak: 5, off: 12 } }) - 42 * 1.05) < 1e-9);
+  // a city of slow trams still bounds its buses (18 km/h): a bus ride is an edge too
+  const bus = +/const BUS_SPEED = ([\d.]+);/.exec(APP)[1];
+  assert.ok(Math.abs(fastestKit([twoStops('T1', 'tram', 2000)], {}) - Math.max(18, bus) * 1.05) < 1e-9, 'trams at 18, buses at ' + bus);
+  // every real city: the bound is the fastest of its own lines' routing speeds and the bus speed, plus the 5% headroom
+  for (const c of SIX) {
+    const C = H.cities()[c], lines = liveCity(c), timing = C.timing || LINE_TIMING_IST;
+    const probe = rideKit(lines.map(l => twoStops(l.ref, l.kind, 1000)), timing, C.has);
+    const top = Math.max(bus, ...lines.map(l => 60 / rideW(probe, l.ref)));
+    assert.ok(Math.abs(fastestKit(lines, timing, C.has) - top * 1.05) < 1e-9, c + ': the bound is ' + top.toFixed(1) + ' x 1.05');
+  }
+});
+/* Task 7e: the two fixed costs found by profiling the slow short trips (G2, G12 at 08:30; laptop, Edge). */
+test('routing-b: the alternatives look up the stops near both ends once per request, not once per search', () => {
+  const { graph, bundle } = bundleGraph();
+  const kit = optionsKit(graph);
+  kit.ctx.siblingBuses = (b, a, ex) => bundle.filter(r => r !== ex);
+  const real = kit.ctx.nearbyNodes; let n = 0;
+  kit.ctx.nearbyNodes = function () { n++; return real.apply(this, arguments); };
+  const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 4);
+  assert.ok(kit.calls >= 3, 'several searches ran: ' + kit.calls);
+  assert.strictEqual(n, 2, 'one grid scan for the origin and one for the destination, shared by all ' + kit.calls + ' searches');
+  assert.ok(opts.some(x => x.it.steps.some(s => s.type === 'ride' && s.ref === 'X')), 'and the cards are still found');
+  // a search on its own (the trip alerts, the map's route-to) still finds its own stops
+  n = 0; assert.ok(kit.routeXY(pointAt(0, 0), pointAt(3000, 0), null, 600)); assert.strictEqual(n, 2);
+});
+test("routing-b: the day type builds its date formatter once (a search asks it once per bus line)", () => {
+  const a = APP.indexOf('let _depDayFmt');
+  assert.ok(a >= 0, 'the formatter is not kept');
+  let built = 0, day = 'Sat';
+  const ctx = { Date, Intl: { DateTimeFormat: function () { built++; this.format = () => day; } } };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, APP.indexOf('\n', a)) + '\n' + fnSrcAll('depDayType') + '\nthis.f = depDayType;', ctx);
+  for (let i = 0; i < 300; i++) assert.strictEqual(ctx.f(500), 'sat');
+  assert.strictEqual(built, 1, 'one formatter for 300 calls');
+  day = 'Mon'; assert.strictEqual(ctx.f(500), 'wd', 'and every call still reads the clock');
+});
+/* A city-like test network: a grid of bus lines (rows and columns every 500 m, a stop every 250 m, 18 km/h plus the 0.45 min
+   dwell, as integrateBuses times them), a change edge where two lines meet, and one metro (45 km/h) along the middle row. */
+function busGridGraph(seed) {
+  let x = seed; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const nodes = {}, edges = {}, waits = {}, N = 13, STEP = 250;
+  const add = (id, ref, kind, n, e, idx) => { nodes[id] = stop(ref, kind, n, e, idx); edges[id] = []; };
+  const link = (a, b, w) => { edges[a].push({ to: b, w }); edges[b].push({ to: a, w }); };
+  const busW = m => m / 1000 / 18 * 60 + 0.45;
+  for (let r = 0; r < N; r += 2) for (let c = 0; c < N; c++) add('h' + r + '_' + c, 'H' + r, 'bus', r * STEP, c * STEP, c);
+  for (let c = 0; c < N; c += 2) for (let r = 0; r < N; r++) add('v' + c + '_' + r, 'V' + c, 'bus', r * STEP, c * STEP, r);
+  for (let r = 0; r < N; r += 2) { waits['H' + r] = 2 + Math.floor(rnd() * 8); for (let c = 1; c < N; c++) link('h' + r + '_' + (c - 1), 'h' + r + '_' + c, busW(STEP)); }
+  for (let c = 0; c < N; c += 2) { waits['V' + c] = 2 + Math.floor(rnd() * 8); for (let r = 1; r < N; r++) link('v' + c + '_' + (r - 1), 'v' + c + '_' + r, busW(STEP)); }
+  for (let r = 0; r < N; r += 2) for (let c = 0; c < N; c += 2) { const a = 'h' + r + '_' + c, b = 'v' + c + '_' + r;
+    edges[a].push(xfer(b, 20)); edges[b].push(xfer(a, 20)); }
+  const mr = 6; waits.M = 3;   // the metro: every other column on row 6, a change to the bus stop it stands on
+  for (let c = 0; c < N; c += 2) { add('m' + c, 'M', 'subway', mr * STEP + 30, c * STEP, c / 2);
+    edges['m' + c].push(xfer('h' + mr + '_' + c, 30)); edges['h' + mr + '_' + c].push(xfer('m' + c, 30));
+    if (c) link('m' + (c - 2), 'm' + c, 2 * STEP / 1000 / 45 * 60); }
+  return { nodes, edges, waits };
+}
+test("routing-b: a bus stop's A* estimate is the bus speed or the change off the buses: same routes, fewer stops expanded", () => {
+  const N = 13 * 250;
+  let fewer = 0, total = 0, popsBus = 0, popsPlain = 0;
+  for (const seed of [7, 11, 13]) {
+    const kit = engineKit(busGridGraph(seed)), P = kit.ctx.MinHeap.prototype, pop = P.pop;
+    let pops = 0; P.pop = function () { pops++; return pop.call(this); };
+    /* buses at their 18 km/h against BUS_SPEED = FASTEST_KMH / 1.05, which makes a bus stop's estimate the plain straight line
+       at FASTEST_KMH: the old heuristic */
+    const lineAware = () => { kit.ctx.BUS_SPEED = 18; };
+    const plainH = () => { kit.ctx.BUS_SPEED = kit.ctx.FASTEST_KMH / 1.05; };
+    for (const [o, d] of [[[0, 0], [N, N]], [[0, N], [N, 0]], [[1500, 0], [1500, N]], [[100, 600], [2900, 2400]], [[3000, 200], [200, 1700]]]) {
+      const a = pointAt(...o), b = pointAt(...d);
+      lineAware(); pops = 0;
+      const withBus = kit.routeXY(a, b, null, 600), p1 = pops;
+      plainH(); pops = 0;
+      const plain = kit.routeXY(a, b, null, 600), p2 = pops;
+      assert.ok(withBus && plain, 'a route exists');
+      assert.deepStrictEqual(withBus.path, plain.path, 'the same route (the estimate is still a lower bound)');
+      assert.ok(Math.abs(withBus.doorTotal - plain.doorTotal) < 1e-9, 'the same door-to-door time');
+      // a penalised search (the alternatives) too
+      lineAware(); const pen = new Set(withBus.path.map(k => kit.ctx.nodeMeta[k].ref));
+      const alt1 = kit.routeXY(a, b, pen, 600); plainH(); const alt2 = kit.routeXY(a, b, pen, 600);
+      assert.deepStrictEqual(alt1 && alt1.path, alt2 && alt2.path, 'the same alternative');
+      total++; if (p1 < p2) fewer++; popsBus += p1; popsPlain += p2;
+    }
+    P.pop = pop;
+  }
+  assert.ok(fewer >= total * 0.6 && popsBus < 0.95 * popsPlain, 'fewer stops expanded: ' + popsBus + ' vs ' + popsPlain + ' (' + fewer + '/' + total + ' trips)');
+});
+test('routing-b: a change into a stop the search already reached more cheaply does not read its wait', () => {
+  /* Two parallel buses from the door to 1 km north, their far stops 20 m apart, the destination there. Each line is a starting
+     line; when the search pops one far stop, the other is already reached at about the same cost, and a change (2 min walk
+     floor, bus-bus penalty 7, then a wait) cannot beat it. Its wait is not read for that (task 7e: most change edges in a bus
+     clique end like this). */
+  const nodes = { a0: stop('A', 'bus', 0, 10, 0), a1: stop('A', 'bus', 1000, 10, 1), b0: stop('B', 'bus', 0, -10, 0), b1: stop('B', 'bus', 1000, -10, 1) };
+  const edges = { a0: [{ to: 'a1', w: 3.8 }], a1: [{ to: 'a0', w: 3.8 }, xfer('b1', 20)], b0: [{ to: 'b1', w: 3.9 }], b1: [{ to: 'b0', w: 3.9 }, xfer('a1', 20)] };
+  const kit = engineKit({ nodes, edges, waits: { A: 5, B: 5 } });
+  const real = kit.ctx.waitAt, calls = [];
+  kit.ctx.waitAt = function (ref, isBus, atMin) { calls.push(ref + '@' + atMin.toFixed(2)); return real.apply(this, arguments); };
+  const res = kit.routeXY(pointAt(0, 0), pointAt(1000, 0), null, 600);
+  assert.ok(res && res.path.join('>') === 'a0>a1', 'the A bus straight there: ' + (res && res.path.join('>')));
+  // two boardings at the door, and the one the shown time re-reads for the chosen route: no wait read for a change
+  assert.strictEqual(calls.length, 3, 'waits read: ' + calls.join(' '));
+});
+test('routing-b: the stops near a point are exactly the ones within the radius (the quick flat test drops none)', () => {
+  let x = 42; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const nodes = {};
+  for (let i = 0; i < 4000; i++) nodes['n' + i] = stop('L' + i, i % 3 ? 'bus' : 'subway', (rnd() - 0.5) * 3000, (rnd() - 0.5) * 3000, 0);
+  // a ring of stops right at the edge: 1099.5 m and 1100.5 m from the point, every 3 degrees
+  for (let a = 0; a < 120; a++) for (const r of [1099.5, 1100.5]) nodes['e' + a + '_' + r] = stop('E' + a + r, 'bus', r * Math.cos(a * Math.PI / 60), r * Math.sin(a * Math.PI / 60), 0);
+  const kit = engineKit({ nodes, edges: {} }), o = pointAt(0, 0);
+  const got = Array.from(kit.nearbyNodes(o.lat, o.lng, 1100, 100000), e => e[0]).sort();
+  const want = Object.keys(nodes).filter(k => kit.ctx.metersBetween([o.lat, o.lng], [kit.ctx.nodeMeta[k].lat, kit.ctx.nodeMeta[k].lng]) <= 1100).sort();
+  assert.ok(want.length > 400, 'a real test: ' + want.length + ' stops inside');
+  const miss = want.filter(k => !got.includes(k)), extra = got.filter(k => !want.includes(k));
+  assert.deepStrictEqual([miss, extra], [[], []], "every stop within 1100 m by the haversine, and no other");
+});
+test("routing-b: a bus stop's A* estimate stays a lower bound: a bus to a fast metro still beats a slower direct tram", () => {
+  /* The bus stop's estimate is min(the straight line at bus speed, the straight line at FASTEST_KMH + the 4 min change off the
+     bus). Without the second half it overestimates a stop from which a fast line goes on: here the bus stop 1.5 km up the road
+     is 10 km from the destination by metro, and "10 km at bus speed" would make A* settle for the slower tram first. */
+  const nodes = { b0: stop('A', 'bus', 0, 0, 0), b1: stop('A', 'bus', 1500, 0, 1), m0: stop('M', 'subway', 1500, 20, 0), m1: stop('M', 'subway', 11500, 20, 1),
+                  t0: stop('T', 'tram', 0, 30, 0), t1: stop('T', 'tram', 11500, 30, 1) };
+  const edges = { b0: [{ to: 'b1', w: 1.5 / 18 * 60 + 0.45 }], b1: [{ to: 'b0', w: 1.5 / 18 * 60 + 0.45 }, xfer('m0', 20)],
+                  m0: [xfer('b1', 20), { to: 'm1', w: 10 / 57 * 60 }], m1: [{ to: 'm0', w: 10 / 57 * 60 }],
+                  t0: [{ to: 't1', w: 11.5 / 25 * 60 }], t1: [{ to: 't0', w: 11.5 / 25 * 60 }] };
+  const kit = engineKit({ nodes, edges, waits: { A: 5, M: 3, T: 5 } });
+  kit.ctx.BUS_SPEED = 18;
+  const res = kit.routeXY(pointAt(0, 0), pointAt(11500, 0), null, 600);
+  assert.ok(res, 'a route exists');
+  assert.deepStrictEqual(Array.from(res.path), ['b0', 'b1', 'm0', 'm1'], 'the bus and the metro, not the slower tram: ' + res.path.join('>'));
+  kit.ctx.BUS_SPEED = kit.ctx.FASTEST_KMH / 1.05;   // the plain estimate finds the same
+  assert.deepStrictEqual(Array.from(kit.routeXY(pointAt(0, 0), pointAt(11500, 0), null, 600).path), ['b0', 'b1', 'm0', 'm1']);
 });

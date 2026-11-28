@@ -171,11 +171,15 @@ function sameDayLine(afterMin, times) {
 /* Istanbul bus timetables are published per day type, so the right column has to be picked
    before any bus time means anything. istDayType() already exists in the assistant for the
    same reason; this is the one the engine uses, and both read the same clock. */
+/* Route planner B (task 7e): the formatter is built once. Building an Intl.DateTimeFormat costs ~0.06 ms, and the router's wait
+   facts asked for the day once per bus line per request (hundreds of times). Formatting today's date with it is cheap, so the
+   answer is still read from the clock on every call. */
+let _depDayFmt = null;
 function depDayType(atMin) {
   try {
     const d = new Date();
     // a plan for 25:30 is still "tonight", so do not roll the weekday over for after-midnight
-    const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })
+    const wd = (_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))
       .format(d);
     if (/Sat/i.test(wd)) return 'sat';
     if (/Sun/i.test(wd)) return 'sun';

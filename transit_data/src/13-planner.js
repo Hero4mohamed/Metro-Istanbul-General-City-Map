@@ -616,6 +616,7 @@ let currentOpts=[], currentOptIdx=0;
 // build up to N distinct itineraries by penalising lines used in earlier options
 function routeOptions(o,d,maxOpts){
   let opts=[]; const sigs=new Set(), penalty=new Set();
+  const near = new Map();   // the stops near each end, found once and shared by every search below (routeXY, task 7e)
   /* One clock for the whole set. Each alternative must be judged against the same departure
      moment or they are not comparable, and the wait cache is only sound within one anchor. */
   clearWaitCache();
@@ -628,7 +629,7 @@ function routeOptions(o,d,maxOpts){
      one journey-length earlier and search properly. The probe is one extra search and gets the
      anchor close enough that the waits it charges are the ones the traveller will meet. */
   if(planWhen && planWhen.mode === 'arrive' && planWhen.min != null){
-    const probe = routeXY(o, d, null, planWhen.min);
+    const probe = routeXY(o, d, null, planWhen.min, near);
     const span = probe ? (probe.doorTotal != null ? probe.doorTotal : probe.total) : 45;
     t0 = planWhen.min - Math.min(240, Math.max(5, span));
   }
@@ -651,7 +652,7 @@ function routeOptions(o,d,maxOpts){
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
-    const res=routeXY(o,d, penalty.size?penalty:null, t0);
+    const res=routeXY(o,d, penalty.size?penalty:null, t0, near);
     if(!res) break;
     const it0=buildItinerary(res, true), penBefore=penalty.size;
     it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines

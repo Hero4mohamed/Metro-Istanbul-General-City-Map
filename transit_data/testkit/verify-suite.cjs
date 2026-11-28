@@ -3228,7 +3228,7 @@ const MUTATIONS = [
   {
     name: 'routing-b: a starting stop may change vehicle again',
     expect: "routing-b: a starting stop never changes vehicle, even just before a line's first departure",
-    apply: h => h.replace("if(prev[u]===null) continue;", ""),
+    apply: h => h.replace("if(um._sp===null) continue;", ""),   // task 7e: the search state lives on the node (_sp = prev)
   },
   {
     name: 'routing-b: the Metrobüs routes are routed as buses again',
@@ -3606,6 +3606,52 @@ const MUTATIONS = [
     name: "a damaged seen list crashes instead of reading as empty",
     expect: "v4.8.3: a damaged seen list is read as empty",
     apply: h => h.replace("return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];", "return v;"),
+  },
+  /* ---- route planner B task 7e (C5): speed trim. Run: MUT_ONLY="routing-b: (7e)" ---- */
+  {
+    name: 'routing-b: (7e) hard-code an A* speed below the fastest line (M11 72 km/h)',
+    expect: 'routing-b: the A* speed bound is at least every edge speed in every city (the heuristic is admissible)',
+    apply: h => h.replace(/const FASTEST_KMH = \(\(\) => \{[\s\S]*?\}\)\(\);/, 'const FASTEST_KMH = 30;'),
+  },
+  {
+    name: 'routing-b: (7e) the A* bound reads the map animation speeds again',
+    expect: 'routing-b: the A* speed bound comes from the routing speeds, not the map animation (a tight bound expands less)',
+    apply: h => h.replace("{ const r = routeRideSpeed(l.ref, l.kind); if(r > m) m = r; }", "{ const r = Math.max(routeRideSpeed(l.ref, l.kind), (KIND[l.kind] && KIND[l.kind].speed) || 0); if(r > m) m = r; }"),
+  },
+  {
+    name: 'routing-b: (7e) a bus stop gets the plain A* estimate again',
+    expect: "routing-b: a bus stop's A* estimate is the bus speed or the change off the buses: same routes, fewer stops expanded",
+    apply: h => h.replace("return m.kind === 'bus' ? Math.min(r*H_BUS, r + OFF_BUS) : r; };", "return r; };"),
+  },
+  {
+    name: "routing-b: (7e) a bus stop's estimate forgets the way off the buses (no longer a lower bound)",
+    expect: "routing-b: a bus stop's A* estimate stays a lower bound: a bus to a fast metro still beats a slower direct tram",
+    apply: h => h.replace("return m.kind === 'bus' ? Math.min(r*H_BUS, r + OFF_BUS) : r; };", "return m.kind === 'bus' ? r*H_BUS : r; };"),
+  },
+  {
+    name: "routing-b: (7e) every search shares one stamp, so it sees the last search's done stops",
+    expect: "routing-b: a bus stop's A* estimate is the bus speed or the change off the buses: same routes, fewer stops expanded",
+    apply: h => h.replace("const S = {}, h = new MinHeap();", "const S = routeXY, h = new MinHeap();"),
+  },
+  {
+    name: 'routing-b: (7e) every search scans for the stops near both ends again',
+    expect: 'routing-b: the alternatives look up the stops near both ends once per request, not once per search',
+    apply: h => h.replace("const res=routeXY(o,d, penalty.size?penalty:null, t0, near);", "const res=routeXY(o,d, penalty.size?penalty:null, t0);"),
+  },
+  {
+    name: 'routing-b: (7e) the day type builds a new date formatter on every call',
+    expect: 'routing-b: the day type builds its date formatter once (a search asks it once per bus line)',
+    apply: h => h.replace("(_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))", "(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' }))"),
+  },
+  {
+    name: 'routing-b: (7e) a change reads the wait even when it cannot improve the stop',
+    expect: 'routing-b: a change into a stop the search already reached more cheaply does not read its wait',
+    apply: h => h.replace("if(vm._ss===S && du + (arr - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail') >= vm._sd) continue;", ""),
+  },
+  {
+    name: "routing-b: (7e) the stops-near-a-point flat pre-test is too tight",
+    expect: 'routing-b: the stops near a point are exactly the ones within the radius (the quick flat test drops none)',
+    apply: h => h.replace("far2 = (radius*1.02)*(radius*1.02);", "far2 = (radius*0.995)*(radius*0.995);"),
   },
 ];
 

@@ -1,6 +1,9 @@
 'use strict';
 /* The 20-trip route benchmark runner (route planner B). Run BY HAND, never in CI:
- *   npm run bench:routes -- [--out file] [--times 0830,1400,0200] [--device a02] [--runs 3] [--stage 1|2]
+ *   npm run bench:routes -- [--out file] [--times 0830,1400,0200] [--device a02] [--runs 3] [--stage 1|2] [--page index-<sha>.html]
+ *
+ * --page benchmarks an older build saved next to index.html (git show <sha>:index.html > index-<sha>.html), on the same server
+ * and data files, back to back with the current one. Only such a bare file name in the repo root is accepted. Delete it after.
  *
  * It drives the REAL app over the Chrome DevTools Protocol: headless Edge on this laptop (a temp profile whose folder name
  * contains "edgecdp-"), or, with --device a02, the Chrome tab on the phone through adb. No npm dependencies (Node's built-in
@@ -21,12 +24,16 @@ const { benchVerdict } = require('./bench-verdict.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const EDGE = process.env.EDGE || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const ADB = process.env.ADB || 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\PlaybackEngines\\AndroidPlayer\\SDK\\platform-tools\\adb.exe';
-const SITE = 'http://localhost:8470/';
+const ORIGIN = 'http://localhost:8470/';
+let SITE = ORIGIN;   // the page under test: index.html unless --page names an older build (main() sets it)
 const TRIPS = require('../test/fixtures/route-bench-trips.json');
 
 /* ------------------------------------------------------------------ arguments */
-function parseArgs(argv) {
-  const a = { out: null, times: ['0830'], device: null, runs: 3, stage: 1 };
+const PAGE_RE = /^index(-[0-9a-f]{7,40})?\.html$/;
+/* The address of a --page value; index.html keeps the plain origin, as before. */
+function pageUrl(page) { return page === 'index.html' ? ORIGIN : ORIGIN + page; }
+function parseArgs(argv, exists = p => fs.existsSync(p)) {
+  const a = { out: null, times: ['0830'], device: null, runs: 3, stage: 1, page: 'index.html' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error('missing value for ' + k); return argv[++i]; };
     if (k === '--out') a.out = v();
@@ -34,10 +41,13 @@ function parseArgs(argv) {
     else if (k === '--device') a.device = v();
     else if (k === '--runs') a.runs = Math.max(1, parseInt(v(), 10) || 1);
     else if (k === '--stage') a.stage = parseInt(v(), 10) === 2 ? 2 : 1;
+    else if (k === '--page') a.page = v();
     else throw new Error('unknown argument ' + k);
   }
   for (const t of a.times) if (!/^\d{4}$/.test(t) || +t.slice(0, 2) > 23 || +t.slice(2) > 59) throw new Error('bad time "' + t + '" (use HHMM, e.g. 0830)');
   if (a.device && a.device !== 'a02') throw new Error('--device only knows "a02"');
+  if (!PAGE_RE.test(a.page)) throw new Error('--page takes index.html or index-<sha>.html (a bare file name next to index.html), not "' + a.page + '"');
+  if (!exists(path.join(ROOT, a.page))) throw new Error('--page ' + a.page + ' not found next to index.html (git show <sha>:index.html > ' + a.page + ')');
   return a;
 }
 const minOfDay = t => +t.slice(0, 2) * 60 + +t.slice(2);
@@ -279,7 +289,9 @@ const med = xs => { const s = xs.slice().sort((a, b) => a - b); const m = s.leng
 
 /* ------------------------------------------------------------------ main */
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
+  let args;
+  try { args = parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
+  SITE = pageUrl(args.page);
   /* before anything else, and before the first adb call: a clean refusal if adb is not there */
   if (args.device) { const refusal = adbMissingMessage(ADB); if (refusal) { console.error(refusal); process.exit(2); } }
   try { const r = await fetch(SITE, { signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
@@ -290,7 +302,7 @@ async function main() {
   const results = []; let leftover = [];
   try {
     if (args.device) h = await launchDevice(); else { h = await spawnEdge(); await edgeReady(h); }
-    console.log('browser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
+    console.log('page: ' + SITE + '\nbrowser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
     page = await new CDP(h.pageWs).open();
     await page.send('Page.enable'); await page.send('Runtime.enable');
     let loadedCity = null;
@@ -332,7 +344,7 @@ async function main() {
     throw failure;
   }
 
-  const doc = { generated: new Date().toISOString(), stage: args.stage, device: args.device || 'laptop-edge', browser: h.version, times: args.times, runs: args.runs, trips: results };
+  const doc = { generated: new Date().toISOString(), page: args.page, stage: args.stage, device: args.device || 'laptop-edge', browser: h.version, times: args.times, runs: args.runs, trips: results };
   if (args.out) { fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true }); fs.writeFileSync(args.out, JSON.stringify(doc, null, 1) + '\n'); console.log('wrote ' + args.out); }
 
   console.log('\nverdicts (stage ' + args.stage + ')');
@@ -345,4 +357,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
-module.exports = { adbMissingMessage, openNewTab, closeDeviceTab, edgeReady, closeEdge, leftoverProcesses };
+module.exports = { parseArgs, pageUrl, adbMissingMessage, openNewTab, closeDeviceTab, edgeReady, closeEdge, leftoverProcesses };

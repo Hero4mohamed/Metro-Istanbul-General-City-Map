@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bHekXr9jyaD3BfXc48GgucyC7D4FXc170KBZ9BpI6Rs='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+nH+mUbpFVy3RnM6cr/VjD0BmMz2rBwaFRxrbo8vNio='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261124022404";
+const BUILD = "20261128175154";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -6269,11 +6269,15 @@ function sameDayLine(afterMin, times) {
 /* Istanbul bus timetables are published per day type, so the right column has to be picked
    before any bus time means anything. istDayType() already exists in the assistant for the
    same reason; this is the one the engine uses, and both read the same clock. */
+/* Route planner B (task 7e): the formatter is built once. Building an Intl.DateTimeFormat costs ~0.06 ms, and the router's wait
+   facts asked for the day once per bus line per request (hundreds of times). Formatting today's date with it is cheap, so the
+   answer is still read from the clock on every call. */
+let _depDayFmt = null;
 function depDayType(atMin) {
   try {
     const d = new Date();
     // a plan for 25:30 is still "tonight", so do not roll the weekday over for after-midnight
-    const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })
+    const wd = (_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))
       .format(d);
     if (/Sat/i.test(wd)) return 'sat';
     if (/Sun/i.test(wd)) return 'sun';
@@ -7382,9 +7386,14 @@ for(const k in nodeMeta){ const m=nodeMeta[k]; const ck=Math.round(m.lat/GCELL)+
   let a=nodeGrid.get(ck); if(!a){ a=[]; nodeGrid.set(ck,a); } a.push(k); }
 function nearbyNodes(lat,lng,radius,cap){
   const ci=Math.round(lat/GCELL), cj=Math.round(lng/GCELL), rings=Math.ceil(radius/180)+1, out=[];
+  /* Task 7e: a flat-earth pre-test before the haversine. The square of 17 x 17 cells around a busy hub holds thousands of stops
+     and most are outside the circle; the flat distance at this latitude is within a fraction of a percent of the haversine at
+     these ranges, so with a 2% margin it rejects only stops the haversine would reject too, and the answer is unchanged. */
+  const kLat = 111195, kLng = kLat*Math.cos(lat*Math.PI/180), far2 = (radius*1.02)*(radius*1.02);
   for(let di=-rings;di<=rings;di++) for(let dj=-rings;dj<=rings;dj++){
     const a=nodeGrid.get((ci+di)+'_'+(cj+dj)); if(!a) continue;
-    for(const k of a){ const m=nodeMeta[k]; const d=metersBetween([lat,lng],[m.lat,m.lng]); if(d<=radius) out.push([k,d]); }
+    for(const k of a){ const m=nodeMeta[k], dy=(m.lat-lat)*kLat, dx=(m.lng-lng)*kLng; if(dy*dy+dx*dx > far2) continue;
+      const d=metersBetween([lat,lng],[m.lat,m.lng]); if(d<=radius) out.push([k,d]); }
   }
   out.sort((a,b)=>a[1]-b[1]);
   // Keep the nearest node PER LINE, not simply the nearest N nodes. A busy stop carries a
@@ -7677,16 +7686,18 @@ async function geocode(q){
 }
 let WALK = 80;        // metres / minute (adjustable via Settings → Walking pace)
 /* The fastest thing on THIS city's network, derived rather than assumed. The A* heuristic
-   below divides by it, so it must never be lower than a mode's real speed: underestimating the
+   below divides by it, so it must never be lower than an edge's real speed: underestimating the
    remaining travel time is what keeps the heuristic admissible, and an admissible heuristic is
    what keeps the route optimal. It was hard-coded to 100 km/h, which held for metro and
-   Marmaray and quietly broke for intercity rail at 200. Reading it off KIND means a city that
-   adds a faster mode cannot silently invalidate the search. */
-const FASTEST_KMH = (() => { let m = 60;
-  /* Rides are timed at routeRideSpeed (route planner B), which a timing row may set above its mode's KIND speed: take both. */
+   Marmaray and quietly broke for intercity rail at 200.
+   Route planner B (task 7e): it reads the ROUTING speeds only, the ones the graph's edges are timed at: every live line's
+   routeRideSpeed (rail, ferries, funiculars, cable cars, the Metrobüs) and the bus speed (a bus edge adds its dwell, so it is
+   slower still). Walks and changes are slower than a bus (a change is at most TRANSFER_M in at least 2 minutes). The map's
+   animation speeds (KIND, Marmaray 95) are not edge speeds, and a bound looser than the network made A* expand more. A test
+   checks every edge of every city against it. */
+const FASTEST_KMH = (() => { let m = BUS_SPEED;
   for(const l of (typeof liveLines !== 'undefined' ? liveLines : []))
-    { const s = KIND[l.kind] && KIND[l.kind].speed; if(s > m) m = s;
-      const r = routeRideSpeed(l.ref, l.kind); if(r > m) m = r; }
+    { const r = routeRideSpeed(l.ref, l.kind); if(r > m) m = r; }
   return m * 1.05;                                // a little headroom, so equality never rounds the wrong way
 })();
 const ACCESS = 1100;  // max access-walk to the first/last stop (m)
@@ -7755,7 +7766,7 @@ function waitFacts(ref, isBus, refId, peak){
   let start = h.start, end = h.end, hw = null;
   if(isBus && typeof BUS_SCHED !== 'undefined' && BUS_SCHED[ref]){
     // the operator's own first/last is better than any generic hours string
-    const day = depDayType();
+    const day = _routeDay || depDayType();   // the search's own day (routeXY reads it once), not a clock read per bus line
     let bestFirst = null, bestLast = null;
     for(const dir of BUS_SCHED[ref]){
       const col = dir && dir[day];
@@ -7842,9 +7853,14 @@ function edgeMin(e, um, vm){
   if(e.p !== WALK){ e.m = changeMin(um.name, um.kind, um.ref, vm.name, vm.kind, vm.ref, e.xm, WALK); e.p = WALK; }
   return e.m;
 }
-function routeXY(o, d, penalty, startMin){
-  const srcs = nearbyNodes(o.lat,o.lng,ACCESS,12);
-  const dArr = nearbyNodes(d.lat,d.lng,ACCESS,12);
+function routeXY(o, d, penalty, startMin, near){
+  /* Route planner B (task 7e): routeOptions runs many searches between the same two points, and the stops near each end are the
+     same every time. It passes one Map (`near`) for the whole request, so the grid scan runs once per end, not twice per search
+     (~1 ms each at a busy hub, measured). Without it (one search on its own) the scan runs as before. */
+  const nb = p => { if(!near) return nearbyNodes(p.lat,p.lng,ACCESS,12);
+    const key = p.lat + ',' + p.lng; let v = near.get(key); if(!v) near.set(key, v = nearbyNodes(p.lat,p.lng,ACCESS,12)); return v; };
+  const srcs = nb(o);
+  const dArr = nb(d);
   if(!srcs.length || !dArr.length) return null;
   const pen = penalty && penalty.size ? penalty : null;
   const avoid = avoidModes.size ? avoidModes : null;             // Settings → Avoid ferries/buses
@@ -7890,13 +7906,28 @@ function routeXY(o, d, penalty, startMin){
      search the trig was a large share of the time. The two differ by well under 0.1% at these
      distances, far inside the slack in FASTEST_KMH, so the heuristic stays a lower bound. */
   const M_LAT = 111195/1000/FASTEST_KMH*60, M_LNG = M_LAT*Math.cos(d.lat*Math.PI/180);
-  const hOf = k => { const m=nodeMeta[k];
-    if(!m) return 0; const dy=(m.lat-d.lat)*M_LAT, dx=(m.lng-d.lng)*M_LNG; return Math.sqrt(dx*dx+dy*dy); };
+  /* Route planner B (task 7e): a BUS stop knows more. From a bus stop the rest of the journey either stays on buses and feet
+     (never faster than BUS_SPEED: a bus edge adds its dwell, a change or a walk is slower) or changes onto a rail line, ferry
+     or the Metrobüs, and that change costs the search at least the bus-to-rail penalty (xferPenalty, 4 min) on top of the
+     straight line at FASTEST_KMH. The cheaper of the two is still a lower bound, and it stays consistent (each bus edge is no
+     faster than BUS_SPEED, the one way off the buses pays the penalty). Most of the graph is bus stops, and the plain bound
+     (75 km/h for a stop 2 km away that only a bus reaches) let A* expand them all: 17-27% fewer pops on G1, G2, G12 (task 7e,
+     measured). The same idea for slow rail lines (trams, ferries) was measured too and saved under 1%, so it is not here. */
+  const H_BUS = Math.max(1, FASTEST_KMH / (BUS_SPEED * 1.05)), OFF_BUS = xferPenalty('bus', 'rail');
+  const hOf = m => { const dy=(m.lat-d.lat)*M_LAT, dx=(m.lng-d.lng)*M_LNG, r=Math.sqrt(dx*dx+dy*dy);
+    return m.kind === 'bus' ? Math.min(r*H_BUS, r + OFF_BUS) : r; };
   /* Two clocks per node. dist = SEARCH cost: real minutes plus the synthetic penalties (a used line +45, SF_PEN, XFER_PREF,
      the mode-pair change penalty). real = REAL minutes only: walks, access, rides, change minutes and waits. Every wait is
      read on the real clock, at the moment you reach the boarding stop; reading it on the search cost (which carries the
      penalties) asked the timetable about a moment you are not there. */
-  const dist={}, real={}, prev={}, done={}, h=new MinHeap();
+  /* Task 7e: the per-search state lives ON the node objects, stamped with this search's number: _ss the stamp, _sd the search
+     cost (dist), _sr the real clock, _sp the node it was reached from (null for a starting node), _sx done, _k its key. It
+     used to be four string-keyed objects (dist, real, prev, done), and the loop below made about four hash lookups per relaxed
+     edge; a property read on the node object is far cheaper (routeXY was ~80% of a request, measured). The stamp is a fresh
+     object, so no two searches can share one; a node whose stamp is not this search's has not been reached. The heap holds
+     the node objects. */
+  const S = {}, h = new MinHeap();
+  const reach = (m, k, w, r, from) => { m._ss = S; m._sd = w; m._sr = r; m._sp = from; m._sx = false; m._k = k; h.push(m, w + hOf(m)); };
   srcs.forEach(([k,mm])=>{ if(blocked(k)) return; const m=nodeMeta[k];
     const r0 = mm*WALK_DETOUR/WALK + acc(m);   // from the door to the platform
     /* The FIRST boarding costs a wait too. Charging it only at changes made starting a journey
@@ -7906,7 +7937,7 @@ function routeXY(o, d, penalty, startMin){
     let w = r0 + wt;
     if(pen && pen.has(m.ref)) w+=45;   // discourage starting on a used line
     if(sfBad && sfBad(m.name)) w+=SF_PEN;
-    if(dist[k]===undefined||w<dist[k]){ dist[k]=w; real[k]=r0+wt; prev[k]=null; h.push(k, w + hOf(k)); } });
+    if(m._ss!==S||w<m._sd) reach(m, k, w, r0+wt, null); });
   /* A starting node may not CHANGE vehicle (that is a 0-stop ride, a walk dressed up as one). A line
      that is only a short change-walk from a starting stop (beyond the 400 m door zone, or behind
      the cap) is therefore seeded as a starting node in its own right. Skipped only when that very
@@ -7927,26 +7958,31 @@ function routeXY(o, d, penalty, startMin){
         let w = r0 + wt;
         if(pen && pen.has(vm.ref)) w+=45;
         if(sfBad && sfBad(vm.name)) w+=SF_PEN;
-        if(dist[e.to]===undefined||w<dist[e.to]){ dist[e.to]=w; real[e.to]=r0+wt; prev[e.to]=null; seedWalk[e.to]=walk; seedAcc[e.to]=a0; h.push(e.to, w + hOf(e.to)); } } }); }
+        if(vm._ss!==S||w<vm._sd){ seedWalk[e.to]=walk; seedAcc[e.to]=a0; reach(vm, e.to, w, r0+wt, null); } } }); }
   let best=Infinity, bestEnd=null;
-  while(true){ const top=h.pop(); if(!top) break; const u=top[1];
-    if(done[u]) continue; done[u]=true;
-    const du=dist[u], ru=real[u];
+  while(true){ const top=h.pop(); if(!top) break; const um=top[1], u=um._k;
+    if(um._sx) continue; um._sx=true;
+    const du=um._sd, ru=um._sr;
     if(top[0]>best) break;                       // nothing still queued can beat the best found
-    if(dsts.has(u)){ const tot=du+dsts.get(u); if(tot<best){ best=tot; bestEnd=u; } }
-    const adj=G[u]||[]; const um=nodeMeta[u];
-    for(const e of adj){ if(done[e.to]) continue;
+    if(dsts.has(u)){ const tot=du+dsts.get(u); if(tot<best){ best=tot; bestEnd=um; } }
+    const adj=G[u]||[];
+    for(const e of adj){
       /* One nodeMeta lookup per edge. It used to be two — once inside blocked(), once here —
          and at 780,000 relaxations a redundant hash lookup is not a rounding error. */
       const vm=nodeMeta[e.to];
-      if(anyBlocked && vm && vm._blk) continue;
+      if(vm._ss===S && vm._sx) continue;
+      if(anyBlocked && vm._blk) continue;
       if(nrEdges && nrEdges.has(u + '>' + e.to)) continue;           // track a notice closes (V4.9)
       let nd, rv;
       if(vm.ref!==um.ref){                       // this edge is a CHANGE of vehicle
         /* A starting node may not change vehicle: that is "board here, ride 0 stops, change", a
            walk dressed up as a ride. If the line you want is nearby it is a source in its own right. */
-        if(prev[u]===null) continue;
+        if(um._sp===null) continue;
         const arr = ru + edgeMin(e, um, vm);   // the real clock at the next stop, after the change walk
+        /* Task 7e: a wait is never negative and the penalties below only add, so a stop this search already reached at no
+           more than the cost without them cannot improve: its wait need not be read. In a bus clique most change edges end
+           here. (Rounding is monotonic, so this skips exactly the edges the test at the bottom would reject.) */
+        if(vm._ss===S && du + (arr - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail') >= vm._sd) continue;
         // the wait depends on WHEN you get here, which is what makes the search time-dependent
         rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);
         /* the search pays the real minutes plus the mode-pair change penalty (rail 2, rail-bus 4, bus-bus 7), which never
@@ -7955,11 +7991,11 @@ function routeXY(o, d, penalty, startMin){
         if(pen && pen.has(vm.ref)) nd+=45;       // discourage re-boarding a line used by a previous option
         if(sfBad && sfBad(vm.name)) nd+=SF_PEN;  // penalise transferring at a non-step-free station
       } else { rv = ru + e.w; nd = du + e.w; }
-      if(dist[e.to]===undefined||nd<dist[e.to]){ dist[e.to]=nd; real[e.to]=rv; prev[e.to]=u; h.push(e.to, nd + hOf(e.to)); } }
+      if(vm._ss!==S||nd<vm._sd) reach(vm, e.to, nd, rv, um); }
   }
   if(bestEnd===null) return null;
-  const path=[]; let cur=bestEnd; while(cur!=null){ path.unshift(cur); cur=prev[cur]; }
-  const first=nodeMeta[path[0]], lastN=nodeMeta[bestEnd];
+  const path=[]; let cur=bestEnd; while(cur!=null){ path.unshift(cur._k); cur=cur._sp; }
+  const first=nodeMeta[path[0]], lastN=bestEnd;
   /* Re-sum the real minutes along the chosen path, dropping the synthetic penalties so the quoted
      journey time stays truthful. It retraces the search's real clock step by step, so the two agree. Waiting is accumulated
      SEPARATELY: `total` keeps its long standing meaning of moving time (walks x1.35, station access, rides, change minutes),
@@ -11678,6 +11714,7 @@ let currentOpts=[], currentOptIdx=0;
 // build up to N distinct itineraries by penalising lines used in earlier options
 function routeOptions(o,d,maxOpts){
   let opts=[]; const sigs=new Set(), penalty=new Set();
+  const near = new Map();   // the stops near each end, found once and shared by every search below (routeXY, task 7e)
   /* One clock for the whole set. Each alternative must be judged against the same departure
      moment or they are not comparable, and the wait cache is only sound within one anchor. */
   clearWaitCache();
@@ -11690,7 +11727,7 @@ function routeOptions(o,d,maxOpts){
      one journey-length earlier and search properly. The probe is one extra search and gets the
      anchor close enough that the waits it charges are the ones the traveller will meet. */
   if(planWhen && planWhen.mode === 'arrive' && planWhen.min != null){
-    const probe = routeXY(o, d, null, planWhen.min);
+    const probe = routeXY(o, d, null, planWhen.min, near);
     const span = probe ? (probe.doorTotal != null ? probe.doorTotal : probe.total) : 45;
     t0 = planWhen.min - Math.min(240, Math.max(5, span));
   }
@@ -11713,7 +11750,7 @@ function routeOptions(o,d,maxOpts){
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
-    const res=routeXY(o,d, penalty.size?penalty:null, t0);
+    const res=routeXY(o,d, penalty.size?penalty:null, t0, near);
     if(!res) break;
     const it0=buildItinerary(res, true), penBefore=penalty.size;
     it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines

@@ -27,6 +27,21 @@ test('runner: --device a02 with a missing adb refuses cleanly (non-zero exit, me
   assert.ok(!/browser:/.test(r.stdout), 'nothing was launched');
 });
 
+/* Task 7e: --page benchmarks an older build saved next to index.html (index-<sha>.html), on the same server and data. Only a bare
+   file name of that shape that exists in the repo root is accepted: never a path, a URL or any other page. */
+test('runner: --page takes index.html or an index-<sha>.html that exists next to it, and nothing else', () => {
+  const { parseArgs, pageUrl } = require('../testkit/route-bench.cjs');
+  const there = () => true, gone = () => false;
+  assert.strictEqual(parseArgs([]).page, 'index.html', 'the default is the current build');
+  assert.strictEqual(parseArgs(['--page', 'index-2522967.html'], there).page, 'index-2522967.html');
+  assert.strictEqual(pageUrl('index.html'), 'http://localhost:8470/', 'the default page keeps the old address');
+  assert.strictEqual(pageUrl('index-2522967.html'), 'http://localhost:8470/index-2522967.html');
+  for (const bad of ['../index.html', 'sub/index-2522967.html', 'C:\\x\\index-2522967.html', 'http://evil.example/index.html',
+                     'index-ZZZZZZZ.html', 'index-25229.html', 'status.html', 'index-2522967.htm', 'index-2522967.html?x=1'])
+    assert.throws(() => parseArgs(['--page', bad], there), /--page/, 'refused: ' + bad);
+  assert.throws(() => parseArgs(['--page', 'index-2522967.html'], gone), /not found/, 'a missing side file is refused before any browser');
+});
+
 function fakeFetch(statuses, calls) {
   return async (url, init) => {
     calls.push({ url, method: (init && init.method) || 'GET' });

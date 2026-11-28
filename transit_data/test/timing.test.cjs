@@ -463,7 +463,7 @@ test('"arrive by" searches near the target, not near now', () => {
   assert.ok(/t0 = planWhen\.min - Math\.min\(240, Math\.max\(5, span\)\)/.test(src),
     'the arrive-by anchor no longer steps back by the journey length');
   // and the probe must run at the TARGET, or the span it measures is itself mis-timed
-  assert.ok(/const probe = routeXY\(o, d, null, planWhen\.min\);/.test(src),
+  assert.ok(/const probe = routeXY\(o, d, null, planWhen\.min(, near)?\);/.test(src),   // task 7e: + the request's shared stops
     'the arrive-by probe no longer runs at the requested arrival time');
 });
 
@@ -479,8 +479,10 @@ test('the search is guided but still optimal', () => {
      than checking a number. */
   assert.ok(/const FASTEST_KMH = \(\(\) => \{/.test(src),
     'the A* heuristic speed is gone or is no longer derived');
-  assert.ok(/const s = KIND\[l\.kind\] && KIND\[l\.kind\]\.speed; if\(s > m\) m = s;/.test(src),
-    'the heuristic speed no longer reads the network’s own mode speeds — a literal here goes stale silently');
+  /* route planner B (task 7e): from the speeds the edges are timed at (routeRideSpeed, the bus speed), not the map's
+     animation speeds; routing-b.test.cjs checks every edge of every city against it */
+  assert.ok(/const r = routeRideSpeed\(l\.ref, l\.kind\); if\(r > m\) m = r;/.test(src) && /const FASTEST_KMH = \(\(\) => \{ let m = BUS_SPEED;/.test(src),
+    'the heuristic speed no longer reads the network’s own routing speeds — a literal here goes stale silently');
   assert.ok(!/const FASTEST_KMH = \d/.test(src),
     'the heuristic speed is hard-coded again');
   // and it must be used as a DIVISOR of distance, or it is not a time at all
