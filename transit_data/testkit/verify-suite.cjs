@@ -3185,7 +3185,8 @@ const MUTATIONS = [
   {
     name: 'routing-b: two options 1,200 m apart count as one',
     expect: 'routing-b: two options on the same street or between the same piers are one option',
-    apply: h => h.split("> 120) return false;").join("> 1200) return false;"),
+    /* task 7f: sameOption has read `!(… <= 120)` (NaN never passes) since task 5, so the old "> 120)" anchor matched nothing */
+    apply: h => h.split("<= 120)) return false;").join("<= 1200)) return false;"),
   },
   /* ---- Route planner B: no 0-stop rides ---- */
   {
@@ -3652,6 +3653,52 @@ const MUTATIONS = [
     name: "routing-b: (7e) the stops-near-a-point flat pre-test is too tight",
     expect: 'routing-b: the stops near a point are exactly the ones within the radius (the quick flat test drops none)',
     apply: h => h.replace("far2 = (radius*1.02)*(radius*1.02);", "far2 = (radius*0.995)*(radius*0.995);"),
+  },
+  /* ---- route planner B task 7f (C6): review fixes and polish. Run: MUT_ONLY="routing-b: (7f)" ---- */
+  {
+    name: "routing-b: (7f) a bus-to-ferry change costs the search less than OFF_BUS (the bus-stop estimate overestimates)",
+    expect: "routing-b: every way off a bus costs the search at least the change a bus stop's A* estimate assumes",
+    apply: h => h.replace("return a && b ? 7 : (a || b) ? 4 : 2;", "return a && b ? 7 : (a || b) ? ((kindA === 'ferry' || kindB === 'ferry') ? 3 : 4) : 2;"),
+  },
+  {
+    name: 'routing-b: (7f) Go mode walks leave out the platform minutes again',
+    expect: 'routing-b: Go mode walks include the platform minutes, as the card does',
+    apply: h => h.replace("mins:wOut.mins});", "mins:res.oWalk});"),
+  },
+  {
+    name: 'routing-b: (7f) after the timetables re-rank the cards, the old card stays open',
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("if(optTapGen !== gen && currentOptIdx !== 0) selectOption(0);", "if(false) selectOption(0);"),
+  },
+  {
+    name: "routing-b: (7f) a card tap is not recorded, so the re-rank opens another card over the rider's choice",
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("()=>{ optTapGen = optsGen; selectOption(+c.dataset.i); }", "()=>{ selectOption(+c.dataset.i); }"),
+  },
+  {
+    name: 'routing-b: (7f) a tap in an earlier search keeps every later search on its first card',
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("if(optTapGen !== gen && currentOptIdx !== 0)", "if(optTapGen < 0 && currentOptIdx !== 0)"),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by never steps back to the earlier departure',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("if(back > 0 && itinPlan(it, s0 - back).end < late.end) s0 -= back;", ""),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by steps back a whole interval (leaves 30 min early and waits at the stop)',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("return Math.max(0, ready - (r.board - gap)) + 0.01;", "return gap;"),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by keeps the step back even when it arrives no earlier',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("if(back > 0 && itinPlan(it, s0 - back).end < late.end) s0 -= back;", "if(back > 0) s0 -= back;"),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by finds no earlier departure on an operator headway (no list of times)',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("return dep.headwayMin > 0 ? dep.headwayMin : null;", "return null;"),
   },
 ];
 

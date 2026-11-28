@@ -919,7 +919,7 @@ function twoCardKit() {
   ctx.departureInfo = (ref, o) => ref === 'FAST' ? { exact: true, next: o.afterMin + 12, waitMin: 12, source: 'timetable', confidence: 'high' }
                                                   : { exact: false, next: null, waitMin: 5, headwayMin: 10, source: 'frequency', confidence: 'low' };
   vm.runInContext([fnSrcAll('itDoor'), fnSrcAll('engineDoor'), fnSrcAll('retimeOption'), fnSrcAll('reRankOptions'), fnSrcAll('sortOptsByPref'),
-    fnSrcAll('plannedStart'), 'this.api = { itDoor, retimeOption, reRankOptions, plannedStart };'].join(String.fromCharCode(10)), ctx);
+    ...arriveHelpers(), fnSrcAll('plannedStart'), 'this.api = { itDoor, retimeOption, reRankOptions, plannedStart };'].join(String.fromCharCode(10)), ctx);
   return { ctx, A, B, ...ctx.api };
 }
 test('routing-b: with exact departures the order and the chips are on the timetable spans', () => {
@@ -1450,4 +1450,116 @@ test("routing-b: a bus stop's A* estimate stays a lower bound: a bus to a fast m
   assert.deepStrictEqual(Array.from(res.path), ['b0', 'b1', 'm0', 'm1'], 'the bus and the metro, not the slower tram: ' + res.path.join('>'));
   kit.ctx.BUS_SPEED = kit.ctx.FASTEST_KMH / 1.05;   // the plain estimate finds the same
   assert.deepStrictEqual(Array.from(kit.routeXY(pointAt(0, 0), pointAt(11500, 0), null, 600).path), ['b0', 'b1', 'm0', 'm1']);
+});
+
+/* ===================== Task 7f (C6): review fixes and polish ===================== */
+test("routing-b: every way off a bus costs the search at least the change a bus stop's A* estimate assumes", () => {
+  /* routeXY's bus-stop estimate is min(straight line at bus speed, straight line at FASTEST_KMH + OFF_BUS), OFF_BUS being
+     xferPenalty('bus', 'rail'). It is a lower bound only while EVERY change between a bus and anything else costs at least
+     that much, both ways. The kinds are the ones the shipped data holds, in all six cities, plus the graph's default 'rail'. */
+  const rx = /OFF_BUS = xferPenalty\('bus', '([^']+)'\)/.exec(fnSrcAll('routeXY'));
+  assert.ok(rx, "routeXY's OFF_BUS is read from xferPenalty");
+  const OFF_BUS = k.xferPenalty('bus', rx[1]);
+  const kinds = new Set(['rail']);
+  for (const c of SIX) for (const l of H.cities()[c].lines) if (l.kind && l.kind !== 'bus') kinds.add(l.kind);
+  assert.ok(kinds.size >= 7, 'the data holds the rail kinds, the Metrobüs, ferries, funiculars, cable cars: ' + [...kinds]);
+  const low = [...kinds].flatMap(x => [['bus', x], [x, 'bus']]).map(([a, b]) => [a, b, k.xferPenalty(a, b)]).filter(r => !(r[2] >= OFF_BUS));
+  assert.deepStrictEqual(low, [], 'no change between a bus and ' + [...kinds].join('/') + ' costs less than OFF_BUS = ' + OFF_BUS);
+  assert.ok(OFF_BUS > 0, 'and the way off the buses costs something');
+});
+
+test('routing-b: Go mode walks include the platform minutes, as the card does', () => {
+  const g = railTrip(), kit = engineKit({ nodes: g.nodes, edges: g.edges });
+  kit.ctx.waitAt = peakWaits; kit.ctx.t = s => s;
+  vm.runInContext(fnSrcAll('itDoor') + '\n' + fnSrcAll('buildGoPlan') + '\nthis.go = buildGoPlan;', kit.ctx);
+  const res = kit.routeXY(pointAt(0, 0), pointAt(4400, 0), null, 510), it = kit.buildItinerary(res);
+  const card = it.steps.filter(s => s.type === 'walk'), go = kit.ctx.go(res, it).steps.filter(s => s.type === 'walk');
+  assert.strictEqual(go.length, 2, 'a walk at each end');
+  assert.ok(Math.abs(go[0].mins - (res.oWalk + 2.5)) < 1e-9, 'the first walk includes its 2.5 platform minutes: ' + go[0].mins);
+  assert.ok(Math.abs(go[1].mins - (res.dWalk + 2.5)) < 1e-9 && go[1].dest, 'and so does the last: ' + go[1].mins);
+  assert.deepStrictEqual(go.map(s => s.mins), card.map(s => s.mins), 'the same minutes as the card');
+  assert.ok(go[0].toLat === g.nodes.a1.lat && go[1].toLat === res.dest.lat, 'each walk still leads to its stop / the door');
+  card[0].mins += 1.5;                                                  // an online walking path refined the card's walk
+  assert.strictEqual(kit.ctx.go(res, it).steps[0].mins, card[0].mins, 'Go follows the refined card');
+  // the walk card: one walk, door to door
+  const w = { steps: [{ type: 'walk', mins: 12, dest: true }], total: 12, doorTotal: 12, walkOnly: true };
+  const wres = { path: [], oWalk: 12, dWalk: 0, accessMin: [0, 0], origin: res.origin, dest: res.dest };
+  assert.deepStrictEqual(Array.from(kit.ctx.go(wres, w).steps, s => [s.type, s.mins, !!s.dest]), [['walk', 12, true]], 'the walk card is one walk');
+});
+
+/* warmKit: twoCardKit plus the app's own chips (renderOptChips: the tap handler), selectOption and warmAllOptions, replaying
+   runRoute's last three steps. The timetables arrive when the test calls release(); FAST then turns out slower (26 vs 25), so
+   the re-rank puts SLOW first. */
+function warmKit() {
+  const k2 = twoCardKit(), ctx = k2.ctx, shown = [], chips = {};
+  let release = null;
+  const chipsEl = { innerHTML: '', querySelectorAll: () => ctx.currentOpts.map((_, i) => ({ dataset: { i: String(i) }, classList: { toggle() {} },
+    addEventListener: (ev, fn) => { if (ev === 'click') chips[i] = fn; } })) };
+  const stepsEl = { innerHTML: '', insertBefore() {} };
+  Object.assign(ctx, {
+    warmTimetables: () => new Promise(r => { release = r; }), timetableHTML: () => '', stepsHTML: () => '', updatePlanEta(v) { ctx.eta = v; },
+    setRouteFocus() {}, showItinerary(res, it) { shown.push(it); }, t: s => s, optLines: () => '',
+    document: { getElementById: id => (id === 'rOpts' ? chipsEl : id === 'rSteps' ? stepsEl : null), querySelectorAll: () => [] },
+  });
+  const decl = re => { const m = re.exec(APP); return m ? m[0] : ''; };
+  vm.runInContext([decl(/let optsGen = 0;/), decl(/let optTapGen = [^;]*;/), fnSrcAll('renderOptChips'), fnSrcAll('itinRefs'),
+    fnSrcAll('selectOption'), 'async ' + fnSrcAll('warmAllOptions'),
+    'this.run = () => { renderOptChips(); selectOption(0); return warmAllOptions(++optsGen); };'].join('\n'), ctx);
+  return { ...k2, shown, tap: i => chips[i](), release: () => release(1), run: () => ctx.run() };
+}
+test('routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one', async () => {
+  assert.ok(/selectOption\(0\);[\s\S]*warmAllOptions\(\+\+optsGen\)/.test(fnSrcAll('runRoute')), 'runRoute opens card 1, then warms every card');
+  // no tap: the card that is now first (SLOW, 25 min) opens
+  const a = warmKit(), pa = a.run(); a.release(); await pa;
+  assert.strictEqual(a.ctx.currentOpts[0], a.B, 'SLOW is first after the timetables (25 vs 26)');
+  assert.strictEqual(a.ctx.currentOptIdx, 0, 'and it is the open card');
+  assert.strictEqual(a.shown[a.shown.length - 1], a.B.it, 'its route is drawn');
+  // a tap while the timetables load: the rider's card stays open
+  const b = warmKit(), pb = b.run(); b.tap(0); b.release(); await pb;
+  assert.strictEqual(b.ctx.currentOpts[b.ctx.currentOptIdx], b.A, 'the tapped card stays open (now card 2)');
+  assert.strictEqual(b.shown[b.shown.length - 1], b.A.it, 'and nothing else is drawn over it');
+  // a tap in an EARLIER search does not hold the next one back
+  const c = warmKit(); c.run(); c.tap(1); const pc = c.run(); c.release(); await pc;
+  assert.strictEqual(c.ctx.currentOpts[c.ctx.currentOptIdx], c.B, 'a new search follows its own fastest card');
+});
+
+/* arriveKit (task 7f, C6): one card (a 3 min walk, a 10 min ride, a 3 min walk; the engine expected a 15 min wait, 31 min door to
+   door) on a line that leaves at a FIXED 30-minute interval with exact departures: a timetable (`times`), or an operator headway
+   (a bus, no list of times). itinPlan and plannedStart are the app's own. */
+const T30 = Array.from({ length: 12 }, (_, i) => 379 + 30 * i);   // 06:19, 06:49, ... 08:19 (499), 08:49 (529), ...
+function arriveHelpers() {
+  return ['prevDepartureGap', 'arriveStepBack'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll);
+}
+function arriveKit(times, o) {
+  o = o || {};
+  const kit = itinKit({ nodes: {}, edges: {} }, {}), ctx = kit.ctx;
+  const ride = { type: 'ride', ref: 'R30', stops: 4, refId: 1, bus: !!o.bus, from: 'A', to: 'B', fromLat: 41, fromLng: 29, toLat: 41.01, toLng: 29 };
+  const it = { steps: [{ type: 'walk', mins: 3 }, ride, { type: 'walk', mins: 3 }], total: 16, waitTotal: 15, doorTotal: 31, transfers: 0 };
+  ctx.waitAt = () => 15;
+  ctx.departureInfo = (ref, q) => {
+    let next = times.find(v => v >= q.afterMin); if (next == null) next = times[0] + 1440;
+    return { exact: true, next, times: o.bus ? null : times, waitMin: next - q.afterMin, headwayMin: 30,
+             source: o.bus ? 'operator' : 'timetable', confidence: 'high', reason: null };
+  };
+  Object.assign(ctx, { planWhen: { mode: 'arrive', min: 540 }, nowIstanbulMin: () => 400 });
+  vm.runInContext([fnSrcAll('itDoor'), fnSrcAll('engineDoor'), ...arriveHelpers(), fnSrcAll('plannedStart'), 'this.ps = plannedStart;'].join('\n'), ctx);
+  return { ctx, it, start: () => ctx.ps(it), plan: s => ctx.plan(it, s) };
+}
+test('routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late', () => {
+  const a = arriveKit(T30);
+  /* the shift loop alone: 09:00 - 31 = 08:29, at the stop 08:32, the 08:49 arrives 09:02; each 2-minute shift earlier catches
+     the 08:49 again, so after four the plan still arrives 09:02 */
+  assert.ok(a.plan(540 - 31).end > 540, 'the first plan is late: ' + a.plan(509).end);
+  const s = a.start(), p = a.plan(s), ride = p.rows.find(r => r.s.type === 'ride');
+  assert.ok(p.end <= 540 + 1e-6, 'arrives by 09:00: ' + p.end);
+  assert.strictEqual(ride.board, 499, 'on the 08:19, the departure before the 08:49');
+  assert.ok(ride.wait < 0.1 && Math.round(s) === 496, 'leaving as late as that train allows (08:16), not 30 minutes earlier: ' + s);
+  assert.strictEqual(a.start(), s, 'the same start on every redraw');
+  // an operator headway (a bus every 30 minutes, no list of times): the departure one headway before
+  const b = arriveKit(T30, { bus: true }), pb = b.plan(b.start());
+  assert.ok(pb.end <= 540 + 1e-6 && pb.rows.find(r => r.s.type === 'ride').board === 499, 'the bus too: ' + pb.end);
+  // nothing earlier helps (one departure a day): the shift loop's answer stands, so a result is never lost
+  const c = arriveKit([529]), sc = c.start();
+  assert.ok(Math.abs(sc - 501) < 1e-9, 'the loop start (four 2-minute shifts from 08:29): ' + sc);
+  assert.ok(c.plan(sc).end > 540, 'and it honestly arrives at 09:02');
 });

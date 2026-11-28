@@ -13,6 +13,8 @@ liveLines.forEach(line => {
   line.stations.forEach((st,idx) => {
     const k = nkey(line.ref, idx);
     // kind: the line's mode (subway, marmaray, tram...). The route rules need it for station access and hub change minutes.
+    /* routeXY also keeps its per-search fields (_ss, _sd, _sr, _sp, _sx, _k) on these shared objects. _sp points at another node,
+       and the chains left by different searches can form cycles: never serialise a node object (JSON.stringify would throw). */
     G[k] = []; nodeMeta[k] = { ref:line.ref, idx, name:st.name, lat:st.lat, lng:st.lng, s:st._s, kind:line.kind };
     (nameNodes[fold(st.name)] = nameNodes[fold(st.name)]||[]).push(k);
   });
@@ -65,6 +67,7 @@ BUS_GRAPH.forEach((line, li) => {
   for(let i=0;i<st.length;i++){
     G['b'+li+'_'+i] = [];
     // li: which BUS_GRAPH line (one DIRECTION of the ref) the stop is on; nearbyNodes keeps a candidate per direction
+    // (routeXY's per-search fields live on this object too, as on the rail nodes above: never serialise it)
     nodeMeta['b'+li+'_'+i] = { ref:line.ref, idx:i, name: st[i][2] || (line.ref+' durağı'), lat:st[i][0], lng:st[i][1], kind:'bus', li };
   }
   for(let i=0;i<st.length-1;i++){
@@ -158,9 +161,10 @@ function nearbyNodes(lat,lng,radius,cap){
   }
   // Rail/BRT/ferry lines are few, so take ALL of them — a hub like Avcılar has 40+ bus lines
   // within walking distance, and capping by distance alone pushed the Metrobüs stop 750 m away
-  // out of the candidate set entirely, hiding the obvious one-vehicle ride. Buses stay capped.
-  /* Every bus line whose nearest stop is within 400 m of the door is a candidate; `cap` only
-     limits the lines BEYOND that. The old plain cap of 12 dropped a line standing 60 m away
+  // out of the candidate set entirely, hiding the obvious one-vehicle ride. Only buses beyond
+  // 400 m are capped (below).
+  /* Every bus line DIRECTION (C3, above) whose nearest stop is within 400 m of the door is a candidate; `cap` only
+     limits the directions BEYOND that. The old plain cap of 12 dropped a line standing 60 m away
      behind 12 other lines at the same stop, so the search boarded one of those, rode 0 stops
      and changed onto the one it wanted: two waits and a change for what is a walk. */
   const NEAR_BUS = 400;
@@ -664,7 +668,7 @@ function routeXY(o, d, penalty, startMin, near){
      the mode-pair change penalty). real = REAL minutes only: walks, access, rides, change minutes and waits. Every wait is
      read on the real clock, at the moment you reach the boarding stop; reading it on the search cost (which carries the
      penalties) asked the timetable about a moment you are not there. */
-  /* Task 7e: the per-search state lives ON the node objects, stamped with this search's number: _ss the stamp, _sd the search
+  /* Task 7e: the per-search state lives ON the node objects, stamped with this search's own stamp object: _ss the stamp, _sd the search
      cost (dist), _sr the real clock, _sp the node it was reached from (null for a starting node), _sx done, _k its key. It
      used to be four string-keyed objects (dist, real, prev, done), and the loop below made about four hash lookups per relaxed
      edge; a property read on the node object is far cheaper (routeXY was ~80% of a request, measured). The stamp is a fresh
@@ -725,7 +729,7 @@ function routeXY(o, d, penalty, startMin, near){
         const arr = ru + edgeMin(e, um, vm);   // the real clock at the next stop, after the change walk
         /* Task 7e: a wait is never negative and the penalties below only add, so a stop this search already reached at no
            more than the cost without them cannot improve: its wait need not be read. In a bus clique most change edges end
-           here. (Rounding is monotonic, so this skips exactly the edges the test at the bottom would reject.) */
+           here. (Rounding is monotonic, so this skips only edges the test at the bottom would reject.) */
         if(vm._ss===S && du + (arr - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail') >= vm._sd) continue;
         // the wait depends on WHEN you get here, which is what makes the search time-dependent
         rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);

@@ -390,6 +390,9 @@ function reRankOptions(){
   renderOptChips();
 }
 let optsGen = 0;
+/* Task 7f (C6): the search (optsGen) during which the rider last tapped a card (renderOptChips). Until they tap one, the open card
+   is the app's choice, so after the re-rank below the new fastest card opens; a card they tapped stays open. */
+let optTapGen = -1;
 /* After the cards are drawn: read the timetables for EVERY card's rail stations once, time each card on them, and re-rank, so the
    order and the chips are on the same numbers for all cards, not only the open one. A newer search discards a late answer. */
 async function warmAllOptions(gen){
@@ -407,10 +410,11 @@ async function warmAllOptions(gen){
     for(const x of opts) if(retimeOption(x.it, itinPlan(x.it, plannedStart(x.it)))) changed = true;
     if(!changed) return;
     reRankOptions();
-    const cur = currentOpts[currentOptIdx], stepsEl = document.getElementById('rSteps');
-    if(cur && stepsEl){ const note = document.getElementById('refineNote');
-      stepsEl.innerHTML = timetableHTML(cur.it) + stepsHTML(cur.it);
-      if(note && !document.getElementById('refineNote')) stepsEl.insertBefore(note, stepsEl.firstChild); }
+    if(optTapGen !== gen && currentOptIdx !== 0) selectOption(0);   // nobody chose a card: open the one that is fastest now
+    else { const cur = currentOpts[currentOptIdx], stepsEl = document.getElementById('rSteps');
+      if(cur && stepsEl){ const note = document.getElementById('refineNote');
+        stepsEl.innerHTML = timetableHTML(cur.it) + stepsHTML(cur.it);
+        if(note && !document.getElementById('refineNote')) stepsEl.insertBefore(note, stepsEl.firstChild); } }
     updatePlanEta(Math.round(itDoor(currentOpts[0].it)));
   }catch(e){ /* the cards keep the search's own numbers */ }
 }
@@ -712,7 +716,7 @@ function renderOptChips(){
       <div class="ro-t">${i===0?(routePref==='easy'?t('easiest'):t('fastest')):t('option')+' '+(i+1)}</div>
       <div class="ro-m">${Math.round(itDoor(o.it))}<small> ${t('minUnit')}</small></div>
       <div class="ro-s">${optLines(o.it)}</div></div>`).join('');
-  el.querySelectorAll('.ropt').forEach(c=> c.addEventListener('click', ()=> selectOption(+c.dataset.i)));
+  el.querySelectorAll('.ropt').forEach(c=> c.addEventListener('click', ()=>{ optTapGen = optsGen; selectOption(+c.dataset.i); }));   // the rider's own choice (warmAllOptions)
 }
 // the rail/bus refs an itinerary actually rides (walking legs contribute nothing)
 function itinRefs(it){
@@ -799,6 +803,34 @@ function rideWait(step, atMin){
                                       bus: !!step.bus, lat: step.fromLat, lng: step.fromLng });
   return (d.waitMin != null) ? d.waitMin : expectedWaitFor(lineTiming(step.ref).hwMin || 10);
 }
+/* Route planner B task 7f (C6): how far before the caught departure the one before it left. A timetable gives it exactly (the
+   latest listed time before it, yesterday's last when it is the first of the day); an operator headway or a published frequency
+   gives one headway. Null when nothing says. */
+function prevDepartureGap(dep){
+  if(!dep) return null;
+  if(dep.exact && dep.next != null && dep.times && dep.times.length){
+    let prev = null;
+    for(const v of dep.times) for(const x of [v - 1440, v]) if(x < dep.next - 1e-9 && (prev == null || x > prev)) prev = x;
+    return prev != null ? dep.next - prev : null;
+  }
+  return dep.headwayMin > 0 ? dep.headwayMin : null;
+}
+/* How much earlier to start a plan that still arrives late, so it catches the departure before the one it caught. On a line
+   every 30 minutes the shifts above move the start by the few minutes of overshoot, and each one catches the same train again.
+   The leg stepped back is the LAST ride with an exact departure: that train is what sets the arrival. The new start reaches its
+   stop just before the earlier departure (the latest start that catches it, not a whole interval earlier). With no exact
+   departure anywhere the step is one headway of the first ride. */
+function arriveStepBack(p){
+  const rides = p.rows.filter(r => r.s.type === 'ride');
+  if(!rides.length) return 0;
+  const exact = rides.filter(r => r.dep && r.dep.exact && r.dep.next != null);
+  const r = exact.length ? exact[exact.length - 1] : rides[0];
+  const gap = prevDepartureGap(r.dep);
+  if(!(gap > 0)) return 0;
+  if(!exact.length) return gap;
+  const ready = (r.xfer && r.xfer.readyMin != null) ? Math.max(r.board - r.wait, r.xfer.readyMin) : r.board - r.wait;   // on the platform
+  return Math.max(0, ready - (r.board - gap)) + 0.01;
+}
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
@@ -807,7 +839,13 @@ function plannedStart(it){
      are read, and an anchor that moved with it would move on every redraw), then, where exact departures make the trip longer,
      start earlier by the overshoot so it still arrives by the time asked (a few passes: each shift changes the gaps a little) */
   let s0 = planWhen.min - engineDoor(it);
-  try{ for(let k=0; k<4; k++){ const p = itinPlan(it, s0); if(!(p.end > planWhen.min + 0.01)) break; s0 -= (p.end - planWhen.min); } }catch(e){ /* the plain anchor stands */ }
+  try{
+    let late = null;
+    for(let k=0; k<=4; k++){ const p = itinPlan(it, s0); late = (p.end > planWhen.min + 0.01) ? p : null; if(!late || k === 4) break; s0 -= (p.end - planWhen.min); }
+    /* Task 7f (C6): still late after the shifts (a long-headway line). Step back to the departure before the one caught and plan
+       once more; that start is kept only when it arrives earlier, so when nothing better exists the shifts' answer stands. */
+    if(late){ const back = arriveStepBack(late); if(back > 0 && itinPlan(it, s0 - back).end < late.end) s0 -= back; }
+  }catch(e){ /* the plain anchor stands */ }
   return s0;
 }
 /* Walk the journey forward through the clock, asking the oracle at each boarding rather than
@@ -1029,7 +1067,10 @@ function buildGoPlan(res, it){
   const pm=res.path.map(k=>nodeMeta[k]);
   const oName=(res.origin&&res.origin.name)||t('from'), dName=(res.dest&&res.dest.name)||t('to');
   const steps=[];
-  if(res.oWalk>0.5 && pm.length) steps.push({type:'walk', to:pm[0].name, toLat:pm[0].lat, toLng:pm[0].lng, mins:res.oWalk});
+  /* Task 7f (C6): the walks are the CARD's own walk steps (buildItinerary): the street walk plus the platform minutes
+     (res.accessMin), and an online walking path's refinement once the card has one, so Go says what the card says. */
+  const cardWalks=(it.steps||[]).filter(s=>s.type==='walk'), wOut=cardWalks.find(s=>!s.dest), wIn=cardWalks.find(s=>s.dest);
+  if(wOut && pm.length) steps.push({type:'walk', to:pm[0].name, toLat:pm[0].lat, toLng:pm[0].lng, mins:wOut.mins});
   let i=0, prevAlight=null;
   while(i<pm.length){
     const ref=pm[i].ref, bus=pm[i].kind==='bus'; let j=i;
@@ -1039,8 +1080,8 @@ function buildGoPlan(res, it){
     steps.push({type:'ride', ref, bus, from:ls[0].name, to:ls[ls.length-1].name, stops:ls.map(s=>({name:s.name,lat:s.lat,lng:s.lng}))});
     prevAlight=ls[ls.length-1].name; i=j+1;
   }
-  if(res.dWalk>0.5) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:res.dWalk});
-  if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});   // the walk card (a walk has no waiting)
+  if(wIn) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:wIn.mins});   // the walk card's one walk too (no waiting)
+  else if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});
   return { steps, oName, dName, total:itDoor(it), startedAt:Date.now() };
 }
 function startGo(){
