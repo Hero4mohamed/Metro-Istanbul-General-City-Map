@@ -3681,6 +3681,11 @@ const MUTATIONS = [
     apply: h => h.replace("if(optTapGen !== gen && currentOptIdx !== 0)", "if(optTapGen < 0 && currentOptIdx !== 0)"),
   },
   {
+    name: 'routing-b: (7f) starting Go is not a choice, so the timetables open another card under the guidance',
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("optTapGen = optsGen;   // Go guides this card", ""),
+  },
+  {
     name: 'routing-b: (7f) arrive-by never steps back to the earlier departure',
     expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
     apply: h => h.replace("if(back > 0 && itinPlan(it, s0 - back).end < late.end) s0 -= back;", ""),

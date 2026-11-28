@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Xg9nI4CNx+2YXcsASOgIG3yFiYv62HWnx+Z9wj++uNU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Yi/2AFsV580FfmKX35zLwYrc51sPW4yEjhI6OYtA0c='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261128184533";
+const BUILD = "20261128185837";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -12189,6 +12189,9 @@ function buildGoPlan(res, it){
 function startGo(){
   if(!goCurrent) return;
   const plan=buildGoPlan(goCurrent.res, goCurrent.it); if(!plan.steps.length) return;
+  /* Task 7f: starting Go is choosing this card, as a tap is (optTapGen, warmAllOptions). Otherwise the timetables arriving could
+     open another card under the guidance: clear the Go route and its breadcrumb and replace goCurrent. */
+  optTapGen = optsGen;   // Go guides this card
   goState={ plan, si:0, stopIdx:0, watchId:null, lastBuzz:-1,
             dest:{ name:plan.dName, lat:goCurrent.res.dest.lat, lng:goCurrent.res.dest.lng },
             off:0, reroutes:0, rerouting:false, follow:true };

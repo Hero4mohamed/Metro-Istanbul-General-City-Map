@@ -1521,6 +1521,23 @@ test('routing-b: when the timetables re-rank the cards, the new fastest card ope
   // a tap in an EARLIER search does not hold the next one back
   const c = warmKit(); c.run(); c.tap(1); const pc = c.run(); c.release(); await pc;
   assert.strictEqual(c.ctx.currentOpts[c.ctx.currentOptIdx], c.B, 'a new search follows its own fastest card');
+  /* fix round 1: Go started on the open card before the timetables arrive is the rider's choice too. Switching cards then would
+     clear routeLayer (the Go route and its breadcrumb) and replace goCurrent under the running guidance. */
+  const g = warmKit(), gx = g.ctx, el = { classList: { add() {}, remove() {} }, style: {} }, gid = gx.document.getElementById;
+  Object.assign(gx, { L: { polyline: () => ({ addTo: () => ({}) }) }, routeLayer: {}, lineRenderer: null, geoSupported: () => false,
+    renderGo() {}, buildGoPlan: () => ({ steps: [{ type: 'walk' }], dName: 'B' }) });
+  gx.document = { ...gx.document, body: el, getElementById: id => (/^go/.test(id) ? el : gid(id)) };
+  vm.runInContext(fnSrcAll('startGo'), gx);
+  const pg = g.run(); gx.goCurrent = { res: { dest: { lat: 41, lng: 29 } }, it: g.A.it };
+  gx.startGo(); const drawn = g.shown.length; g.release(); await pg;
+  assert.ok(gx.goState, 'Go is running');
+  assert.strictEqual(gx.currentOpts[gx.currentOptIdx], g.A, 'the card Go guides stays the open card');
+  assert.strictEqual(g.shown.length, drawn, 'and no other card is drawn over the Go route');
+  // a NEW search (runRoute ends Go) with the same two cards, engine-timed again: it follows its own fastest card
+  g.A.it.doorTotal = 20; delete g.A.it.engineDoor; gx.currentOpts = [g.A, g.B]; gx.currentOptIdx = 0; gx.goState = null;
+  const pg2 = g.run(); g.release(); await pg2;
+  assert.strictEqual(gx.currentOpts[gx.currentOptIdx], g.B, 'a new search is not held back by an earlier Go');
+  assert.strictEqual(g.shown[g.shown.length - 1], g.B.it, 'its fastest card is drawn');
 });
 
 /* arriveKit (task 7f, C6): one card (a 3 min walk, a 10 min ride, a 3 min walk; the engine expected a 15 min wait, 31 min door to

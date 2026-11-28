@@ -1087,6 +1087,9 @@ function buildGoPlan(res, it){
 function startGo(){
   if(!goCurrent) return;
   const plan=buildGoPlan(goCurrent.res, goCurrent.it); if(!plan.steps.length) return;
+  /* Task 7f: starting Go is choosing this card, as a tap is (optTapGen, warmAllOptions). Otherwise the timetables arriving could
+     open another card under the guidance: clear the Go route and its breadcrumb and replace goCurrent. */
+  optTapGen = optsGen;   // Go guides this card
   goState={ plan, si:0, stopIdx:0, watchId:null, lastBuzz:-1,
             dest:{ name:plan.dName, lat:goCurrent.res.dest.lat, lng:goCurrent.res.dest.lng },
             off:0, reroutes:0, rerouting:false, follow:true };
