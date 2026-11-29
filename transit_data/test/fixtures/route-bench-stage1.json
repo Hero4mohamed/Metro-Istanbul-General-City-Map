@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T09:55:11.119Z",
+ "generated": "2026-11-29T10:27:17.472Z",
  "page": "index.html",
  "stage": 1,
  "device": "laptop-edge",
@@ -15,7 +15,7 @@
   "date": "2026-11-23",
   "type": "wd",
   "page": {
-   "now": "2026-11-23T09:53:11.967Z",
+   "now": "2026-11-23T10:25:17.417Z",
    "date": "2026-11-23",
    "type": "wd"
   }
@@ -28,11 +28,11 @@
    "km": 1.9,
    "runs": {
     "1400": {
-     "ms": 65,
+     "ms": 66,
      "msAll": [
-      95,
-      65,
-      49
+      110,
+      66,
+      38
      ],
      "options": [
       {
@@ -115,11 +115,11 @@
      }
     },
     "0830": {
-     "ms": 68,
+     "ms": 61,
      "msAll": [
-      144,
-      68,
-      54
+      117,
+      61,
+      53
      ],
      "options": [
       {
@@ -205,8 +205,8 @@
      "ms": 4,
      "msAll": [
       4,
-      3,
-      5
+      5,
+      4
      ],
      "options": [
       {
@@ -265,11 +265,11 @@
    "km": 1.7,
    "runs": {
     "1400": {
-     "ms": 45,
+     "ms": 59,
      "msAll": [
-      49,
-      45,
-      41
+      59,
+      50,
+      67
      ],
      "options": [
       {
@@ -410,8 +410,8 @@
         "HM3"
        ],
        "or": [
-        "46KT",
         "46Ç",
+        "46KT",
         "46T",
         "54Ç"
        ]
@@ -455,7 +455,7 @@
      "msAll": [
       53,
       45,
-      34
+      42
      ],
      "options": [
       {
@@ -596,9 +596,9 @@
         "HM3"
        ],
        "or": [
-        "46Ç",
         "46T",
         "46KT",
+        "46Ç",
         "54Ç"
        ]
       },
@@ -637,11 +637,11 @@
      }
     },
     "0200": {
-     "ms": 9,
+     "ms": 12,
      "msAll": [
-      9,
-      9,
-      6
+      12,
+      12,
+      14
      ],
      "options": [
       {
@@ -723,11 +723,11 @@
    "km": 1.1,
    "runs": {
     "1400": {
-     "ms": 14,
+     "ms": 21,
      "msAll": [
-      19,
-      14,
-      14
+      25,
+      21,
+      16
      ],
      "options": [
       {
@@ -751,11 +751,11 @@
      }
     },
     "0830": {
-     "ms": 17,
+     "ms": 27,
      "msAll": [
-      24,
-      17,
-      13
+      33,
+      22,
+      27
      ],
      "options": [
       {
@@ -779,11 +779,11 @@
      }
     },
     "0200": {
-     "ms": 470,
+     "ms": 572,
      "msAll": [
-      520,
-      470,
-      433
+      512,
+      596,
+      572
      ],
      "options": [
       {
@@ -815,11 +815,11 @@
    "km": 2.1,
    "runs": {
     "1400": {
-     "ms": 14,
+     "ms": 22,
      "msAll": [
-      17,
-      12,
-      14
+      25,
+      19,
+      22
      ],
      "options": [
       {
@@ -960,11 +960,11 @@
      }
     },
     "0830": {
-     "ms": 10,
+     "ms": 13,
      "msAll": [
-      15,
-      10,
-      10
+      24,
+      13,
+      13
      ],
      "options": [
       {
@@ -1105,11 +1105,11 @@
      }
     },
     "0200": {
-     "ms": 5,
+     "ms": 7,
      "msAll": [
-      4,
-      9,
-      5
+      5,
+      10,
+      7
      ],
      "options": [
       {
@@ -1204,10 +1204,10 @@
    "km": 24.9,
    "runs": {
     "1400": {
-     "ms": 16,
+     "ms": 29,
      "msAll": [
-      16,
-      16,
+      29,
+      30,
       16
      ],
      "options": [
@@ -1246,11 +1246,11 @@
      }
     },
     "0830": {
-     "ms": 17,
+     "ms": 25,
      "msAll": [
-      38,
-      17,
-      17
+      43,
+      21,
+      25
      ],
      "options": [
       {
@@ -1338,57 +1338,44 @@
    "km": 30.8,
    "runs": {
     "1400": {
-     "ms": 318,
+     "ms": 338,
      "msAll": [
-      318,
-      294,
-      320
+      338,
+      333,
+      364
      ],
      "options": [
       {
-       "door": 144.6,
-       "changes": 4,
-       "walkMin": 12.8,
+       "door": 127.8,
+       "changes": 3,
+       "walkMin": 17.3,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "BM7",
+         "ref": "76",
          "bus": true,
          "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.98979,
-         "fromLng": 28.65737,
-         "toLat": 41.0033,
-         "toLng": 28.63809,
+         "stops": 12,
+         "fromLat": 40.99413,
+         "fromLng": 28.64849,
+         "toLat": 41.01241,
+         "toLng": 28.64852,
          "waitMin": 12,
-         "rideMin": 15.7,
-         "metres": 2208
-        },
-        {
-         "ref": "BM8",
-         "bus": true,
-         "mode": "bus",
-         "stops": 2,
-         "fromLat": 41.00296,
-         "fromLng": 28.6364,
-         "toLat": 41.01623,
-         "toLng": 28.64266,
-         "waitMin": 12,
-         "rideMin": 6.2,
-         "metres": 1566
+         "rideMin": 16.1,
+         "metres": 2033
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 12,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
+         "stops": 11,
+         "fromLat": 41.01237,
+         "fromLng": 28.64972,
          "toLat": 40.98655,
          "toLng": 28.77033,
          "waitMin": 2,
-         "rideMin": 18.4,
-         "metres": 11218
+         "rideMin": 17.3,
+         "metres": 10521
         },
         {
          "ref": "Marmaray",
@@ -1419,41 +1406,43 @@
        ],
        "card": null,
        "also": [
+        "145T",
+        "BM5",
         "BM7"
        ],
        "or": []
       },
       {
-       "door": 160.9,
+       "door": 148.5,
        "changes": 2,
-       "walkMin": 12.9,
+       "walkMin": 12.5,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "76",
+         "ref": "BM6",
          "bus": true,
          "mode": "bus",
-         "stops": 30,
-         "fromLat": 40.99413,
-         "fromLng": 28.64849,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
+         "stops": 10,
+         "fromLat": 40.99414,
+         "fromLng": 28.64883,
+         "toLat": 41.01514,
+         "toLng": 28.64151,
          "waitMin": 12,
-         "rideMin": 55.1,
-         "metres": 8333
+         "rideMin": 14.3,
+         "metres": 2415
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 29,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
+         "stops": 40,
+         "fromLat": 41.01524,
+         "fromLng": 28.64217,
          "toLat": 40.99361,
          "toLng": 29.04701,
          "waitMin": 2,
-         "rideMin": 56.6,
-         "metres": 25393
+         "rideMin": 71.5,
+         "metres": 34057
         },
         {
          "ref": "8A",
@@ -1471,54 +1460,58 @@
        ],
        "card": null,
        "also": [
+        "76",
+        "145T",
+        "BM5",
+        "BM7",
         "10B"
        ],
        "or": []
       },
       {
-       "door": 164.9,
+       "door": 156,
        "changes": 3,
-       "walkMin": 19.7,
+       "walkMin": 19.3,
        "walkOnly": false,
        "legs": [
         {
          "ref": "458",
          "bus": true,
          "mode": "bus",
-         "stops": 15,
-         "fromLat": 40.99476,
-         "fromLng": 28.66882,
-         "toLat": 40.988,
-         "toLng": 28.71775,
+         "stops": 3,
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00666,
+         "toLng": 28.66431,
          "waitMin": 5,
-         "rideMin": 30.7,
-         "metres": 4175
+         "rideMin": 6.1,
+         "metres": 1368
         },
         {
-         "ref": "146",
+         "ref": "76BA",
          "bus": true,
          "mode": "bus",
-         "stops": 7,
-         "fromLat": 40.988,
-         "fromLng": 28.71775,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
-         "waitMin": 7.5,
-         "rideMin": 12.2,
-         "metres": 2581
+         "stops": 4,
+         "fromLat": 41.00666,
+         "fromLng": 28.66431,
+         "toLat": 41.01514,
+         "toLng": 28.64151,
+         "waitMin": 12,
+         "rideMin": 8.9,
+         "metres": 2133
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 29,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
+         "stops": 40,
+         "fromLat": 41.01524,
+         "fromLng": 28.64217,
          "toLat": 40.99361,
          "toLng": 29.04701,
          "waitMin": 2,
-         "rideMin": 56.6,
-         "metres": 25393
+         "rideMin": 71.5,
+         "metres": 34057
         },
         {
          "ref": "10B",
@@ -1537,7 +1530,23 @@
        "card": null,
        "also": [
         "76",
-        "145",
+        "76G",
+        "76TM",
+        "144",
+        "144H",
+        "145T",
+        "303A",
+        "400A",
+        "401",
+        "401T",
+        "418",
+        "429A",
+        "448",
+        "BM5",
+        "ES1",
+        "ES3",
+        "HT18",
+        "HT48",
         "8A"
        ],
        "or": []
@@ -1611,57 +1620,44 @@
      }
     },
     "0830": {
-     "ms": 282,
+     "ms": 328,
      "msAll": [
-      388,
-      265,
-      282
+      375,
+      310,
+      328
      ],
      "options": [
       {
-       "door": 139.6,
-       "changes": 4,
-       "walkMin": 12.8,
+       "door": 122.8,
+       "changes": 3,
+       "walkMin": 17.3,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "BM7",
+         "ref": "76",
          "bus": true,
          "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.98979,
-         "fromLng": 28.65737,
-         "toLat": 41.0033,
-         "toLng": 28.63809,
+         "stops": 12,
+         "fromLat": 40.99413,
+         "fromLng": 28.64849,
+         "toLat": 41.01241,
+         "toLng": 28.64852,
          "waitMin": 12,
-         "rideMin": 15.7,
-         "metres": 2208
-        },
-        {
-         "ref": "BM8",
-         "bus": true,
-         "mode": "bus",
-         "stops": 2,
-         "fromLat": 41.00296,
-         "fromLng": 28.6364,
-         "toLat": 41.01623,
-         "toLng": 28.64266,
-         "waitMin": 12,
-         "rideMin": 6.2,
-         "metres": 1566
+         "rideMin": 16.1,
+         "metres": 2033
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 12,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
+         "stops": 11,
+         "fromLat": 41.01237,
+         "fromLng": 28.64972,
          "toLat": 40.98655,
          "toLng": 28.77033,
          "waitMin": 0.5,
-         "rideMin": 18.4,
-         "metres": 11218
+         "rideMin": 17.3,
+         "metres": 10521
         },
         {
          "ref": "Marmaray",
@@ -1692,41 +1688,43 @@
        ],
        "card": null,
        "also": [
+        "145T",
+        "BM5",
         "BM7"
        ],
        "or": []
       },
       {
-       "door": 159.4,
+       "door": 147,
        "changes": 2,
-       "walkMin": 12.9,
+       "walkMin": 12.5,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "76",
+         "ref": "BM6",
          "bus": true,
          "mode": "bus",
-         "stops": 30,
-         "fromLat": 40.99413,
-         "fromLng": 28.64849,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
+         "stops": 10,
+         "fromLat": 40.99414,
+         "fromLng": 28.64883,
+         "toLat": 41.01514,
+         "toLng": 28.64151,
          "waitMin": 12,
-         "rideMin": 55.1,
-         "metres": 8333
+         "rideMin": 14.3,
+         "metres": 2415
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 29,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
+         "stops": 40,
+         "fromLat": 41.01524,
+         "fromLng": 28.64217,
          "toLat": 40.99361,
          "toLng": 29.04701,
          "waitMin": 0.5,
-         "rideMin": 56.6,
-         "metres": 25393
+         "rideMin": 71.5,
+         "metres": 34057
         },
         {
          "ref": "8A",
@@ -1744,74 +1742,96 @@
        ],
        "card": null,
        "also": [
+        "76",
+        "145T",
+        "BM5",
+        "BM7",
         "10B"
        ],
        "or": []
       },
       {
-       "door": 163.4,
+       "door": 150.5,
        "changes": 3,
-       "walkMin": 19.7,
+       "walkMin": 22,
        "walkOnly": false,
        "legs": [
         {
          "ref": "458",
          "bus": true,
          "mode": "bus",
-         "stops": 15,
-         "fromLat": 40.99476,
-         "fromLng": 28.66882,
-         "toLat": 40.988,
-         "toLng": 28.71775,
+         "stops": 3,
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00666,
+         "toLng": 28.66431,
          "waitMin": 5,
-         "rideMin": 30.7,
-         "metres": 4175
+         "rideMin": 6.1,
+         "metres": 1368
         },
         {
-         "ref": "146",
+         "ref": "76BA",
          "bus": true,
          "mode": "bus",
-         "stops": 7,
-         "fromLat": 40.988,
-         "fromLng": 28.71775,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
-         "waitMin": 7.5,
-         "rideMin": 12.2,
-         "metres": 2581
+         "stops": 4,
+         "fromLat": 41.00666,
+         "fromLng": 28.66431,
+         "toLat": 41.01514,
+         "toLng": 28.64151,
+         "waitMin": 12,
+         "rideMin": 8.9,
+         "metres": 2133
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 29,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
-         "toLat": 40.99361,
-         "toLng": 29.04701,
+         "stops": 38,
+         "fromLat": 41.01524,
+         "fromLng": 28.64217,
+         "toLat": 41.0144,
+         "toLng": 29.05759,
          "waitMin": 0.5,
-         "rideMin": 56.6,
-         "metres": 25393
+         "rideMin": 67.1,
+         "metres": 34854
         },
         {
-         "ref": "10B",
+         "ref": "14E",
          "bus": true,
          "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99311,
-         "fromLng": 29.04655,
-         "toLat": 40.99246,
-         "toLng": 29.02385,
-         "waitMin": 12,
-         "rideMin": 13.3,
-         "metres": 1907
+         "stops": 12,
+         "fromLat": 41.01481,
+         "fromLng": 29.05609,
+         "toLat": 40.99415,
+         "toLng": 29.02466,
+         "waitMin": 5,
+         "rideMin": 17.7,
+         "metres": 3498
         }
        ],
        "card": null,
        "also": [
         "76",
-        "145",
-        "8A"
+        "76G",
+        "76TM",
+        "144",
+        "144H",
+        "145T",
+        "303A",
+        "400A",
+        "401",
+        "401T",
+        "418",
+        "429A",
+        "448",
+        "BM5",
+        "ES1",
+        "ES3",
+        "HT18",
+        "HT48",
+        "1",
+        "3A",
+        "3B"
        ],
        "or": []
       },
@@ -1884,11 +1904,11 @@
      }
     },
     "0200": {
-     "ms": 326,
+     "ms": 278,
      "msAll": [
-      363,
-      326,
-      267
+      302,
+      275,
+      278
      ],
      "options": [
       {
@@ -1971,75 +1991,8 @@
        "or": []
       },
       {
-       "door": 321.5,
-       "changes": 3,
-       "walkMin": 19.7,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "458",
-         "bus": true,
-         "mode": "bus",
-         "stops": 13,
-         "fromLat": 40.99476,
-         "fromLng": 28.66882,
-         "toLat": 40.99206,
-         "toLng": 28.71085,
-         "waitMin": 161.5,
-         "rideMin": 27.4,
-         "metres": 3540
-        },
-        {
-         "ref": "146",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99206,
-         "fromLng": 28.71085,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
-         "waitMin": 7.5,
-         "rideMin": 15.5,
-         "metres": 3303
-        },
-        {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 29,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
-         "toLat": 40.99361,
-         "toLng": 29.04701,
-         "waitMin": 2,
-         "rideMin": 56.6,
-         "metres": 25393
-        },
-        {
-         "ref": "10B",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99311,
-         "fromLng": 29.04655,
-         "toLat": 40.99246,
-         "toLng": 29.02385,
-         "waitMin": 12,
-         "rideMin": 13.3,
-         "metres": 1907
-        }
-       ],
-       "card": null,
-       "also": [
-        "76",
-        "145",
-        "8A"
-       ],
-       "or": []
-      },
-      {
-       "door": 338.1,
-       "changes": 3,
+       "door": 309.2,
+       "changes": 2,
        "walkMin": 20.1,
        "walkOnly": false,
        "legs": [
@@ -2057,30 +2010,17 @@
          "metres": 1271
         },
         {
-         "ref": "76",
-         "bus": true,
-         "mode": "bus",
-         "stops": 15,
-         "fromLat": 41.00569,
-         "fromLng": 28.67305,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
-         "waitMin": 21.1,
-         "rideMin": 30.3,
-         "metres": 6816
-        },
-        {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 29,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
+         "stops": 35,
+         "fromLat": 41.00439,
+         "fromLng": 28.68514,
          "toLat": 40.99361,
          "toLng": 29.04701,
          "waitMin": 2,
-         "rideMin": 56.6,
-         "metres": 25393
+         "rideMin": 65.7,
+         "metres": 30392
         },
         {
          "ref": "8A",
@@ -2103,6 +2043,61 @@
         "BM6",
         "BM7",
         "10B"
+       ],
+       "or": []
+      },
+      {
+       "door": 352.2,
+       "changes": 2,
+       "walkMin": 16.1,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "BM5",
+         "bus": true,
+         "mode": "bus",
+         "stops": 8,
+         "fromLat": 40.99081,
+         "fromLng": 28.64787,
+         "toLat": 41.01241,
+         "toLng": 28.64852,
+         "waitMin": 217.8,
+         "rideMin": 13.8,
+         "metres": 2402
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 38,
+         "fromLat": 41.01524,
+         "fromLng": 28.64217,
+         "toLat": 41.0144,
+         "toLng": 29.05759,
+         "waitMin": 2,
+         "rideMin": 67.1,
+         "metres": 34854
+        },
+        {
+         "ref": "14E",
+         "bus": true,
+         "mode": "bus",
+         "stops": 12,
+         "fromLat": 41.01481,
+         "fromLng": 29.05609,
+         "toLat": 40.99415,
+         "toLng": 29.02466,
+         "waitMin": 5,
+         "rideMin": 17.7,
+         "metres": 3498
+        }
+       ],
+       "card": null,
+       "also": [
+        "BM7",
+        "1",
+        "3A",
+        "3B"
        ],
        "or": []
       },
@@ -2183,11 +2178,11 @@
    "km": 6,
    "runs": {
     "1400": {
-     "ms": 55,
+     "ms": 51,
      "msAll": [
-      55,
-      49,
-      59
+      51,
+      50,
+      56
      ],
      "options": [
       {
@@ -2359,10 +2354,10 @@
      }
     },
     "0830": {
-     "ms": 49,
+     "ms": 53,
      "msAll": [
-      49,
-      56,
+      64,
+      53,
       45
      ],
      "options": [
@@ -2535,11 +2530,11 @@
      }
     },
     "0200": {
-     "ms": 149,
+     "ms": 183,
      "msAll": [
-      157,
-      146,
-      149
+      194,
+      182,
+      183
      ],
      "options": [
       {
@@ -2778,11 +2773,11 @@
    "km": 9.2,
    "runs": {
     "1400": {
-     "ms": 22,
+     "ms": 30,
      "msAll": [
-      31,
-      22,
-      22
+      32,
+      30,
+      28
      ],
      "options": [
       {
@@ -2820,11 +2815,11 @@
      }
     },
     "0830": {
-     "ms": 51,
+     "ms": 52,
      "msAll": [
-      55,
-      46,
-      51
+      60,
+      49,
+      52
      ],
      "options": [
       {
@@ -2862,10 +2857,10 @@
      }
     },
     "0200": {
-     "ms": 3,
+     "ms": 4,
      "msAll": [
+      5,
       4,
-      3,
       3
      ],
      "options": [
@@ -2912,11 +2907,11 @@
    "km": 15.9,
    "runs": {
     "1400": {
-     "ms": 141,
+     "ms": 158,
      "msAll": [
-      141,
-      155,
-      141
+      139,
+      158,
+      163
      ],
      "options": [
       {
@@ -3027,6 +3022,87 @@
        "or": []
       },
       {
+       "door": 76.6,
+       "changes": 2,
+       "walkMin": 11.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "50B",
+         "bus": true,
+         "mode": "bus",
+         "stops": 5,
+         "fromLat": 40.98271,
+         "fromLng": 28.87302,
+         "toLat": 40.99781,
+         "toLng": 28.87362,
+         "waitMin": 12,
+         "rideMin": 8.3,
+         "metres": 1680
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 14,
+         "fromLat": 40.99843,
+         "fromLng": 28.87441,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 22.7,
+         "metres": 13832
+        },
+        {
+         "ref": "SG-2",
+         "bus": true,
+         "mode": "bus",
+         "stops": 1,
+         "fromLat": 41.06525,
+         "fromLng": 29.01237,
+         "toLat": 41.07594,
+         "toLng": 29.01435,
+         "waitMin": 12,
+         "rideMin": 4.5,
+         "metres": 1200
+        }
+       ],
+       "card": null,
+       "also": [
+        "71T",
+        "72T",
+        "25G",
+        "27E",
+        "27SE",
+        "29",
+        "29A",
+        "29C",
+        "29D",
+        "29E",
+        "29P",
+        "36G",
+        "36Z",
+        "40B",
+        "41A",
+        "41E",
+        "42",
+        "42Z",
+        "43R",
+        "50Z",
+        "58A",
+        "58N",
+        "58UL",
+        "59K",
+        "62",
+        "62G",
+        "63",
+        "559C",
+        "DT1",
+        "U1"
+       ],
+       "or": []
+      },
+      {
        "door": 110.4,
        "changes": 1,
        "walkMin": 10.6,
@@ -3077,11 +3153,11 @@
      }
     },
     "0830": {
-     "ms": 139,
+     "ms": 149,
      "msAll": [
-      151,
-      133,
-      139
+      157,
+      149,
+      146
      ],
      "options": [
       {
@@ -3190,6 +3266,87 @@
         "63"
        ],
        "or": []
+      },
+      {
+       "door": 75.1,
+       "changes": 2,
+       "walkMin": 11.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "50B",
+         "bus": true,
+         "mode": "bus",
+         "stops": 5,
+         "fromLat": 40.98271,
+         "fromLng": 28.87302,
+         "toLat": 40.99781,
+         "toLng": 28.87362,
+         "waitMin": 12,
+         "rideMin": 8.3,
+         "metres": 1680
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 14,
+         "fromLat": 40.99843,
+         "fromLng": 28.87441,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 0.5,
+         "rideMin": 22.7,
+         "metres": 13832
+        },
+        {
+         "ref": "SG-2",
+         "bus": true,
+         "mode": "bus",
+         "stops": 1,
+         "fromLat": 41.06525,
+         "fromLng": 29.01237,
+         "toLat": 41.07594,
+         "toLng": 29.01435,
+         "waitMin": 12,
+         "rideMin": 4.5,
+         "metres": 1200
+        }
+       ],
+       "card": null,
+       "also": [
+        "71T",
+        "72T",
+        "25G",
+        "27E",
+        "27SE",
+        "29",
+        "29A",
+        "29C",
+        "29D",
+        "29E",
+        "29P",
+        "36G",
+        "36Z",
+        "40B",
+        "41A",
+        "41E",
+        "42",
+        "42Z",
+        "43R",
+        "50Z",
+        "58A",
+        "58N",
+        "58UL",
+        "59K",
+        "62",
+        "62G",
+        "63",
+        "559C",
+        "DT1",
+        "U1"
+       ],
+       "or": []
       }
      ],
      "metrobusBest": null,
@@ -3202,17 +3359,17 @@
      }
     },
     "0200": {
-     "ms": 242,
+     "ms": 245,
      "msAll": [
-      239,
-      242,
-      351
+      231,
+      245,
+      260
      ],
      "options": [
       {
-       "door": 259,
+       "door": 256.3,
        "changes": 2,
-       "walkMin": 12.7,
+       "walkMin": 12,
        "walkOnly": false,
        "legs": [
         {
@@ -3220,26 +3377,26 @@
          "bus": true,
          "mode": "bus",
          "stops": 18,
-         "fromLat": 40.9809,
-         "fromLng": 28.86957,
-         "toLat": 40.98513,
-         "toLng": 28.78371,
-         "waitMin": 154.2,
-         "rideMin": 41.6,
-         "metres": 7223
+         "fromLat": 40.98271,
+         "fromLng": 28.87302,
+         "toLat": 40.98749,
+         "toLng": 28.78962,
+         "waitMin": 154.9,
+         "rideMin": 39.6,
+         "metres": 7021
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 20,
-         "fromLat": 40.98542,
-         "fromLng": 28.78318,
+         "stops": 19,
+         "fromLat": 40.98687,
+         "fromLng": 28.78887,
          "toLat": 41.06691,
          "toLng": 28.9919,
          "waitMin": 2,
-         "rideMin": 33.2,
-         "metres": 19715
+         "rideMin": 32.4,
+         "metres": 19217
         },
         {
          "ref": "M2",
@@ -3462,11 +3619,11 @@
    "km": 8,
    "runs": {
     "1400": {
-     "ms": 111,
+     "ms": 107,
      "msAll": [
-      106,
-      111,
-      113
+      105,
+      107,
+      107
      ],
      "options": [
       {
@@ -3620,11 +3777,11 @@
      }
     },
     "0830": {
-     "ms": 116,
+     "ms": 115,
      "msAll": [
-      141,
-      108,
-      116
+      130,
+      115,
+      111
      ],
      "options": [
       {
@@ -3699,11 +3856,11 @@
      }
     },
     "0200": {
-     "ms": 43,
+     "ms": 39,
      "msAll": [
-      37,
-      47,
-      43
+      39,
+      38,
+      44
      ],
      "options": [
       {
@@ -3800,11 +3957,11 @@
    "km": 34.6,
    "runs": {
     "1400": {
-     "ms": 517,
+     "ms": 545,
      "msAll": [
-      517,
-      509,
-      686
+      514,
+      545,
+      592
      ],
      "options": [
       {
@@ -4031,11 +4188,11 @@
      }
     },
     "0830": {
-     "ms": 535,
+     "ms": 518,
      "msAll": [
-      512,
-      567,
-      535
+      504,
+      518,
+      575
      ],
      "options": [
       {
@@ -4262,11 +4419,11 @@
      }
     },
     "0200": {
-     "ms": 529,
+     "ms": 495,
      "msAll": [
-      643,
-      483,
-      529
+      549,
+      495,
+      489
      ],
      "options": [
       {
@@ -4503,11 +4660,11 @@
    "km": 5.9,
    "runs": {
     "1400": {
-     "ms": 41,
+     "ms": 46,
      "msAll": [
-      53,
-      37,
-      41
+      41,
+      46,
+      53
      ],
      "options": [
       {
@@ -4669,11 +4826,11 @@
      }
     },
     "0830": {
-     "ms": 32,
+     "ms": 29,
      "msAll": [
-      30,
-      32,
-      32
+      44,
+      29,
+      29
      ],
      "options": [
       {
@@ -4835,11 +4992,11 @@
      }
     },
     "0200": {
-     "ms": 398,
+     "ms": 362,
      "msAll": [
-      402,
-      398,
-      371
+      349,
+      399,
+      362
      ],
      "options": [
       {
@@ -5072,11 +5229,11 @@
    "km": 4.6,
    "runs": {
     "1400": {
-     "ms": 33,
+     "ms": 29,
      "msAll": [
-      37,
-      33,
-      33
+      29,
+      29,
+      32
      ],
      "options": [
       {
@@ -5192,11 +5349,11 @@
      }
     },
     "0830": {
-     "ms": 34,
+     "ms": 33,
      "msAll": [
       42,
-      33,
-      34
+      31,
+      33
      ],
      "options": [
       {
@@ -5312,11 +5469,11 @@
      }
     },
     "0200": {
-     "ms": 35,
+     "ms": 47,
      "msAll": [
-      42,
-      34,
-      35
+      76,
+      47,
+      38
      ],
      "options": [
       {
@@ -5455,11 +5612,11 @@
    "km": 13.1,
    "runs": {
     "1400": {
-     "ms": 103,
+     "ms": 107,
      "msAll": [
-      113,
-      102,
-      103
+      121,
+      107,
+      107
      ],
      "options": [
       {
@@ -5532,7 +5689,7 @@
          "metres": 7532
         },
         {
-         "ref": "Kadıköy–Kabataş",
+         "ref": "Adalar (Kabataş)",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -5641,11 +5798,11 @@
      }
     },
     "0830": {
-     "ms": 116,
+     "ms": 104,
      "msAll": [
-      125,
-      114,
-      116
+      104,
+      104,
+      124
      ],
      "options": [
       {
@@ -5718,7 +5875,7 @@
          "metres": 7532
         },
         {
-         "ref": "Adalar (Kabataş)",
+         "ref": "Kadıköy–Kabataş",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -5827,10 +5984,10 @@
      }
     },
     "0200": {
-     "ms": 114,
+     "ms": 111,
      "msAll": [
-      159,
-      114,
+      121,
+      111,
       107
      ],
      "options": [
@@ -6052,11 +6209,11 @@
    "km": 17,
    "runs": {
     "1400": {
-     "ms": 123,
+     "ms": 133,
      "msAll": [
-      123,
       128,
-      114
+      133,
+      138
      ],
      "options": [
       {
@@ -6212,7 +6369,7 @@
          "metres": 4693
         },
         {
-         "ref": "146T",
+         "ref": "76A",
          "bus": true,
          "mode": "bus",
          "stops": 17,
@@ -6231,7 +6388,7 @@
         "98H",
         "146M",
         "MK31",
-        "76A"
+        "146T"
        ],
        "or": []
       }
@@ -6246,11 +6403,11 @@
      }
     },
     "0830": {
-     "ms": 100,
+     "ms": 137,
      "msAll": [
-      120,
-      95,
-      100
+      137,
+      138,
+      114
      ],
      "options": [
       {
@@ -6406,7 +6563,7 @@
          "metres": 4693
         },
         {
-         "ref": "146T",
+         "ref": "76A",
          "bus": true,
          "mode": "bus",
          "stops": 17,
@@ -6425,7 +6582,7 @@
         "98H",
         "146M",
         "MK31",
-        "76A"
+        "146T"
        ],
        "or": []
       }
@@ -6440,11 +6597,11 @@
      }
     },
     "0200": {
-     "ms": 149,
+     "ms": 153,
      "msAll": [
-      149,
-      143,
-      155
+      153,
+      165,
+      153
      ],
      "options": [
       {
@@ -6652,9 +6809,9 @@
     "1400": {
      "ms": 36,
      "msAll": [
-      40,
       36,
-      34
+      36,
+      47
      ],
      "options": [
       {
@@ -6755,6 +6912,63 @@
        "or": []
       },
       {
+       "door": 53.6,
+       "changes": 2,
+       "walkMin": 5.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "Üsküdar–Kabataş",
+         "bus": false,
+         "mode": "ferry",
+         "stops": 1,
+         "fromLat": 41.02745,
+         "fromLng": 29.01467,
+         "toLat": 41.03287,
+         "toLng": 28.994,
+         "waitMin": 12,
+         "rideMin": 5.2,
+         "metres": 1836
+        },
+        {
+         "ref": "F1",
+         "bus": false,
+         "mode": "funicular",
+         "stops": 1,
+         "fromLat": 41.03393,
+         "fromLng": 28.99228,
+         "toLat": 41.03678,
+         "toLng": 28.98667,
+         "waitMin": 2.5,
+         "rideMin": 2.5,
+         "metres": 567
+        },
+        {
+         "ref": "55G",
+         "bus": true,
+         "mode": "bus",
+         "stops": 5,
+         "fromLat": 41.037,
+         "fromLng": 28.98728,
+         "toLat": 41.04272,
+         "toLng": 29.0069,
+         "waitMin": 12,
+         "rideMin": 9,
+         "metres": 1764
+        }
+       ],
+       "card": null,
+       "also": [
+        "40",
+        "40T",
+        "129T",
+        "559C",
+        "DT1",
+        "DT2"
+       ],
+       "or": []
+      },
+      {
        "door": 54,
        "changes": 1,
        "walkMin": 9.1,
@@ -6802,11 +7016,11 @@
      }
     },
     "0830": {
-     "ms": 36,
+     "ms": 37,
      "msAll": [
-      36,
-      35,
-      38
+      38,
+      33,
+      37
      ],
      "options": [
       {
@@ -7011,11 +7225,11 @@
      }
     },
     "0200": {
-     "ms": 154,
+     "ms": 151,
      "msAll": [
-      161,
-      154,
-      151
+      179,
+      151,
+      144
      ],
      "options": [
       {
@@ -7252,11 +7466,11 @@
    "km": 31.3,
    "runs": {
     "1400": {
-     "ms": 136,
+     "ms": 143,
      "msAll": [
-      137,
-      132,
-      136
+      140,
+      160,
+      143
      ],
      "options": [
       {
@@ -7457,11 +7671,11 @@
      }
     },
     "0830": {
-     "ms": 130,
+     "ms": 127,
      "msAll": [
-      139,
-      121,
-      130
+      137,
+      125,
+      127
      ],
      "options": [
       {
@@ -7662,11 +7876,11 @@
      }
     },
     "0200": {
-     "ms": 171,
+     "ms": 181,
      "msAll": [
-      177,
-      163,
-      171
+      181,
+      170,
+      184
      ],
      "options": [
       {
@@ -7875,11 +8089,11 @@
    "km": 3.7,
    "runs": {
     "1400": {
-     "ms": 14,
+     "ms": 22,
      "msAll": [
-      27,
-      14,
-      12
+      26,
+      22,
+      17
      ],
      "options": [
       {
@@ -7992,10 +8206,10 @@
      }
     },
     "0830": {
-     "ms": 22,
+     "ms": 19,
      "msAll": [
-      48,
-      22,
+      38,
+      19,
       15
      ],
      "options": [
@@ -8109,11 +8323,11 @@
      }
     },
     "0200": {
-     "ms": 13,
+     "ms": 12,
      "msAll": [
-      21,
-      13,
-      12
+      18,
+      12,
+      10
      ],
      "options": [
       {
@@ -8234,11 +8448,11 @@
    "km": 4.2,
    "runs": {
     "1400": {
-     "ms": 35,
+     "ms": 39,
      "msAll": [
-      35,
-      31,
-      35
+      41,
+      39,
+      34
      ],
      "options": [
       {
@@ -8378,9 +8592,9 @@
     "0830": {
      "ms": 29,
      "msAll": [
-      90,
+      83,
       29,
-      26
+      25
      ],
      "options": [
       {
@@ -8518,11 +8732,11 @@
      }
     },
     "0200": {
-     "ms": 75,
+     "ms": 60,
      "msAll": [
-      92,
-      75,
-      62
+      78,
+      57,
+      60
      ],
      "options": [
       {
@@ -8672,9 +8886,9 @@
     "1400": {
      "ms": 2,
      "msAll": [
-      3,
       2,
-      1
+      2,
+      2
      ],
      "options": [
       {
@@ -8714,9 +8928,9 @@
     "0830": {
      "ms": 2,
      "msAll": [
-      10,
+      8,
       2,
-      2
+      1
      ],
      "options": [
       {
@@ -8754,11 +8968,11 @@
      }
     },
     "0200": {
-     "ms": 2,
+     "ms": 1,
      "msAll": [
-      2,
-      3,
-      1
+      1,
+      1,
+      0
      ],
      "options": [
       {
