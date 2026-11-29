@@ -3234,7 +3234,7 @@ const MUTATIONS = [
   {
     name: 'routing-b: the Metrobüs routes are routed as buses again',
     expect: 'routing-b: Metrobüs routes are not also routed as buses',
-    apply: h => h.replace("if(routeSkipsBus(line.ref)) return;", ""),   // task 7d: the skip reads through routeSkipsBus
+    apply: h => h.replace("poles.push({ lat:s[0], lng:s[1], ref:line.ref }); return; }", "poles.push({ lat:s[0], lng:s[1], ref:line.ref }); }"),   // G6 fix: the skipped lines' stops become poles, then (mutated) also routed as buses
   },
   /* ---- route planner B, task 7d (C4): same-street buses merge; the routing skip list also keeps siblingBuses honest ---- */
   {
