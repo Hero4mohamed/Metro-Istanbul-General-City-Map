@@ -58,7 +58,24 @@ function stationAccessMin(ref, kind, stationName){
 
 /* The big interchanges, each under one key, with every name the data may give a station there. Checked against the İstanbul
    station names in the app's own data on 23 Nov 2026: M2's station at Mecidiyeköy is called "Şişli" there (M7 Mecidiyeköy is
-   220 m from it). Marmaray's "Zeytinburnu-Fişekhane" is about 2 km from the Zeytinburnu interchange and is NOT part of it. */
+   220 m from it). Marmaray's "Zeytinburnu-Fişekhane" is about 2 km from the Zeytinburnu interchange and is NOT part of it.
+   Task 7f2 (29 Nov 2026, Neon's list, owner "go all out"): seven more, names and distances read from the same data. The times
+   are the same 3.0 / 4.5 ESTIMATES (from the line kinds, as above), not measured at these stations:
+     - unalan:       M4 "Ünalan" + Metrobüs "Uzunçayır" (313 m apart in the data). 4.5.
+     - altunizade:   M5 + Metrobüs, both "Altunizade" (98 m). 4.5.
+     - incirli:      M1A "Bakırköy-İncirli", M3 "İncirli", Metrobüs "İncirli" (112-215 m). M1A<->M3 3.0, either<->Metrobüs 4.5.
+     - bakirkoy:     Marmaray "Bakırköy" + M3 "Özgürlük Meydanı" (220 m). 4.5: the Marmaray stop counts as surface under the
+                     hand-made deep list above; its real depth is not checked (ESTIMATE). M3 "Bakırköy Sahil" (about 0.9 km off) is not
+                     in it, and M1A's "Bakırköy-İncirli" is the incirli hub, not this one.
+     - kagithane:    M7 + M11, both "Kağıthane" (299 m). 3.0.
+     - halkali:      Marmaray, M11 and B2, all "Halkalı" (M11 187 m from the others). M11<->either 4.5; Marmaray<->B2 street walk.
+     - sogutlucesme: Marmaray + Metrobüs, both "Söğütlüçeşme" (142 m). Both are surface today, so the change stays the street
+                     walk; the entry matters once a depth or Metrobüs access time is measured.
+   The transfers themselves are the operator's: Metro İstanbul's M3, M4, M5 and M7 line pages (metro.istanbul/Hatlarimiz/
+   HatDetay?hat=M3 / M4 / M5 / M7, read 29 Nov 2026) list İncirli -> M1A + Metrobüs, Özgürlük Meydanı -> Marmaray, Ünalan ->
+   Metrobüs, Altunizade -> Metrobüs, Kağıthane -> M11. Halkalı M11 <-> Marmaray and Söğütlüçeşme Marmaray <-> Metrobüs are
+   from the data's distances only (no operator page read). As at the first ten, an İETT stop with the same name within the
+   170 m bus change radius (e.g. "KAĞITHANE" beside M7, "BAKIRKÖY" beside M3 Özgürlük Meydanı) is in the hub too: bus <-> underground there is 4.5, not the walk. */
 const ROUTE_HUBS = {
   yenikapi:    ['Yenikapı'],
   uskudar:     ['Üsküdar'],
@@ -70,6 +87,13 @@ const ROUTE_HUBS = {
   sirkeci:     ['Sirkeci'],
   zeytinburnu: ['Zeytinburnu'],
   mahmutbey:   ['Mahmutbey'],
+  unalan:       ['Ünalan', 'Uzunçayır'],
+  altunizade:   ['Altunizade'],
+  incirli:      ['İncirli', 'Bakırköy-İncirli'],
+  bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı'],
+  kagithane:    ['Kağıthane'],
+  halkali:      ['Halkalı'],
+  sogutlucesme: ['Söğütlüçeşme'],
 };
 const ROUTE_HUB_BY_NAME = (() => {
   const m = {};

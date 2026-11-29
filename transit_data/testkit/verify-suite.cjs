@@ -3705,6 +3705,57 @@ const MUTATIONS = [
     expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
     apply: h => h.replace("return dep.headwayMin > 0 ? dep.headwayMin : null;", "return null;"),
   },
+  /* ---- route planner B task 7f2: the missing hubs. Run: MUT_ONLY="routing-b: (7f2)" ---- */
+  {
+    name: 'routing-b: (7f2) the Metrobüs stop "Uzunçayır" drops out of the Ünalan hub',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("unalan:       ['Ünalan', 'Uzunçayır'],", "unalan:       ['Ünalan'],"),
+  },
+  {
+    name: 'routing-b: (7f2) the Altunizade hub is left out',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("altunizade:   ['Altunizade'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) M1A\'s "Bakırköy-İncirli" drops out of the İncirli hub',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("incirli:      ['İncirli', 'Bakırköy-İncirli'],", "incirli:      ['İncirli'],"),
+  },
+  {
+    name: 'routing-b: (7f2) M3\'s "Özgürlük Meydanı" drops out of the Bakırköy hub',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı'],", "bakirkoy:     ['Bakırköy'],"),
+  },
+  {
+    name: 'routing-b: (7f2) the Kağıthane hub is left out',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("kagithane:    ['Kağıthane'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) the Halkalı hub is left out',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("halkali:      ['Halkalı'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) the Söğütlüçeşme hub is left out',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("sogutlucesme: ['Söğütlüçeşme'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) M1A\'s "Bakırköy-İncirli" is filed under the Bakırköy hub (two hubs made one)',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı'],", "bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı', 'Bakırköy-İncirli'],"),
+  },
+  {
+    name: 'routing-b: (7f2) a change between two underground lines in a hub takes the 4.5 surface time',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("if(deepA && deepB) return 3.0;", "if(deepA && deepB) return 4.5;"),
+  },
+  {
+    name: 'routing-b: (7f2) Marmaray Halkalı is listed as a deep station (M11 <-> Marmaray becomes 3.0)',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi']", "['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi', 'Halkalı']"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

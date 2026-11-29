@@ -418,6 +418,72 @@ test('routing-b: the hub and deep-station names, as the data spells them, are re
   assert.strictEqual(k.stationAccessMin('Marmaray', 'marmaray', fis.name), 1);
 });
 
+/* ===================== task 7f2: the missing hubs (Neon's list, owner "go all out") ===================== */
+
+/* Every station is read OUT OF the built page's live İstanbul lines (planned lines are not routed), by line and name, as in the
+ * Task 4 test above. Checked 29 Nov 2026: M4's station is "Ünalan" and the Metrobüs stop beside it "Uzunçayır" (313 m); M1A's
+ * is "Bakırköy-İncirli" and M3's "İncirli"; M3's station at Bakırköy is "Özgürlük Meydanı" (M3 "Bakırköy Sahil" is about 0.9 km away
+ * and is not part of it); M11's and M7's are both "Kağıthane"; B2 shares Marmaray's "Halkalı" platform point. */
+const HUBS_7F2 = {
+  unalan:       [['M4', 'Ünalan'], ['Metrobüs', 'Uzunçayır']],
+  altunizade:   [['M5', 'Altunizade'], ['Metrobüs', 'Altunizade']],
+  incirli:      [['M1A', 'Bakırköy-İncirli'], ['M3', 'İncirli'], ['Metrobüs', 'İncirli']],
+  bakirkoy:     [['Marmaray', 'Bakırköy'], ['M3', 'Özgürlük Meydanı']],
+  kagithane:    [['M7', 'Kağıthane'], ['M11', 'Kağıthane']],
+  halkali:      [['Marmaray', 'Halkalı'], ['M11', 'Halkalı'], ['B2', 'Halkalı']],
+  sogutlucesme: [['Marmaray', 'Söğütlüçeşme'], ['Metrobüs', 'Söğütlüçeşme']],
+};
+function live7f2(ref, name) {
+  const line = H.cities().istanbul.lines.find(l => l.ref === ref && l.scope !== 'planned');
+  assert.ok(line, 'live İstanbul line ' + ref + ' is in the data');
+  const s = (line.stations || []).find(x => x.name === name);
+  assert.ok(s, ref + ' has a station called "' + name + '" in the data');
+  return { ref, kind: line.kind, name: s.name, lat: s.lat, lng: s.lng };
+}
+function metres7f2(a, b) {
+  const rad = d => d * Math.PI / 180, R = 6371000, dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+test('routing-b: (7f2) the missing hubs, as the data spells them, are recognised', () => {
+  for (const key in HUBS_7F2) {
+    const members = HUBS_7F2[key].map(([ref, name]) => live7f2(ref, name));
+    for (const s of members) assert.strictEqual(k.hubOf(s.name), key, s.ref + ' "' + s.name + '" is in the ' + key + ' hub');
+    // every pair is close enough for the graph's change edge (TRANSFER_M 400 m), so the hub time is actually used
+    for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++)
+      assert.ok(metres7f2(members[i], members[j]) < 400, key + ': ' + members[i].ref + ' and ' + members[j].ref + ' are within 400 m');
+  }
+  // two Bakırköy names that are NOT the Özgürlük Meydanı interchange: M1A's Bakırköy-İncirli is the İncirli hub, M3's Bakırköy
+  // Sahil is no hub
+  assert.strictEqual(k.hubOf(live7f2('M1A', 'Bakırköy-İncirli').name), 'incirli');
+  assert.strictEqual(k.hubOf(live7f2('M3', 'Bakırköy Sahil').name), null);
+});
+
+test('routing-b: (7f2) a change at a missing hub is timed by its hub class', () => {
+  const ch = (a, b) => k.changeMin(a.name, a.kind, a.ref, b.name, b.kind, b.ref, metres7f2(a, b), 80);
+  const s = (ref, name) => live7f2(ref, name);
+  // underground <-> underground: 3.0 (ESTIMATE)
+  assert.strictEqual(ch(s('M7', 'Kağıthane'), s('M11', 'Kağıthane')), 3, 'Kağıthane M7 <-> M11');
+  assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('M3', 'İncirli')), 3, 'İncirli M1A <-> M3');
+  // underground <-> surface: 4.5 (ESTIMATE); the Gebze-Halkalı Marmaray stops and the Metrobüs are surface (Task 4 list)
+  assert.strictEqual(ch(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır')), 4.5, 'Ünalan M4 <-> Uzunçayır Metrobüs');
+  assert.strictEqual(ch(s('Metrobüs', 'Uzunçayır'), s('M4', 'Ünalan')), 4.5, 'and the other way');
+  assert.strictEqual(ch(s('M5', 'Altunizade'), s('Metrobüs', 'Altunizade')), 4.5, 'Altunizade M5 <-> Metrobüs');
+  assert.strictEqual(ch(s('M3', 'İncirli'), s('Metrobüs', 'İncirli')), 4.5, 'İncirli M3 <-> Metrobüs');
+  assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('Metrobüs', 'İncirli')), 4.5, 'İncirli M1A <-> Metrobüs');
+  assert.strictEqual(ch(s('M3', 'Özgürlük Meydanı'), s('Marmaray', 'Bakırköy')), 4.5, 'Özgürlük Meydanı M3 <-> Marmaray Bakırköy');
+  assert.strictEqual(ch(s('M11', 'Halkalı'), s('Marmaray', 'Halkalı')), 4.5, 'Halkalı M11 <-> Marmaray');
+  assert.strictEqual(ch(s('M11', 'Halkalı'), s('B2', 'Halkalı')), 4.5, 'Halkalı M11 <-> B2');
+  // surface <-> surface inside a hub: the street walk x1.35, 2-minute floor (Söğütlüçeşme: both surface today)
+  const mar = s('Marmaray', 'Söğütlüçeşme'), mb = s('Metrobüs', 'Söğütlüçeşme');
+  assert.ok(Math.abs(ch(mar, mb) - Math.max(2, metres7f2(mar, mb) * 1.35 / 80)) < 1e-9, 'Söğütlüçeşme Marmaray <-> Metrobüs');
+  // two different hubs are not one hub: M1A's Bakırköy-İncirli and Marmaray's Bakırköy (about 1.8 km apart) timed as if 100 m
+  // apart get the street walk's 2-minute floor, not a hub time
+  const bi = s('M1A', 'Bakırköy-İncirli'), bm = s('Marmaray', 'Bakırköy');
+  assert.strictEqual(k.changeMin(bi.name, bi.kind, bi.ref, bm.name, bm.kind, bm.ref, 100, 80), 2, 'İncirli and Bakırköy are two hubs');
+});
+
 /* ===================== task 5: short hops, door-to-door order, one card per street, a walk option ===================== */
 
 test('routing-b: an option with missing coordinates or no legs is never the same as another', () => {
