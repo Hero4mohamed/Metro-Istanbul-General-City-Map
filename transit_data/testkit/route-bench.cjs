@@ -1,6 +1,11 @@
 'use strict';
 /* The 20-trip route benchmark runner (route planner B). Run BY HAND, never in CI:
  *   npm run bench:routes -- [--out file] [--times 0830,1400,0200] [--device a02] [--runs 3] [--stage 1|2] [--page index-<sha>.html]
+ *                           [--day weekday|sat|sun|YYYY-MM-DD]
+ *
+ * --day (default weekday = Monday 23 Nov 2026, the baseline's day) pins the page's calendar date: the app takes the day type
+ * (weekday rail peak, Saturday / Sunday bus columns) from today's date, so without the pin a weekend run measured weekend service.
+ * See clockShiftScript for what else in the page sees the shifted date.
  *
  * --page benchmarks an older build saved next to index.html (git show <sha>:index.html > index-<sha>.html), on the same server
  * and data files, back to back with the current one. Only such a bare file name in the repo root is accepted. Delete it after.
@@ -32,8 +37,52 @@ const TRIPS = require('../test/fixtures/route-bench-trips.json');
 const PAGE_RE = /^index(-[0-9a-f]{7,40})?\.html$/;
 /* The address of a --page value; index.html keeps the plain origin, as before. */
 function pageUrl(page) { return page === 'index.html' ? ORIGIN : ORIGIN + page; }
+/* --day: the named days are fixed dates, so two runs of the same name measure the same timetable day. 23 Nov 2026 is the Monday
+   the baseline (route-bench-baseline.json) was run on; no Turkish public holiday falls on any of the three (the app has no holiday
+   calendar anyway: a holiday would be timed as its weekday). */
+const DAY_PRESETS = { weekday: '2026-11-23', sat: '2026-11-28', sun: '2026-11-29' };
+/* 'YYYY-MM-DD' -> its day type as the app names them (depDayType: 'wd' | 'sat' | 'sun'), or null for a date that does not exist */
+function dateDayType(date) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+  const wd = d.getUTCDay();
+  return wd === 6 ? 'sat' : wd === 0 ? 'sun' : 'wd';
+}
+function parseDay(v) {
+  const date = DAY_PRESETS[v] || v, type = dateDayType(date);
+  if (!type) throw new Error('--day takes weekday, sat, sun or a real date as YYYY-MM-DD, not "' + v + '"');
+  return { asked: v, date, type };
+}
+/* The script the page runs before its own (Page.addScriptToEvaluateOnNewDocument, on every navigation): `new Date()` and
+   `Date.now()` report `date` (İstanbul calendar) at the real time of day, and keep ticking. It is a whole-day offset on the real
+   clock, worked out in the page from the browser's own clock (the phone's on --device). İstanbul is UTC+3 all year (no DST since
+   2016). Dates built from explicit values are not touched, nor is performance.now, which the timings use.
+   What else sees the shifted date during a run: everything in the page that reads the clock. The day type (depDayType) is the
+   point. Live notices keep their real fetch time, so with a date in the past (the default, when run after 23 Nov 2026) the
+   notices' age (noticeAge) comes out as 0 min = fresh, and the V4.9 closed sections (noticeRoutingNow) route as live; a pinned
+   date in the FUTURE can make the notices read stale (noticesStale) and switch that routing off. Which notices are on at all
+   (disruptionActive: their `until`) is judged against the shifted date, so with a past date a notice fetched today that ended
+   between that date and today still counts as on (a future date drops one that ends before it). A run that crosses İstanbul midnight moves to the next day with the real clock. */
+function clockShiftScript(date) {
+  if (!dateDayType(date)) throw new Error('clockShiftScript: not a real date "' + date + '"');
+  const [y, m, d] = date.split('-').map(Number);
+  return '(function(){ var R = Date, IST = 3 * 3600e3, DAY = 864e5, T = ' + Date.UTC(y, m - 1, d) + ';\n'
+    + '  var off = T - Math.floor((R.now() + IST) / DAY) * DAY;\n'
+    + '  function D(a, b, c, d, e, f, g){\n'
+    + '    if (!new.target) return new D().toString();\n'
+    + '    var n = arguments.length;\n'
+    + '    if (n === 0) return new R(R.now() + off);\n'
+    + '    return n === 1 ? new R(a) : new R(a, b, n > 2 ? c : 1, n > 3 ? d : 0, n > 4 ? e : 0, n > 5 ? f : 0, n > 6 ? g : 0);\n'
+    + '  }\n'
+    + '  D.prototype = R.prototype; D.now = function(){ return R.now() + off; }; D.UTC = R.UTC; D.parse = R.parse;\n'
+    + "  try { Object.defineProperty(D, 'name', { value: 'Date' }); } catch (e) {}\n"
+    + '  globalThis.Date = D;\n'
+    + '})();';
+}
 function parseArgs(argv, exists = p => fs.existsSync(p)) {
-  const a = { out: null, times: ['0830'], device: null, runs: 3, stage: 1, page: 'index.html' };
+  const a = { out: null, times: ['0830'], device: null, runs: 3, stage: 1, page: 'index.html', day: parseDay('weekday') };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error('missing value for ' + k); return argv[++i]; };
     if (k === '--out') a.out = v();
@@ -42,6 +91,7 @@ function parseArgs(argv, exists = p => fs.existsSync(p)) {
     else if (k === '--runs') a.runs = Math.max(1, parseInt(v(), 10) || 1);
     else if (k === '--stage') a.stage = parseInt(v(), 10) === 2 ? 2 : 1;
     else if (k === '--page') a.page = v();
+    else if (k === '--day') a.day = parseDay(v());
     else throw new Error('unknown argument ' + k);
   }
   for (const t of a.times) if (!/^\d{4}$/.test(t) || +t.slice(0, 2) > 23 || +t.slice(2) > 59) throw new Error('bad time "' + t + '" (use HHMM, e.g. 0830)');
@@ -251,17 +301,36 @@ async function closeDeviceTab(h, fetchImpl = fetch, cdp = browserCdp) {
   return fetchImpl(h.base + '/json/close/' + h.tabId);
 }
 
-/* The owner's phone is touched only here and only for our own Chrome tab on the site. Not run unless --device a02 is given. */
-async function launchDevice() {
-  const refusal = adbMissingMessage(ADB);
-  if (refusal) throw new Error(refusal);
-  const adb = (...args) => execFileSync(ADB, args, { encoding: 'utf8' });
-  adb('reverse', 'tcp:8470', 'tcp:8470');
-  adb('forward', 'tcp:9223', 'localabstract:chrome_devtools_remote');
+/* The owner's phone is touched only here and only for our own Chrome tab on the site. Not run unless --device a02 is given.
+   Called by deviceSession once its adb forward and reverse are up. */
+async function openDeviceTab() {
   const base = 'http://127.0.0.1:9223';
   const ver = await waitFor(() => getJson(base + '/json/version'), "the phone's Chrome devtools socket (is Chrome open on the phone?)", 15000);
   const tab = await openNewTab(base, SITE + '?city=istanbul');
-  return { kind: 'device', base, tabId: tab.id, pageWs: tab.webSocketDebuggerUrl, version: ver.Browser, adb, viaCdp: !!tab.viaCdp, browserWs: tab.browserWs };
+  return { kind: 'device', base, tabId: tab.id, pageWs: tab.webSocketDebuggerUrl, version: ver.Browser, viaCdp: !!tab.viaCdp, browserWs: tab.browserWs };
+}
+
+/* A whole phone run: our adb reverse (the phone reaches the laptop's server on 8470) and forward (127.0.0.1:9223 reaches the
+   phone's Chrome DevTools), our tab, `work(h)`, then - whatever failed - our tab closed and EXACTLY our forward and reverse
+   removed. Left open, the forward lets any local process drive the owner's Chrome until adb restarts (final review #3). Never
+   --remove-all (the owner's own forwards stay), never shell / input / am, never Browser.close. A removal that fails is reported
+   with the command to run by hand, never thrown over the run's own result. `o` = { open, closeTab, report } for tests. */
+async function deviceSession(adb, work, o = {}) {
+  const open = o.open || openDeviceTab, closeTab = o.closeTab || closeDeviceTab, report = o.report || (m => console.error(m));
+  const undo = [];   // pushed BEFORE each set-up call, so one that threw half-way is still undone
+  let h = null;
+  try {
+    undo.unshift(['reverse', '--remove', 'tcp:8470']); adb('reverse', 'tcp:8470', 'tcp:8470');
+    undo.unshift(['forward', '--remove', 'tcp:9223']); adb('forward', 'tcp:9223', 'localabstract:chrome_devtools_remote');
+    h = await open();
+    return await work(h);
+  } finally {
+    if (h) { try { await closeTab(h); } catch (e) { report('Could not close the benchmark tab on the phone (' + e.message + '). Please close it by hand in Chrome on the phone.'); } }
+    for (const args of undo) {
+      try { adb(...args); }
+      catch (e) { report('Could not remove our adb ' + args[0] + ' (' + e.message + '). Remove it by hand: adb ' + args.join(' ')); }
+    }
+  }
 }
 
 function leftoverProcesses(profileName) {
@@ -298,53 +367,71 @@ async function main() {
   catch (e) { console.error('The TurkMaps preview does not answer at ' + SITE + ' (' + e.message + ').\nStart the "istanbul-rail" preview (python http.server on port 8470, serving this working tree) and run again.'); process.exit(2); }
 
   /* Everything that can leave a browser behind is inside the guarded region: the spawn, the waits for its port, the page open. */
-  let h = null, page = null, failure = null;
+  let h = null, page = null, failure = null, pageDay = null;
   const results = []; let leftover = [];
+  const measureAll = async () => {
+    try {
+      console.log('page: ' + SITE + '\nbrowser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
+      console.log('day: ' + args.day.asked + ' = ' + args.day.date + ' (' + args.day.type + '), the page clock is shifted to it');
+      page = await new CDP(h.pageWs).open();
+      await page.send('Page.enable'); await page.send('Runtime.enable');
+      /* before any navigation, so every page we load (each city) runs it first; our own tab / our own Edge only */
+      await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clockShiftScript(args.day.date) });
+      let loadedCity = null;
+      const startedAll = Date.now();
+      for (const trip of TRIPS) {
+        if (loadedCity !== trip.city) {
+          const loaded = page.once('Page.loadEventFired', 90000);
+          await page.send('Page.navigate', { url: SITE + '?city=' + trip.city });
+          await loaded.catch(() => {});
+          /* the phone reloads another city's data slowly over USB: wait longer, and bound each poll so a hung evaluate during
+             the reload cannot eat the whole wait. Laptop defaults unchanged. Page.navigate goes down OUR tab's socket only. */
+          const dev = h.kind === 'device';
+          await waitFor(() => page.eval('typeof routeOptions === "function" && typeof busDataPromise !== "undefined" && location.search.includes("city=' + trip.city + '")', dev ? 10000 : undefined), 'the app (' + trip.city + ')', dev ? 120000 : 90000);
+          loadedCity = trip.city;
+          /* the page's own answer: the shifted date, and the day type the app reads from it (an older build may have no depDayType) */
+          const seen = await page.eval('({ now: new Date().toISOString(), type: typeof depDayType === "function" ? depDayType(0) : null })');
+          const istDate = new Date(Date.parse(seen.now) + 3 * 3600e3).toISOString().slice(0, 10);
+          if (istDate !== args.day.date || (seen.type && seen.type !== args.day.type))
+            throw new Error('the page clock did not take the --day pin (' + trip.city + '): it reads ' + seen.now + ' / day type ' + seen.type + ', wanted ' + args.day.date + ' / ' + args.day.type);
+          if (!pageDay) { pageDay = { now: seen.now, date: istDate, type: seen.type }; console.log('page day: ' + istDate + ' (' + (seen.type || 'no depDayType in this build') + ')  ' + seen.now); }
+        }
+        const row = { id: trip.id, city: trip.city, name: trip.name, km: trip.km, runs: {} };
+        for (const t of args.times) {
+          const m = await page.eval('(' + pageMeasure + ')(' + JSON.stringify({ from: trip.from, to: trip.to, min: minOfDay(t), runs: args.runs }) + ')', 240000);
+          const entry = { ms: Math.round(med(m.ms)), msAll: m.ms.map(Math.round), options: m.options, metrobusBest: null, warnings: m.warnings };
+          const v = benchVerdict(trip, entry.options, args.stage, { metrobusBest: entry.metrobusBest });
+          entry.verdict = { stage: args.stage, pass: v.pass, fails: v.fails, flags: v.flags };
+          row.runs[t] = entry;
+          console.log(trip.id.padEnd(4) + t + '  ' + String(entry.ms).padStart(5) + ' ms  ' + (v.pass ? 'PASS' : 'FAIL ' + v.fails.join(',')) + (v.flags.length ? '  [' + v.flags.join(',') + ']' : ''));
+          entry.options.forEach((o, i) => console.log('        ' + (i + 1) + '. ' + optLabel(o)));
+          m.warnings.forEach(w => console.log('        ! ' + w));
+        }
+        results.push(row);
+      }
+      console.log('\nall trips done in ' + Math.round((Date.now() - startedAll) / 1000) + ' s');
+    } finally { if (page) { page.close(); page = null; } }
+  };
   try {
-    if (args.device) h = await launchDevice(); else { h = await spawnEdge(); await edgeReady(h); }
-    console.log('page: ' + SITE + '\nbrowser: ' + h.version + (h.kind === 'edge' ? '  profile ' + path.basename(h.profile) : '  (phone, own tab only)'));
-    page = await new CDP(h.pageWs).open();
-    await page.send('Page.enable'); await page.send('Runtime.enable');
-    let loadedCity = null;
-    const startedAll = Date.now();
-    for (const trip of TRIPS) {
-      if (loadedCity !== trip.city) {
-        const loaded = page.once('Page.loadEventFired', 90000);
-        await page.send('Page.navigate', { url: SITE + '?city=' + trip.city });
-        await loaded.catch(() => {});
-        /* the phone reloads another city's data slowly over USB: wait longer, and bound each poll so a hung evaluate during
-           the reload cannot eat the whole wait. Laptop defaults unchanged. Page.navigate goes down OUR tab's socket only. */
-        const dev = h.kind === 'device';
-        await waitFor(() => page.eval('typeof routeOptions === "function" && typeof busDataPromise !== "undefined" && location.search.includes("city=' + trip.city + '")', dev ? 10000 : undefined), 'the app (' + trip.city + ')', dev ? 120000 : 90000);
-        loadedCity = trip.city;
-      }
-      const row = { id: trip.id, city: trip.city, name: trip.name, km: trip.km, runs: {} };
-      for (const t of args.times) {
-        const m = await page.eval('(' + pageMeasure + ')(' + JSON.stringify({ from: trip.from, to: trip.to, min: minOfDay(t), runs: args.runs }) + ')', 240000);
-        const entry = { ms: Math.round(med(m.ms)), msAll: m.ms.map(Math.round), options: m.options, metrobusBest: null, warnings: m.warnings };
-        const v = benchVerdict(trip, entry.options, args.stage, { metrobusBest: entry.metrobusBest });
-        entry.verdict = { stage: args.stage, pass: v.pass, fails: v.fails, flags: v.flags };
-        row.runs[t] = entry;
-        console.log(trip.id.padEnd(4) + t + '  ' + String(entry.ms).padStart(5) + ' ms  ' + (v.pass ? 'PASS' : 'FAIL ' + v.fails.join(',')) + (v.flags.length ? '  [' + v.flags.join(',') + ']' : ''));
-        entry.options.forEach((o, i) => console.log('        ' + (i + 1) + '. ' + optLabel(o)));
-        m.warnings.forEach(w => console.log('        ! ' + w));
-      }
-      results.push(row);
-    }
-    console.log('\nall trips done in ' + Math.round((Date.now() - startedAll) / 1000) + ' s');
+    if (args.device) {
+      const adb = (...a) => execFileSync(ADB, a, { encoding: 'utf8' });
+      await deviceSession(adb, async dh => { h = dh; await measureAll(); });   // closes our tab, removes our forward + reverse
+    } else { h = await spawnEdge(); await edgeReady(h); await measureAll(); }
   } catch (e) {
     failure = e;
   } finally {
-    if (page) page.close();
     if (h && h.kind === 'edge') leftover = await closeEdge(h);
-    else if (h) { try { await closeDeviceTab(h); } catch (e) { console.error('Could not close the benchmark tab on the phone (' + e.message + '). Please close it by hand in Chrome on the phone.'); } }
   }
   if (failure) {
     if (h && h.kind === 'edge') console.error('Edge profile folder: ' + path.basename(h.profile) + (leftover.length ? '\nLEFTOVER processes with it in their command line (not killed): PID ' + leftover.join(', ') : '\nleftover-process check: none'));
     throw failure;
   }
 
-  const doc = { generated: new Date().toISOString(), page: args.page, stage: args.stage, device: args.device || 'laptop-edge', browser: h.version, times: args.times, runs: args.runs, trips: results };
+  /* day: what was asked (--day), and what the page itself read (pageDay). Compare two files only when their day.type agrees:
+     a weekday 08:30 is the rail peak, a Saturday/Sunday 08:30 is not. Files from before this pin have no day field: their
+     day type was the real date they were run on (route-bench-baseline.json: Monday 23 Nov 2026). */
+  const doc = { generated: new Date().toISOString(), page: args.page, stage: args.stage, device: args.device || 'laptop-edge', browser: h.version, times: args.times, runs: args.runs,
+                day: { asked: args.day.asked, date: args.day.date, type: args.day.type, page: pageDay }, trips: results };
   if (args.out) { fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true }); fs.writeFileSync(args.out, JSON.stringify(doc, null, 1) + '\n'); console.log('wrote ' + args.out); }
 
   console.log('\nverdicts (stage ' + args.stage + ')');
@@ -357,4 +444,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
-module.exports = { parseArgs, pageUrl, adbMissingMessage, openNewTab, closeDeviceTab, edgeReady, closeEdge, leftoverProcesses };
+module.exports = { parseArgs, pageUrl, adbMissingMessage, openNewTab, closeDeviceTab, deviceSession, clockShiftScript, dateDayType, edgeReady, closeEdge, leftoverProcesses };

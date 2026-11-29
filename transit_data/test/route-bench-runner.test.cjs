@@ -167,3 +167,99 @@ test('runner: a failed start (nothing on the port) skips Browser.close, and the 
     fs.rmSync(profile, { recursive: true, force: true });
   }
 });
+
+/* ---- final review #2: the benchmark pins the page's day (spec: "at Monday 08:30 and 14:00"). Without it the app takes the day
+   type from today's date, and a Saturday or Sunday run measures weekend service (no rail peak) while calling it the benchmark. */
+test('runner: --day defaults to a fixed weekday and takes weekday / sat / sun / a real YYYY-MM-DD date', () => {
+  const { parseArgs } = require('../testkit/route-bench.cjs');
+  assert.deepStrictEqual(parseArgs([]).day, { asked: 'weekday', date: '2026-11-23', type: 'wd' }, 'the default: Monday 23 Nov 2026, the baseline\'s day');
+  assert.deepStrictEqual(parseArgs(['--day', 'weekday']).day, { asked: 'weekday', date: '2026-11-23', type: 'wd' });
+  assert.deepStrictEqual(parseArgs(['--day', 'sat']).day, { asked: 'sat', date: '2026-11-28', type: 'sat' });
+  assert.deepStrictEqual(parseArgs(['--day', 'sun']).day, { asked: 'sun', date: '2026-11-29', type: 'sun' });
+  assert.deepStrictEqual(parseArgs(['--day', '2026-12-04']).day, { asked: '2026-12-04', date: '2026-12-04', type: 'wd' }, 'a Friday');
+  assert.deepStrictEqual(parseArgs(['--day', '2026-12-05']).day, { asked: '2026-12-05', date: '2026-12-05', type: 'sat' });
+  assert.deepStrictEqual(parseArgs(['--day', '2026-12-06']).day, { asked: '2026-12-06', date: '2026-12-06', type: 'sun' });
+  for (const bad of ['monday', '2026-02-30', '2026-13-01', '26-11-23', '2026-11-23T08:30', '', 'today'])
+    assert.throws(() => parseArgs(['--day', bad]), /--day/, 'refused: "' + bad + '"');
+  assert.throws(() => parseArgs(['--day']), /missing value/);
+});
+
+test('runner: the injected clock shows the chosen date at the real time of day, keeps ticking, and leaves other dates alone', () => {
+  const vm = require('node:vm');
+  const { clockShiftScript } = require('../testkit/route-bench.cjs');
+  const src = clockShiftScript('2026-11-23');
+  assert.ok(!/performance/.test(src), 'performance.now (the timings) is never touched');
+  const ctx = {}; vm.createContext(ctx);
+  const real0 = Date.now();
+  vm.runInContext(src, ctx);
+  const D = ctx.Date, IST = 3 * 3600e3, DAY = 864e5;
+  const shifted = new D(), now = D.now(), real1 = Date.now();
+  const istDate = x => new Date(x + IST).toISOString().slice(0, 10), tod = x => (x + IST) % DAY;
+  assert.strictEqual(istDate(shifted.getTime()), '2026-11-23', 'new Date() is on Monday 23 Nov 2026 in İstanbul: ' + shifted.toISOString());
+  assert.strictEqual(istDate(now), '2026-11-23', 'and so is Date.now()');
+  assert.ok(Math.abs(tod(now) - tod(real1)) < 5000, 'at the real time of day');
+  assert.ok(now >= shifted.getTime() && now - shifted.getTime() < 5000, 'Date.now() and new Date() agree');
+  const r = (((now - real1) % DAY) + DAY) % DAY;
+  assert.ok(r < 5000 || DAY - r < 5000, 'the shift is whole days');
+  const t0 = D.now(); const until = Date.now() + 15; while (Date.now() < until) { /* spin */ }
+  assert.ok(D.now() - t0 >= 10, 'the clock keeps ticking');
+  assert.strictEqual(new D(0).getTime(), 0, 'an explicit time is not shifted');
+  assert.strictEqual(new D(2020, 0, 1, 8, 30).getHours(), 8, 'nor are explicit parts');
+  assert.strictEqual(new D('2026-11-29T05:30:00Z').toISOString(), '2026-11-29T05:30:00.000Z', 'nor a parsed string');
+  assert.strictEqual(D.UTC(2020, 0, 1), Date.UTC(2020, 0, 1)); assert.strictEqual(D.parse('2020-01-01T00:00:00Z'), Date.UTC(2020, 0, 1));
+  assert.ok(new D() instanceof D, 'instanceof still works');
+  assert.strictEqual(typeof D(), 'string', 'Date() called plainly still returns a string');
+  assert.ok(real0 <= real1);
+  assert.throws(() => clockShiftScript('2026-11-31'), /date/, 'only a real date');
+});
+
+/* ---- final review #3: the phone's DevTools forward (tcp:9223 -> Chrome) and our reverse (tcp:8470) are removed after every phone
+   run, success or failure, so no local process can drive the owner's phone Chrome through 127.0.0.1:9223 afterwards. Only our own
+   two are removed: never --remove-all, never a shell/input/am command, never Browser.close. */
+function fakeAdb(log, failOn) {
+  return (...args) => { log.push('adb ' + args.join(' ')); if (failOn && failOn(args)) throw new Error('adb said no'); return ''; };
+}
+const SETUP = ['adb reverse tcp:8470 tcp:8470', 'adb forward tcp:9223 localabstract:chrome_devtools_remote'];
+const TEARDOWN = ['adb forward --remove tcp:9223', 'adb reverse --remove tcp:8470'];
+test('runner: a phone run removes exactly its own adb forward and reverse after it succeeds, after the tab is closed', async () => {
+  const { deviceSession } = require('../testkit/route-bench.cjs');
+  const log = [], reports = [];
+  const out = await deviceSession(fakeAdb(log), async h => { log.push('run ' + h.tabId); return 'done'; },
+    { open: async () => { log.push('open'); return { tabId: 'T1' }; }, closeTab: async h => { log.push('close ' + h.tabId); }, report: m => reports.push(m) });
+  assert.strictEqual(out, 'done');
+  assert.deepStrictEqual(log, [...SETUP, 'open', 'run T1', 'close T1', ...TEARDOWN]);
+  assert.deepStrictEqual(reports, []);
+  assert.ok(!log.some(l => /remove-all|shell|input|\bam\b/.test(l)), 'nothing else is sent to the phone');
+});
+test('runner: a phone run that fails still closes its tab and removes its forward and reverse, and the failure is kept', async () => {
+  const { deviceSession } = require('../testkit/route-bench.cjs');
+  const log = [];
+  await assert.rejects(deviceSession(fakeAdb(log), async () => { throw new Error('trip G6 timed out'); },
+    { open: async () => ({ tabId: 'T2' }), closeTab: async h => { log.push('close ' + h.tabId); }, report: () => {} }), /trip G6 timed out/);
+  assert.deepStrictEqual(log, [...SETUP, 'close T2', ...TEARDOWN]);
+  // Chrome not open on the phone: no tab, the forwards still go
+  const log2 = [];
+  await assert.rejects(deviceSession(fakeAdb(log2), async () => 'never', { open: async () => { throw new Error('no devtools socket'); },
+    closeTab: async () => { log2.push('close'); }, report: () => {} }), /no devtools socket/);
+  assert.deepStrictEqual(log2, [...SETUP, ...TEARDOWN], 'no tab to close, both removals sent');
+  // the forward itself fails: what was tried is still removed
+  const log3 = [];
+  await assert.rejects(deviceSession(fakeAdb(log3, a => a[0] === 'forward' && a[1] !== '--remove'), async () => 'never',
+    { open: async () => ({ tabId: 'x' }), closeTab: async () => {}, report: () => {} }), /adb said no/);
+  assert.deepStrictEqual(log3, [...SETUP, ...TEARDOWN]);
+});
+test('runner: a removal adb refuses is reported with the command to run by hand, never thrown over the run\'s own result', async () => {
+  const { deviceSession } = require('../testkit/route-bench.cjs');
+  const log = [], reports = [];
+  const out = await deviceSession(fakeAdb(log, a => a[1] === '--remove'), async () => 'ok',
+    { open: async () => ({ tabId: 'T3' }), closeTab: async () => {}, report: m => reports.push(m) });
+  assert.strictEqual(out, 'ok', 'the run still succeeds');
+  assert.deepStrictEqual(log.slice(-2), TEARDOWN, 'the second removal is tried after the first fails');
+  assert.strictEqual(reports.length, 2);
+  assert.ok(/adb forward --remove tcp:9223/.test(reports[0]) && /adb reverse --remove tcp:8470/.test(reports[1]), reports.join(' | '));
+  // a failing tab close is reported too, and the removals still follow
+  const log2 = [], rep2 = [];
+  await deviceSession(fakeAdb(log2), async () => 'ok', { open: async () => ({ tabId: 'T4' }), closeTab: async () => { throw new Error('gone'); }, report: m => rep2.push(m) });
+  assert.deepStrictEqual(log2.slice(-2), TEARDOWN);
+  assert.ok(rep2.some(m => /close it by hand/i.test(m)), rep2.join(' | '));
+});
