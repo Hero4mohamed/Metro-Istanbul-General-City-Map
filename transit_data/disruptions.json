@@ -1,16 +1,13 @@
 [
   {
-    "id": "m7-mecidiyek-y",
+    "id": "m7-al-yor",
     "ref": "M7",
     "source": "metro.istanbul",
-    "scope": "stations",
-    "stations": [
-      "Mecidiyeköy"
-    ],
+    "scope": "line",
     "severity": "partial",
     "title": "Section affected",
-    "messageTr": "Teknik bir arıza nedeniyle seferler Nurtepe-Mahmutbey arasında normal işletme döngüsünde, Nurtepe-Kağıthane arasında ise mekik seferi olarak yapılmaktadır.",
-    "message": "Due to a technical fault, trains run normally between Nurtepe and Mahmutbey, and as a shuttle between Nurtepe and Kağıthane.",
+    "messageTr": "Teknik bir arıza nedeniyle seferler Nurtepe-Mahmutbey arasında normal işletme döngüsünde, Nurtepe-Çağlayan arasında ise mekik seferi olarak yapılmaktadır.",
+    "message": "Due to a technical fault, trains run normally between Nurtepe and Mahmutbey, and as a shuttle between Nurtepe and Çağlayan.",
     "messageLang": "en"
   },
   {
@@ -53,14 +50,14 @@
     "scope": "note",
     "severity": "minor",
     "title": "Ferry notice",
-    "message": "Elverişsiz hava koşulları sebebiyle Aşiyan-Anadolu Hisarı-Küçüksu Ring Hattı ve Aşiyan-Üsküdar Hattı seferleri ikinci bir duyuruya kadar Bebek-Küçüksu-Anadolu Hisarı-Bebek ve Bebek-Üsküdar olarak yapılacaktır. Sefer tarifesi aşağıda belirtilmiştir.",
-    "messageTr": "Elverişsiz hava koşulları sebebiyle Aşiyan-Anadolu Hisarı-Küçüksu Ring Hattı ve Aşiyan-Üsküdar Hattı seferleri ikinci bir duyuruya kadar Bebek-Küçüksu-Anadolu Hisarı-Bebek ve Bebek-Üsküdar olarak yapılacaktır. Sefer tarifesi aşağıda belirtilmiştir.",
+    "message": "Aşiyan-Üsküdar ve Aşiyan-Anadolu Hisarı-Küçüksu-Aşiyan Ring Hattı seferlerimiz normal tarifesinde Aşiyan iskelesinden yapılmaya başlamıştır.",
+    "messageTr": "Aşiyan-Üsküdar ve Aşiyan-Anadolu Hisarı-Küçüksu-Aşiyan Ring Hattı seferlerimiz normal tarifesinde Aşiyan iskelesinden yapılmaya başlamıştır.",
     "messageLang": "tr",
     "translatedBy": "none",
     "source": "sehirhatlari.istanbul",
     "url": "https://sehirhatlari.istanbul/tr/duyurular/asiyan-seferleri-duyurusu-2231",
-    "published": "2026-11-21",
-    "until": "2026-11-28"
+    "published": "2026-11-27",
+    "until": "2026-12-04"
   },
   {
     "id": "ferry-3788",
@@ -76,5 +73,22 @@
     "url": "https://sehirhatlari.istanbul/tr/duyurular/sehir-hatlari-kis-tarifesine-geciyor-3788",
     "published": "2026-09-03",
     "until": "2027-06-27"
+  },
+  {
+    "id": "ferry-3828",
+    "mode": "ferry",
+    "ref": null,
+    "scope": "note",
+    "severity": "minor",
+    "title": "Timetable change",
+    "message": "Maltepe-Adalar Hattı’nda gerçekleştirilen saat düzenlemesi kapsamında, 08.20 Maltepe kalkışlı Maltepe-Büyükada-Heybeliada seferlerinin hareket saatleri 10 dakika erkene alınmıştır. Bu kapsamda, 30 Kasım 2026 Pazartesi gününden itibaren Maltepe kalkış saati 08.10, Büyükada kalkış saati 08.30, Heybeliada varış saati ise 08.45 olarak güncellenecektir. Ayrıca, Kınalıada-Burgazada-Heybeliada-Büyükada-Maltepe seferinin hareket saatleri de 10 dakika erkene alınmıştır.",
+    "messageTr": "Maltepe-Adalar Hattı’nda gerçekleştirilen saat düzenlemesi kapsamında, 08.20 Maltepe kalkışlı Maltepe-Büyükada-Heybeliada seferlerinin hareket saatleri 10 dakika erkene alınmıştır. Bu kapsamda, 30 Kasım 2026 Pazartesi gününden itibaren Maltepe kalkış saati 08.10, Büyükada kalkış saati 08.30, Heybeliada varış saati ise 08.45 olarak güncellenecektir. Ayrıca, Kınalıada-Burgazada-Heybeliada-Büyükada-Maltepe seferinin hareket saatleri de 10 dakika erkene alınmıştır.",
+    "messageLang": "tr",
+    "translatedBy": "none",
+    "source": "sehirhatlari.istanbul",
+    "url": "https://sehirhatlari.istanbul/tr/duyurular/maltepeadalar-hatti-sefer-saat-duzenlemeleri-3828",
+    "published": "2026-11-28",
+    "until": "2026-11-30",
+    "starts": "2026-11-30"
   }
 ]
