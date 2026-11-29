@@ -1126,6 +1126,72 @@ test('routing-b: a street bus never names a Metrobüs route (or the T2 tram\'s b
   assert.strictEqual(m.length, 2, 'not merged');
 });
 
+/* ===================== G6 fix: the Metrobüs poles still join the street stops to their station ===================== */
+/* The real spot (bus data, 29 Nov 2026): 19 lines stop at the street pole "BEYLİKDÜZÜ BELEDİYE METROBÜS" (P), the Metrobüs station
+   "Beylikdüzü Belediye" is 101 m off (S), and the İETT 34B pole "B.BELEDİYE" (Q) is 154 m from P and 56 m from S. */
+const G6P = [41.01241, 28.64852], G6S = [41.01237, 28.64972], G6Q = [41.01217, 28.65033];
+function g6Kit(withPole) {
+  const far = [41.03, 28.70];
+  const street = ['76', '76BA', '144', '145T', '303A', '400A'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6P[0], G6P[1], 'BEYLİKDÜZÜ BELEDİYE METROBÜS'], [far[0], far[1], ref + ' far']] }));
+  const graph = withPole ? street.concat([{ ref: '34B', dir: 0, head: '34B', stops: [[G6Q[0], G6Q[1], 'B.BELEDİYE'], [41.05, 28.75, 'far']] }]) : street;
+  /* the station is in the graph before the buses join it, as the rail build puts it there */
+  const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const mb = (x, y) => { const dLat = rad(y[0] - x[0]), dLng = rad(y[1] - x[1]);
+    return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(rad(x[0])) * Math.cos(rad(y[0])) * Math.sin(dLng / 2) ** 2)); };
+  const ctx = { Map, Math, Object, metersBetween: mb, TRANSFER_MIN: 4, CITY_ID: 'istanbul', BUS_GRAPH: graph, registerBusPlaces() {},
+    G: { 'Metrobüs#3': [] }, nodeMeta: { 'Metrobüs#3': { ref: 'Metrobüs', idx: 3, name: 'Beylikdüzü Belediye', lat: G6S[0], lng: G6S[1], kind: 'metrobus' } } };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, b) + '\nthis.f = { integrateBuses };', ctx);
+  ctx.f.integrateBuses();
+  const stop76 = Object.keys(ctx.nodeMeta).find(k => ctx.nodeMeta[k].ref === '76' && ctx.nodeMeta[k].idx === 0);
+  return { ctx, stop76, mb, toStation: ctx.G[stop76].filter(e => e.to === 'Metrobüs#3') };
+}
+test('routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk', () => {
+  const without = g6Kit(false);
+  assert.strictEqual(without.toStation.length, 0,
+    'the cause: the street stop\'s 5 nearest other lines are all 0 m away, so the station 101 m off is never in its list');
+  const k = g6Kit(true);
+  assert.ok(!Object.values(k.ctx.nodeMeta).some(m => m.ref === '34B'), 'the 34B pole is not a node: never ridden, never a start');
+  assert.strictEqual(k.toStation.length, 1, 'one direct change edge from the 76 stop to the station');
+  const real = k.mb(G6P, G6S), e = k.toStation[0];
+  assert.ok(Math.abs(e.xm - real) < 1e-6 && Math.round(real) === 101, 'its length is the real 101 m, not 154 + 56 via the pole: ' + e.xm);
+  assert.ok(Math.abs(e.w - (4 + real / 80)) < 1e-9, 'one TRANSFER_MIN, as every other change edge');
+  assert.ok(k.ctx.G['Metrobüs#3'].some(x => x.to === k.stop76 && Math.abs(x.xm - real) < 1e-6), 'and back the same way');
+  const sib = Object.keys(k.ctx.nodeMeta).filter(x => x !== k.stop76 && k.ctx.nodeMeta[x].idx === 0 && k.ctx.nodeMeta[x].kind === 'bus');
+  assert.ok(sib.every(x => k.ctx.G[x].filter(y => y.to === 'Metrobüs#3').length <= 1), 'no stop gets a second copy of the edge');
+});
+test('routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)', () => {
+  const lines = projectedIstanbul(), nodeMeta = {}, G = {};
+  for (const l of lines) l.stations.forEach((st, idx) => { const k = l.ref + '#' + idx; G[k] = []; nodeMeta[k] = { ref: l.ref, idx, name: st.name, lat: st.lat, lng: st.lng, kind: l.kind }; });
+  const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
+  const ctx = { Map, Math, Object, metersBetween, TRANSFER_MIN: 4, CITY_ID: 'istanbul', G, nodeMeta, BUS_GRAPH: H.json('bus-data-istanbul.json').graph, registerBusPlaces() {} };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, b) + '\nthis.f = { integrateBuses, routeSkipsBus };', ctx);
+  ctx.f.integrateBuses();
+  const mbKeys = Object.keys(nodeMeta).filter(k => nodeMeta[k].ref === 'Metrobüs');
+  const busLinks = k => G[k].filter(e => e.xm != null && nodeMeta[e.to].kind === 'bus');
+  const unlinked = mbKeys.filter(k => !busLinks(k).length).map(k => nodeMeta[k].name);
+  /* task 7a (the İETT Metrobüs routes still nodes, measured in the app 29 Nov 2026) reached a street bus by walking, direct or
+     through the poles, from all but these 18; 7b left 31. These 18 are the per-stop cap's (5 nearest), not the poles' */
+  const AT_7A = ['Beylikdüzü Sondurak', 'Cihangir - Üniv.mah.', 'Avcılar Merkez-Üniversite Kampüsü', 'Şükrübey', 'Sefaköy', 'Yenibosna',
+    'Şirinevler', 'Bahçelievler', 'Zeytinburnu', 'Cevizlibağ', 'Topkapı - Şehit Mustafa Cambaz', 'Ayvansaray Eyüpsultan', 'Halıcıoğlu',
+    'Darülaceze - Perpa', 'Çağlayan', 'Mecidiyeköy', '15 Temmuz Şehitler Köprüsü', 'Söğütlüçeşme'];
+  assert.ok(mbKeys.length >= 40, 'the Metrobüs stations are in the graph: ' + mbKeys.length);
+  assert.deepStrictEqual(unlinked.filter(n => !AT_7A.includes(n)), [], unlinked.length + ' of ' + mbKeys.length + ' Metrobüs stations link to no street bus');
+  // G6: the 76 stop at Beylikdüzü Belediye, 101 m by the real coordinates
+  const st = mbKeys.find(k => nodeMeta[k].name === 'Beylikdüzü Belediye');
+  const s76 = Object.keys(nodeMeta).filter(k => nodeMeta[k].ref === '76' && nodeMeta[k].name === 'BEYLİKDÜZÜ BELEDİYE METROBÜS' && metersBetween(G6P, [nodeMeta[k].lat, nodeMeta[k].lng]) < 1);
+  assert.ok(st && s76.length, 'the G6 station and stop are in the data');
+  const e = s76.map(k => G[k].find(x => x.to === st)).find(Boolean);
+  assert.ok(e && Math.round(e.xm) === 101, 'the 76 stop links to Beylikdüzü Belediye by its real 101 m: ' + (e && e.xm));
+  // every change edge's metres are the real distance between its two ends; no skipped line is a node
+  const bad = [];
+  for (const k in G) for (const x of G[k]) if (x.xm != null && Math.abs(x.xm - metersBetween([nodeMeta[k].lat, nodeMeta[k].lng], [nodeMeta[x.to].lat, nodeMeta[x.to].lng])) > 0.01) bad.push(k + '->' + x.to);
+  assert.deepStrictEqual(bad.slice(0, 5), [], 'a change edge is as long as its real walk');
+  assert.ok(!Object.values(nodeMeta).some(m => m.kind === 'bus' && ctx.f.routeSkipsBus(m.ref)), 'no İETT Metrobüs route (or T2) is a node');
+});
+
 /* ===================== Task 7c (C3): two regressions explained, and T1's station order ===================== */
 /* The shipped İstanbul lines with the app's own project() (04-preprocess.js) run on them: every station gets the `_s` (metres
    along the line) that the ride edges are built from. */

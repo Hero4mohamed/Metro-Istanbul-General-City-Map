@@ -3772,6 +3772,33 @@ const MUTATIONS = [
     expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
     apply: h => h.replace("['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi']", "['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi', 'Halkalı']"),
   },
+  /* ---- route planner B G6 fix: the Metrobüs poles' walking links. Run: MUT_ONLY="routing-b: (G6)" ---- */
+  {
+    name: 'routing-b: (G6) the poles\' links are never made into change edges (7b as it was)',
+    expect: 'routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk',
+    apply: h => h.replace("bridgeStations(poles, poleLinks);", ""),
+  },
+  {
+    name: 'routing-b: (G6) the skipped lines\' stops are not kept as poles',
+    expect: 'routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)',
+    apply: h => h.replace("for(const s of line.stops) poles.push({ lat:s[0], lng:s[1], ref:line.ref }); return;", "return;"),
+  },
+  {
+    name: 'routing-b: (G6) a street stop never links to a pole from its own list (only the poles\' lists count)',
+    expect: 'routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)',
+    apply: h => h.replace("if(poles.length) poleNear(m, k, cands);", ""),
+  },
+  {
+    name: 'routing-b: (G6) poles at one spot (34B beside 34BZ) are not one group',
+    expect: 'routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)',
+    apply: h => h.replace("for(const [p, , q] of links) if(q >= 0) up[root(p)] = root(q);", ""),
+  },
+  {
+    name: 'routing-b: (G6) the bridged walk is timed as the two walks via the pole (station to pole metres added)',
+    expect: 'routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk',
+    apply: h => h.replace("const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng]), w=TRANSFER_MIN+dd/80;",
+      "const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng])+56, w=2*TRANSFER_MIN+dd/80;"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

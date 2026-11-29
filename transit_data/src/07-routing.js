@@ -61,8 +61,15 @@ const BUS_DWELL = 0.45;   // minutes per stop
 const ROUTE_SKIP_BUS_REFS = { istanbul: new Set(['34', '34A', '34AS', '34B', '34BZ', '34C', '34G', '34Z', 'T2']) };
 function routeSkipsBus(ref){ const s = ROUTE_SKIP_BUS_REFS[CITY_ID]; return !!(s && s.has(ref)); }
 function integrateBuses(){
+/* The skipped lines' stops are kept as walk-only POLES (G6 fix): never a node, so never a ride, an "or" line or a start. An İETT
+   Metrobüs pole stands inside its station, and its walking links were what joined the street stops to the Metrobüs station: a
+   street pole carries a node per line (19 lines at "BEYLİKDÜZÜ BELEDİYE METROBÜS"), so a street stop's 5 nearest other lines are
+   all 0 m away and the station 101 m off never makes its list, and a station makes no list of its own. The poles' links are worked
+   out as when they were nodes, and bridgeStations (below) turns them into one direct walk from each street stop a pole linked to
+   each station it linked, as long as the real metres between the two. */
+const poles = [];
 BUS_GRAPH.forEach((line, li) => {
-  if(routeSkipsBus(line.ref)) return;   // the Metrobüs trunk line (or the T2 tram) stands for these
+  if(routeSkipsBus(line.ref)){ for(const s of line.stops) poles.push({ lat:s[0], lng:s[1], ref:line.ref }); return; }   // the Metrobüs trunk line (or the T2 tram) stands for these
   const st = line.stops;
   for(let i=0;i<st.length;i++){
     G['b'+li+'_'+i] = [];
@@ -82,6 +89,9 @@ BUS_GRAPH.forEach((line, li) => {
   for(const k of all){ const m=nodeMeta[k]; const ck=Math.round(m.lat/CELL)+'_'+Math.round(m.lng/CELL);
     let arr=grid.get(ck); if(!arr){ arr=[]; grid.set(ck,arr); } arr.push(k); }
   const TR = 170;
+  const pgrid = new Map();   // the poles, in the same cells
+  poles.forEach((p, pi) => { const ck=Math.round(p.lat/CELL)+'_'+Math.round(p.lng/CELL); let arr=pgrid.get(ck); if(!arr){ arr=[]; pgrid.set(ck,arr); } arr.push(pi); });
+  const poleLinks = [];      // [pole, nodeKey or null, otherPole or -1]: the walking links a pole made when it was a node (task 7a)
   for(const k of all){
     const m=nodeMeta[k]; if(m.kind!=='bus') continue;
     const ci=Math.round(m.lat/CELL), cj=Math.round(m.lng/CELL), cands=[];
@@ -93,8 +103,48 @@ BUS_GRAPH.forEach((line, li) => {
     cands.sort((a,b)=>a[0]-b[0]);
     for(let n=0;n<Math.min(cands.length,5);n++){ const dd=cands[n][0], k2=cands[n][1], w=TRANSFER_MIN+dd/80;
       G[k].push({to:k2,w,xm:dd,p:0,m:0}); G[k2].push({to:k,w,xm:dd,p:0,m:0}); }   // metres for edgeMin, as the rail edges
+    if(poles.length) poleNear(m, k, cands);
   }
+  /* each pole's own 5 nearest (nodes of any kind, and poles of another line), as when it was a node */
+  poles.forEach((p, pi) => { const c = [];
+    nearCells(grid, p, k2 => { const m2=nodeMeta[k2]; if(m2.ref===p.ref) return; const dd=metersBetween([p.lat,p.lng],[m2.lat,m2.lng]); if(dd<TR) c.push([dd,k2,-1]); });
+    nearCells(pgrid, p, qi => { const q=poles[qi]; if(q.ref===p.ref) return; const dd=metersBetween([p.lat,p.lng],[q.lat,q.lng]); if(dd<TR) c.push([dd,null,qi]); });
+    c.sort((a,b)=>a[0]-b[0]);
+    for(let n=0;n<Math.min(c.length,5);n++) poleLinks.push([pi, c[n][1], c[n][2]]);
+  });
+  bridgeStations(poles, poleLinks);
   registerBusPlaces();   // late bus stops join place search + the door-to-door spatial grid
+
+  function nearCells(g, p, f){ const ci=Math.round(p.lat/CELL), cj=Math.round(p.lng/CELL);
+    for(let di=-1;di<=1;di++) for(let dj=-1;dj<=1;dj++){ const arr=g.get((ci+di)+'_'+(cj+dj)); if(arr) for(const x of arr) f(x); } }
+  /* a pole is linked to street stop k when it would have been among k's 5 nearest other lines (k's own links, above, are kept
+     as they are: the poles do not take their places) */
+  function poleNear(m, k, cands){ const pc = [];
+    nearCells(pgrid, m, pi => { const p=poles[pi]; if(p.ref===m.ref) return; const dd=metersBetween([m.lat,m.lng],[p.lat,p.lng]); if(dd<TR) pc.push([dd,pi]); });
+    if(!pc.length) return;
+    pc.sort((a,b)=>a[0]-b[0]);
+    let i=0, j=0;
+    for(let n=0;n<5;n++){   // the first 5 of the two lists merged, a node first on a tie
+      if(j>=pc.length) break;
+      if(i<cands.length && cands[i][0]<=pc[j][0]) i++; else poleLinks.push([pc[j++][1], k, -1]);
+    }
+  }
+}
+/* G6 fix: the walk-only poles' links, made into direct change edges. Poles linked to each other (the 34B and 34BZ poles at one
+   spot) are one group; every street-bus stop the group touched gets ONE edge to every station (a non-bus node) the group
+   touched, its length the real metres between the two, so the planner times and shows that walk, not two changes via a pole.
+   Street stop to street stop through a pole is not added: those stops have their own links. */
+function bridgeStations(poles, links){
+  const up = poles.map((_, i) => i), root = i => { while(up[i]!==i){ up[i]=up[up[i]]; i=up[i]; } return i; };
+  for(const [p, , q] of links) if(q >= 0) up[root(p)] = root(q);
+  const groups = new Map();
+  for(const [p, k] of links){ if(k == null) continue; const r=root(p); let g=groups.get(r); if(!g){ g={ bus:new Set(), st:new Set() }; groups.set(r,g); }
+    (nodeMeta[k].kind==='bus' ? g.bus : g.st).add(k); }
+  for(const g of groups.values()) for(const s of g.st) for(const b of g.bus){
+    if(G[b].some(e => e.to===s)) continue;   // already linked (its own list, or another group)
+    const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng]), w=TRANSFER_MIN+dd/80;
+    G[b].push({to:s,w,xm:dd,p:0,m:0}); G[s].push({to:b,w,xm:dd,p:0,m:0});
+  }
 }
 
 // binary min-heap (graph is now ~15k nodes → linear-scan Dijkstra too slow)
