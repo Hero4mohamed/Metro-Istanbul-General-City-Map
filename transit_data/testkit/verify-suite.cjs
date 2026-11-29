@@ -35,6 +35,16 @@ const SUITES = fs.readdirSync(TESTS).filter(f => f.endsWith('.test.cjs')).map(f 
    SKIPPED rather than caught, which is how three checks here briefly proved nothing. Chain
    .replace() calls when the edit spans lines. */
 
+/* Task 7c2: İZBAN with its 0.46 km Alsancak loop as paths[0] and its whole Aliağa–Selçuk path second. Returns h unchanged
+   (reported as a stale anchor) if İZBAN no longer has exactly that loop as its second path. */
+function izbanStubFirst(h) {
+  const head = '"ref":"İZBAN","kind":"suburban","color":"#D6001C","paths":[', a = h.indexOf(head);
+  if (a < 0) return h;
+  const p0 = a + head.length, loop = h.indexOf(',[[38.43885,27.14873]', p0), end = h.indexOf('],"stations"', p0);
+  if (loop < 0 || end < 0 || loop > end) return h;
+  return h.slice(0, p0) + h.slice(loop + 1, end) + ',' + h.slice(p0, loop) + h.slice(end);
+}
+
 const MUTATIONS = [
   {
     name: 'let the stop that is shut be the stop buses leave the route at',
@@ -887,13 +897,13 @@ const MUTATIONS = [
        that could not move until morning outranked one running now. */
     name: 'charge the same wait whatever the hour',
     expect: 'the search charges a wait that depends on the clock',
-    apply: h => h.replace("nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', t0 + du, vm.refId);",
-                          "nd += XFER_PREF + waitAt(vm.ref, vm.kind==='bus', 9*60, vm.refId);"),
+    apply: h => h.replace("rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);",
+                          "rv = arr + waitAt(vm.ref, vm.kind==='bus', 9*60, vm.refId);"),
   },
   {
     name: 'make the first boarding free again',
     expect: 'the search charges a wait that depends on the clock',
-    apply: h => h.replace("    w += waitAt(nodeMeta[k].ref, nodeMeta[k].kind==='bus', t0 + w, nodeMeta[k].refId);", ''),
+    apply: h => h.replace("const wt = waitAt(m.ref, m.kind==='bus', t0 + r0, m.refId);", 'const wt = 0;'),
   },
   {
     name: 'route onto a line a major disruption has suspended',
@@ -3146,6 +3156,391 @@ const MUTATIONS = [
     expect: "v4.8.2: the developer options are off for everyone",
     apply: h => h.replace('html:not(.dev-on) [data-pin="N"]', 'html:not(.dev-on) [data-pin="Z"]'),
   },
+  /* ---- Route planner B: the route rules ---- */
+  {
+    name: 'routing-b: a bus-to-bus change costs the search no more than a rail change',
+    expect: 'routing-b: bus-to-bus changes cost more in the search than rail-to-rail',
+    apply: h => h.replace("return a && b ? 7 : (a || b) ? 4 : 2;", "return a && b ? 2 : (a || b) ? 4 : 2;"),
+  },
+  {
+    name: 'routing-b: Yenikapı drops off the list of deep Marmaray stations',
+    expect: 'routing-b: getting to a deep platform takes time, a surface stop little',
+    apply: h => h.replace("['Kazlıçeşme', 'Yenikapı', 'Sirkeci',", "['Kazlıçeşme', 'Sirkeci',"),
+  },
+  {
+    name: 'routing-b: a change inside a big hub is timed as a street walk',
+    expect: 'routing-b: a change inside a big hub uses the hub time, elsewhere the street walk',
+    apply: h => h.replace("if(hub && hub === hubOf(nameB)){", "if(false && hub === hubOf(nameB)){"),
+  },
+  {
+    name: 'routing-b: rail runs at peak frequency at the weekend too',
+    expect: 'routing-b: rail runs at peak frequency only in the weekday rush',
+    apply: h => h.replace("if(dayType !== 'wd') return false;", ""),
+  },
+  {
+    name: 'routing-b: a short bus hop becomes a walk even when step-free is on',
+    expect: 'routing-b: a short bus hop that walking beats becomes a walk, unless step-free is on',
+    apply: h => h.replace("if(stepFree || !leg || !leg.bus", "if(!leg || !leg.bus"),
+  },
+  {
+    name: 'routing-b: two options 1,200 m apart count as one',
+    expect: 'routing-b: two options on the same street or between the same piers are one option',
+    /* task 7f: sameOption has read `!(… <= 120)` (NaN never passes) since task 5, so the old "> 120)" anchor matched nothing */
+    apply: h => h.split("<= 120)) return false;").join("<= 1200)) return false;"),
+  },
+  /* ---- Route planner B: no 0-stop rides ---- */
+  {
+    name: 'routing-b: the 12-line cap counts the buses at the door again',
+    expect: 'routing-b: every bus line within 400 m of the door is a candidate',
+    apply: h => h.replace("rail.concat(bus.slice(0, nNear + (cap||12)))", "rail.concat(bus.slice(0, (cap||12)))"),
+  },
+  {
+    name: 'routing-b: a 0-stop ride is never marked as a walk',
+    expect: 'routing-b: a route whose only ride is 0 stops is a walk',
+    apply: h => h.replace("walkOnly: rideSteps.length>0 && rideSteps.every(s=>s.stops===0),", "walkOnly: false,"),
+  },
+  {
+    name: 'routing-b: a line a change-walk past a starting stop is no longer seeded',
+    expect: 'routing-b: a line one change-walk past a starting stop is reachable even when beyond the cap',
+    apply: h => h.replace("if(!vm || vm.ref===um.ref || srcNodes.has(e.to) || blocked(e.to)) continue;", "continue;"),
+  },
+  {
+    name: 'routing-b: a seeded start forgets the change walk in the access walk',
+    expect: 'routing-b: a line one change-walk past a starting stop is reachable even when beyond the cap',
+    apply: h => h.replace("const oWalk = (path[0] in seedWalk) ? seedWalk[path[0]] :", "const oWalk = false ? 0 :"),
+  },
+  /* ---- Route planner B: honest costs (task 4) ---- */
+  {
+    name: 'routing-b: the change penalty leaks into the shown total',
+    expect: 'routing-b: the shown time contains no search penalty',
+    apply: h => h.replace("if(w<Infinity) realTotal+=w;", "if(w<Infinity) realTotal+=w + (bm.ref!==am.ref ? xferPenalty(am.kind||'rail', bm.kind||'rail') : 0);"),
+  },
+  {
+    name: 'routing-b: the street-walk detour is dropped on the starting walk',
+    expect: 'routing-b: the shown time contains no search penalty',
+    apply: h => h.replace("const r0 = mm*WALK_DETOUR/WALK + acc(m);", "const r0 = mm/WALK + acc(m);")
+                 .replace("metersBetween([o.lat,o.lng],[first.lat,first.lng])*WALK_DETOUR/WALK;", "metersBetween([o.lat,o.lng],[first.lat,first.lng])/WALK;"),
+  },
+  {
+    name: 'routing-b: the peak cache key ignores peak',
+    expect: 'routing-b: rail waits follow the rush hour',
+    apply: h => h.replace("function waitKey(refId, peak){ return refId*2 + (peak ? 1 : 0); }", "function waitKey(refId, peak){ return refId*2; }"),
+  },
+  {
+    name: 'routing-b: a starting stop may change vehicle again',
+    expect: "routing-b: a starting stop never changes vehicle, even just before a line's first departure",
+    apply: h => h.replace("if(um._sp===null) continue;", ""),   // task 7e: the search state lives on the node (_sp = prev)
+  },
+  {
+    name: 'routing-b: the Metrobüs routes are routed as buses again',
+    expect: 'routing-b: Metrobüs routes are not also routed as buses',
+    apply: h => h.replace("poles.push({ lat:s[0], lng:s[1], ref:line.ref }); return; }", "poles.push({ lat:s[0], lng:s[1], ref:line.ref }); }"),   // G6 fix: the skipped lines' stops become poles, then (mutated) also routed as buses
+  },
+  /* ---- route planner B, task 7d (C4): same-street buses merge; the routing skip list also keeps siblingBuses honest ---- */
+  {
+    name: 'routing-b: the İETT "T2" bus (the nostalgic tram) is routed as a bus again',
+    expect: 'routing-b: Metrobüs routes are not also routed as buses',
+    apply: h => h.replace("'34G', '34Z', 'T2']) };", "'34G', '34Z']) };"),
+  },
+  {
+    name: 'routing-b: the routing skip list applies in every city',
+    expect: 'routing-b: Metrobüs routes are not also routed as buses',
+    apply: h => h.replace("const s = ROUTE_SKIP_BUS_REFS[CITY_ID];", "const s = ROUTE_SKIP_BUS_REFS.istanbul;"),
+  },
+  {
+    name: 'routing-b: siblingBuses names the Metrobüs routes as "or ..." again',
+    expect: 'routing-b: a street bus never names a Metrobüs route (or the T2 tram\'s bus copy) as "or ..."',
+    apply: h => h.replace("if(line.ref===exclude || routeSkipsBus(line.ref)) continue;", "if(line.ref===exclude) continue;"),
+  },
+  {
+    name: 'routing-b: parallel buses at bays more than 120 m apart are two cards again',
+    expect: 'routing-b: parallel buses at neighbouring bays more than 120 m apart are one card (G2: 48N and 46KT)',
+    apply: h => h.replace("sameOption(optLegs(y.it), lx) || sameStreetBus(y.it, x.it)", "sameOption(optLegs(y.it), lx)"),
+  },
+  {
+    name: 'routing-b: the same-street merge refills nothing once it is gone',
+    expect: 'routing-b: once parallel buses are one card, the search goes on to a different route',
+    apply: h => h.replace("sameOption(optLegs(y.it), lx) || sameStreetBus(y.it, x.it)", "sameOption(optLegs(y.it), lx)"),
+  },
+  {
+    name: 'routing-b: the same-street merge needs only one line to name the other',
+    expect: 'routing-b: buses on different streets stay separate cards',
+    apply: h => h.replace("return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);",
+                          "return legSiblings(x).includes(y.ref) || legSiblings(y).includes(x.ref);"),
+  },
+  {
+    name: 'routing-b: the same-street merge folds any two single-bus cards',
+    expect: 'routing-b: buses on different streets stay separate cards',
+    apply: h => h.replace("return legSiblings(x).includes(y.ref) && legSiblings(y).includes(x.ref);", "return true;"),
+  },
+  /* task 7d fix round 1: one end must be a neighbouring bay (120 m), or two avenues 200 m apart merge */
+  {
+    name: 'routing-b: the same-street merge forgets the neighbouring-bay end (two avenues 200 m apart merge)',
+    expect: 'routing-b: buses on a parallel avenue 200-350 m away stay separate cards, even when each names the other',
+    apply: h => h.replace("if(!(near <= SAME_STREET_NEAR_END)) return false;", ""),
+  },
+  {
+    name: 'routing-b: the same-street merge needs BOTH ends within 120 m',
+    expect: 'routing-b: parallel buses at neighbouring bays more than 120 m apart are one card (G2: 48N and 46KT)',
+    apply: h => h.replace("const near = Math.min(", "const near = Math.max("),
+  },
+  {
+    name: 'routing-b: the door keeps one candidate per bus REF again (the other direction is lost)',
+    expect: 'routing-b: both directions of a bus line are candidates, so a direct ride on it is found',
+    apply: h => h.replace("const key = bus1 ? (m.li != null ? 'L' + m.li : 'b:' + m.ref) : 'r:' + m.ref;", "const key = m.ref;"),
+  },
+  {
+    name: 'routing-b: a bus stop forgets which direction of its line it is on',
+    expect: 'routing-b: the routing graph knows which direction of a bus line a stop is on',
+    apply: h => h.replace("lat:st[i][0], lng:st[i][1], kind:'bus', li };", "lat:st[i][0], lng:st[i][1], kind:'bus' };"),
+  },
+  {
+    name: "routing-b: T1's Zeytinburnu goes back between Yavuz Selim and Bağcılar",
+    expect: "routing-b: T1's stations are in line order, so its rides add up to the line's length",
+    apply: h => h.replace('{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},', '')
+      .replace('{"name":"Bağcılar","lat":41.03221,"lng":28.86062}', '{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},{"name":"Bağcılar","lat":41.03221,"lng":28.86062}'),
+  },
+  /* Task 7c2: İZBAN's `_s` is measured along paths[0]. The break puts its 0.46 km Alsancak loop first again, so every station
+     projects onto that stub (the same failure as the shipped data before the fix: the south on paths project() never reads). */
+  {
+    name: "routing-b: İZBAN's train path is a stub again (rides 0 min between distant stations)",
+    expect: 'routing-b: no rail ride between stations more than 300 m apart is 0 min',
+    apply: h => izbanStubFirst(h),
+  },
+  {
+    name: "routing-b: İZBAN's train path is a stub again (its rides fall short of its track)",
+    expect: "routing-b: every rail line's full ride takes its track length at its ride speed, within 15%",
+    apply: h => izbanStubFirst(h),
+  },
+  {
+    name: "routing-b: İZBAN's train path is a stub again (stations off paths[0])",
+    expect: 'routing-b: İZBAN is one train path from Aliağa to Selçuk',
+    apply: h => izbanStubFirst(h),
+  },
+  {
+    name: "routing-b: İZBAN's Selçuk goes back between Pancar and Kuşçuburun (the shipped order before task 7c2)",
+    expect: 'routing-b: every rail line in all six cities rides its stations in order',
+    apply: h => h.replace(',{"name":"Selçuk","lat":37.95073,"lng":27.37288}', '')
+      .replace('{"name":"Pancar","lat":38.19742,"lng":27.23954},', '{"name":"Pancar","lat":38.19742,"lng":27.23954},{"name":"Selçuk","lat":37.95073,"lng":27.37288},'),
+  },
+  {
+    name: 'routing-b: a bus-to-bus change is free in the search again',
+    expect: 'routing-b: a bus-to-bus change must save real time to beat waiting for the direct bus',
+    apply: h => h.replace("nd = du + (rv - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail');", "nd = du + (rv - ru) + XFER_PREF;"),
+  },
+  {
+    name: 'routing-b: a change wait is read before the change walk again',
+    expect: 'routing-b: the search reads a change wait when you reach the stop, after the change walk',
+    apply: h => h.replace("rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + arr, vm.refId);", "rv = arr + waitAt(vm.ref, vm.kind==='bus', t0 + ru, vm.refId);"),
+  },
+  {
+    name: "routing-b: M2's station at Mecidiyeköy (\"Şişli\" in the data) drops out of the hub",
+    expect: 'routing-b: the hub and deep-station names, as the data spells them, are recognised',
+    apply: h => h.replace("mecidiyekoy: ['Mecidiyeköy', 'Şişli'],", "mecidiyekoy: ['Mecidiyeköy'],"),
+  },
+  {
+    name: "routing-b: a seeded start charges the starting stop's access instead of its own",
+    expect: 'routing-b: a seeded start pays its own station access, after a plain street walk',
+    apply: h => h.replace("const a0 = acc(vm), walk = walk0 +", "const a0 = acc(um), walk = walk0 +"),
+  },
+  {
+    name: 'routing-b: a seeded start times its street walk as a change (hub time, 2-minute floor)',
+    expect: 'routing-b: a seeded start pays its own station access, after a plain street walk',
+    apply: h => h.replace("(e.xm != null ? e.xm*WALK_DETOUR/WALK : e.w), r0 = walk + a0;", "edgeMin(e, um, vm), r0 = walk + a0;"),
+  },
+  {
+    name: 'routing-b: a seeded start reads its wait before the access minutes',
+    expect: 'routing-b: a seeded start pays its own station access, after a plain street walk',
+    apply: h => h.replace("const wt = waitAt(vm.ref, vm.kind==='bus', t0 + r0, vm.refId);", "const wt = waitAt(vm.ref, vm.kind==='bus', t0 + walk, vm.refId);"),
+  },
+  {
+    name: 'routing-b: a change edge is timed by its old graph minutes again',
+    expect: 'routing-b: the shown time contains no search penalty',
+    apply: h => h.replace("if(e.xm == null) return e.w;", "return e.w;"),
+  },
+  /* ---- route planner B, task 5: short hops, door-to-door order, merged cards, the walk card ---- */
+  {
+    name: 'routing-b: the default order goes back to the moving time',
+    expect: 'routing-b: the default order is door to door',
+    apply: h => h.replace("currentOpts.sort((a,b)=> (dt(a)-dt(b)) || (a.it.transfers-b.it.transfers));",
+                          "currentOpts.sort((a,b)=> (a.it.total-b.it.total) || (a.it.transfers-b.it.transfers));"),
+  },
+  {
+    name: 'routing-b: a merged card drops the lines it absorbed',
+    expect: 'routing-b: 46T and 46KT on the same street are one card that names both',
+    apply: h => h.replace("keep.it.also = [...new Set(also)].filter(n => !own.has(n));", "keep.it.also = [];"),
+  },
+  {
+    name: 'routing-b: a merged card keeps whichever came first',
+    expect: 'routing-b: 46T and 46KT on the same street are one card that names both',
+    apply: h => h.replace("if(optDoor(x) < optDoor(keep)){", "if(false){"),
+  },
+  {
+    name: 'routing-b: the short-bus rule ignores step-free',
+    expect: 'routing-b: step-free keeps the short bus',
+    apply: h => h.replace("WALK, stepFreePref));", "WALK, false));"),
+  },
+  {
+    name: 'routing-b: the walk card is offered on a 3 km trip',
+    expect: 'routing-b: a short trip offers walking',
+    apply: h => h.replace("if(!always && (mins > WALK_ONLY_MAX ||", "if(!always && (mins > 3*WALK_ONLY_MAX ||"),
+  },
+  {
+    name: 'routing-b: the walk card forgets the street detour',
+    expect: 'routing-b: a short trip offers walking',
+    apply: h => h.replace("const mins = metersBetween([o.lat,o.lng], [d.lat,d.lng]) * WALK_DETOUR / WALK;",
+                          "const mins = metersBetween([o.lat,o.lng], [d.lat,d.lng]) / WALK;"),
+  },
+  {
+    name: 'routing-b: a walked first hop forgets the street walk to the next line',
+    expect: 'routing-b: a 1-stop bus hop that walking beats is shown as a walk',
+    apply: h => h.replace("+ metersBetween(pt(end), pt(b))*perM; oAcc = planAcc(b);", "; oAcc = planAcc(b);"),
+  },
+  {
+    name: 'routing-b: a walked middle hop leaves a free gap',
+    expect: 'routing-b: a 1-stop bus hop that walking beats is shown as a walk',
+    apply: h => h.replace(/( {2}if\(w < Infinity\) return w;\r?\n {2}return )changeMin\(/, '$10 && changeMin('),
+  },
+  {
+    name: 'routing-b: sameOption reads a NaN distance as near',
+    expect: 'routing-b: an option with missing coordinates or no legs is never the same as another',
+    apply: h => h.replace("if(!(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) <= 120)) return false;",
+                          "if(routeRulesMetres(x.fromLat, x.fromLng, y.fromLat, y.fromLng) > 120) return false;"),
+  },
+  {
+    name: 'routing-b: two walks are the same option again',
+    expect: 'routing-b: an option with missing coordinates or no legs is never the same as another',
+    apply: h => h.replace("if(!a || !b || !a.length || a.length !== b.length) return false;", "if(!a || !b || a.length !== b.length) return false;"),
+  },
+  /* task 5 fix round 1: the search budget and the engine's walk answer */
+  {
+    name: 'routing-b: a result absorbed into a card counts against the search cap again',
+    expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
+    apply: h => h.replace("if(opts.length > before) counted++;", "counted++;"),
+  },
+  {
+    name: "routing-b: a merge penalises the bundle's sibling buses in advance",
+    expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
+    apply: h => h.replace("if(opts.length > before) counted++;",
+      "if(opts.length > before) counted++; else it.steps.forEach(s=>{ if(s.type==='ride' && s.bus) siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref).forEach(r=>penalty.add(r)); });"),
+  },
+  {
+    name: 'routing-b: a repeated route with nothing new to penalise searches again',
+    expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
+    apply: h => h.replace("if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }", "if(sigs.has(sig)){ counted++; continue; }"),
+  },
+  {
+    name: "routing-b: the engine's walk answer is dropped unless it is short",
+    expect: "routing-b: when the engine's answer is walking, a walk card is always offered",
+    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){"),
+  },
+  {
+    name: 'routing-b: any penalised search that walks forces the walk card again',
+    expect: 'routing-b: a walk the search falls back to once the good lines are penalised is not forced onto the cards',
+    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){ walked = true;"),
+  },
+  {
+    name: 'routing-b: the time budget waits for a ride card again',
+    expect: 'routing-b: the time budget still stops extra searches when the only card so far is a walk',
+    apply: h => h.replace("if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;", "if(opts.length >= 1 && elapsed() > ALT_BUDGET_MS) break;"),
+  },
+  {
+    name: "routing-b: siblingBuses' box test is too tight",
+    expect: 'routing-b: the quick box test in siblingBuses keeps every stop within 300 m',
+    apply: h => h.replace("const dLat = R/111195*1.05,", "const dLat = R/111195*0.95,"),
+  },
+  {
+    name: 'routing-b: the card text leaves out "or"',
+    expect: 'routing-b: "or" and "Walk" are written in all four languages',
+    apply: h => h.replace("t('optOr').replace('{l}', it.also.join(', '))", "it.also.join(', ')"),
+  },
+  /* ---- route planner B, task 6: one honest number on the card, the headline and the timeline ---- */
+  {
+    name: 'routing-b: the option chip goes back to the moving time',
+    expect: 'routing-b: the card shows door-to-door minutes',
+    apply: h => h.replace("${Math.round(itDoor(o.it))}<small>", "${Math.round(o.it.total)}<small>"),
+  },
+  {
+    name: 'routing-b: the headline goes back to the timeline without its waiting',
+    expect: 'routing-b: the card shows door-to-door minutes',
+    apply: h => h.replace("if(eta) eta.textContent = Math.round(p.end - p.start);", "if(eta) eta.textContent = Math.round(p.travelMin);"),
+  },
+  {
+    name: 'routing-b: the timeline waits half the average headway again',
+    expect: 'routing-b: the timeline matches the engine at rush hour, so chip = headline = last arrival - first departure',
+    apply: h => h.replace("? waitAt(s.ref, !!s.bus, t, s.refId)", "? expectedWaitFor(lineTiming(s.ref).hwMin || 10)"),
+  },
+  {
+    name: 'routing-b: the timeline drops the hub time from a change',
+    expect: 'routing-b: the timeline never shows a hub change shorter than the hub time',
+    apply: h => h.replace("Math.max(transferBuffer(b.from), changeMin(", "Math.max(transferBuffer(b.from), 0 * changeMin("),
+  },
+  {
+    name: 'routing-b: the first walk step forgets its platform minutes',
+    expect: 'routing-b: getting to the platform is a visible step, in minutes, at both ends',
+    apply: h => h.replace("mins:res.oWalk + oAcc, to:p[0].name", "mins:res.oWalk, to:p[0].name"),
+  },
+  {
+    name: "routing-b: an online walk takes the server's own clock again",
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("realWalkMin=fr.dist/WALK;", "realWalkMin=(fr.dur||0)/60;"),
+  },
+  {
+    name: 'routing-b: an exact departure no longer becomes the option door time',
+    expect: 'routing-b: with exact departures the order and the chips are on the timetable spans',
+    apply: h => h.replace("  it.doorTotal = span; return true;", "  return false;"),
+  },
+  {
+    name: 'routing-b: the re-rank loses the card that is open',
+    expect: 'routing-b: with exact departures the order and the chips are on the timetable spans',
+    apply: h => h.replace("const i = currentOpts.indexOf(sel); currentOptIdx = i >= 0 ? i : 0;", "currentOptIdx = 0;"),
+  },
+  {
+    name: 'routing-b: the arrive-by anchor moves with the timetable span',
+    expect: 'routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift',
+    apply: h => h.replace("let s0 = planWhen.min - engineDoor(it);", "let s0 = planWhen.min - itDoor(it);"),
+  },
+  {
+    name: 'routing-b: arrive-by no longer starts earlier by the overshoot',
+    expect: 'routing-b: arrive-by in timetable mode arrives by the time asked, and the start does not drift',
+    apply: h => h.replace("s0 -= (p.end - planWhen.min);", "break;"),
+  },
+  {
+    name: 'routing-b: a walk refinement with no base number writes the headline again',
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("if(!onRefine && baseTotal>0){", "if(!onRefine){"),
+  },
+  {
+    name: 'routing-b: a walk refinement with no base number writes the history again',
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("token===routeToken && (onRefine || baseTotal>0)){", "token===routeToken){"),
+  },
+  {
+    name: 'routing-b: opening a card twice counts an online walk twice',
+    expect: 'routing-b: online walking paths use their distance at your pace',
+    apply: h => h.replace("const est = leg.step ? Math.max(0, leg.step.mins - (leg.step.accessMin || 0)) : leg.estWalkMin;", "const est = leg.estWalkMin;"),
+  },
+  /* ---- task 7a (C1): rail rides at the line's commercial speed (03-data.js routeRideSpeed, 07-routing.js edge build) ---- */
+  {
+    name: "routing-b: the planner rides at the map's animation speed again",
+    expect: "routing-b: rail rides use the line's commercial speed, not the map's animation speed",
+    apply: h => h.replace("const sp = routeRideSpeed(line.ref, line.kind);", "const sp = KIND[line.kind].speed;"),
+  },
+  {
+    name: "routing-b: a stop's dwell is counted twice (on top of the commercial speed)",
+    expect: "routing-b: rail rides use the line's commercial speed, not the map's animation speed",
+    apply: h => h.replace("const w = (dist/1000)/sp*60;     // minutes; the commercial speed already holds the stops", "const w = (dist/1000)/sp*60 + DWELL/60;"),
+  },
+  {
+    name: "routing-b: a line with no timing row rides at its map speed",
+    expect: "routing-b: a line with no timing row uses its mode's routing default",
+    apply: h => h.replace("if(Object.prototype.hasOwnProperty.call(ROUTE_SPEED_DEFAULT, kind)) return ROUTE_SPEED_DEFAULT[kind];", ""),
+  },
+  {
+    name: "routing-b: a city without timing rows reads the İstanbul table anyway",
+    expect: "routing-b: a line with no timing row uses its mode's routing default",
+    apply: h => h.replace("const t = HAS.lineTiming && Object.prototype.hasOwnProperty.call(LINE_TIMING, ref) ? LINE_TIMING[ref] : null;", "const t = Object.prototype.hasOwnProperty.call(LINE_TIMING, ref) ? LINE_TIMING[ref] : null;"),
+  },
   /* ---- V4.8.3: the Alerts badge counts only what you have not seen (14b-ann-seen.js, 17-boot.js) ---- */
   {
     name: "opening Alerts does not mark anything seen",
@@ -3212,6 +3607,197 @@ const MUTATIONS = [
     name: "a damaged seen list crashes instead of reading as empty",
     expect: "v4.8.3: a damaged seen list is read as empty",
     apply: h => h.replace("return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];", "return v;"),
+  },
+  /* ---- route planner B task 7e (C5): speed trim. Run: MUT_ONLY="routing-b: (7e)" ---- */
+  {
+    name: 'routing-b: (7e) hard-code an A* speed below the fastest line (M11 72 km/h)',
+    expect: 'routing-b: the A* speed bound is at least every edge speed in every city (the heuristic is admissible)',
+    apply: h => h.replace(/const FASTEST_KMH = \(\(\) => \{[\s\S]*?\}\)\(\);/, 'const FASTEST_KMH = 30;'),
+  },
+  {
+    name: 'routing-b: (7e) the A* bound reads the map animation speeds again',
+    expect: 'routing-b: the A* speed bound comes from the routing speeds, not the map animation (a tight bound expands less)',
+    apply: h => h.replace("{ const r = routeRideSpeed(l.ref, l.kind); if(r > m) m = r; }", "{ const r = Math.max(routeRideSpeed(l.ref, l.kind), (KIND[l.kind] && KIND[l.kind].speed) || 0); if(r > m) m = r; }"),
+  },
+  {
+    name: 'routing-b: (7e) a bus stop gets the plain A* estimate again',
+    expect: "routing-b: a bus stop's A* estimate is the bus speed or the change off the buses: same routes, fewer stops expanded",
+    apply: h => h.replace("return m.kind === 'bus' ? Math.min(r*H_BUS, r + OFF_BUS) : r; };", "return r; };"),
+  },
+  {
+    name: "routing-b: (7e) a bus stop's estimate forgets the way off the buses (no longer a lower bound)",
+    expect: "routing-b: a bus stop's A* estimate stays a lower bound: a bus to a fast metro still beats a slower direct tram",
+    apply: h => h.replace("return m.kind === 'bus' ? Math.min(r*H_BUS, r + OFF_BUS) : r; };", "return m.kind === 'bus' ? r*H_BUS : r; };"),
+  },
+  {
+    name: "routing-b: (7e) every search shares one stamp, so it sees the last search's done stops",
+    expect: "routing-b: a bus stop's A* estimate is the bus speed or the change off the buses: same routes, fewer stops expanded",
+    apply: h => h.replace("const S = {}, h = new MinHeap();", "const S = routeXY, h = new MinHeap();"),
+  },
+  {
+    name: 'routing-b: (7e) every search scans for the stops near both ends again',
+    expect: 'routing-b: the alternatives look up the stops near both ends once per request, not once per search',
+    apply: h => h.replace("const res=routeXY(o,d, penalty.size?penalty:null, t0, near);", "const res=routeXY(o,d, penalty.size?penalty:null, t0);"),
+  },
+  {
+    name: 'routing-b: (7e) the day type builds a new date formatter on every call',
+    expect: 'routing-b: the day type builds its date formatter once (a search asks it once per bus line)',
+    apply: h => h.replace("(_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))", "(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' }))"),
+  },
+  {
+    name: 'routing-b: (7e) a change reads the wait even when it cannot improve the stop',
+    expect: 'routing-b: a change into a stop the search already reached more cheaply does not read its wait',
+    apply: h => h.replace("if(vm._ss===S && du + (arr - ru) + XFER_PREF + xferPenalty(um.kind||'rail', vm.kind||'rail') >= vm._sd) continue;", ""),
+  },
+  {
+    name: "routing-b: (7e) the stops-near-a-point flat pre-test is too tight",
+    expect: 'routing-b: the stops near a point are exactly the ones within the radius (the quick flat test drops none)',
+    apply: h => h.replace("far2 = (radius*1.02)*(radius*1.02);", "far2 = (radius*0.995)*(radius*0.995);"),
+  },
+  /* ---- route planner B task 7f (C6): review fixes and polish. Run: MUT_ONLY="routing-b: (7f)" ---- */
+  {
+    name: "routing-b: (7f) a bus-to-ferry change costs the search less than OFF_BUS (the bus-stop estimate overestimates)",
+    expect: "routing-b: every way off a bus costs the search at least the change a bus stop's A* estimate assumes",
+    apply: h => h.replace("return a && b ? 7 : (a || b) ? 4 : 2;", "return a && b ? 7 : (a || b) ? ((kindA === 'ferry' || kindB === 'ferry') ? 3 : 4) : 2;"),
+  },
+  {
+    name: 'routing-b: (7f) Go mode walks leave out the platform minutes again',
+    expect: 'routing-b: Go mode walks include the platform minutes, as the card does',
+    apply: h => h.replace("mins:wOut.mins});", "mins:res.oWalk});"),
+  },
+  {
+    name: 'routing-b: (7f) after the timetables re-rank the cards, the old card stays open',
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("if(optTapGen !== gen && currentOptIdx !== 0) selectOption(0);", "if(false) selectOption(0);"),
+  },
+  {
+    name: "routing-b: (7f) a card tap is not recorded, so the re-rank opens another card over the rider's choice",
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("()=>{ optTapGen = optsGen; selectOption(+c.dataset.i); }", "()=>{ selectOption(+c.dataset.i); }"),
+  },
+  {
+    name: 'routing-b: (7f) a tap in an earlier search keeps every later search on its first card',
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("if(optTapGen !== gen && currentOptIdx !== 0)", "if(optTapGen < 0 && currentOptIdx !== 0)"),
+  },
+  {
+    name: 'routing-b: (7f) starting Go is not a choice, so the timetables open another card under the guidance',
+    expect: 'routing-b: when the timetables re-rank the cards, the new fastest card opens unless the rider tapped one',
+    apply: h => h.replace("optTapGen = optsGen;   // Go guides this card", ""),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by never steps back to the earlier departure',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("if(back > 0 && itinPlan(it, s0 - back).end < late.end) s0 -= back;", ""),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by steps back a whole interval (leaves 30 min early and waits at the stop)',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("return Math.max(0, ready - (r.board - gap)) + 0.01;", "return gap;"),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by keeps the step back even when it arrives no earlier',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("if(back > 0 && itinPlan(it, s0 - back).end < late.end) s0 -= back;", "if(back > 0) s0 -= back;"),
+  },
+  {
+    name: 'routing-b: (7f) arrive-by finds no earlier departure on an operator headway (no list of times)',
+    expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
+    apply: h => h.replace("return dep.headwayMin > 0 ? dep.headwayMin : null;", "return null;"),
+  },
+  /* ---- route planner B final-review fixes. Run: MUT_ONLY="routing-b: (final)" ---- */
+  {
+    name: 'routing-b: (final) Clear leaves the search running, so its warm-up draws the cleared trip back',
+    expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
+    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
+  },
+  {
+    name: 'routing-b: (final) switching planner tab leaves the search running, so its warm-up wipes the Adventure drawing',
+    expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
+    apply: h => h.replace("++routeToken; abandonSearch();         // the trip search", "++routeToken;         // the trip search"),
+  },
+  {
+    name: 'routing-b: (final) leaving a search does not end it (abandonSearch does nothing)',
+    expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
+    apply: h => h.replace("function abandonSearch(){ ++optsGen; }", "function abandonSearch(){}"),
+  },
+  /* ---- route planner B task 7f2: the missing hubs. Run: MUT_ONLY="routing-b: (7f2)" ---- */
+  {
+    name: 'routing-b: (7f2) the Metrobüs stop "Uzunçayır" drops out of the Ünalan hub',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("unalan:       ['Ünalan', 'Uzunçayır'],", "unalan:       ['Ünalan'],"),
+  },
+  {
+    name: 'routing-b: (7f2) the Altunizade hub is left out',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("altunizade:   ['Altunizade'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) M1A\'s "Bakırköy-İncirli" drops out of the İncirli hub',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("incirli:      ['İncirli', 'Bakırköy-İncirli'],", "incirli:      ['İncirli'],"),
+  },
+  {
+    name: 'routing-b: (7f2) M3\'s "Özgürlük Meydanı" drops out of the Bakırköy hub',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı'],", "bakirkoy:     ['Bakırköy'],"),
+  },
+  {
+    name: 'routing-b: (7f2) the Kağıthane hub is left out',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("kagithane:    ['Kağıthane'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) the Halkalı hub is left out',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("halkali:      ['Halkalı'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) the Söğütlüçeşme hub is left out',
+    expect: 'routing-b: (7f2) the missing hubs, as the data spells them, are recognised',
+    apply: h => h.replace("sogutlucesme: ['Söğütlüçeşme'],", ""),
+  },
+  {
+    name: 'routing-b: (7f2) M1A\'s "Bakırköy-İncirli" is filed under the Bakırköy hub (two hubs made one)',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı'],", "bakirkoy:     ['Bakırköy', 'Özgürlük Meydanı', 'Bakırköy-İncirli'],"),
+  },
+  {
+    name: 'routing-b: (7f2) a change between two underground lines in a hub takes the 4.5 surface time',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("if(deepA && deepB) return 3.0;", "if(deepA && deepB) return 4.5;"),
+  },
+  {
+    name: 'routing-b: (7f2) Marmaray Halkalı is listed as a deep station (M11 <-> Marmaray becomes 3.0)',
+    expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
+    apply: h => h.replace("['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi']", "['Kazlıçeşme', 'Yenikapı', 'Sirkeci', 'Üsküdar', 'Ayrılık Çeşmesi', 'Halkalı']"),
+  },
+  /* ---- route planner B G6 fix: the Metrobüs poles' walking links. Run: MUT_ONLY="routing-b: (G6)" ---- */
+  {
+    name: 'routing-b: (G6) the poles\' links are never made into change edges (7b as it was)',
+    expect: 'routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk',
+    apply: h => h.replace("bridgeStations(poles, poleLinks);", ""),
+  },
+  {
+    name: 'routing-b: (G6) the skipped lines\' stops are not kept as poles',
+    expect: 'routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)',
+    apply: h => h.replace("for(const s of line.stops) poles.push({ lat:s[0], lng:s[1], ref:line.ref }); return;", "return;"),
+  },
+  {
+    name: 'routing-b: (G6) a street stop never links to a pole from its own list (only the poles\' lists count)',
+    expect: 'routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)',
+    apply: h => h.replace("if(poles.length) poleNear(m, k, cands);", ""),
+  },
+  {
+    name: 'routing-b: (G6) poles at one spot (34B beside 34BZ) are not one group',
+    expect: 'routing-b: (G6) with the real bus data, the Metrobüs stations keep their street-bus links (31 of 44 had none after 7b)',
+    apply: h => h.replace("for(const [p, , q] of links) if(q >= 0) up[root(p)] = root(q);", ""),
+  },
+  {
+    name: 'routing-b: (G6) the bridged walk is timed as the two walks via the pole (station to pole metres added)',
+    expect: 'routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk',
+    apply: h => h.replace("const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng]), w=TRANSFER_MIN+dd/80;",
+      "const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng])+56, w=2*TRANSFER_MIN+dd/80;"),
   },
 ];
 
@@ -3293,7 +3879,7 @@ for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
 
 try { fs.unlinkSync(TMP); } catch { /* best effort */ }
 
-console.log('\n' + caughtCount + '/' + MUTATIONS.length + ' defects caught');
+console.log('\n' + caughtCount + '/' + (ONLY ? MUTATIONS.filter(x => x.name.includes(ONLY)).length : MUTATIONS.length) + ' defects caught');
 if (problems.length) {
   console.log('unresolved:\n  - ' + problems.join('\n  - '));
 }

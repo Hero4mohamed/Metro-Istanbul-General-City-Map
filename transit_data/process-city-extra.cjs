@@ -118,7 +118,10 @@ const izmir = JSON.parse(fs.readFileSync(path.join(DIR, 'izmir-lines.json'), 'ut
     const seen = new Set(z.stations.map(s => s.name.toLocaleLowerCase('tr')));
     for (const st of relStations(ext, G1)) if (!seen.has(st.name.toLocaleLowerCase('tr'))) { seen.add(st.name.toLocaleLowerCase('tr')); z.stations.push(st); }
     z.paths = z.paths.concat(relPaths(ext, 120, 0.00004));
-    // re-order the whole line along its longest path so Aliağa…Selçuk reads in sequence
+    // re-order the whole line along its longest path so Aliağa…Selçuk reads in sequence.
+    // PROVISIONAL: the longest path is only Halkapınar–Aliağa, so every station south of it lands at its first metre in no
+    // particular order (it shipped as Hilal…Develi, Tekeli, Pancar, Selçuk, Kuşçuburun…Belevi, Halkapınar…Aliağa). Run
+    // fix-fragments.cjs afterwards: it joins İZBAN into one path over the real track and puts the stations in order (task 7c2).
     const main = z.paths.slice().sort((a, b) => chainLen(b) - chainLen(a))[0];
     z.stations = orderAlong(z.stations, main);
     z.official = 'İZBAN · Aliağa – Selçuk';

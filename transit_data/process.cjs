@@ -1,16 +1,15 @@
 // Process raw Overpass output into a compact, embeddable transit dataset.
 // v2: connectivity-based stitching (no cross-map artifacts), multi-path output
 //     (branches kept as separate arrays), and the M2 Seyrantepe shuttle spur.
+// v3 (route planner B, task 7c, Nov 2026): each line's stations are put in TRACK order, by their projection along the line's
+//     main chain (orderStopsAlong below), not in the OSM relation's member order. The relation listed T1's Zeytinburnu near
+//     the Bağcılar end and swapped Güneştepe / Yavuz Selim, so T1's rides added up to 26.8 km for an 18 km line; the shipped
+//     lines.json was corrected by hand (task 7c) and a re-run of this script now gives the same order. `network.json` is not
+//     committed (see README, "To refresh the source data"); without it this script cannot run, and lines.json stays as committed.
 const fs = require('fs');
 const path = require('path');
 const DIR = __dirname;
-const raw = JSON.parse(fs.readFileSync(path.join(DIR, 'network.json'), 'utf8'));
-
-const rels  = raw.elements.filter(e => e.type === 'relation');
-const nodes = raw.elements.filter(e => e.type === 'node');
-
-const nodeMap = {};
-for (const n of nodes) nodeMap[n.id] = { name: (n.tags && n.tags.name) || null, lat: n.lat, lon: n.lon };
+let nodeMap = {};   // OSM node id -> { name, lat, lon }; filled by main() from network.json
 
 // ---- geo helpers ----
 const Rm = 6371000, toRad = d => d * Math.PI / 180;
@@ -21,6 +20,31 @@ function meters(a, b){
   return 2*Rm*Math.asin(Math.sqrt(h));
 }
 const chainLen = c => { let s=0; for(let i=1;i<c.length;i++) s += meters(c[i-1],c[i]); return s; };
+
+/* Stations in TRACK order: each station is projected onto the chain ([lat, lon] points) the way the app's project()
+   (04-preprocess.js) does it, and the stations are sorted by that distance along the chain, keeping the direction the
+   relation listed them in (its first station stays first). The relation's member order is trusted only where a projection
+   cannot be: a closed loop (both chain ends within LOOP_M, e.g. T3), or a station more than OFF_M from the chain (a branch the
+   main chain does not cover). Returns a new array; the input is not changed. */
+function orderStopsAlong(stations, chain, opts){
+  const LOOP_M = (opts && opts.loopM) || 100, OFF_M = (opts && opts.offM) || 300;
+  if (!stations || stations.length < 3 || !chain || chain.length < 2) return (stations || []).slice();
+  if (meters(chain[0], chain[chain.length-1]) < LOOP_M) return stations.slice();
+  const cum = [0]; for (let i=1;i<chain.length;i++) cum[i] = cum[i-1] + meters(chain[i-1], chain[i]);
+  const at = stations.map(st => {
+    let best = Infinity, bestS = 0, bestP = null;
+    for (let i=0;i<chain.length-1;i++){
+      const ax=chain[i][0], ay=chain[i][1], dx=chain[i+1][0]-ax, dy=chain[i+1][1]-ay, L2=dx*dx+dy*dy;
+      const t = L2 ? Math.max(0, Math.min(1, ((st.lat-ax)*dx+(st.lng-ay)*dy)/L2)) : 0;
+      const px=ax+dx*t, py=ay+dy*t, d=(st.lat-px)**2+(st.lng-py)**2;
+      if (d < best){ best = d; bestS = cum[i] + meters([ax,ay],[px,py]); bestP = [px,py]; }
+    }
+    return { st, s: bestS, off: meters([st.lat, st.lng], bestP) };
+  });
+  if (at.some(a => a.off > OFF_M)) return stations.slice();
+  const flip = at[0].s > at[at.length-1].s;
+  return at.slice().sort((a, b) => flip ? b.s - a.s : a.s - b.s).map(a => a.st);
+}
 
 // Merge ways into connected chains by shared endpoints. Disconnected pieces
 // (platform stubs, depot tracks, missing segments) stay as separate chains so
@@ -89,9 +113,6 @@ function normRef(rel){
   return ref;
 }
 
-const groups = {};
-for (const rel of rels){ const ref = normRef(rel); (groups[ref] = groups[ref]||[]).push(rel); }
-
 function relWays(rel){
   return (rel.members||[]).filter(m => m.type==='way' && m.geometry && !/platform/.test(m.role||''))
                           .map(m => m.geometry.map(g => [g.lat, g.lon]));
@@ -136,7 +157,8 @@ function extractLine(ref, relList){
   let paths = best.chains.filter((c,i)=> i===0 || chainLen(c) > minPath).map(round);
   if (!paths.length) paths = [ round(best.chains[0]) ];
   // paths[0] is the main continuous path; the app derives coords = paths[0].
-  const stations = best.stations.map(s => ({ name:s.name, lat:+s.lat.toFixed(5), lng:+s.lng.toFixed(5) }));
+  // track order, not the relation's member order (v3): see orderStopsAlong
+  const stations = orderStopsAlong(best.stations, best.chains[0]).map(s => ({ name:s.name, lat:+s.lat.toFixed(5), lng:+s.lng.toFixed(5) }));
 
   const osm = best.tags.colour && /^#?[0-9A-Fa-f]{6}$/.test(best.tags.colour.replace('#',''))
             ? (best.tags.colour[0]==='#'?best.tags.colour:'#'+best.tags.colour) : null;
@@ -159,6 +181,15 @@ const ALLOWED = new Set([
   'M1A','M1B','M2','M2S','M3','M4','M5','M6','M7','M8','M9','M11',
   'T1','T2','T3','T4','T5','F1','F2','F3','F4','Marmaray','Metrobüs'
 ]);
+function main(){
+const raw = JSON.parse(fs.readFileSync(path.join(DIR, 'network.json'), 'utf8'));
+const rels  = raw.elements.filter(e => e.type === 'relation');
+const nodes = raw.elements.filter(e => e.type === 'node');
+nodeMap = {};
+for (const n of nodes) nodeMap[n.id] = { name: (n.tags && n.tags.name) || null, lat: n.lat, lon: n.lon };
+const groups = {};
+for (const rel of rels){ const ref = normRef(rel); (groups[ref] = groups[ref]||[]).push(rel); }
+
 const out = [];
 for (const ref of Object.keys(groups)){
   if (!ALLOWED.has(ref)) continue;
@@ -181,3 +212,7 @@ for (const l of out){
     String(l.paths.length).padEnd(5), String(l.paths[0].length).padEnd(8), String(l.stations.length).padEnd(4), Math.round(mg));
 }
 console.log('\nTOTAL LINES:', out.length, ' FILE:', kb, 'KB');
+}
+
+module.exports = { orderStopsAlong };
+if (require.main === module) main();

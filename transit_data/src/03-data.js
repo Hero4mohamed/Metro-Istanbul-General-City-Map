@@ -97,22 +97,54 @@ const SCHEDULE = {
 };
 // Per-line accurate timings: commercial speed (km/h) drives realistic live ETAs;
 // peak–offpeak headway (min) drives how often trains arrive + the panel frequency.
+/* Route planner B (C1): `spd` is also the speed the ROUTE PLANNER rides a line at (routeRideSpeed below). It is a commercial
+   speed, so it already contains the stops. Each İstanbul value was checked on 23 Nov 2026 against the operator's published
+   one-way run time: implied speed = OUR line length (the sum of the station `_s` gaps the planner rides) ÷ that time. A value
+   more than 10% off was replaced by the implied speed, with the source beside it; "checked" means within 10%, left as it was;
+   "unverified" means no published run time was found, left as it was. metro.istanbul pages = Metro İstanbul "Hat Detay". */
 const LINE_TIMING_IST = {
-  'M1A':{spd:34,peak:5,off:10}, 'M1B':{spd:34,peak:6,off:10},
-  'M2':{spd:38,peak:4,off:9},  'M2S':{spd:30,peak:6,off:12},
-  'M3':{spd:35,peak:5,off:10}, 'M4':{spd:38,peak:4,off:8}, 'M5':{spd:38,peak:4,off:8},
-  'M6':{spd:30,peak:6,off:10}, 'M7':{spd:36,peak:5,off:9}, 'M8':{spd:38,peak:5,off:9},
-  'M9':{spd:36,peak:6,off:10}, 'M11':{spd:50,peak:8,off:12},
-  'Marmaray':{spd:50,peak:5,off:12},
-  'B2':{spd:45,peak:15,off:30,hours:'06:00 – 23:00'},
-  'T1':{spd:18,peak:5,off:10}, 'T2':{spd:10,peak:15,off:20,hours:'07:00 – 21:00'},
-  'T3':{spd:12,peak:12,off:20,hours:'07:00 – 21:00'}, 'T4':{spd:20,peak:7,off:12},
-  'T5':{spd:22,peak:6,off:10}, 'T6':{spd:22,peak:8,off:15},
-  'F1':{spd:25,peak:4,off:5},  'F2':{spd:18,peak:5,off:7}, 'F3':{spd:25,peak:5,off:8}, 'F4':{spd:25,peak:5,off:8},
-  'TF1':{spd:12,peak:8,off:10,hours:'08:00 – 20:00'}, 'TF2':{spd:12,peak:8,off:10,hours:'08:00 – 23:00'},
-  'Metrobüs':{spd:40,peak:1,off:4,hours:'24 hours'}
+  'M1A':{spd:34,peak:5,off:10},     // checked: 35 min, metro.istanbul HatDetay?hat=M1A, read 2026-11-23 (19.81 km -> 34.0 km/h)
+  'M1B':{spd:30.2,peak:6,off:10},   // published: 25 min, metro.istanbul HatDetay?hat=M1B, read 2026-11-23 (12.58 km -> 30.2 km/h; was 34)
+  'M2':{spd:38,peak:4,off:9},       // checked: 32 min, metro.istanbul HatDetay?hat=M2, read 2026-11-23 (19.16 km -> 35.9 km/h)
+  'M2S':{spd:30,peak:6,off:12},     // unverified: the Sanayi–Seyrantepe shuttle has no published run time (M2 page gives only its 8.5-min headway)
+  'M3':{spd:35,peak:5,off:10},      // checked: 44 min, metro.istanbul HatDetay?hat=M3, read 2026-11-23 (25.39 km -> 34.6 km/h)
+  'M4':{spd:38,peak:4,off:8},       // checked: 52 min, metro.istanbul HatDetay?hat=M4, read 2026-11-23 (32.74 km -> 37.8 km/h)
+  'M5':{spd:33.5,peak:4,off:8},     // published: 50 min, metro.istanbul HatDetay?hat=M5, read 2026-11-23 (27.91 km -> 33.5 km/h; was 38)
+  'M6':{spd:24.9,peak:6,off:10},    // published: 7 min, metro.istanbul HatDetay?hat=M6, read 2026-11-23 (2.91 km -> 24.9 km/h; was 30)
+  'M7':{spd:31.5,peak:5,off:9},     // published: 36 min, metro.istanbul HatDetay?hat=M7, read 2026-11-23 (18.88 km -> 31.5 km/h; was 36)
+  'M8':{spd:31.9,peak:5,off:9},     // published: 26 min, metro.istanbul HatDetay?hat=M8, read 2026-11-23 (13.81 km -> 31.9 km/h; was 38)
+  'M9':{spd:36,peak:6,off:10},      // checked: 26 min, metro.istanbul HatDetay?hat=M9, read 2026-11-23 (16.70 km -> 38.5 km/h)
+  'M11':{spd:72.1,peak:8,off:12},   // published: Halkalı–Gayrettepe 57 min, uab.gov.tr (Ministry of Transport) news 17 Jun 2026 "Türkiye'nin en uzun metro ringinin son halkası tamamlandı", read 2026-11-23 (68.50 km -> 72.1 km/h; was 50)
+  'Marmaray':{spd:42,peak:5,off:12}, // published: Gebze–Halkalı 108 min, uab.gov.tr news 25 Jul 2023 "Marmaray Avrupa kıtası nüfusundan daha fazla yolcu taşıdı", read 2026-11-23 (75.65 km -> 42.0 km/h; was 50)
+  'B2':{spd:36.9,peak:15,off:30,hours:'06:00 – 23:00'}, // published: Halkalı–Bahçeşehir 22 min, aa.com.tr 23 May 2022 (Ministry officials), read 2026-11-23 (13.52 km -> 36.9 km/h; was 45)
+  'T1':{spd:18,peak:5,off:10},      // checked: 65 min, metro.istanbul HatDetay?hat=T1, read 2026-11-23 (end to end 17.99 km -> 16.6 km/h; the station gaps sum to the same 17.99 km since T1's order was fixed at Zeytinburnu, task 7c)
+  'T2':{spd:12.8,peak:15,off:20,hours:'07:00 – 21:00'}, // published: 6 min one way, iett.istanbul EnRouteDetail?hkod=T2, read 2026-11-23 (1.28 km -> 12.8 km/h; was 10)
+  'T3':{spd:7.3,peak:12,off:20,hours:'07:00 – 21:00'},  // published: 20 min (the loop), metro.istanbul HatDetay?hat=T3, read 2026-11-23 (2.42 km -> 7.3 km/h; was 12)
+  'T4':{spd:20,peak:7,off:12},      // checked: 45 min, metro.istanbul HatDetay?hat=T4, read 2026-11-23 (14.14 km -> 18.8 km/h)
+  'T5':{spd:18.9,peak:6,off:10},    // published: 32 min, metro.istanbul HatDetay?hat=T5, read 2026-11-23 (10.06 km -> 18.9 km/h; was 22)
+  'T6':{spd:22,peak:8,off:15},      // checked: 17 min Sirkeci→Kazlıçeşme / 25 min back (mean 21), uab.gov.tr news 26 Feb 2026 "Sirkeci-Kazlıçeşme hattı 2 yaşında", read 2026-11-23 (8.17 km -> 23.3 km/h)
+  'F1':{spd:13.6,peak:4,off:5},     // published: 2.5 min, metro.istanbul HatDetay?hat=F1, read 2026-11-23 (0.567 km -> 13.6 km/h; was 25)
+  'F2':{spd:18,peak:5,off:7},       // unverified for routing: İETT gives 90 s (iett.istanbul/icerik/Tunnel, read 2026-11-23) but our F2 has no stations, so there is no length to divide
+  'F3':{spd:25,peak:5,off:8},       // unverified: no published run time found
+  'F4':{spd:18.4,peak:5,off:8},     // published: 2.5 min, metro.istanbul HatDetay?hat=F4, read 2026-11-23 (0.765 km -> 18.4 km/h; was 25)
+  'TF1':{spd:5.8,peak:8,off:10,hours:'08:00 – 20:00'},  // published: 3.5 min, metro.istanbul HatDetay?hat=TF1, read 2026-11-23 (0.336 km -> 5.8 km/h; was 12)
+  'TF2':{spd:7.7,peak:8,off:10,hours:'08:00 – 23:00'},  // published: 3.25 min, metro.istanbul HatDetay?hat=TF2, read 2026-11-23 (0.418 km -> 7.7 km/h; was 12)
+  'Metrobüs':{spd:40,peak:1,off:4,hours:'24 hours'}     // checked: 83 min Beylikdüzü–Söğütlüçeşme, iett.istanbul/icerik/Metrobus, read 2026-11-23 (50.46 km -> 36.5 km/h)
 };
 const LINE_TIMING = CITY.timing || LINE_TIMING_IST;   // each city ships its own published timings
+/* Route planner B (C1): how fast the ROUTE PLANNER rides a line, in km/h. A ride edge is track distance ÷ this, with no extra
+   stop time, because a commercial speed already contains the stops. The line's own timing row first (İstanbul's table above, or
+   the city's CITY.timing); a line with no row rides at its mode's default below.
+   ROUTE_SPEED_DEFAULT values are ESTIMATES (commercial speeds, stops included), not measured or published figures.
+   KIND[...].speed is the map's animation speed and is NOT used for ride minutes: metro 70 / Marmaray 95 km/h made rail rides
+   about a third too short (Bostancı→Taksim 31 min against Google's 52). */
+const ROUTE_SPEED_DEFAULT = { subway:35, marmaray:45, suburban:45, tram:18, funicular:15, cable:12, metrobus:40, ferry:25 };   // ESTIMATES
+function routeRideSpeed(ref, kind){
+  const t = HAS.lineTiming && Object.prototype.hasOwnProperty.call(LINE_TIMING, ref) ? LINE_TIMING[ref] : null;
+  if(t && typeof t.spd === 'number' && t.spd > 0) return t.spd;
+  if(Object.prototype.hasOwnProperty.call(ROUTE_SPEED_DEFAULT, kind)) return ROUTE_SPEED_DEFAULT[kind];
+  return (KIND[kind] && KIND[kind].speed) || 30;   // a mode with no routing default (intercity): its own speed
+}
 const HW_FALLBACK = { subway:8, marmaray:10, suburban:20, tram:10, funicular:6, cable:8, metrobus:3, ferry:25 };
 /* Memoised. These are static per line, and the time-dependent router asks for them inside a
    loop that relaxes hundreds of thousands of edges — rebuilding an object and re-formatting a
