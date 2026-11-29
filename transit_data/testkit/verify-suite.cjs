@@ -3705,6 +3705,22 @@ const MUTATIONS = [
     expect: 'routing-b: arrive-by on a 30-minute line steps back to the earlier departure when the shifts still arrive late',
     apply: h => h.replace("return dep.headwayMin > 0 ? dep.headwayMin : null;", "return null;"),
   },
+  /* ---- route planner B final-review fixes. Run: MUT_ONLY="routing-b: (final)" ---- */
+  {
+    name: 'routing-b: (final) Clear leaves the search running, so its warm-up draws the cleared trip back',
+    expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
+    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
+  },
+  {
+    name: 'routing-b: (final) switching planner tab leaves the search running, so its warm-up wipes the Adventure drawing',
+    expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
+    apply: h => h.replace("++routeToken; abandonSearch();         // the trip search", "++routeToken;         // the trip search"),
+  },
+  {
+    name: 'routing-b: (final) leaving a search does not end it (abandonSearch does nothing)',
+    expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
+    apply: h => h.replace("function abandonSearch(){ ++optsGen; }", "function abandonSearch(){}"),
+  },
   /* ---- route planner B task 7f2: the missing hubs. Run: MUT_ONLY="routing-b: (7f2)" ---- */
   {
     name: 'routing-b: (7f2) the Metrobüs stop "Uzunçayır" drops out of the Ünalan hub',

@@ -450,7 +450,7 @@ function setPlannerTab(m){
   document.getElementById('plannerAdv').style.display  = m==='adv'  ? '' : 'none';
   routeLayer.clearLayers(); endpointLayer.clearLayers(); clearRouteFocus();
   if(pickMode) armPick(pickMode);        // disarm any pending pick
-  ++routeToken;
+  ++routeToken; abandonSearch();         // the trip search on screen is left: its warm-up must not redraw it
   if(m==='trip') renderEndpoints(); else { rebuildAdvRows(); drawAdvMarkers(); }
 }
 async function resolveGeocodeEndpoints(oTxt, dTxt){

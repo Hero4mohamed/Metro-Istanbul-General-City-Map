@@ -393,6 +393,10 @@ let optsGen = 0;
 /* Task 7f (C6): the search (optsGen) during which the rider last tapped a card (renderOptChips). Until they tap one, the open card
    is the app's choice, so after the re-rank below the new fastest card opens; a card they tapped stays open. */
 let optTapGen = -1;
+/* Final review: leaving a search ends it, as a newer search does. Clear, the clear-route button and switching planner tab call this,
+   so a warm-up still loading for the left search gives up (gen !== optsGen) instead of redrawing a cleared trip, refitting the
+   map or wiping the Adventure drawing when its timetables arrive. Only runRoute starts a search the warm-up follows again. */
+function abandonSearch(){ ++optsGen; }
 /* After the cards are drawn: read the timetables for EVERY card's rail stations once, time each card on them, and re-rank, so the
    order and the chips are on the same numbers for all cards, not only the open one. A newer search discards a late answer. */
 async function warmAllOptions(gen){

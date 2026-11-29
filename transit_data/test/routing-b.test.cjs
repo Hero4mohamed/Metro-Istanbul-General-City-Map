@@ -1606,6 +1606,46 @@ test('routing-b: when the timetables re-rank the cards, the new fastest card ope
   assert.strictEqual(g.shown[g.shown.length - 1], g.B.it, 'its fastest card is drawn');
 });
 
+/* Final review fix: a search the rider has LEFT (the Clear button, the clear-route button, the Adventure tab) is over. The warm-up
+   still loading for it must not redraw the cleared trip, refit the map or wipe the adventure drawing when the timetables arrive.
+   leaveKit adds the app's own Clear / clear-route handlers and setPlannerTab to warmKit, with the DOM they touch stubbed. */
+function leaveKit() {
+  const w = warmKit(), x = w.ctx, el = () => ({ classList: { add() {}, remove() {}, toggle() {} }, style: {}, innerHTML: '' }), els = {};
+  const gid = x.document.getElementById;
+  x.document = { ...x.document, getElementById: id => gid(id) || els[id] || (els[id] = el()), querySelectorAll: () => [] };
+  Object.assign(x, { routeLayer: { clearLayers() {} }, endpointLayer: { clearLayers() {} }, clearRouteFocus() {}, routeToken: 0, goState: null,
+    pickMode: null, plannerMode: 'trip', localStorage: { setItem() {} }, setPoint() {}, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {} });
+  const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
+    assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
+  vm.runInContext([...['abandonSearch'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
+    'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), x);
+  return w;
+}
+test('routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive', async () => {
+  // Clear: the trip is cleared while the timetables load
+  const a = leaveKit(), pa = a.run(), drawnA = a.shown.length; a.ctx.clearClick(); a.release(); await pa;
+  assert.strictEqual(a.shown.length, drawnA, 'nothing is drawn after Clear (the cleared trip does not come back)');
+  // a NEW search after Clear follows its own fastest card
+  a.A.it.doorTotal = 20; delete a.A.it.engineDoor; a.ctx.currentOpts = [a.A, a.B]; a.ctx.currentOptIdx = 0;
+  const pa2 = a.run(); a.release(); await pa2;
+  assert.strictEqual(a.ctx.currentOpts[a.ctx.currentOptIdx], a.B, 'a new search after Clear opens its fastest card');
+  assert.strictEqual(a.shown[a.shown.length - 1], a.B.it, 'and draws it');
+  // the clear-route button
+  const c = leaveKit(), pc = c.run(), drawnC = c.shown.length; c.ctx.clearRouteClick(); c.release(); await pc;
+  assert.strictEqual(c.shown.length, drawnC, 'nothing is drawn after the clear-route button');
+  // the Adventure tab: the adventure drawing is not wiped
+  const v = leaveKit(), pv = v.run(), drawnV = v.shown.length; v.ctx.setPlannerTab('adv'); v.release(); await pv;
+  assert.strictEqual(v.shown.length, drawnV, 'nothing is drawn over the Adventure tab');
+  assert.strictEqual(v.ctx.eta, undefined, 'and the left trip writes no ETA into the history');
+  // back to the trip tab before the timetables arrive, no new search: still no stale redraw
+  const r = leaveKit(), pr = r.run(), drawnR = r.shown.length; r.ctx.setPlannerTab('adv'); r.ctx.setPlannerTab('trip'); r.release(); await pr;
+  assert.strictEqual(r.shown.length, drawnR, 'returning to the trip tab without a new search draws nothing');
+  // the tab switch while the cards stay open, then a new search: it follows its own fastest card
+  r.A.it.doorTotal = 20; delete r.A.it.engineDoor; r.ctx.currentOpts = [r.A, r.B]; r.ctx.currentOptIdx = 0;
+  const pr2 = r.run(); r.release(); await pr2;
+  assert.strictEqual(r.ctx.currentOpts[r.ctx.currentOptIdx], r.B, 'a new search after the tab switch opens its fastest card');
+});
+
 /* arriveKit (task 7f, C6): one card (a 3 min walk, a 10 min ride, a 3 min walk; the engine expected a 15 min wait, 31 min door to
    door) on a line that leaves at a FIXED 30-minute interval with exact departures: a timetable (`times`), or an operator headway
    (a bus, no list of times). itinPlan and plannedStart are the app's own. */
