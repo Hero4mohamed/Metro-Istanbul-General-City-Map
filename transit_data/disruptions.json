@@ -22,6 +22,20 @@
     "messageLang": "en"
   },
   {
+    "id": "t4-topkap",
+    "ref": "T4",
+    "source": "metro.istanbul",
+    "scope": "stations",
+    "stations": [
+      "Topkapı"
+    ],
+    "severity": "partial",
+    "title": "Section affected",
+    "messageTr": "Teknik bir arıza nedeniyle seferler Topçular istasyonundan aktarmalı ve gecikmeli olarak yapılmaktadır.",
+    "message": "Due to a technical fault, trains Topçular from the station with transfer and gecikmeli as are operating.",
+    "messageLang": "en"
+  },
+  {
     "id": "tf1-al-m-yor",
     "ref": "TF1",
     "source": "metro.istanbul",
@@ -60,21 +74,6 @@
     "until": "2026-12-04"
   },
   {
-    "id": "ferry-3788",
-    "mode": "ferry",
-    "ref": null,
-    "scope": "note",
-    "severity": "minor",
-    "title": "Seasonal timetable",
-    "message": "The summer timetable of Şehir Hatları AŞ, an affiliate of İstanbul Metropolitan Municipality, is ending. The newly arranged winter timetable will apply between 7 September 2026 and 27 June 2027. Şehir Hatları, Europe’s largest public sea transport provider, which has provided sea transport in İstanbul for 175 years, since the Şirket-i Hayriye, is switching to the winter timetable from Monday 7 September.",
-    "messageTr": "İstanbul Büyükşehir Belediyesi iştiraki Şehir Hatları AŞ’nin yaz tarifesi sona eriyor. Yeni düzenlenen kış tarifesi 7 Eylül 2026 ile 27 Haziran 2027 tarihleri arasında uygulanacak. Avrupa’nın en büyük toplu deniz ulaşım sağlayıcısı olan ve Şirket-i Hayriye’den bu yana 175 yıldır İstanbul’da deniz ulaşımı hizmeti veren Şehir Hatları, 7 Eylül Pazartesi gününden itibaren kış tarifesine geçiyor.",
-    "messageLang": "en",
-    "source": "sehirhatlari.istanbul",
-    "url": "https://sehirhatlari.istanbul/tr/duyurular/sehir-hatlari-kis-tarifesine-geciyor-3788",
-    "published": "2026-09-03",
-    "until": "2027-06-27"
-  },
-  {
     "id": "ferry-3828",
     "mode": "ferry",
     "ref": null,
@@ -88,6 +87,22 @@
     "source": "sehirhatlari.istanbul",
     "url": "https://sehirhatlari.istanbul/tr/duyurular/maltepeadalar-hatti-sefer-saat-duzenlemeleri-3828",
     "published": "2026-11-28",
+    "until": "2026-11-30"
+  },
+  {
+    "id": "ferry-3829",
+    "mode": "ferry",
+    "ref": null,
+    "scope": "note",
+    "severity": "minor",
+    "title": "Extra trips",
+    "message": "30 Kasım 2026 tarihinde (bugün) Beşiktaş Stadyumu’nda gerçekleştirilecek maç sebebiyle aşağıda detayları belirtilen ek seferler düzenlenecektir.",
+    "messageTr": "30 Kasım 2026 tarihinde (bugün) Beşiktaş Stadyumu’nda gerçekleştirilecek maç sebebiyle aşağıda detayları belirtilen ek seferler düzenlenecektir.",
+    "messageLang": "tr",
+    "translatedBy": "none",
+    "source": "sehirhatlari.istanbul",
+    "url": "https://sehirhatlari.istanbul/tr/duyurular/30-kasim-2026-ek-sefer-duzenlemesi-3829",
+    "published": "2026-11-30",
     "until": "2026-11-30"
   }
 ]
