@@ -22,20 +22,6 @@
     "messageLang": "en"
   },
   {
-    "id": "t4-top-ular",
-    "ref": "T4",
-    "source": "metro.istanbul",
-    "scope": "stations",
-    "stations": [
-      "Topçular"
-    ],
-    "severity": "partial",
-    "title": "Section affected",
-    "messageTr": "Teknik bir arıza nedeniyle seferler Topçular istasyonundan aktarmalı ve gecikmeli olarak yapılmaktadır.",
-    "message": "Due to a technical fault, trains Topçular from the station with transfer and gecikmeli as are operating.",
-    "messageLang": "en"
-  },
-  {
     "id": "tf1-al-m-yor",
     "ref": "TF1",
     "source": "metro.istanbul",
