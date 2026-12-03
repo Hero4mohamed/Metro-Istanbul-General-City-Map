@@ -156,3 +156,45 @@ test('v5.2: a language change on the Adventure tab does not draw the trip over i
   assert.strictEqual(x.shown.length, 0, 'no trip drawn on the Adventure tab');
   assert.strictEqual(x.chips, 0);
 });
+
+/* ===================== Task 3b (B4): Go shows the walk a dropped bus hop left ===================== */
+
+function goKit(gapM) {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const metersBetween = (a, b) => {
+    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const at = n => ({ lat: 41 + n / 111195, lng: 29 });
+  const nodeMeta = {
+    a1: { ref: 'A', kind: 'subway', name: 'Alpha', ...at(0) },    a2: { ref: 'A', kind: 'subway', name: 'Beta', ...at(2000) },
+    b1: { ref: '15', kind: 'bus', name: 'Gamma', ...at(2000 + gapM) }, b2: { ref: '15', kind: 'bus', name: 'Delta', ...at(4000 + gapM) },
+  };
+  const ctx = { nodeMeta, metersBetween, WALK: 80, t: s => s, Date, Math };
+  vm.createContext(ctx);
+  vm.runInContext(region('ROUTERULES') + '\n' + fnSrc('itDoor') + '\n' + fnSrc('buildGoPlan') + '\nthis.go = buildGoPlan;', ctx);
+  const res = { path: ['a1', 'a2', 'b1', 'b2'], origin: { name: 'O', ...at(0) }, dest: { name: 'D', ...at(4000 + gapM) } };
+  const it = { steps: [], total: 40, doorTotal: 40 };
+  return { go: () => ctx.go(res, it), it, ctx };
+}
+
+test('v5.2: Go shows the walk between two rides that a dropped bus hop left', () => {
+  const x = goKit(600), steps = x.go().steps;
+  assert.deepStrictEqual(Array.from(steps, s => s.type), ['ride', 'walk', 'ride'], 'ride, walk, ride: ' + steps.map(s => s.type));
+  const w = steps[1];
+  assert.ok(w.to === 'Gamma' && !w.dest, 'the walk leads to the next boarding stop');
+  assert.ok(Math.abs(w.metres - 600) < 5, 'about 600 m: ' + w.metres);
+  assert.ok(Math.abs(w.mins - 600 * 1.35 / 80) < 0.1, 'real metres x 1.35 / pace: ' + w.mins);
+  assert.ok(w.toLat === steps[2].stops[0].lat, 'it ends where the next ride starts');
+  // the card's own middle walk, when it has one, is the one shown
+  x.it.steps.push({ type: 'ride' }, { type: 'walk', mins: 9.5, to: 'Gamma', metres: 640 }, { type: 'ride' });
+  const w2 = x.go().steps[1];
+  assert.ok(w2.mins === 9.5 && w2.metres === 640, 'the card\'s minutes and metres: ' + w2.mins + ' / ' + w2.metres);
+  assert.strictEqual(x.go().steps.filter(s => s.type === 'walk').length, 1, 'and it is not taken for the first walk');
+});
+test('v5.2: a same-platform change gets no extra walk step', () => {
+  const steps = goKit(20).go().steps;
+  assert.ok(!steps.some(s => s.type === 'walk'), 'no walk: ' + steps.map(s => s.type));
+  assert.strictEqual(steps.filter(s => s.type === 'transfer').length, 1, 'the change prompt stays');
+});

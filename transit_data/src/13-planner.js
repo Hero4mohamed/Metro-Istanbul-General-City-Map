@@ -1076,14 +1076,26 @@ function buildGoPlan(res, it){
   const steps=[];
   /* Task 7f (C6): the walks are the CARD's own walk steps (buildItinerary): the street walk plus the platform minutes
      (res.accessMin), and an online walking path's refinement once the card has one, so Go says what the card says. */
-  const cardWalks=(it.steps||[]).filter(s=>s.type==='walk'), wOut=cardWalks.find(s=>!s.dest), wIn=cardWalks.find(s=>s.dest);
+  const cardWalks=(it.steps||[]).filter(s=>s.type==='walk'), wIn=cardWalks.find(s=>s.dest);
+  /* the walk out is the card's walk BEFORE its first ride (a middle walk, with no walk out, must not be taken for it) */
+  const firstRide=(it.steps||[]).findIndex(s=>s.type==='ride'), wOut=(it.steps||[]).slice(0, firstRide<0?undefined:firstRide).find(s=>s.type==='walk' && !s.dest);
   if(wOut && pm.length) steps.push({type:'walk', to:pm[0].name, toLat:pm[0].lat, toLng:pm[0].lng, mins:wOut.mins});
   let i=0, prevAlight=null;
   while(i<pm.length){
     const ref=pm[i].ref, bus=pm[i].kind==='bus'; let j=i;
     while(j+1<pm.length && pm[j+1].ref===ref && (pm[j+1].kind==='bus')===bus) j++;
     const ls=pm.slice(i,j+1);
-    if(prevAlight) steps.push({type:'transfer', at:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, ref, bus});
+    if(prevAlight){
+      /* Task 3b (B4): two rides more than 150 m apart (a bus hop the short-bus rule walked, or a long hub change) are joined by
+         the WALK, with its real metres and minutes: the card's own middle walk step when it has one, else metres x detour / pace.
+         It carries the next line (ref, bus) so the prompt still says what to take. A same-platform change keeps its transfer. */
+      const a=pm[i-1], gap=metersBetween([a.lat,a.lng],[pm[i].lat,pm[i].lng]);
+      if(gap>150){
+        const cw=cardWalks.find(w=>w!==wOut && w!==wIn && (!w.to || w.to===pm[i].name));
+        steps.push({type:'walk', to:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, metres:(cw&&cw.metres!=null)?cw.metres:gap,
+                    mins:(cw&&cw.mins!=null)?cw.mins:gap*WALK_DETOUR/WALK, ref, bus});
+      } else steps.push({type:'transfer', at:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, ref, bus});
+    }
     steps.push({type:'ride', ref, bus, from:ls[0].name, to:ls[ls.length-1].name, stops:ls.map(s=>({name:s.name,lat:s.lat,lng:s.lng}))});
     prevAlight=ls[ls.length-1].name; i=j+1;
   }

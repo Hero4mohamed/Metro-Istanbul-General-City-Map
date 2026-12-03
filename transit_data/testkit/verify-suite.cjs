@@ -3825,6 +3825,16 @@ const MUTATIONS = [
     expect: 'v5.2: a language change on the Adventure tab does not draw the trip over it',
     apply: h => h.replace("if(plannerMode==='trip' && currentOpts && currentOpts.length){", "if(currentOpts && currentOpts.length){"),
   },
+  {
+    name: 'v5.2: Go joins two far-apart rides with no walk step again',
+    expect: 'v5.2: Go shows the walk between two rides that a dropped bus hop left',
+    apply: h => h.replace('if(gap>150){', 'if(gap>1e9){'),
+  },
+  {
+    name: 'v5.2: Go adds a walk step to every change, even on the same platform',
+    expect: 'v5.2: a same-platform change gets no extra walk step',
+    apply: h => h.replace('if(gap>150){', 'if(gap>=0){'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
