@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TGP35NKRPcVqLKcx8JgD/hPUY9MjT9I9X8w8GOB/NSI='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ixvN/cfWzDBV5C8evYzF00O/uDBqHQGm96tzbZd0Kz8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261203114506";
+const BUILD = "20261203155112";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -6273,16 +6273,26 @@ function sameDayLine(afterMin, times) {
    facts asked for the day once per bus line per request (hundreds of times). Formatting today's date with it is cheap, so the
    answer is still read from the clock on every call. */
 let _depDayFmt = null;
-function depDayType(atMin) {
+/* V5.2 (B5): today's weekday on İstanbul's calendar, 'Mon' … 'Sun' ('' when the clock cannot be read, which counts as a weekday) */
+function istWeekday() {
   try {
-    const d = new Date();
-    // a plan for 25:30 is still "tonight", so do not roll the weekday over for after-midnight
-    const wd = (_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))
-      .format(d);
-    if (/Sat/i.test(wd)) return 'sat';
-    if (/Sun/i.test(wd)) return 'sun';
-    return 'wd';
-  } catch (e) { return 'wd'; }
+    return (_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))
+      .format(new Date());
+  } catch (e) { return ''; }
+}
+function weekdayType(wd) { return /Sat/i.test(wd) ? 'sat' : /Sun/i.test(wd) ? 'sun' : 'wd'; }
+/* TODAY's day type, off the clock: the station panel, the assistant's "now" and any search not anchored on a plan. A plan for
+   25:30 is still "tonight", so the weekday does not roll over for after-midnight minutes (atMin is not read). */
+function depDayType(atMin) { return weekdayType(istWeekday()); }
+/* V5.2 (B5): the day type a PLAN runs on. The app has no date picker, so a chosen time (depart at, or arrive by) earlier than now
+   means tomorrow: Friday 23:00 planning "08:30" is Saturday's service. "Now", no time, or a time still to come today is today.
+   `when` is planWhen ({ mode: 'now'|'depart'|'arrive', min }), `nowMin` İstanbul's minute of day, and `todayWd` today's weekday
+   NAME as istWeekday() gives it ('Mon' … 'Sun'): a plain 'wd' cannot tell Friday (tomorrow is Saturday) from the other weekdays.
+   Arrive-by is judged on the rider's chosen time, never on the search's own anchor (one journey earlier, which may be before now). */
+function planDayType(when, nowMin, todayWd) {
+  const tomorrow = !!(when && when.mode !== 'now' && when.min != null && when.min < nowMin);
+  if (!tomorrow) return weekdayType(todayWd);
+  return weekdayType({ Fri: 'Sat', Sat: 'Sun' }[String(todayWd || '').slice(0, 3)] || 'Mon');   // Sun -> Mon, and Mon … Thu -> a weekday
 }
 
 /* ---- tier 4: exact published timetables ------------------------------------------------
@@ -6489,7 +6499,7 @@ function departureInfo(ref, opts) {
 
   /* tier 3 — operator first/last/headway (buses) */
   if (isBus && typeof BUS_SCHED !== 'undefined' && BUS_SCHED[ref]) {
-    const day = depDayType(afterMin);
+    const day = opts.day || depDayType(afterMin);   // V5.2 (B5): a plan passes its own day (planDay); otherwise today
     let bestWait = Infinity, bestNext = null, hw = null, ended = false;
     for (const d of BUS_SCHED[ref]) {
       const col = d && d[day];
@@ -6562,6 +6572,7 @@ function transferBuffer(stationName) {
 
 /* from/to carry {lat,lng,ref,bus,name}; arriveMin is when the first vehicle puts you down.
    opts.arrivalExact says whether that minute came from a timetable or was estimated.
+   opts.day (V5.2, B5) is the plan's day type (planDay), passed on to every departure asked for; without it, today.
 
    That flag decides whether "you will miss this train" may be said at all. The arriving leg's
    duration is currently a scaled share of the router's static path cost, so an arrival minute
@@ -6587,7 +6598,7 @@ function checkTransfer(arriveMin, from, to, opts) {
      obvious connection survives the walk. */
   const aim = departureInfo(to.ref, { afterMin: arriveMin, bus: !!to.bus, lat: to.lat, lng: to.lng,
                                      towards: to.towards, fromIdx: to.fromIdx, toIdx: to.toIdx,
-                                     toLat: to.toLat, toLng: to.toLng });
+                                     toLat: to.toLat, toLng: to.toLng, day: opts && opts.day });
 
   const out = {
     walkM: Math.round(walkM), walkMin, bufferMin: buffer, readyMin,
@@ -6618,7 +6629,7 @@ function checkTransfer(arriveMin, from, to, opts) {
     // both times are known, so this is a fact: the obvious connection goes without you
     const actual = departureInfo(to.ref, { afterMin: readyMin, bus: !!to.bus, lat: to.lat, lng: to.lng,
                                       towards: to.towards, fromIdx: to.fromIdx, toIdx: to.toIdx,
-                                     toLat: to.toLat, toLng: to.toLng });
+                                     toLat: to.toLat, toLng: to.toLng, day: opts && opts.day });
     return Object.assign(out, {
       verdict: 'infeasible', missedMin: aim.next, slackMin: slack,
       departMin: (actual.exact && actual.next != null) ? actual.next : null,
@@ -6631,7 +6642,7 @@ function checkTransfer(arriveMin, from, to, opts) {
        but no claim is made about which vehicle was missed. */
     const actual = departureInfo(to.ref, { afterMin: readyMin, bus: !!to.bus, lat: to.lat, lng: to.lng,
                                       towards: to.towards, fromIdx: to.fromIdx, toIdx: to.toIdx,
-                                     toLat: to.toLat, toLng: to.toLng });
+                                     toLat: to.toLat, toLng: to.toLng, day: opts && opts.day });
     return Object.assign(out, {
       verdict: 'risky', capped: true, slackMin: slack,
       departMin: (actual.exact && actual.next != null) ? actual.next : aim.next,
@@ -7812,6 +7823,12 @@ function waitKey(refId, peak){ return refId*2 + (peak ? 1 : 0); }
 /* The day type the waits use. depDayType() builds an Intl formatter, far too slow to call per relaxation, so routeXY reads it
    once per search and waitAt reuses it. */
 let _routeDay = null;
+/* V5.2 (B5): set the day the waits use. The wait cache (_waitFacts) holds a bus line's first/last/headway for ONE day type and is
+   not keyed by day, so a different day empties it (a planned Saturday search, then an Adventure leg searched for today). */
+function useRouteDay(day){
+  if(day !== _routeDay){ _routeDay = day; _waitFacts.length = 0; }
+  return day;
+}
 function waitFacts(ref, isBus, refId, peak){
   const key = waitKey(refId, peak);
   const hit = _waitFacts[key];
@@ -7898,6 +7915,15 @@ function searchStartMin(){
   }catch(e){}
   return nowIstanbulMin();
 }
+/* V5.2 (B5): the day of searchStartMin. A chosen departure earlier than now is tomorrow's (planDayType); anything else starts now,
+   today. routeOptions does not use this: it passes the whole plan's day (planDay, arrive-by included) to every search it runs. */
+function searchDay(){
+  try{
+    if(typeof planWhen !== 'undefined' && planWhen && planWhen.mode === 'depart' && planWhen.min != null)
+      return planDayType(planWhen, nowIstanbulMin(), istWeekday());
+  }catch(e){}
+  return depDayType();
+}
 /* The minutes an edge takes, as shown. A change edge carries its metres (xm) and is timed by changeMin at the rider's pace
    (WALK, a setting): the hub table time inside a big interchange, the street walk x1.35 elsewhere, never under 2 minutes.
    The answer is cached on the edge per pace, because one search relaxes the same edge many times. A ride edge keeps its
@@ -7907,7 +7933,10 @@ function edgeMin(e, um, vm){
   if(e.p !== WALK){ e.m = changeMin(um.name, um.kind, um.ref, vm.name, vm.kind, vm.ref, e.xm, WALK); e.p = WALK; }
   return e.m;
 }
-function routeXY(o, d, penalty, startMin, near){
+function routeXY(o, d, penalty, startMin, near, dayType){
+  /* V5.2 (B5): the day type this search's waits and rail peak use (once per search): the plan's day when routeOptions passes it,
+     else the day of searchStartMin. Set first, so a search that finds no stops near an end still leaves the day it was asked for. */
+  useRouteDay(dayType != null ? dayType : searchDay());
   /* Route planner B (task 7e): routeOptions runs many searches between the same two points, and the stops near each end are the
      same every time. It passes one Map (`near`) for the whole request, so the grid scan runs once per end, not twice per search
      (~1 ms each at a busy hub, measured). Without it (one search on its own) the scan runs as before. */
@@ -7926,7 +7955,6 @@ function routeXY(o, d, penalty, startMin, near){
   const nr = noticeRoutingNow();
   const nrEdges = nr.edges.size ? nr.edges : null;
   const t0 = (startMin != null) ? startMin : searchStartMin();
-  _routeDay = depDayType();                                      // weekday or weekend, for the rail peak (once per search)
   const anyBlocked = markBlocked(avoid, noLine, nr.lines, nr.nodes);
   const blocked = anyBlocked ? (k=>{ const m=nodeMeta[k]; return !!(m && m._blk); }) : (()=>false);
   // Settings → Prefer step-free: bias away from boarding/alighting/transferring at a
@@ -11810,6 +11838,9 @@ function routeOptions(o,d,maxOpts){
      moment or they are not comparable, and the wait cache is only sound within one anchor. */
   clearWaitCache();
   let t0 = searchStartMin();
+  /* V5.2 (B5): one day for the whole set as well: the plan's (planDay). Every search below, the arrive-by probe included, runs on
+     it, so the anchor moving one journey earlier (perhaps before now) never moves the day. */
+  const day = planDay();
   /* "Arrive by 09:00" has to be SEARCHED near 09:00, not near now. Anchoring at the current
      clock meant a plan made at 02:00 was costed against a shut network and came back as a
      night-bus crawl, even though the traveller was asking about the morning.
@@ -11818,7 +11849,7 @@ function routeOptions(o,d,maxOpts){
      one journey-length earlier and search properly. The probe is one extra search and gets the
      anchor close enough that the waits it charges are the ones the traveller will meet. */
   if(planWhen && planWhen.mode === 'arrive' && planWhen.min != null){
-    const probe = routeXY(o, d, null, planWhen.min, near);
+    const probe = routeXY(o, d, null, planWhen.min, near, day);
     const span = probe ? (probe.doorTotal != null ? probe.doorTotal : probe.total) : 45;
     t0 = planWhen.min - Math.min(240, Math.max(5, span));
   }
@@ -11841,7 +11872,7 @@ function routeOptions(o,d,maxOpts){
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
-    const res=routeXY(o,d, penalty.size?penalty:null, t0, near);
+    const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);
     if(!res) break;
     const it0=buildItinerary(res, true), penBefore=penalty.size;
     it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
@@ -12016,6 +12047,9 @@ function arriveStepBack(p){
   const ready = (r.xfer && r.xfer.readyMin != null) ? Math.max(r.board - r.wait, r.xfer.readyMin) : r.board - r.wait;   // on the platform
   return Math.max(0, ready - (r.board - gap)) + 0.01;
 }
+/* V5.2 (B5): the day type this plan runs on, honouring the Now / Depart / Arrive choice (planDayType: a chosen time earlier than
+   now is tomorrow). The search (routeOptions), the timeline and its re-time (itinPlan) all read it, so their waits agree. */
+function planDay(){ return planDayType(planWhen, nowIstanbulMin(), istWeekday()); }
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
@@ -12063,6 +12097,8 @@ function itinPlan(it, startMin){
   const rideTotal = (it.total != null) ? Math.max(0, it.total - fixed) : rideRawSum;
   const rows = []; let t = startMin, wait = 0;
   const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
+  /* V5.2 (B5): the plan's day, for the departures asked for below and for the engine's waits (waitAt reads the search day) */
+  const day = useRouteDay(planDay());
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){
@@ -12075,7 +12111,7 @@ function itinPlan(it, startMin){
                                 { lat:s.fromLat, lng:s.fromLng, ref:s.ref, bus:!!s.bus,
                                   name:s.from, towards:s.towards,
                                   fromIdx:s.fromIdx, toIdx:s.toIdx, toLat:s.toLat, toLng:s.toLng },
-                                { arrivalExact:prevExact });
+                                { arrivalExact:prevExact, day });
         if(xfer.verdict === 'infeasible') missed++;
       }
       /* You cannot board before you can physically be on the platform: the change has already moved the clock on (its row), and
@@ -12084,7 +12120,7 @@ function itinPlan(it, startMin){
       const d = departureInfo(s.ref, { afterMin: ready, bus: !!s.bus,
                                        lat: s.fromLat, lng: s.fromLng,
                                        towards: s.towards, fromIdx: s.fromIdx, toIdx: s.toIdx,
-                                       toLat: s.toLat, toLng: s.toLng });
+                                       toLat: s.toLat, toLng: s.toLng, day });
       /* Board at the real departure when one is known. Otherwise the wait is the ENGINE's (waitAt at the minute you arrive: the
          rush-hour headway, or the minutes until the line starts running), so the timeline cannot disagree with the card; only a
          step with no line id falls back to the oracle's own expectation. */

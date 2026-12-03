@@ -3637,7 +3637,8 @@ const MUTATIONS = [
   {
     name: 'routing-b: (7e) every search scans for the stops near both ends again',
     expect: 'routing-b: the alternatives look up the stops near both ends once per request, not once per search',
-    apply: h => h.replace("const res=routeXY(o,d, penalty.size?penalty:null, t0, near);", "const res=routeXY(o,d, penalty.size?penalty:null, t0);"),
+    // V5.2 (B5): routeOptions passes the plan's day as a sixth argument; the mutation still drops only `near`
+    apply: h => h.replace("const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);", "const res=routeXY(o,d, penalty.size?penalty:null, t0, undefined, day);"),
   },
   {
     name: 'routing-b: (7e) the day type builds a new date formatter on every call',
@@ -3844,6 +3845,28 @@ const MUTATIONS = [
     name: 'v5.2: Go times a hub walk by the street alone, below the hub floor',
     expect: 'v5.2: a hub change Go walks shows the card change minutes, the hub floor included',
     apply: h => h.replace('changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});', 'gap*WALK_DETOUR/WALK, ref, bus});'),
+  },
+  {
+    name: 'v5.2: a chosen time earlier than now is planned on today\'s service again',
+    expect: "v5.2: a departure time earlier than now is tomorrow's service",
+    apply: h => h.replace('if (!tomorrow) return weekdayType(todayWd);', 'return weekdayType(todayWd);'),
+  },
+  {
+    name: 'v5.2: the search takes its day from its own anchor, so arrive-by set just before the time flips to tomorrow',
+    expect: 'v5.2: arrive-by 09:00 set at 08:50 is today',
+    apply: h => h.replace('const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);',
+      "const res=routeXY(o,d, penalty.size?penalty:null, t0, near, planDayType({ mode:'depart', min:t0 }, nowIstanbulMin(), istWeekday()));"),
+  },
+  {
+    name: 'v5.2: "now" with a leftover minute is planned as tomorrow',
+    expect: 'v5.2: "now" is today',
+    apply: h => h.replace("const tomorrow = !!(when && when.mode !== 'now' && when.min != null && when.min < nowMin);",
+      'const tomorrow = !!(when && when.min != null && when.min < nowMin);'),
+  },
+  {
+    name: 'v5.2: the timeline asks for today\'s departures whatever day is planned',
+    expect: 'v5.2: the timeline reads its departures on the planned day',
+    apply: h => h.replace('toLat: s.toLat, toLng: s.toLng, day });', 'toLat: s.toLat, toLng: s.toLng });'),
   },
 ];
 

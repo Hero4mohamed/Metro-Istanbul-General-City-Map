@@ -632,6 +632,9 @@ function routeOptions(o,d,maxOpts){
      moment or they are not comparable, and the wait cache is only sound within one anchor. */
   clearWaitCache();
   let t0 = searchStartMin();
+  /* V5.2 (B5): one day for the whole set as well: the plan's (planDay). Every search below, the arrive-by probe included, runs on
+     it, so the anchor moving one journey earlier (perhaps before now) never moves the day. */
+  const day = planDay();
   /* "Arrive by 09:00" has to be SEARCHED near 09:00, not near now. Anchoring at the current
      clock meant a plan made at 02:00 was costed against a shut network and came back as a
      night-bus crawl, even though the traveller was asking about the morning.
@@ -640,7 +643,7 @@ function routeOptions(o,d,maxOpts){
      one journey-length earlier and search properly. The probe is one extra search and gets the
      anchor close enough that the waits it charges are the ones the traveller will meet. */
   if(planWhen && planWhen.mode === 'arrive' && planWhen.min != null){
-    const probe = routeXY(o, d, null, planWhen.min, near);
+    const probe = routeXY(o, d, null, planWhen.min, near, day);
     const span = probe ? (probe.doorTotal != null ? probe.doorTotal : probe.total) : 45;
     t0 = planWhen.min - Math.min(240, Math.max(5, span));
   }
@@ -663,7 +666,7 @@ function routeOptions(o,d,maxOpts){
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
-    const res=routeXY(o,d, penalty.size?penalty:null, t0, near);
+    const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);
     if(!res) break;
     const it0=buildItinerary(res, true), penBefore=penalty.size;
     it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
@@ -838,6 +841,9 @@ function arriveStepBack(p){
   const ready = (r.xfer && r.xfer.readyMin != null) ? Math.max(r.board - r.wait, r.xfer.readyMin) : r.board - r.wait;   // on the platform
   return Math.max(0, ready - (r.board - gap)) + 0.01;
 }
+/* V5.2 (B5): the day type this plan runs on, honouring the Now / Depart / Arrive choice (planDayType: a chosen time earlier than
+   now is tomorrow). The search (routeOptions), the timeline and its re-time (itinPlan) all read it, so their waits agree. */
+function planDay(){ return planDayType(planWhen, nowIstanbulMin(), istWeekday()); }
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
@@ -885,6 +891,8 @@ function itinPlan(it, startMin){
   const rideTotal = (it.total != null) ? Math.max(0, it.total - fixed) : rideRawSum;
   const rows = []; let t = startMin, wait = 0;
   const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
+  /* V5.2 (B5): the plan's day, for the departures asked for below and for the engine's waits (waitAt reads the search day) */
+  const day = useRouteDay(planDay());
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){
@@ -897,7 +905,7 @@ function itinPlan(it, startMin){
                                 { lat:s.fromLat, lng:s.fromLng, ref:s.ref, bus:!!s.bus,
                                   name:s.from, towards:s.towards,
                                   fromIdx:s.fromIdx, toIdx:s.toIdx, toLat:s.toLat, toLng:s.toLng },
-                                { arrivalExact:prevExact });
+                                { arrivalExact:prevExact, day });
         if(xfer.verdict === 'infeasible') missed++;
       }
       /* You cannot board before you can physically be on the platform: the change has already moved the clock on (its row), and
@@ -906,7 +914,7 @@ function itinPlan(it, startMin){
       const d = departureInfo(s.ref, { afterMin: ready, bus: !!s.bus,
                                        lat: s.fromLat, lng: s.fromLng,
                                        towards: s.towards, fromIdx: s.fromIdx, toIdx: s.toIdx,
-                                       toLat: s.toLat, toLng: s.toLng });
+                                       toLat: s.toLat, toLng: s.toLng, day });
       /* Board at the real departure when one is known. Otherwise the wait is the ENGINE's (waitAt at the minute you arrive: the
          rush-hour headway, or the minutes until the line starts running), so the timeline cannot disagree with the card; only a
          step with no line id falls back to the oracle's own expectation. */

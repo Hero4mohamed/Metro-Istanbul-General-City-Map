@@ -556,6 +556,12 @@ function waitKey(refId, peak){ return refId*2 + (peak ? 1 : 0); }
 /* The day type the waits use. depDayType() builds an Intl formatter, far too slow to call per relaxation, so routeXY reads it
    once per search and waitAt reuses it. */
 let _routeDay = null;
+/* V5.2 (B5): set the day the waits use. The wait cache (_waitFacts) holds a bus line's first/last/headway for ONE day type and is
+   not keyed by day, so a different day empties it (a planned Saturday search, then an Adventure leg searched for today). */
+function useRouteDay(day){
+  if(day !== _routeDay){ _routeDay = day; _waitFacts.length = 0; }
+  return day;
+}
 function waitFacts(ref, isBus, refId, peak){
   const key = waitKey(refId, peak);
   const hit = _waitFacts[key];
@@ -642,6 +648,15 @@ function searchStartMin(){
   }catch(e){}
   return nowIstanbulMin();
 }
+/* V5.2 (B5): the day of searchStartMin. A chosen departure earlier than now is tomorrow's (planDayType); anything else starts now,
+   today. routeOptions does not use this: it passes the whole plan's day (planDay, arrive-by included) to every search it runs. */
+function searchDay(){
+  try{
+    if(typeof planWhen !== 'undefined' && planWhen && planWhen.mode === 'depart' && planWhen.min != null)
+      return planDayType(planWhen, nowIstanbulMin(), istWeekday());
+  }catch(e){}
+  return depDayType();
+}
 /* The minutes an edge takes, as shown. A change edge carries its metres (xm) and is timed by changeMin at the rider's pace
    (WALK, a setting): the hub table time inside a big interchange, the street walk x1.35 elsewhere, never under 2 minutes.
    The answer is cached on the edge per pace, because one search relaxes the same edge many times. A ride edge keeps its
@@ -651,7 +666,10 @@ function edgeMin(e, um, vm){
   if(e.p !== WALK){ e.m = changeMin(um.name, um.kind, um.ref, vm.name, vm.kind, vm.ref, e.xm, WALK); e.p = WALK; }
   return e.m;
 }
-function routeXY(o, d, penalty, startMin, near){
+function routeXY(o, d, penalty, startMin, near, dayType){
+  /* V5.2 (B5): the day type this search's waits and rail peak use (once per search): the plan's day when routeOptions passes it,
+     else the day of searchStartMin. Set first, so a search that finds no stops near an end still leaves the day it was asked for. */
+  useRouteDay(dayType != null ? dayType : searchDay());
   /* Route planner B (task 7e): routeOptions runs many searches between the same two points, and the stops near each end are the
      same every time. It passes one Map (`near`) for the whole request, so the grid scan runs once per end, not twice per search
      (~1 ms each at a busy hub, measured). Without it (one search on its own) the scan runs as before. */
@@ -670,7 +688,6 @@ function routeXY(o, d, penalty, startMin, near){
   const nr = noticeRoutingNow();
   const nrEdges = nr.edges.size ? nr.edges : null;
   const t0 = (startMin != null) ? startMin : searchStartMin();
-  _routeDay = depDayType();                                      // weekday or weekend, for the rail peak (once per search)
   const anyBlocked = markBlocked(avoid, noLine, nr.lines, nr.nodes);
   const blocked = anyBlocked ? (k=>{ const m=nodeMeta[k]; return !!(m && m._blk); }) : (()=>false);
   // Settings → Prefer step-free: bias away from boarding/alighting/transferring at a

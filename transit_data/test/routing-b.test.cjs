@@ -114,6 +114,8 @@ function engineKit(graph) {
     avoidModes: new Set(), tripAvoidLines: new Set(), ensureRefIds() {}, suspendedRefs: () => new Set(),
     markBlocked: () => false, searchStartMin: () => 600, stepFreePref: false, routePref: 'fast',
     depDayType: () => 'wd',
+    // V5.2 (B5): routeXY sets its day through useRouteDay (lifted below when the build has it); the default day is a weekday
+    searchDay: () => 'wd', planDay: () => 'wd', _waitFacts: [], _routeDay: null, useRouteDay: d => d,
     waitAt: (ref, isBus, atMin) => {
       const w = ref in waits ? waits[ref] : 5;
       if (typeof w === 'number') return w;
@@ -141,7 +143,8 @@ function engineKit(graph) {
   const optsSrc = (a5 >= 0 && b5 > a5) ? APP.slice(a5, b5) +
     '\nthis.opts = { applyShortBusRule, mergeDuplicates, walkOption };' : '';
   ctx.lineByRef = {};
-  vm.runInContext([region('ROUTERULES'), minHeapSrc(), edgeMinSrc, fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
+  const dayFnSrc = APP.includes('function useRouteDay(') ? fnSrcAll('useRouteDay') : '';
+  vm.runInContext([region('ROUTERULES'), minHeapSrc(), edgeMinSrc, dayFnSrc, fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
     fnSrcAll('buildItinerary'), 'this.api = { routeXY, nearbyNodes, buildItinerary };', optsSrc].join('\n'), ctx);
   return { ctx, ...ctx.api, ...(ctx.opts || {}) };
 }
@@ -1485,7 +1488,9 @@ test("routing-b: the day type builds its date formatter once (a search asks it o
   let built = 0, day = 'Sat';
   const ctx = { Date, Intl: { DateTimeFormat: function () { built++; this.format = () => day; } } };
   vm.createContext(ctx);
-  vm.runInContext(APP.slice(a, APP.indexOf('\n', a)) + '\n' + fnSrcAll('depDayType') + '\nthis.f = depDayType;', ctx);
+  // V5.2 (B5): the clock read moved into istWeekday / weekdayType, lifted with depDayType when the build has them
+  const helpers = ['istWeekday', 'weekdayType'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll).join('\n');
+  vm.runInContext(APP.slice(a, APP.indexOf('\n', a)) + '\n' + helpers + '\n' + fnSrcAll('depDayType') + '\nthis.f = depDayType;', ctx);
   for (let i = 0; i < 300; i++) assert.strictEqual(ctx.f(500), 'sat');
   assert.strictEqual(built, 1, 'one formatter for 300 calls');
   day = 'Mon'; assert.strictEqual(ctx.f(500), 'wd', 'and every call still reads the clock');

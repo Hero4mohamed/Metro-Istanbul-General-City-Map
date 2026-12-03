@@ -175,16 +175,26 @@ function sameDayLine(afterMin, times) {
    facts asked for the day once per bus line per request (hundreds of times). Formatting today's date with it is cheap, so the
    answer is still read from the clock on every call. */
 let _depDayFmt = null;
-function depDayType(atMin) {
+/* V5.2 (B5): today's weekday on İstanbul's calendar, 'Mon' … 'Sun' ('' when the clock cannot be read, which counts as a weekday) */
+function istWeekday() {
   try {
-    const d = new Date();
-    // a plan for 25:30 is still "tonight", so do not roll the weekday over for after-midnight
-    const wd = (_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))
-      .format(d);
-    if (/Sat/i.test(wd)) return 'sat';
-    if (/Sun/i.test(wd)) return 'sun';
-    return 'wd';
-  } catch (e) { return 'wd'; }
+    return (_depDayFmt || (_depDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short' })))
+      .format(new Date());
+  } catch (e) { return ''; }
+}
+function weekdayType(wd) { return /Sat/i.test(wd) ? 'sat' : /Sun/i.test(wd) ? 'sun' : 'wd'; }
+/* TODAY's day type, off the clock: the station panel, the assistant's "now" and any search not anchored on a plan. A plan for
+   25:30 is still "tonight", so the weekday does not roll over for after-midnight minutes (atMin is not read). */
+function depDayType(atMin) { return weekdayType(istWeekday()); }
+/* V5.2 (B5): the day type a PLAN runs on. The app has no date picker, so a chosen time (depart at, or arrive by) earlier than now
+   means tomorrow: Friday 23:00 planning "08:30" is Saturday's service. "Now", no time, or a time still to come today is today.
+   `when` is planWhen ({ mode: 'now'|'depart'|'arrive', min }), `nowMin` İstanbul's minute of day, and `todayWd` today's weekday
+   NAME as istWeekday() gives it ('Mon' … 'Sun'): a plain 'wd' cannot tell Friday (tomorrow is Saturday) from the other weekdays.
+   Arrive-by is judged on the rider's chosen time, never on the search's own anchor (one journey earlier, which may be before now). */
+function planDayType(when, nowMin, todayWd) {
+  const tomorrow = !!(when && when.mode !== 'now' && when.min != null && when.min < nowMin);
+  if (!tomorrow) return weekdayType(todayWd);
+  return weekdayType({ Fri: 'Sat', Sat: 'Sun' }[String(todayWd || '').slice(0, 3)] || 'Mon');   // Sun -> Mon, and Mon … Thu -> a weekday
 }
 
 /* ---- tier 4: exact published timetables ------------------------------------------------
@@ -391,7 +401,7 @@ function departureInfo(ref, opts) {
 
   /* tier 3 — operator first/last/headway (buses) */
   if (isBus && typeof BUS_SCHED !== 'undefined' && BUS_SCHED[ref]) {
-    const day = depDayType(afterMin);
+    const day = opts.day || depDayType(afterMin);   // V5.2 (B5): a plan passes its own day (planDay); otherwise today
     let bestWait = Infinity, bestNext = null, hw = null, ended = false;
     for (const d of BUS_SCHED[ref]) {
       const col = d && d[day];
@@ -464,6 +474,7 @@ function transferBuffer(stationName) {
 
 /* from/to carry {lat,lng,ref,bus,name}; arriveMin is when the first vehicle puts you down.
    opts.arrivalExact says whether that minute came from a timetable or was estimated.
+   opts.day (V5.2, B5) is the plan's day type (planDay), passed on to every departure asked for; without it, today.
 
    That flag decides whether "you will miss this train" may be said at all. The arriving leg's
    duration is currently a scaled share of the router's static path cost, so an arrival minute
@@ -489,7 +500,7 @@ function checkTransfer(arriveMin, from, to, opts) {
      obvious connection survives the walk. */
   const aim = departureInfo(to.ref, { afterMin: arriveMin, bus: !!to.bus, lat: to.lat, lng: to.lng,
                                      towards: to.towards, fromIdx: to.fromIdx, toIdx: to.toIdx,
-                                     toLat: to.toLat, toLng: to.toLng });
+                                     toLat: to.toLat, toLng: to.toLng, day: opts && opts.day });
 
   const out = {
     walkM: Math.round(walkM), walkMin, bufferMin: buffer, readyMin,
@@ -520,7 +531,7 @@ function checkTransfer(arriveMin, from, to, opts) {
     // both times are known, so this is a fact: the obvious connection goes without you
     const actual = departureInfo(to.ref, { afterMin: readyMin, bus: !!to.bus, lat: to.lat, lng: to.lng,
                                       towards: to.towards, fromIdx: to.fromIdx, toIdx: to.toIdx,
-                                     toLat: to.toLat, toLng: to.toLng });
+                                     toLat: to.toLat, toLng: to.toLng, day: opts && opts.day });
     return Object.assign(out, {
       verdict: 'infeasible', missedMin: aim.next, slackMin: slack,
       departMin: (actual.exact && actual.next != null) ? actual.next : null,
@@ -533,7 +544,7 @@ function checkTransfer(arriveMin, from, to, opts) {
        but no claim is made about which vehicle was missed. */
     const actual = departureInfo(to.ref, { afterMin: readyMin, bus: !!to.bus, lat: to.lat, lng: to.lng,
                                       towards: to.towards, fromIdx: to.fromIdx, toIdx: to.toIdx,
-                                     toLat: to.toLat, toLng: to.toLng });
+                                     toLat: to.toLat, toLng: to.toLng, day: opts && opts.day });
     return Object.assign(out, {
       verdict: 'risky', capped: true, slackMin: slack,
       departMin: (actual.exact && actual.next != null) ? actual.next : aim.next,

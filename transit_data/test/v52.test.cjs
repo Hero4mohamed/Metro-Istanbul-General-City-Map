@@ -224,3 +224,100 @@ test('v5.2: the Go walk at a change still says which line to take', () => {
   assert.ok(/class="badge"[^>]*>15</.test(html.goNow), 'and the line badge shows 15: ' + html.goNow);
   assert.ok(/walk to Gamma/.test(html.goNow), 'still a walk to the stop');
 });
+
+/* ===================== Task 4 (B5): peak hours follow the day you travel ===================== */
+
+/* dayKit: the app's own planDayType / planDay / searchDay / useRouteDay, on a stubbed clock: `now` is İstanbul's minute of day
+   and `wd` its weekday ('Mon' … 'Sun', what istWeekday reads off the clock). */
+function dayKit(now, wd, when) {
+  const ctx = { nowIstanbulMin: () => now, istWeekday: () => wd, planWhen: when || { mode: 'now', min: null }, _waitFacts: [] };
+  vm.createContext(ctx);
+  vm.runInContext([fnSrc('weekdayType'), fnSrc('depDayType'), fnSrc('planDayType'), fnSrc('planDay'), fnSrc('searchDay'),
+    fnSrc('useRouteDay'), 'var _routeDay = null;', 'this.f = { planDayType, planDay, searchDay, useRouteDay, day: () => _routeDay };'].join('\n'), ctx);
+  return { ctx, ...ctx.f };
+}
+const HM = s => +s.slice(0, 2) * 60 + +s.slice(3);
+
+test("v5.2: a departure time earlier than now is tomorrow's service", () => {
+  const f = dayKit(0, 'Mon').planDayType, dep = m => ({ mode: 'depart', min: HM(m) });
+  assert.strictEqual(f(dep('08:30'), HM('23:00'), 'Fri'), 'sat', 'Friday 23:00 planning 08:30: Saturday service');
+  assert.strictEqual(f(dep('07:00'), HM('22:00'), 'Sat'), 'sun', 'Saturday 22:00 planning 07:00: Sunday service');
+  assert.strictEqual(f(dep('08:30'), HM('23:00'), 'Sun'), 'wd', 'Sunday 23:00 planning 08:30: Monday, a weekday');
+  assert.strictEqual(f(dep('08:30'), HM('23:00'), 'Mon'), 'wd', 'Monday night planning 08:30: Tuesday, a weekday');
+  assert.strictEqual(f(dep('08:30'), HM('23:00'), 'Thu'), 'wd', 'Thursday night planning 08:30: Friday, a weekday');
+  // a time still to come today is today
+  assert.strictEqual(f(dep('23:30'), HM('23:00'), 'Fri'), 'wd', 'Friday 23:00 planning 23:30: still Friday');
+  assert.strictEqual(f(dep('23:00'), HM('23:00'), 'Sat'), 'sat', 'the current minute is today');
+  // arrive-by follows the same rule
+  assert.strictEqual(f({ mode: 'arrive', min: HM('08:30') }, HM('23:00'), 'Fri'), 'sat', 'Friday 23:00 arriving by 08:30: Saturday');
+  // the app's own planDay reads planWhen and the clock
+  assert.strictEqual(dayKit(HM('23:00'), 'Fri', dep('08:30')).planDay(), 'sat', 'planDay: the plan, not the clock');
+  assert.strictEqual(dayKit(HM('23:00'), 'Fri', dep('08:30')).searchDay(), 'sat', 'searchDay: a planned departure');
+});
+
+test('v5.2: arrive-by 09:00 set at 08:50 is today', () => {
+  const f = dayKit(0, 'Mon').planDayType, arr = { mode: 'arrive', min: HM('09:00') };
+  assert.strictEqual(f(arr, HM('08:50'), 'Mon'), 'wd', 'Monday 08:50 arriving by 09:00: today');
+  assert.strictEqual(f(arr, HM('08:50'), 'Fri'), 'wd', 'Friday 08:50 arriving by 09:00: Friday, not Saturday');
+  assert.strictEqual(f(arr, HM('08:50'), 'Sat'), 'sat', 'Saturday 08:50 arriving by 09:00: Saturday, not Sunday');
+  /* The search: routeOptions probes at 09:00 and anchors one journey-length earlier (08:20, before now). Every search it runs
+     gets the rider's day, which the anchor does not move. Friday, so a flip to tomorrow would read 'sat'. */
+  const k = dayKit(HM('08:50'), 'Fri', arr), calls = [];
+  Object.assign(k.ctx, {
+    performance: { now: () => 0 }, clearWaitCache() {}, walkOption: () => null, fillSiblings() {},
+    routeXY(o, d, pen, start, near, day) { calls.push({ start, day }); return calls.length === 1 ? { doorTotal: 40, total: 40 } : null; },
+  });
+  vm.runInContext(fnSrc('searchStartMin') + '\n' + fnSrc('routeOptions') + '\nthis.ro = routeOptions;', k.ctx);
+  k.ctx.ro({ lat: 41, lng: 29 }, { lat: 41.1, lng: 29 }, 4);
+  assert.ok(calls.length >= 2, 'the probe and a search ran: ' + calls.length);
+  assert.strictEqual(calls[0].start, HM('09:00'), 'the probe is at the arrival time');
+  assert.ok(calls[1].start < HM('08:50'), 'the anchor is earlier than now (' + calls[1].start + ')');
+  assert.deepStrictEqual(calls.map(c => c.day), calls.map(() => 'wd'), 'every search runs on today\'s (Friday\'s) service');
+  // and the planned day really reaches the waits: routeXY keeps the day it is given (the engine's waits read _routeDay)
+  assert.strictEqual(k.useRouteDay('wd'), 'wd');
+  assert.strictEqual(k.day(), 'wd', 'the search day the waits read');
+});
+
+test('v5.2: "now" is today', () => {
+  const f = dayKit(0, 'Mon').planDayType;
+  for (const [wd, want] of [['Fri', 'wd'], ['Sat', 'sat'], ['Sun', 'sun'], ['Mon', 'wd']]) {
+    assert.strictEqual(f({ mode: 'now', min: null }, HM('23:00'), wd), want, 'now on ' + wd);
+    assert.strictEqual(f({ mode: 'now', min: HM('08:00') }, HM('23:00'), wd), want, 'now ignores a stale minute (' + wd + ')');
+    assert.strictEqual(f({ mode: 'depart', min: null }, HM('23:00'), wd), want, 'no time chosen is now (' + wd + ')');
+    assert.strictEqual(f(null, HM('23:00'), wd), want, 'no plan at all is now (' + wd + ')');
+  }
+  assert.strictEqual(dayKit(HM('23:00'), 'Sat').planDay(), 'sat', 'planDay with planWhen = now');
+  assert.strictEqual(dayKit(HM('23:00'), 'Sat', { mode: 'arrive', min: HM('08:00') }).searchDay(), 'sat',
+    'searchDay follows searchStartMin: an arrive-by search with no start of its own starts now, today');
+});
+
+test('v5.2: the timeline reads its departures on the planned day', () => {
+  /* the app's own itinPlan, timetable side stubbed: it records the day it asks departureInfo and checkTransfer for */
+  const k = dayKit(HM('23:00'), 'Fri', { mode: 'depart', min: HM('08:30') }), asked = [];
+  const ride = (ref, a) => ({ type: 'ride', ref, stops: 4, refId: a, bus: true, from: 'S' + a, to: 'S' + (a + 1),
+    fromLat: 41 + a / 100, fromLng: 29, toLat: 41 + (a + 1) / 100, toLng: 29 });
+  Object.assign(k.ctx, { lineByRef: {}, WALK: 80, metersBetween: () => 100, transferBuffer: () => 1, changeMin: () => 2,
+    expectedWaitFor: h => h / 2, waitAt: () => 5, legArrival: () => null,
+    journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
+    departureInfo: (ref, o) => { asked.push(['dep', o.day]); return { exact: false, next: null, waitMin: 5, headwayMin: 10 }; },
+    checkTransfer: (arr, a, b, o) => { asked.push(['xfer', o && o.day]); return { readyMin: arr + 1, verdict: 'frequency' }; } });
+  vm.runInContext(fnSrc('itinPlan') + '\nthis.plan = itinPlan;', k.ctx);
+  k.ctx.plan({ steps: [ride('A', 1), { type: 'transfer' }, ride('B', 2)], total: 30 }, HM('08:30'));
+  assert.deepStrictEqual(asked, [['dep', 'sat'], ['xfer', 'sat'], ['dep', 'sat']], 'Friday night planning 08:30: Saturday\'s departures');
+  assert.strictEqual(k.day(), 'sat', 'and the engine waits the timeline reads are on that day too');
+
+  /* the real departureInfo picks the bus column of the day it is given, and checkTransfer passes the day on */
+  const c = { BUS_SCHED: { X: [{ wd: { first: '06:00', last: '23:00', hw: 10 }, sat: { first: '08:00', last: '22:00', hw: 20 } }] },
+    lineClosedAt: () => null, nowIstanbulMin: () => HM('23:00'), depDayType: () => 'wd', istWeekday: () => 'Fri', Math, Object,
+    metersBetween: () => 50, WALK: 80, transferBuffer: () => 2, interchangeSize: () => 1, verdictForSlack: () => 'ok' };
+  vm.createContext(c);
+  vm.runInContext([fnSrc('hhmmToMin'), fnSrc('departureInfo'), 'this.di = departureInfo;'].join('\n'), c);
+  assert.strictEqual(c.di('X', { afterMin: HM('07:00'), bus: true, day: 'sat' }).next, HM('08:00'), 'Saturday: the first bus is 08:00');
+  assert.strictEqual(c.di('X', { afterMin: HM('07:00'), bus: true, day: 'wd' }).next, HM('07:00'), 'a weekday: every 10 min from 06:00');
+  assert.strictEqual(c.di('X', { afterMin: HM('07:00'), bus: true }).next, HM('07:00'), 'no day given: today (the clock)');
+  const seen = [];
+  c.departureInfo = (ref, o) => { seen.push(o.day); return { exact: true, next: o.afterMin + 1, waitMin: 1, headwayMin: 10 }; };
+  vm.runInContext(fnSrc('checkTransfer') + '\nthis.ct = checkTransfer;', c);
+  c.ct(HM('08:30'), { lat: 41, lng: 29, name: 'S1' }, { lat: 41, lng: 29.001, ref: 'X', bus: true, name: 'S2' }, { day: 'sat' });
+  assert.ok(seen.length && seen.every(d => d === 'sat'), 'checkTransfer asks for the planned day: ' + seen);
+});

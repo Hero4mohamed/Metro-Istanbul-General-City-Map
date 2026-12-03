@@ -463,7 +463,8 @@ test('"arrive by" searches near the target, not near now', () => {
   assert.ok(/t0 = planWhen\.min - Math\.min\(240, Math\.max\(5, span\)\)/.test(src),
     'the arrive-by anchor no longer steps back by the journey length');
   // and the probe must run at the TARGET, or the span it measures is itself mis-timed
-  assert.ok(/const probe = routeXY\(o, d, null, planWhen\.min(, near)?\);/.test(src),   // task 7e: + the request's shared stops
+  // task 7e: + the request's shared stops; V5.2 (B5): + the plan's day
+  assert.ok(/const probe = routeXY\(o, d, null, planWhen\.min(, near(, day)?)?\);/.test(src),
     'the arrive-by probe no longer runs at the requested arrival time');
 });
 
