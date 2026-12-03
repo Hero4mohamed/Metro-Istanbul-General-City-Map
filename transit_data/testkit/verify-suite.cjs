@@ -3835,6 +3835,16 @@ const MUTATIONS = [
     expect: 'v5.2: a same-platform change gets no extra walk step',
     apply: h => h.replace('if(gap>150){', 'if(gap>=0){'),
   },
+  {
+    name: 'v5.2: Go says only "walk to" at a change, with no line to take',
+    expect: 'v5.2: the Go walk at a change still says which line to take',
+    apply: h => h.replace("badge=st.ref; sub+=` · ${t('take')} ${st.ref}`;", "sub+='';"),
+  },
+  {
+    name: 'v5.2: Go times a hub walk by the street alone, below the hub floor',
+    expect: 'v5.2: a hub change Go walks shows the card change minutes, the hub floor included',
+    apply: h => h.replace('changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});', 'gap*WALK_DETOUR/WALK, ref, bus});'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

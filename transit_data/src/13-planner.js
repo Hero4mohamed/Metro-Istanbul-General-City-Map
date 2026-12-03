@@ -1087,13 +1087,13 @@ function buildGoPlan(res, it){
     const ls=pm.slice(i,j+1);
     if(prevAlight){
       /* Task 3b (B4): two rides more than 150 m apart (a bus hop the short-bus rule walked, or a long hub change) are joined by
-         the WALK, with its real metres and minutes: the card's own middle walk step when it has one, else metres x detour / pace.
+         the WALK, with its real metres and minutes: the card's own middle walk step when it has one, else the card's change minutes (changeMin: street walk x detour / pace, with the hub floor).
          It carries the next line (ref, bus) so the prompt still says what to take. A same-platform change keeps its transfer. */
       const a=pm[i-1], gap=metersBetween([a.lat,a.lng],[pm[i].lat,pm[i].lng]);
       if(gap>150){
-        const cw=cardWalks.find(w=>w!==wOut && w!==wIn && (!w.to || w.to===pm[i].name));
+        const cw=cardWalks.find(w=>w!==wOut && w!==wIn && w.to===pm[i].name);
         steps.push({type:'walk', to:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, metres:(cw&&cw.metres!=null)?cw.metres:gap,
-                    mins:(cw&&cw.mins!=null)?cw.mins:gap*WALK_DETOUR/WALK, ref, bus});
+                    mins:(cw&&cw.mins!=null)?cw.mins:changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});
       } else steps.push({type:'transfer', at:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, ref, bus});
     }
     steps.push({type:'ride', ref, bus, from:ls[0].name, to:ls[ls.length-1].name, stops:ls.map(s=>({name:s.name,lat:s.lat,lng:s.lng}))});
@@ -1212,7 +1212,11 @@ function renderGo(){
     big = remaining>0 ? `${t('getOffIn')} ${remaining} ${remaining===1?t('stop_one'):t('stop_many')}` : `${t('getOffNow')} · ${st.to}`;
     sub = `→ ${st.to}`; badge=st.ref;
   } else if(st.type==='transfer'){ icon='⇄'; col='var(--gold)'; big=`${t('transferAt')} ${st.at}`; sub=`${t('take')} ${st.ref}`; badge=st.ref; }
-  else { icon='🚶'; big = st.dest ? t('walkToDest') : `${t('walkToShort')} ${st.to}`; sub=`~${Math.max(1,Math.round(st.mins||1))} ${t('minUnit')}`; }
+  else {
+    icon='🚶'; big = st.dest ? t('walkToDest') : `${t('walkToShort')} ${st.to}`; sub=`~${Math.max(1,Math.round(st.mins||1))} ${t('minUnit')}`;
+    /* a walk that replaced a change (buildGoPlan, > 150 m apart) still says which line to take */
+    if(!st.dest && st.ref){ col = st.bus?BUS_COLOR:colorForLine(st.ref); badge=st.ref; sub+=` · ${t('take')} ${st.ref}`; }
+  }
   document.getElementById('goNow').innerHTML =
     `<div class="go-ic" style="background:${st.type==='ride'?col:'var(--surface-2)'};color:${st.type==='ride'?inkOn(col):'var(--text)'}">${icon}</div>`
     +`<div class="go-txt"><div class="go-big">${svgEsc(big)}</div><div class="go-sub">${badge?`<span class="badge" style="background:${col};color:${inkOn(col)}">${svgEsc(badge)}</span> `:''}${svgEsc(sub)}</div></div>`;

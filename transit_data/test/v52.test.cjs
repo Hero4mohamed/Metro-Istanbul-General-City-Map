@@ -159,7 +159,7 @@ test('v5.2: a language change on the Adventure tab does not draw the trip over i
 
 /* ===================== Task 3b (B4): Go shows the walk a dropped bus hop left ===================== */
 
-function goKit(gapM) {
+function goKit(gapM, hub) {
   const R = 6371000, rad = d => d * Math.PI / 180;
   const metersBetween = (a, b) => {
     const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
@@ -171,12 +171,16 @@ function goKit(gapM) {
     a1: { ref: 'A', kind: 'subway', name: 'Alpha', ...at(0) },    a2: { ref: 'A', kind: 'subway', name: 'Beta', ...at(2000) },
     b1: { ref: '15', kind: 'bus', name: 'Gamma', ...at(2000 + gapM) }, b2: { ref: '15', kind: 'bus', name: 'Delta', ...at(4000 + gapM) },
   };
+  if (hub) {   // a deep-side hub pair: Marmaray Yenikapı to the metro's Yenikapı
+    for (const n of ['a1', 'a2']) Object.assign(nodeMeta[n], { ref: 'MARMARAY', kind: 'marmaray' }); nodeMeta.a2.name = 'Yenikapı';
+    for (const n of ['b1', 'b2']) Object.assign(nodeMeta[n], { ref: 'T1', kind: 'tram' }); nodeMeta.b1.name = 'Yenikapı';
+  }
   const ctx = { nodeMeta, metersBetween, WALK: 80, t: s => s, Date, Math };
   vm.createContext(ctx);
   vm.runInContext(region('ROUTERULES') + '\n' + fnSrc('itDoor') + '\n' + fnSrc('buildGoPlan') + '\nthis.go = buildGoPlan;', ctx);
   const res = { path: ['a1', 'a2', 'b1', 'b2'], origin: { name: 'O', ...at(0) }, dest: { name: 'D', ...at(4000 + gapM) } };
   const it = { steps: [], total: 40, doorTotal: 40 };
-  return { go: () => ctx.go(res, it), it, ctx };
+  return { go: () => ctx.go(res, it), it, ctx, res };
 }
 
 test('v5.2: Go shows the walk between two rides that a dropped bus hop left', () => {
@@ -197,4 +201,26 @@ test('v5.2: a same-platform change gets no extra walk step', () => {
   const steps = goKit(20).go().steps;
   assert.ok(!steps.some(s => s.type === 'walk'), 'no walk: ' + steps.map(s => s.type));
   assert.strictEqual(steps.filter(s => s.type === 'transfer').length, 1, 'the change prompt stays');
+});
+test('v5.2: a hub change Go walks shows the card change minutes, the hub floor included', () => {
+  const x = goKit(160, true), w = x.go().steps[1];
+  assert.strictEqual(w.type, 'walk', 'a walk at 160 m');
+  assert.strictEqual(w.mins, 4.5, 'the deep-side hub floor, as the card budgets it (not ~2.7): ' + w.mins);
+  const y = goKit(600, false).go().steps[1];
+  assert.ok(Math.abs(y.mins - 600 * 1.35 / 80) < 0.1, 'away from a hub it is the street walk: ' + y.mins);
+  // a middle walk with no stop name does not match every gap
+  const z = goKit(600); z.it.steps.push({ type: 'ride' }, { type: 'walk', mins: 1, metres: 5 }, { type: 'ride' });
+  assert.ok(Math.abs(z.go().steps[1].mins - 600 * 1.35 / 80) < 0.1, 'a nameless walk is not taken for this gap');
+});
+test('v5.2: the Go walk at a change still says which line to take', () => {
+  const x = goKit(600), plan = x.go(), html = {};
+  const ctx = x.ctx;
+  Object.assign(ctx, { goState: { plan, si: 1, stopIdx: 0 }, BUS_COLOR: '#bus', colorForLine: r => '#c' + r, inkOn: () => '#000',
+    mGlyph: () => 'M', lineByRef: {}, svgEsc: v => String(v), LOCALE: {}, lang: 'en', timeOpts: o => o, Intl, Date,
+    t: k => ({ take: 'take', walkToShort: 'walk to', minUnit: 'min' }[k] || k),
+    document: { getElementById: id => ({ set innerHTML(v) { html[id] = v; }, set textContent(v) { html[id] = v; } }) } });
+  vm.runInContext(fnSrc('renderGo') + ';renderGo();', ctx);
+  assert.ok(/take 15/.test(html.goNow), 'the text says take 15: ' + html.goNow);
+  assert.ok(/class="badge"[^>]*>15</.test(html.goNow), 'and the line badge shows 15: ' + html.goNow);
+  assert.ok(/walk to Gamma/.test(html.goNow), 'still a walk to the stop');
 });
