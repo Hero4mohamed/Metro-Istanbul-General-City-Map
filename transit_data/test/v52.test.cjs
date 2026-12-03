@@ -92,3 +92,44 @@ test('v5.2: the Turkish walk card says Yürüyerek', () => {
   assert.strictEqual(v.tr.optWalkOnly, 'Yürüyerek');
   assert.strictEqual(v.en.optWalkOnly, 'Walk');
 });
+
+/* ===================== Task 3 (B3): a language change after Clear does not bring the trip back ===================== */
+
+/* langKit: the app's own relocalise, selectOption, abandonSearch and the Clear / clear-route handlers, with the DOM and the drawing
+   stubbed and everything else relocalise calls left undefined (it wraps each call in its own try). A search is: two cards open. */
+function langKit() {
+  const els = {}, el = () => ({ classList: { add() {}, remove() {}, toggle() {} }, style: {}, innerHTML: '' });
+  const ctx = { optsGen: 0, currentOpts: [], currentOptIdx: 0, routeToken: 0, goState: null, chips: 0, shown: [], focus: 0,
+    routeLayer: { clearLayers() {} }, clearRouteFocus() {}, setPoint() {}, setRouteFocus() { ctx.focus++; },
+    renderOptChips() { ctx.chips++; }, showItinerary(res, it) { ctx.shown.push(it); }, itinRefs: () => new Set(),
+    document: { getElementById: id => els[id] || (els[id] = el()), querySelectorAll: () => [] } };
+  vm.createContext(ctx);
+  const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
+    assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
+  vm.runInContext([fnSrc('abandonSearch'), fnSrc('selectOption'), fnSrc('relocalise'),
+    'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), ctx);
+  ctx.search = () => { ctx.currentOpts = [{ res: {}, it: { n: 1 } }, { res: {}, it: { n: 2 } }]; ctx.currentOptIdx = 0; ++ctx.optsGen; };
+  ctx.reset = () => { ctx.chips = 0; ctx.shown.length = 0; ctx.focus = 0; };
+  return ctx;
+}
+test('v5.2: a language change after Clear does not bring the cleared trip back', () => {
+  for (const how of ['clearClick', 'clearRouteClick']) {
+    const x = langKit(); x.search(); x[how](); x.reset();
+    x.relocalise();
+    assert.strictEqual(x.shown.length, 0, how + ': showItinerary is not called after a language change');
+    assert.strictEqual(x.focus, 0, how + ': the route focus is not set again');
+    assert.strictEqual(x.chips, 0, how + ': the option chips are not redrawn');
+  }
+  // leaving for another planner tab and coming back with no new search is the same: that search is over
+  const t = langKit(); t.search(); t.abandonSearch(); t.reset(); t.relocalise();
+  assert.strictEqual(t.shown.length, 0, 'a left search is not redrawn');
+  // a NEW search after Clear is drawn again in the new language
+  const n = langKit(); n.search(); n.clearClick(); n.search(); n.reset(); n.relocalise();
+  assert.strictEqual(n.shown.length, 1, 'a new search after Clear is redrawn on a language change');
+});
+test('v5.2: a language change with an open trip redraws the open card in the new language', () => {
+  const x = langKit(); x.search(); x.currentOptIdx = 1; x.reset();
+  x.relocalise();
+  assert.strictEqual(x.chips, 1, 'the chips are rebuilt');
+  assert.deepStrictEqual(x.shown.map(s => s.n), [2], 'the open (second) card is drawn again');
+});

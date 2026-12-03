@@ -3815,6 +3815,11 @@ const MUTATIONS = [
     expect: 'v5.2: the Turkish walk card says Yürüyerek',
     apply: h => h.replace('optWalkOnly:"Yürüyerek"', 'optWalkOnly:"Yürü"'),
   },
+  {
+    name: 'v5.2: a left search keeps its cards, so a language change redraws the cleared trip',
+    expect: 'v5.2: a language change after Clear does not bring the cleared trip back',
+    apply: h => h.replace("function abandonSearch(){ ++optsGen; currentOpts=[]; currentOptIdx=0; }", "function abandonSearch(){ ++optsGen; }"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
