@@ -3805,6 +3805,16 @@ const MUTATIONS = [
     expect: 'v5.2: a hub change is never shorter than its street walk',
     apply: h => h.replace('if(deepA && deepB) return Math.max(3.0, walk);', 'if(deepA && deepB) return 3.0;').replace('if(deepA || deepB) return Math.max(4.5, walk);', 'if(deepA || deepB) return 4.5;'),
   },
+  {
+    name: 'v5.2: the destination walk says "to the platform" again',
+    expect: 'v5.2: the walk to the destination says "from the platform"',
+    apply: h => h.replace("t(s.dest ? 'walkInclAccessOut' : 'walkInclAccess')", "t('walkInclAccess')"),
+  },
+  {
+    name: 'v5.2: the Turkish walk label is Yürü again',
+    expect: 'v5.2: the Turkish walk card says Yürüyerek',
+    apply: h => h.replace('optWalkOnly:"Yürüyerek"', 'optWalkOnly:"Yürü"'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/U8fQtlJ91hdduWEXvn7Jq/nfPkLppJLx6FO9TYdqCo='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QtHUpIbF0/9VHDA2do1sUFOvv2chs2Q7SCTaPtTPDBw='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261203110944";
+const BUILD = "20261203111515";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -3018,7 +3018,7 @@ const I18N = {
     busNotices:"Notices for this line", detourDrawn:"The detour is drawn on the map as a dashed amber line.",
     serviceHours:"Service hours", every:"every", hours24:"24 hours", interchange:"Interchange", transferWord:"transfer",
     schedDep:"Scheduled departures", official:"OFFICIAL", schedLoading:"Loading official timetable…",
-    schedNone:"No more departures today.", firstDep:"first", lastDep:"last", alternatives:"Alternatives", optOr:"or {l}", optWalkOnly:"Walk", walkInclAccess:"incl. {n} min to the platform",
+    schedNone:"No more departures today.", firstDep:"first", lastDep:"last", alternatives:"Alternatives", optOr:"or {l}", optWalkOnly:"Walk", walkInclAccess:"incl. {n} min to the platform", walkInclAccessOut:"incl. {n} min from the platform",
     tripTab:"Trip", advTab:"✦ Adventure", stopN:"Stop", addStop:"+ Add stop", planAdv:"✦ Plan Adventure",
     leg:"Leg", advEmpty:"Set every stop — search a place or tap 📍 to drop a point on the map.",
     tabWeather:"☀ Weather", wxTitle:"İstanbul · District Weather", istTime:"İstanbul time (GMT+3)",
@@ -3257,7 +3257,7 @@ const I18N = {
     busNotices:"Bu hat için duyurular", detourDrawn:"Güzergâh değişikliği haritada kesikli turuncu çizgiyle gösterilir.",
     serviceHours:"Servis saatleri", every:"her", hours24:"24 saat", interchange:"Aktarma noktası", transferWord:"aktarma",
     schedDep:"Planlı kalkışlar", official:"RESMÎ", schedLoading:"Resmî tarife yükleniyor…",
-    schedNone:"Bugün başka sefer yok.", firstDep:"ilk", lastDep:"son", alternatives:"Alternatifler", optOr:"veya {l}", optWalkOnly:"Yürü", walkInclAccess:"{n} dk peron yürüyüşü dahil",
+    schedNone:"Bugün başka sefer yok.", firstDep:"ilk", lastDep:"son", alternatives:"Alternatifler", optOr:"veya {l}", optWalkOnly:"Yürüyerek", walkInclAccess:"{n} dk peron yürüyüşü dahil", walkInclAccessOut:"{n} dk peron çıkışı dahil",
     tripTab:"Yolculuk", advTab:"✦ Macera", stopN:"Durak", addStop:"+ Durak ekle", planAdv:"✦ Macerayı Planla",
     leg:"Etap", advEmpty:"Tüm durakları belirleyin — bir yer arayın ya da haritaya 📍 bırakın.",
     tabWeather:"☀ Hava", wxTitle:"İstanbul · İlçe Hava Durumu", istTime:"İstanbul saati (GMT+3)",
@@ -3439,7 +3439,7 @@ const I18N = {
     busNotices:"إشعارات هذا الخط", detourDrawn:"يظهر التحويل على الخريطة كخط برتقالي متقطع.",
     serviceHours:"ساعات الخدمة", every:"كل", hours24:"على مدار الساعة", interchange:"محطة تحويل", transferWord:"تحويل",
     schedDep:"المغادرات المجدولة", official:"رسمي", schedLoading:"جارٍ تحميل الجدول الرسمي…",
-    schedNone:"لا مغادرات أخرى اليوم.", firstDep:"الأولى", lastDep:"الأخيرة", alternatives:"البدائل", optOr:"أو {l}", optWalkOnly:"سيرًا", walkInclAccess:"تشمل {n} دقيقة للوصول إلى الرصيف",
+    schedNone:"لا مغادرات أخرى اليوم.", firstDep:"الأولى", lastDep:"الأخيرة", alternatives:"البدائل", optOr:"أو {l}", optWalkOnly:"سيرًا", walkInclAccess:"تشمل {n} دقيقة للوصول إلى الرصيف", walkInclAccessOut:"تشمل {n} دقيقة من الرصيف",
     tripTab:"رحلة", advTab:"✦ مغامرة", stopN:"محطة", addStop:"+ إضافة محطة", planAdv:"✦ خطّط المغامرة",
     leg:"مرحلة", advEmpty:"حدّد كل المحطات — ابحث عن مكان أو المس 📍.",
     tabWeather:"☀ الطقس", wxTitle:"إسطنبول · طقس البلديات", istTime:"توقيت إسطنبول (GMT+3)",
@@ -3689,7 +3689,7 @@ const I18N = {
     busNotices:"Avis pour cette ligne", detourDrawn:"La déviation est tracée sur la carte en pointillés orange.",
     serviceHours:"Horaires de service", every:"toutes les", hours24:"24h/24", interchange:"Pôle d'échange", transferWord:"correspondance",
     schedDep:"Départs programmés", official:"OFFICIEL", schedLoading:"Chargement des horaires officiels…",
-    schedNone:"Plus de départs aujourd'hui.", firstDep:"premier", lastDep:"dernier", alternatives:"Alternatives", optOr:"ou {l}", optWalkOnly:"À pied", walkInclAccess:"dont {n} min pour rejoindre le quai",
+    schedNone:"Plus de départs aujourd'hui.", firstDep:"premier", lastDep:"dernier", alternatives:"Alternatives", optOr:"ou {l}", optWalkOnly:"À pied", walkInclAccess:"dont {n} min pour rejoindre le quai", walkInclAccessOut:"dont {n} min depuis le quai",
     tripTab:"Trajet", advTab:"✦ Aventure", stopN:"Étape", addStop:"+ Ajouter une étape", planAdv:"✦ Planifier l'aventure",
     leg:"Étape", advEmpty:"Définissez chaque étape — cherchez un lieu ou touchez 📍.",
     tabWeather:"☀ Météo", wxTitle:"İstanbul · Météo par district", istTime:"Heure d'İstanbul (GMT+3)",
@@ -12653,7 +12653,7 @@ function stepsHTML(it){
     if(s.type==="walk"){
       return `<div class="step"><div class="rail"><span class="nd" style="border-color:#9fb0c0"></span><span class="pipe" style="background:#9fb0c0"></span></div>
         <div class="tx"><div class="nm">🚶 ${t('walk')} ~${Math.max(1,Math.round(s.mins))} ${t('minUnit')}</div>
-        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}${s.accessMin>=0.5 ? ' · '+t('walkInclAccess').replace('{n}', Math.max(1,Math.round(s.accessMin))) : ''}</div></div></div>`;
+        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}${s.accessMin>=0.5 ? ' · '+t(s.dest ? 'walkInclAccessOut' : 'walkInclAccess').replace('{n}', Math.max(1,Math.round(s.accessMin))) : ''}</div></div></div>`;
     } else if(s.type==="ride"){
       const c = s.bus ? BUS_COLOR : colorForLine(s.ref);
       const label = s.bus ? t('busLabel') : kindLabel(lineByRef[s.ref].kind);

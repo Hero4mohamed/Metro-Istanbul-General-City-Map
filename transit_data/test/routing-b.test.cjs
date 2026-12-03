@@ -836,7 +836,7 @@ test('routing-b: the time budget still stops extra searches when the only card s
 test('routing-b: "or" and "Walk" are written in all four languages', () => {
   const v = H.i18nValues();
   const want = { optOr: { en:'or {l}', tr:'veya {l}', ar:'أو {l}', fr:'ou {l}' },
-                 optWalkOnly: { en:'Walk', tr:'Yürü', ar:'سيرًا', fr:'À pied' } };
+                 optWalkOnly: { en:'Walk', tr:'Yürüyerek', ar:'سيرًا', fr:'À pied' } };
   for (const key in want) for (const lang in want[key]) assert.strictEqual(v[lang][key], want[key][lang], lang + '.' + key);
   const lines = fnSrcAll('renderOptChips') + APP.slice(APP.indexOf('const optLines'), APP.indexOf('function renderOptChips('));
   assert.ok(/t\('optOr'\)/.test(lines) && /\.also/.test(lines), 'the chip text names the merged lines through optOr');
@@ -935,7 +935,7 @@ test('routing-b: getting to the platform is a visible step, in minutes, at both 
   assert.ok(Math.abs(w[0].mins - (res.oWalk + 2.5)) < 1e-9 && w[0].accessMin === 2.5, 'the first walk carries its platform minutes: ' + w[0].mins);
   assert.ok(Math.abs(w[1].mins - (res.dWalk + 2.5)) < 1e-9 && w[1].accessMin === 2.5, 'and so does the last: ' + w[1].mins);
   const html = fnSrcAll('stepsHTML');
-  assert.ok(/accessMin/.test(html) && /t\('walkInclAccess'\)/.test(html), 'the card says how much of the walk is the platform');
+  assert.ok(/accessMin/.test(html) && /'walkInclAccess'\)/.test(html), 'the card says how much of the walk is the platform');
   const v = H.i18nValues();
   const want = { en: 'incl. {n} min to the platform', tr: '{n} dk peron yürüyüşü dahil', ar: 'تشمل {n} دقيقة للوصول إلى الرصيف', fr: 'dont {n} min pour rejoindre le quai' };
   for (const lang in want) assert.strictEqual(v[lang].walkInclAccess, want[lang], lang + '.walkInclAccess');

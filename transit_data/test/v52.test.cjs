@@ -46,3 +46,49 @@ test('v5.2: a hub change is never shorter than its street walk', () => {
   assert.strictEqual(k.changeMin('Yenikapı', 'marmaray', 'Marmaray', 'Yenikapı', 'subway', 'M2', 50, 80), 3.0);
   assert.strictEqual(k.changeMin('Sirkeci', 'marmaray', 'Marmaray', 'Sirkeci', 'tram', 'T1', 50, 80), 4.5);
 });
+
+/* ===================== Task 2 (B1 + B2): the walk wording ===================== */
+
+function fnSrc(name) {
+  const i = APP.indexOf('function ' + name + '(');
+  assert.ok(i >= 0, 'function ' + name + ' not found');
+  let depth = 0;
+  for (let j = APP.indexOf('{', APP.indexOf(')', i)); j < APP.length; j++) {
+    if (APP[j] === '{') depth++; else if (APP[j] === '}' && --depth === 0) return APP.slice(i, j + 1);
+  }
+  throw new Error('unbalanced ' + name);
+}
+function walkRows(lang, steps) {      // the REAL stepsHTML, run on walk-only steps
+  const v = H.i18nValues()[lang];
+  const ctx = { estimateFare: () => ({}), itinPlan: () => { throw new Error('no plan'); }, plannedStart: () => 0,
+                t: key => v[key] };
+  vm.createContext(ctx);
+  vm.runInContext(fnSrc('stepsHTML') + '\nthis.f = stepsHTML;', ctx);
+  return ctx.f({ steps });
+}
+
+test('v5.2: the walk to the destination says "from the platform"', () => {
+  const html = walkRows('en', [
+    { type: 'walk', to: 'Kadıköy', mins: 7, accessMin: 3 },
+    { type: 'walk', dest: true, mins: 9, accessMin: 4 }]);
+  const rows = html.split('<div class="step">').filter(Boolean);
+  assert.strictEqual(rows.length, 2);
+  assert.ok(/to the platform/.test(rows[0]) && !/from the platform/.test(rows[0]), 'the first walk still says "to the platform"');
+  assert.ok(/incl\. 4 min from the platform/.test(rows[1]) && !/to the platform/.test(rows[1]), 'the last walk says "from the platform"');
+});
+
+test('v5.2: every language has walkInclAccessOut', () => {
+  const v = H.i18nValues();
+  const want = { en: 'incl. {n} min from the platform', tr: '{n} dk peron çıkışı dahil', ar: 'تشمل {n} دقيقة من الرصيف', fr: 'dont {n} min depuis le quai' };
+  for (const lang in want) {
+    assert.strictEqual(v[lang].walkInclAccessOut, want[lang], lang + '.walkInclAccessOut');
+    assert.ok(v[lang].walkInclAccessOut.includes('{n}'), lang + ' keeps its {n}');
+  }
+  assert.ok(/walkInclAccessOut/.test(fnSrc('stepsHTML')), 'the step card reads the new key');
+});
+
+test('v5.2: the Turkish walk card says Yürüyerek', () => {
+  const v = H.i18nValues();
+  assert.strictEqual(v.tr.optWalkOnly, 'Yürüyerek');
+  assert.strictEqual(v.en.optWalkOnly, 'Walk');
+});
