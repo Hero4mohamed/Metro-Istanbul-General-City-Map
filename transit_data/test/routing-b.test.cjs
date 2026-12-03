@@ -1684,7 +1684,7 @@ function leaveKit() {
     pickMode: null, plannerMode: 'trip', localStorage: { setItem() {} }, setPoint() {}, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {} });
   const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
     assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
-  vm.runInContext([...['abandonSearch'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
+  vm.runInContext([...['abandonSearch', 'dropTrip'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
     'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), x);
   return w;
 }
