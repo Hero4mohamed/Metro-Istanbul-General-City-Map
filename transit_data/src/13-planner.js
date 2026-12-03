@@ -683,6 +683,10 @@ function routeOptions(o,d,maxOpts){
        return it again. Nothing new can come, stop. */
     if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }
     sigs.add(sig);
+    /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
+       counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
+       (added above), so the next search looks elsewhere. The first card is never dropped. */
+    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))) continue;
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));
     if(opts.length > before) counted++;
@@ -692,9 +696,10 @@ function routeOptions(o,d,maxOpts){
        own best ride is a different card, and penalising them lost exactly that card (G1's U1, measured 23 Nov). A line is
        folded into a card only once its own search has found it (task 7d: sameStreetBus, both ways). */
   }
-  // drop unreasonable detours (>2.2× the fastest) so alternatives stay useful — measured
-  // door-to-door, or a route whose whole cost is an overnight wait survives the filter
-  if(opts.length>1){ const best=optDoor(opts[0]);
+  /* Drop unreasonable detours (>2.2x the fastest card), measured door-to-door, or a route whose whole cost is an overnight wait
+     survives the filter. V5.2 (B7): from the FASTEST card, not card 1 (the loop above applies it as results arrive; this pass
+     catches a card kept before a faster one turned up). Card 1 is always kept. */
+  if(opts.length>1){ const best=Math.min(...opts.map(optDoor));
     opts = opts.filter((o,i)=> i===0 || optDoor(o)<=best*2.2); }
   /* The walk card: when walking door to door takes <= 20 min and <= the fastest card + 5, or always when the engine's answer
      (or a route the short-bus rule collapsed) was a walk. It takes a slot of its own; over the cap, the slowest alternative

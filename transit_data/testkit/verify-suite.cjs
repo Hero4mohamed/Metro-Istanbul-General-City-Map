@@ -3878,6 +3878,22 @@ const MUTATIONS = [
     expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
     apply: h => h.replace('const day = useRouteDay(it.dayType || planDay());', 'const day = useRouteDay(planDay());'),
   },
+  {
+    name: 'v5.2: the detour filter measures from card 1 again, in the loop and after it',
+    expect: 'v5.2: the detour filter measures from the fastest card, not card 1',
+    apply: h => h.replace('optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))', 'optDoor({ it }) > 2.2 * optDoor(opts[0])')
+      .replace('const best=Math.min(...opts.map(optDoor));', 'const best=optDoor(opts[0]);'),
+  },
+  {
+    name: 'v5.2: a slow card is dropped only after the loop, so it still uses up a slot',
+    expect: 'v5.2: a dropped slow card frees its slot for another search',
+    apply: h => h.replace('if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))) continue;', ''),
+  },
+  {
+    name: 'v5.2: the final detour pass measures from card 1, so a slow card kept before a faster one stays',
+    expect: 'v5.2: the detour filter measures from the fastest card, not card 1',
+    apply: h => h.replace('const best=Math.min(...opts.map(optDoor));', 'const best=optDoor(opts[0]);'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

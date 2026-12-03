@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cAqZisRqV5gB9LwMbPXxfHDhFtNqokk8UMWWIMREvlc='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Yh5er1J1X5k+VTrYcC764ialFaE2D4LJDt+vzxN5Ksk='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261203155916";
+const BUILD = "20261203160633";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -11889,6 +11889,10 @@ function routeOptions(o,d,maxOpts){
        return it again. Nothing new can come, stop. */
     if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }
     sigs.add(sig);
+    /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
+       counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
+       (added above), so the next search looks elsewhere. The first card is never dropped. */
+    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))) continue;
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));
     if(opts.length > before) counted++;
@@ -11898,9 +11902,10 @@ function routeOptions(o,d,maxOpts){
        own best ride is a different card, and penalising them lost exactly that card (G1's U1, measured 23 Nov). A line is
        folded into a card only once its own search has found it (task 7d: sameStreetBus, both ways). */
   }
-  // drop unreasonable detours (>2.2× the fastest) so alternatives stay useful — measured
-  // door-to-door, or a route whose whole cost is an overnight wait survives the filter
-  if(opts.length>1){ const best=optDoor(opts[0]);
+  /* Drop unreasonable detours (>2.2x the fastest card), measured door-to-door, or a route whose whole cost is an overnight wait
+     survives the filter. V5.2 (B7): from the FASTEST card, not card 1 (the loop above applies it as results arrive; this pass
+     catches a card kept before a faster one turned up). Card 1 is always kept. */
+  if(opts.length>1){ const best=Math.min(...opts.map(optDoor));
     opts = opts.filter((o,i)=> i===0 || optDoor(o)<=best*2.2); }
   /* The walk card: when walking door to door takes <= 20 min and <= the fastest card + 5, or always when the engine's answer
      (or a route the short-bus rule collapsed) was a walk. It takes a slot of its own; over the cap, the slowest alternative

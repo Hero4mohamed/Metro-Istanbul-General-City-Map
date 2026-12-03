@@ -353,3 +353,39 @@ test('v5.2: a plan keeps the day it was searched on when it is redrawn later', (
   asked.length = 0; k.ctx.plan({ steps: [ride], total: 20 }, HM('08:30'));
   assert.deepStrictEqual(asked, ['sat'], 'an itinerary with no searched day of its own: planDay');
 });
+
+/* ===================== Task 5 (B7): no extra slow bus cards ===================== */
+
+/* The app's own routeOptions, the engine stubbed: routeXY hands back the scripted door-to-door times in order (one distinct line each,
+   so none is a duplicate), then nothing. Returns the refs of the cards and how many searches ran. */
+function slowKit(times, maxOpts) {
+  const k = dayKit(HM('12:00'), 'Mon'), script = times.slice(); let calls = 0;
+  Object.assign(k.ctx, {
+    performance: { now: () => 0 }, clearWaitCache() {}, walkOption: () => null, fillSiblings() {},
+    routeXY() { calls++; return script.length ? { door: script.shift(), ref: 'L' + calls } : null; },
+    buildItinerary: res => ({ steps: [{ type: 'ride', ref: res.ref }], total: res.door, doorTotal: res.door }),
+    applyShortBusRule: (res, it) => it, mergeDuplicates: a => a,
+  });
+  vm.runInContext([fnSrc('optDoor'), fnSrc('searchStartMin'), fnSrc('routeOptions'), 'this.ro = routeOptions;'].join('\n'), k.ctx);
+  const opts = k.ctx.ro({ lat: 41, lng: 29 }, { lat: 41.1, lng: 29 }, maxOpts);
+  return { doors: [...opts.map(x => x.it.doorTotal)], calls };
+}
+
+test('v5.2: the detour filter measures from the fastest card, not card 1', () => {
+  // card 1 = 50, a later card = 38, a bus card = 90: 90 > 2.2 x 38 = 83.6 (it is under 2.2 x 50 = 110, so card 1 alone keeps it)
+  const r = slowKit([50, 38, 90], 4);
+  assert.deepStrictEqual(r.doors, [50, 38], 'the 90-minute card is dropped: ' + JSON.stringify(r.doors));
+  // a slow card kept before the fast one turned up goes when it does: 90 came second (under 2.2 x 50), 38 third
+  assert.deepStrictEqual(slowKit([50, 90, 38], 4).doors, [50, 38], 'the final pass measures from the fastest too');
+  // the rule is a ratio, not a cut-off: 83 stays (83 <= 83.6)
+  assert.deepStrictEqual(slowKit([50, 38, 83], 4).doors, [50, 38, 83], '83 is within 2.2 x 38');
+  // the first card is always kept, even when a later card is under 1/2.2 of it
+  assert.deepStrictEqual(slowKit([100, 30], 4).doors, [100, 30], 'card 1 stays whatever follows');
+});
+
+test('v5.2: a dropped slow card frees its slot for another search', () => {
+  // maxOpts 4: three too-slow results (> 2.2 x 30 = 66) must not use up the slots; the acceptable 35 after them is kept
+  const r = slowKit([30, 80, 81, 82, 35], 4);
+  assert.deepStrictEqual(r.doors, [30, 35], 'the slow cards are gone and the 35 is found: ' + JSON.stringify(r.doors));
+  assert.strictEqual(r.calls, 6, 'every scripted search ran, then the engine had nothing more');
+});
