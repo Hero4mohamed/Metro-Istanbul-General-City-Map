@@ -663,33 +663,49 @@ function routeOptions(o,d,maxOpts){
      (3 x (maxOpts+4)) and the time budget above. */
   let walked = false, counted = 0;
   const SEARCH_CEILING = 3*(maxOpts+4);
+  /* V5.2 (C4): one line at a time. The search below penalises EVERY line of every card found so far, so a line the trip cannot
+     avoid (M3 from Metrokent, M4 from Sabiha Gökçen) carries +45 in every later search and the alternatives that share it
+     (M3 › M1A beside card 1's M3 › Marmaray) were never found. So once card 1 exists, up to 3 searches run first that each
+     penalise ONE of its lines, in route order, and nothing else; then the cumulative searches fill the slots left, as before.
+     A one-line result goes through the same short-bus rule, duplicate check, 2.2x drop and merge, and every one-line search
+     counts against SEARCH_CEILING (k) and the time budget like any other. It does not add its lines to `penalty` and does not
+     count against maxOpts+4, so the cumulative searches after it run the same penalty sequence V5.0 ran. Blocking (avoided
+     lines and modes, a notice's closed track or stations) is routeXY's own and applies to every search, these included.
+     A card 1 of one line skips its one-line search: that search IS the cumulative loop's next one (same penalty, same answer). */
+  let oneLine = null;   // the lines still to try one at a time (null until card 1 exists)
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
-    const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);
-    if(!res) break;
+    const single = (oneLine && oneLine.length) ? oneLine.shift() : null;
+    const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, day);
+    if(!res){ if(single) continue; break; }
     const it0=buildItinerary(res, true), penBefore=penalty.size;
-    it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
+    if(!single) it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
     /* The engine's 0-stop "ride" (a single-node path) is a walk: the door-to-door walk card below replaces it. When it is the
        engine's OWN answer (the first, unpenalised search) the card is ALWAYS offered, whatever its length, so an answer the
        engine finds is never lost. A walk a later search falls back to only because the good lines now carry +45 is no such
        answer: the card then follows the normal rule (<= 20 min and <= fastest + 5). The same holds for a route the short-bus
-       rule collapsed into a walk. */
-    if(it0.walkOnly){ if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
+       rule collapsed into a walk. A one-line search's walk is such a fallback: it is passed over. */
+    if(it0.walkOnly){ if(single) continue; if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const it=applyShortBusRule(res, it0);
-    if(it.walkOnly){ if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
+    if(it.walkOnly){ if(single) continue; if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const sig=it.steps.filter(s=>s.type==='ride').map(s=>(s.bus?'b':'')+s.ref).join('>');
     /* A route seen before whose lines were all penalised already: the penalty did not change, so the next search would
-       return it again. Nothing new can come, stop. */
-    if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }
-    sigs.add(sig);
+       return it again. Nothing new can come, stop. (A one-line search that finds a card already offered just moves on.) */
+    if(sigs.has(sig)){ if(single) continue; if(penalty.size === penBefore) break; counted++; continue; }
+    if(!single) sigs.add(sig);
     /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
        counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
        (added above), so the next search looks elsewhere. The first card is never dropped. */
     if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))) continue;
+    if(single) sigs.add(sig);   // a slow one-line result is not remembered: the cumulative search judges it as V5.0 did
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));
-    if(opts.length > before) counted++;
+    if(!single && opts.length > before) counted++;
+    if(oneLine === null && opts.length){
+      const lines = [...new Set(opts[0].it.steps.filter(s=>s.type==='ride').map(s=>s.ref))].slice(0, 3);
+      oneLine = lines.filter(r => !(penalty.size === 1 && penalty.has(r)));
+    }
     /* Absorbed into a card on the same street: it found nothing new, so it does not count against maxOpts+4 (G1's street
        has seven parallel buses; counting them left no search for the U1 / 57UL card). The bundle's other buses are NOT
        penalised in advance: a sibling list (any line with a stop near both ends, even at 120 m) also names lines whose

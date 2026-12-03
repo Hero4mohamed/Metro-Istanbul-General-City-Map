@@ -3416,28 +3416,28 @@ const MUTATIONS = [
   {
     name: 'routing-b: a result absorbed into a card counts against the search cap again',
     expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
-    apply: h => h.replace("if(opts.length > before) counted++;", "counted++;"),
+    apply: h => h.replace("if(!single && opts.length > before) counted++;", "if(!single) counted++;"),   // V5.2 (C4): re-anchored
   },
   {
     name: "routing-b: a merge penalises the bundle's sibling buses in advance",
     expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
-    apply: h => h.replace("if(opts.length > before) counted++;",
-      "if(opts.length > before) counted++; else it.steps.forEach(s=>{ if(s.type==='ride' && s.bus) siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref).forEach(r=>penalty.add(r)); });"),
+    apply: h => h.replace("if(!single && opts.length > before) counted++;",   // V5.2 (C4): re-anchored
+      "if(!single && opts.length > before) counted++; else it.steps.forEach(s=>{ if(s.type==='ride' && s.bus) siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref).forEach(r=>penalty.add(r)); });"),
   },
   {
     name: 'routing-b: a repeated route with nothing new to penalise searches again',
     expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
-    apply: h => h.replace("if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }", "if(sigs.has(sig)){ counted++; continue; }"),
+    apply: h => h.replace("if(sigs.has(sig)){ if(single) continue; if(penalty.size === penBefore) break; counted++; continue; }", "if(sigs.has(sig)){ if(single) continue; counted++; continue; }"),   // V5.2 (C4): re-anchored
   },
   {
     name: "routing-b: the engine's walk answer is dropped unless it is short",
     expect: "routing-b: when the engine's answer is walking, a walk card is always offered",
-    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){"),
+    apply: h => h.replace("if(it0.walkOnly){ if(single) continue; if(penBefore === 0) walked = true;", "if(it0.walkOnly){ if(single) continue;"),   // V5.2 (C4): re-anchored
   },
   {
     name: 'routing-b: any penalised search that walks forces the walk card again',
     expect: 'routing-b: a walk the search falls back to once the good lines are penalised is not forced onto the cards',
-    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){ walked = true;"),
+    apply: h => h.replace("if(it0.walkOnly){ if(single) continue; if(penBefore === 0) walked = true;", "if(it0.walkOnly){ if(single) continue; walked = true;"),   // V5.2 (C4): re-anchored
   },
   {
     name: 'routing-b: the time budget waits for a ride card again',
@@ -3638,7 +3638,8 @@ const MUTATIONS = [
     name: 'routing-b: (7e) every search scans for the stops near both ends again',
     expect: 'routing-b: the alternatives look up the stops near both ends once per request, not once per search',
     // V5.2 (B5): routeOptions passes the plan's day as a sixth argument; the mutation still drops only `near`
-    apply: h => h.replace("const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);", "const res=routeXY(o,d, penalty.size?penalty:null, t0, undefined, day);"),
+    apply: h => h.replace("const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, day);",   // V5.2 (C4): re-anchored
+      "const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, undefined, day);"),
   },
   {
     name: 'routing-b: (7e) the day type builds a new date formatter on every call',
@@ -3854,8 +3855,8 @@ const MUTATIONS = [
   {
     name: 'v5.2: the search takes its day from its own anchor, so arrive-by set just before the time flips to tomorrow',
     expect: 'v5.2: arrive-by 09:00 set at 08:50 is today',
-    apply: h => h.replace('const res=routeXY(o,d, penalty.size?penalty:null, t0, near, day);',
-      "const res=routeXY(o,d, penalty.size?penalty:null, t0, near, planDayType({ mode:'depart', min:t0 }, nowIstanbulMin(), istWeekday()));"),
+    apply: h => h.replace('const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, day);',
+      "const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, planDayType({ mode:'depart', min:t0 }, nowIstanbulMin(), istWeekday()));"),
   },
   {
     name: 'v5.2: "now" with a leftover minute is planned as tomorrow',
@@ -3893,6 +3894,44 @@ const MUTATIONS = [
     name: 'v5.2: the final detour pass measures from card 1, so a slow card kept before a faster one stays',
     expect: 'v5.2: the detour filter measures from the fastest card, not card 1',
     apply: h => h.replace('const best=Math.min(...opts.map(optDoor));', 'const best=optDoor(opts[0]);'),
+  },
+  {
+    name: 'v5.2: alternatives penalise every line found so far again, never one line at a time',
+    expect: 'v5.2: avoiding one line at a time finds an alternative that shares the first line',
+    apply: h => h.replace('oneLine = lines.filter(r => !(penalty.size === 1 && penalty.has(r)));', 'oneLine = [];'),
+  },
+  {
+    name: 'v5.2: a penalised search forgets the lines the rider avoided',
+    expect: 'v5.2: a one-line search never brings back a line the rider avoided',
+    apply: h => h.replace('const noLine = tripAvoidLines.size ? tripAvoidLines : null;', 'const noLine = (tripAvoidLines.size && !pen) ? tripAvoidLines : null;'),
+  },
+  {
+    name: 'v5.2: a penalised search rides track a notice closes',
+    expect: 'v5.2: a one-line search never brings back a line the rider avoided',
+    apply: h => h.replace("if(nrEdges && nrEdges.has(u + '>' + e.to)) continue;", "if(nrEdges && !pen && nrEdges.has(u + '>' + e.to)) continue;"),
+  },
+  {
+    name: 'v5.2: a penalised search forgets the modes the rider avoided',
+    expect: 'v5.2: a one-line search never brings back a line the rider avoided',
+    apply: h => h.replace('const avoid = avoidModes.size ? avoidModes : null;', 'const avoid = (avoidModes.size && !pen) ? avoidModes : null;'),
+  },
+  {
+    name: 'v5.2: one-line searches run on past the time budget',
+    expect: 'v5.2: one-line searches stay inside the time budget and the ceiling',
+    apply: h => h.replace('if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;',
+      'if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS && !(oneLine && oneLine.length)) break;'),
+  },
+  {
+    name: 'v5.2: one-line searches do not count against the search ceiling',
+    expect: 'v5.2: one-line searches stay inside the time budget and the ceiling',
+    apply: h => h.replace('const single = (oneLine && oneLine.length) ? oneLine.shift() : null;',
+      'const single = (oneLine && oneLine.length) ? (k--, oneLine.shift()) : null;'),
+  },
+  {
+    name: 'v5.2: a one-line card goes in front of card 1',
+    expect: "v5.2: a 02:00 search keeps V5.0's first card",
+    apply: h => h.replace('opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));',
+      'opts = mergeDuplicates(single ? [{ res: it.res || res, it, sig }].concat(opts) : opts.concat([{ res: it.res || res, it, sig }]));'),
   },
 ];
 

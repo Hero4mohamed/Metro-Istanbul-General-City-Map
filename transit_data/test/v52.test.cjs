@@ -389,3 +389,154 @@ test('v5.2: a dropped slow card frees its slot for another search', () => {
   assert.deepStrictEqual(r.doors, [30, 35], 'the slow cards are gone and the 35 is found: ' + JSON.stringify(r.doors));
   assert.strictEqual(r.calls, 6, 'every scripted search ran, then the engine had nothing more');
 });
+
+/* ===================== Task 6 (C4): the lost rail alternatives, one line at a time ===================== */
+
+/* lineKit: the app's own routeOptions over a scripted network. `routes` are { lines: [...], door } (door-to-door minutes). The
+   stubbed routeXY answers like the engine: the route with the lowest search cost, its door time (or `cost` when the search's own
+   synthetic change penalties make it differ) plus 45 for each line it rides that the search penalises (the engine's +45 for a used line); a tie goes to the route listed first. Every search is logged
+   with its penalty and the clock when it started; `msPerSearch` moves the clock (performance.now) on by that much per search. */
+function lineKit(routes, maxOpts, o) {
+  o = o || {};
+  const k = dayKit(HM(o.now || '12:00'), 'Mon'), log = []; let clock = 0;
+  Object.assign(k.ctx, {
+    performance: { now: () => clock }, clearWaitCache() {}, walkOption: () => null, fillSiblings() {},
+    routeXY(oo, d, pen) {
+      log.push({ pen: pen ? [...pen].sort() : [], at: clock }); clock += o.msPerSearch || 0;
+      let best = null, bc = Infinity;
+      for (const r of routes) { const c = (r.cost != null ? r.cost : r.door) + 45 * r.lines.filter(l => pen && pen.has(l)).length; if (c < bc) { bc = c; best = r; } }
+      return best ? { route: best } : null;
+    },
+    buildItinerary: res => ({ steps: res.route.lines.map(ref => ({ type: 'ride', ref })), total: res.route.door, doorTotal: res.route.door }),
+    applyShortBusRule: (res, it) => it, mergeDuplicates: a => a,
+  });
+  vm.runInContext([fnSrc('optDoor'), fnSrc('searchStartMin'), fnSrc('routeOptions'), 'this.ro = routeOptions;'].join('\n'), k.ctx);
+  const opts = k.ctx.ro({ lat: 41, lng: 29 }, { lat: 41.1, lng: 29 }, maxOpts);
+  return { cards: [...opts.map(x => x.it.steps.map(s => s.ref).join('>'))], log };   // copied out of the vm realm
+}
+
+test('v5.2: avoiding one line at a time finds an alternative that shares the first line', () => {
+  /* Metrokent → Yenikapı (G15). Card 1 is M3 › Marmaray. M3 › M1A shares the first line. The cumulative search penalises M3 AND
+     Marmaray, so M3 › M1A pays +45 and the three street buses (each within 2.2x) fill the cards first: V5.0 never offered it. */
+  const routes = [{ lines: ['M3', 'Marmaray'], door: 30 }, { lines: ['B1'], door: 50 }, { lines: ['B2'], door: 52 },
+    { lines: ['B3'], door: 54 }, { lines: ['M3', 'M1A'], door: 34 }];
+  const r = lineKit(routes, 4);
+  assert.strictEqual(r.cards[0], 'M3>Marmaray', 'card 1 is the fastest route');
+  assert.ok(r.cards.includes('M3>M1A'), 'M3 › M1A is offered: ' + JSON.stringify(r.cards));
+  assert.ok(r.cards.length <= 4, 'within maxOpts');
+  // the searches: card 1, then one search per line of card 1 (in route order) penalising that line alone, then the cumulative ones
+  assert.deepStrictEqual(r.log.slice(0, 3).map(x => x.pen), [[], ['M3'], ['Marmaray']], 'one line at a time, in route order');
+  assert.deepStrictEqual(r.log[3].pen, ['M3', 'Marmaray'], 'then the cumulative search as before: every line of card 1');
+  // at most three one-line searches, however many lines card 1 rides
+  const long = lineKit([{ lines: ['A', 'B', 'C', 'D'], door: 30 }, { lines: ['Z'], door: 40 }], 4);
+  assert.deepStrictEqual(long.log.slice(1, 4).map(x => x.pen), [['A'], ['B'], ['C']], 'the first three lines, one each');
+  assert.deepStrictEqual(long.log[4].pen, ['A', 'B', 'C', 'D'], 'no fourth one-line search');
+});
+
+test('v5.2: one-line searches stay inside the time budget and the ceiling', () => {
+  // slow searches (1 s each): card 1 takes 1 s, the budget (1200 ms) allows one more search, the one-line ones included
+  const slow = lineKit([{ lines: ['A', 'B', 'C'], door: 30 }, { lines: ['Z'], door: 40 }], 4, { msPerSearch: 1000 });
+  assert.strictEqual(slow.log.length, 2, 'card 1 and one search inside the budget: ' + JSON.stringify(slow.log));
+  assert.ok(slow.log.slice(1).every(x => x.at <= 1200), 'no search starts once the budget is spent');
+  /* the ceiling: every later answer is a new, too-slow route (> 2.2x card 1, never counted, never a card). The loop runs into
+     SEARCH_CEILING = 3 x (maxOpts + 4) = 24 searches, the one-line ones among them. */
+  const routes = [{ lines: ['A', 'B', 'C'], door: 30 }];
+  for (let i = 1; i <= 60; i++) routes.push({ lines: ['S' + i], door: 100 + i / 100 });
+  const ceil = lineKit(routes, 4);
+  assert.ok(ceil.log.length <= 24, 'no more than SEARCH_CEILING searches in all: ' + ceil.log.length);
+  assert.deepStrictEqual(ceil.log.slice(1, 4).map(x => x.pen), [['A'], ['B'], ['C']], 'the one-line searches ran');
+  assert.deepStrictEqual(ceil.cards, ['A>B>C'], 'only card 1 (the slow routes are dropped)');
+});
+
+test("v5.2: a 02:00 search keeps V5.0's first card", () => {
+  /* 02:00: the first train (M2 › M1A, a long wait for the 06:00 service) is the engine's answer. A night bus the one-line search
+     finds is quicker door to door (its search cost, with the change penalties, is not), but card 1 stays the first train, as V5.0
+     showed it. Searches are slow at night (400 ms):
+     the extras stop at the time budget. */
+  const routes = [{ lines: ['M2', 'M1A'], door: 250 }, { lines: ['N1'], door: 230, cost: 262 }, { lines: ['N2'], door: 260 },
+    { lines: ['M2', 'T1'], door: 255 }];
+  const r = lineKit(routes, 4, { now: '02:00', msPerSearch: 400 });
+  assert.strictEqual(r.cards[0], 'M2>M1A', 'card 1 is still the first train: ' + JSON.stringify(r.cards));
+  assert.ok(r.log.slice(1).every(x => x.at <= 1200), 'every extra search started inside ALT_BUDGET_MS: ' + JSON.stringify(r.log));
+  assert.ok(r.log.length <= 4, 'card 1 plus what 1200 ms allows at 400 ms a search: ' + r.log.length);
+});
+
+/* realKit: the REAL engine (routeXY, markBlocked, buildItinerary, the PLANOPTS rules) and the app's own routeOptions over a
+   hand-built graph, as routing-b's engineKit does (positions in metres north / east of a base point). */
+const BASE6 = [41.0, 29.0];
+const at6 = (n, e) => ({ lat: BASE6[0] + n / 111195, lng: BASE6[1] + e / (111195 * Math.cos(BASE6[0] * Math.PI / 180)) });
+function realKit(graph) {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const metersBetween = (a, b) => {
+    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const GCELL = 0.0022, nodeGrid = new Map(), nodeMeta = {}, G = {};
+  for (const id in graph.nodes) {
+    const s = graph.nodes[id];
+    nodeMeta[id] = { refId: s.ref, idx: 0, ...s, ...at6(s.n, s.e) };
+    G[id] = graph.edges[id] || [];
+    const m = nodeMeta[id], ck = Math.round(m.lat / GCELL) + '_' + Math.round(m.lng / GCELL);
+    let a = nodeGrid.get(ck); if (!a) { a = []; nodeGrid.set(ck, a); } a.push(id);
+  }
+  const ctx = {
+    Map, Set, Math, Infinity, Object, performance: { now: () => 0 }, nodeMeta, G, nodeGrid, GCELL, metersBetween,
+    WALK: 80, FASTEST_KMH: 60, ACCESS: 1100, avoidModes: new Set(), tripAvoidLines: new Set(), ensureRefIds() {},
+    stepFreePref: false, routePref: 'fast', searchStartMin: () => 600, planDay: () => 'wd', searchDay: () => 'wd', useRouteDay: d => d,
+    planWhen: { mode: 'now', min: null }, clearWaitCache() {}, waitAt: () => 5,
+    closed: { edges: new Set(), lines: new Set(), nodes: new Set() },
+    accByStation: new Map(), fold: s => s, siblingBuses: () => [], legTerminus: () => null,
+    lineByRef: graph.lines,
+  };
+  ctx.noticeRoutingNow = () => ctx.closed;
+  ctx.BUS_SPEED = ctx.FASTEST_KMH / 1.05;
+  vm.createContext(ctx);
+  const a5 = APP.indexOf('/* ==PLANOPTS-START== */'), b5 = APP.indexOf('/* ==PLANOPTS-END== */');
+  assert.ok(a5 >= 0 && b5 > a5, 'the PLANOPTS block is in the build');
+  const heapA = APP.indexOf('function MinHeap('), heapB = APP.indexOf('function dijkstra(');
+  vm.runInContext([region('ROUTERULES'), APP.slice(heapA, heapB), fnSrc('edgeMin'), fnSrc('nodeMode'), 'let _blkSig = null;',
+    fnSrc('markBlocked'), fnSrc('nearbyNodes'), fnSrc('routeXY'), fnSrc('buildItinerary'), APP.slice(a5, b5), fnSrc('routeOptions'),
+    'this.ro = routeOptions;'].join('\n'), ctx);
+  return { ctx, cards: () => ctx.ro(at6(0, 0), at6(10000, 0), 4).map(x => x.it.steps.filter(s => s.type === 'ride').map(s => s.ref).join('>')) };
+}
+/* Metrokent → Yenikapı in miniature: M3 from the door to hub H (Marmaray) and on to hub K (M1A); both reach Yenikapı. A slow
+   street bus runs door to door. Card 1 is M3 › Marmaray; M3 › M1A is the alternative a one-line search finds. */
+function metrokentGraph() {
+  const x = (to, m) => ({ to, w: 4 + m / 80, xm: m });
+  return {
+    lines: { M3: { kind: 'subway' }, Marmaray: { kind: 'marmaray' }, M1A: { kind: 'subway' } },
+    nodes: {
+      m3o: { ref: 'M3', kind: 'subway', n: 50, e: 0, idx: 0, name: 'Metrokent' }, m3h: { ref: 'M3', kind: 'subway', n: 3000, e: 0, idx: 3, name: 'Hub H' },
+      m3k: { ref: 'M3', kind: 'subway', n: 5000, e: 0, idx: 5, name: 'Hub K' },
+      mrh: { ref: 'Marmaray', kind: 'marmaray', n: 3000, e: 20, idx: 0, name: 'Hub H' }, mrd: { ref: 'Marmaray', kind: 'marmaray', n: 9950, e: 0, idx: 6, name: 'Yenikapı' },
+      m1k: { ref: 'M1A', kind: 'subway', n: 5000, e: 20, idx: 0, name: 'Hub K' }, m1d: { ref: 'M1A', kind: 'subway', n: 9960, e: 30, idx: 7, name: 'Yenikapı M1A' },
+      b1: { ref: '99', kind: 'bus', n: 30, e: 10, idx: 0, name: 'Bus A' }, b2: { ref: '99', kind: 'bus', n: 9970, e: 10, idx: 30, name: 'Bus B' },
+    },
+    edges: {
+      m3o: [{ to: 'm3h', w: 5 }], m3h: [{ to: 'm3o', w: 5 }, { to: 'm3k', w: 4 }, x('mrh', 20)], m3k: [{ to: 'm3h', w: 4 }, x('m1k', 20)],
+      mrh: [{ to: 'mrd', w: 8 }, x('m3h', 20)], mrd: [{ to: 'mrh', w: 8 }],
+      m1k: [{ to: 'm1d', w: 9 }, x('m3k', 20)], m1d: [{ to: 'm1k', w: 9 }],
+      b1: [{ to: 'b2', w: 40 }], b2: [{ to: 'b1', w: 40 }],
+    },
+  };
+}
+
+test('v5.2: a one-line search never brings back a line the rider avoided', () => {
+  const plain = realKit(metrokentGraph()).cards();
+  assert.strictEqual(plain[0], 'M3>Marmaray', 'card 1: ' + JSON.stringify(plain));
+  assert.ok(plain.includes('M3>M1A'), 'with nothing avoided M3 › M1A is offered (so the checks below are not empty): ' + JSON.stringify(plain));
+  // the rider avoids M1A for this trip
+  const a = realKit(metrokentGraph()); a.ctx.tripAvoidLines.add('M1A');
+  const av = a.cards();
+  assert.ok(av.length >= 1 && !av.some(c => c.split('>').includes('M1A')), 'no card rides M1A: ' + JSON.stringify(av));
+  // a notice closes M1A's track (V4.9): the closed stretch is never ridden either
+  const c = realKit(metrokentGraph()); c.ctx.closed = { edges: new Set(['m1k>m1d']), lines: new Set(), nodes: new Set() };
+  const cl = c.cards();
+  assert.ok(cl.length >= 1 && !cl.some(x => x.split('>').includes('M1A')), 'no card rides the closed M1A track: ' + JSON.stringify(cl));
+  // Settings → avoid buses: no card takes the bus
+  const b = realKit(metrokentGraph()); b.ctx.avoidModes.add('bus');
+  const bc = b.cards();
+  assert.ok(bc.length >= 1 && !bc.includes('99'), 'no bus card when buses are avoided: ' + JSON.stringify(bc));
+  assert.ok(plain.includes('99'), 'and with nothing avoided the bus is a card');
+});
