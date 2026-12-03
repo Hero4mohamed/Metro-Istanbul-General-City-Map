@@ -1,16 +1,5 @@
 [
   {
-    "id": "m6-al-m-yor",
-    "ref": "M6",
-    "source": "metro.istanbul",
-    "scope": "line",
-    "severity": "minor",
-    "title": "Service notice",
-    "messageTr": "Teknik bir arıza nedeniyle seferler yapılamamaktadır.",
-    "message": "Due to a technical fault, services cannot operate.",
-    "messageLang": "en"
-  },
-  {
     "id": "m7-al-yor",
     "ref": "M7",
     "source": "metro.istanbul",
