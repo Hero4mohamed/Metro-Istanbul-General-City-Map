@@ -3799,6 +3799,12 @@ const MUTATIONS = [
     apply: h => h.replace("const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng]), w=TRANSFER_MIN+dd/80;",
       "const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng])+56, w=2*TRANSFER_MIN+dd/80;"),
   },
+  /* ---- V5.2 (route-planner follow-ups). Run: MUT_ONLY="v5.2:" ---- */
+  {
+    name: 'v5.2: a hub change is shorter than its walk again',
+    expect: 'v5.2: a hub change is never shorter than its street walk',
+    apply: h => h.replace('if(deepA && deepB) return Math.max(3.0, walk);', 'if(deepA && deepB) return 3.0;').replace('if(deepA || deepB) return Math.max(4.5, walk);', 'if(deepA || deepB) return 4.5;'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

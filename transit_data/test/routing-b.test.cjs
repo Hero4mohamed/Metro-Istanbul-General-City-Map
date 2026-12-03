@@ -411,7 +411,7 @@ test('routing-b: the hub and deep-station names, as the data spells them, are re
   assert.deepStrictEqual(marmaray.filter(s => k.stationAccessMin('Marmaray', 'marmaray', s.name) === 4).map(s => s.name).sort(),
     deep.slice().sort(), 'no other Marmaray station is deep');
   // the M7 <-> M2 change at Mecidiyeköy is a hub change between two underground lines
-  assert.strictEqual(k.changeMin(named('M7', 'Mecidiyeköy').name, 'subway', 'M7', named('M2', 'Şişli').name, 'subway', 'M2', 220, 80), 3);
+  assert.strictEqual(k.changeMin(named('M7', 'Mecidiyeköy').name, 'subway', 'M7', named('M2', 'Şişli').name, 'subway', 'M2', 220, 80), 220 * 1.35 / 80);  // V5.2 (A1): 3.0 is floored by the 220 m street walk
   // Marmaray's Zeytinburnu-Fişekhane is about 2 km from the Zeytinburnu interchange: a surface stop, not part of it
   const fis = named('Marmaray', 'Zeytinburnu-Fişekhane');
   assert.strictEqual(k.hubOf(fis.name), null);
@@ -440,6 +440,7 @@ function live7f2(ref, name) {
   assert.ok(s, ref + ' has a station called "' + name + '" in the data');
   return { ref, kind: line.kind, name: s.name, lat: s.lat, lng: s.lng };
 }
+const walk7f2 = (a, b) => Math.max(2, metres7f2(a, b) * 1.35 / 80);   // V5.2 (A1): the street walk at pace 80
 function metres7f2(a, b) {
   const rad = d => d * Math.PI / 180, R = 6371000, dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
@@ -464,11 +465,11 @@ test('routing-b: (7f2) a change at a missing hub is timed by its hub class', () 
   const ch = (a, b) => k.changeMin(a.name, a.kind, a.ref, b.name, b.kind, b.ref, metres7f2(a, b), 80);
   const s = (ref, name) => live7f2(ref, name);
   // underground <-> underground: 3.0 (ESTIMATE)
-  assert.strictEqual(ch(s('M7', 'Kağıthane'), s('M11', 'Kağıthane')), 3, 'Kağıthane M7 <-> M11');
+  assert.ok(Math.abs(ch(s('M7', 'Kağıthane'), s('M11', 'Kağıthane')) - walk7f2(s('M7', 'Kağıthane'), s('M11', 'Kağıthane'))) < 1e-9, 'Kağıthane M7 <-> M11: V5.2 (A1) floors the 3.0 hub time at its ~299 m walk');
   assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('M3', 'İncirli')), 3, 'İncirli M1A <-> M3');
   // underground <-> surface: 4.5 (ESTIMATE); the Gebze-Halkalı Marmaray stops and the Metrobüs are surface (Task 4 list)
-  assert.strictEqual(ch(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır')), 4.5, 'Ünalan M4 <-> Uzunçayır Metrobüs');
-  assert.strictEqual(ch(s('Metrobüs', 'Uzunçayır'), s('M4', 'Ünalan')), 4.5, 'and the other way');
+  assert.ok(Math.abs(ch(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır')) - walk7f2(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır'))) < 1e-9, 'Ünalan M4 <-> Uzunçayır Metrobüs: V5.2 (A1) floors the 4.5 hub time at its ~313 m walk');
+  assert.ok(Math.abs(ch(s('Metrobüs', 'Uzunçayır'), s('M4', 'Ünalan')) - walk7f2(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır'))) < 1e-9, 'and the other way');
   assert.strictEqual(ch(s('M5', 'Altunizade'), s('Metrobüs', 'Altunizade')), 4.5, 'Altunizade M5 <-> Metrobüs');
   assert.strictEqual(ch(s('M3', 'İncirli'), s('Metrobüs', 'İncirli')), 4.5, 'İncirli M3 <-> Metrobüs');
   assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('Metrobüs', 'İncirli')), 4.5, 'İncirli M1A <-> Metrobüs');

@@ -115,14 +115,16 @@ function hubOf(stationName){
   return v;
 }
 
-/* The minutes a change takes, as shown. Inside one hub: underground<->underground 3.0, one side underground 4.5 (ESTIMATES).
-   Two surface stops in a hub, or anywhere else: the street walk, never under 2 minutes. */
+/* The minutes a change takes, as shown. Inside one hub: underground<->underground 3.0, one side underground 4.5. Those hub times are
+   ESTIMATES, floored by the street walk: a change is never shown shorter than walking it (metres x detour at the rider's pace, at least
+   2 minutes), so a wide hub like Kağıthane (~300 m) shows its walk. Two surface stops in a hub, or anywhere else: the street walk. */
 function changeMin(nameA, kindA, refA, nameB, kindB, refB, metres, pace){
   const hub = hubOf(nameA);
   if(hub && hub === hubOf(nameB)){
     const deepA = stationAccessMin(refA, kindA, nameA) >= 2.5, deepB = stationAccessMin(refB, kindB, nameB) >= 2.5;
-    if(deepA && deepB) return 3.0;
-    if(deepA || deepB) return 4.5;
+    const walk = Math.max(2, metres * WALK_DETOUR / pace);
+    if(deepA && deepB) return Math.max(3.0, walk);
+    if(deepA || deepB) return Math.max(4.5, walk);
   }
   return Math.max(2, metres * WALK_DETOUR / pace);
 }
