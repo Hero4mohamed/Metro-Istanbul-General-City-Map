@@ -390,6 +390,15 @@ test('v5.2: a dropped slow card frees its slot for another search', () => {
   assert.strictEqual(r.calls, 6, 'every scripted search ran, then the engine had nothing more');
 });
 
+test('v5.2: slow results in a row still count, so the search stops at the counted bound', () => {
+  /* Task 6 fix round 1: a card the 2.2x filter drops frees its slot but its search COUNTS (V5.0's maxOpts+4 bound). Card 1 = 30, then
+     an endless run of too-slow distinct results (> 66): card 1 + 7 slow = 8 counted searches for maxOpts 4, then the loop stops. */
+  const slow = [30]; for (let i = 0; i < 30; i++) slow.push(100 + i);
+  const r = slowKit(slow, 4);
+  assert.deepStrictEqual(r.doors, [30], 'only card 1');
+  assert.strictEqual(r.calls, 8, 'card 1 + 7 dropped results = maxOpts + 4 counted searches: ' + r.calls);
+});
+
 /* ===================== Task 6 (C4): the lost rail alternatives, one line at a time ===================== */
 
 /* lineKit: the app's own routeOptions over a scripted network. `routes` are { lines: [...], door } (door-to-door minutes). The
@@ -405,10 +414,11 @@ function lineKit(routes, maxOpts, o) {
       log.push({ pen: pen ? [...pen].sort() : [], at: clock }); clock += o.msPerSearch || 0;
       let best = null, bc = Infinity;
       for (const r of routes) { const c = (r.cost != null ? r.cost : r.door) + 45 * r.lines.filter(l => pen && pen.has(l)).length; if (c < bc) { bc = c; best = r; } }
-      return best ? { route: best } : null;
+      return best ? { route: best, path: best.lines.slice() } : null;   // path: one node per line (nodeMeta below)
     },
+    nodeMeta: new Proxy({}, { get: (t, key) => ({ ref: key }) }),
     buildItinerary: res => ({ steps: res.route.lines.map(ref => ({ type: 'ride', ref })), total: res.route.door, doorTotal: res.route.door }),
-    applyShortBusRule: (res, it) => it, mergeDuplicates: a => a,
+    applyShortBusRule: (res, it) => it, mergeDuplicates: o.merge || (a => a),
   });
   vm.runInContext([fnSrc('optDoor'), fnSrc('searchStartMin'), fnSrc('routeOptions'), 'this.ro = routeOptions;'].join('\n'), k.ctx);
   const opts = k.ctx.ro({ lat: 41, lng: 29 }, { lat: 41.1, lng: 29 }, maxOpts);
@@ -426,11 +436,26 @@ test('v5.2: avoiding one line at a time finds an alternative that shares the fir
   assert.ok(r.cards.length <= 4, 'within maxOpts');
   // the searches: card 1, then one search per line of card 1 (in route order) penalising that line alone, then the cumulative ones
   assert.deepStrictEqual(r.log.slice(0, 3).map(x => x.pen), [[], ['M3'], ['Marmaray']], 'one line at a time, in route order');
-  assert.deepStrictEqual(r.log[3].pen, ['M3', 'Marmaray'], 'then the cumulative search as before: every line of card 1');
+  /* then the cumulative searches as before, every line of card 1 penalised. (Fix round 1: the first of them, {M3, Marmaray}, is
+     answered by the {M3} search's B1, which rides neither, so the next routeXY call is {B1, M3, Marmaray}.) */
+  assert.deepStrictEqual(r.log[3].pen, ['B1', 'M3', 'Marmaray'], 'then the cumulative searches: every line of card 1 and more');
   // at most three one-line searches, however many lines card 1 rides
   const long = lineKit([{ lines: ['A', 'B', 'C', 'D'], door: 30 }, { lines: ['Z'], door: 40 }], 4);
   assert.deepStrictEqual(long.log.slice(1, 4).map(x => x.pen), [['A'], ['B'], ['C']], 'the first three lines, one each');
-  assert.deepStrictEqual(long.log[4].pen, ['A', 'B', 'C', 'D'], 'no fourth one-line search');
+  assert.deepStrictEqual([...long.log.filter(x => x.pen.length === 1).map(x => x.pen[0])], ['A', 'B', 'C'], 'no fourth one-line search');
+});
+
+test('v5.2: a search whose answer cannot change is not run again', () => {
+  /* Fix round 1 (speed, G10): card 1 = A › B. The one-line search {A} finds X, which rides neither A nor B. The cumulative search
+     {A, B} adds only B, which X does not ride: X's cost is unchanged and every other route's cost can only rise, so the answer is
+     X again. It is taken from the earlier search instead of searched again; the cards are the same. */
+  const routes = [{ lines: ['A', 'B'], door: 37 }, { lines: ['X'], door: 55 }, { lines: ['Y'], door: 60 }, { lines: ['Z'], door: 62 }];
+  const r = lineKit(routes, 4);
+  assert.deepStrictEqual(r.cards, ['A>B', 'X', 'Y', 'Z'], 'the same cards');
+  assert.deepStrictEqual(r.log.map(x => x.pen), [[], ['A'], ['B'], ['A', 'B', 'X'], ['A', 'B', 'X', 'Y']],
+    'no routeXY call for {A, B}: its answer is X, from the {A} search');
+  // a search that adds a line the earlier answer rides IS run: {A, B, X} adds X, so X's cost changes
+  assert.ok(r.log.some(x => x.pen.join() === 'A,B,X'), 'the next search runs');
 });
 
 test('v5.2: one-line searches stay inside the time budget and the ceiling', () => {
@@ -438,14 +463,16 @@ test('v5.2: one-line searches stay inside the time budget and the ceiling', () =
   const slow = lineKit([{ lines: ['A', 'B', 'C'], door: 30 }, { lines: ['Z'], door: 40 }], 4, { msPerSearch: 1000 });
   assert.strictEqual(slow.log.length, 2, 'card 1 and one search inside the budget: ' + JSON.stringify(slow.log));
   assert.ok(slow.log.slice(1).every(x => x.at <= 1200), 'no search starts once the budget is spent');
-  /* the ceiling: every later answer is a new, too-slow route (> 2.2x card 1, never counted, never a card). The loop runs into
-     SEARCH_CEILING = 3 x (maxOpts + 4) = 24 searches, the one-line ones among them. */
+  /* the ceiling: every later answer is a new street bus absorbed into card 1 (a same-street merge: found nothing new, never
+     counted, never a card of its own). Nothing else ends the loop, so it runs into SEARCH_CEILING = 3 x (maxOpts + 4) = 24
+     searches, the one-line ones among them. (Fix round 1: a 2.2x-dropped result now counts, so this uses merges, which do not.) */
   const routes = [{ lines: ['A', 'B', 'C'], door: 30 }];
-  for (let i = 1; i <= 60; i++) routes.push({ lines: ['S' + i], door: 100 + i / 100 });
-  const ceil = lineKit(routes, 4);
+  for (let i = 1; i <= 60; i++) routes.push({ lines: ['S' + i], door: 31 + i / 100 });
+  const ceil = lineKit(routes, 4, { merge: a => a.filter((x, i) => i === 0 || !/^S/.test(x.sig)) });
   assert.ok(ceil.log.length <= 24, 'no more than SEARCH_CEILING searches in all: ' + ceil.log.length);
+  assert.ok(ceil.log.length >= 20, 'the loop did run up to the ceiling (one answer is reused, not searched): ' + ceil.log.length);
   assert.deepStrictEqual(ceil.log.slice(1, 4).map(x => x.pen), [['A'], ['B'], ['C']], 'the one-line searches ran');
-  assert.deepStrictEqual(ceil.cards, ['A>B>C'], 'only card 1 (the slow routes are dropped)');
+  assert.deepStrictEqual(ceil.cards, ['A>B>C'], 'only card 1 (every street bus is absorbed into it)');
 });
 
 test("v5.2: a 02:00 search keeps V5.0's first card", () => {

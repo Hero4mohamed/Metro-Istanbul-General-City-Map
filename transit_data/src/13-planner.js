@@ -673,11 +673,28 @@ function routeOptions(o,d,maxOpts){
      lines and modes, a notice's closed track or stations) is routeXY's own and applies to every search, these included.
      A card 1 of one line skips its one-line search: that search IS the cumulative loop's next one (same penalty, same answer). */
   let oneLine = null;   // the lines still to try one at a time (null until card 1 exists)
+  /* V5.2 (C4 fix round 1, speed): a search whose answer cannot change is not run again. A line penalty only ever ADDS cost (+45
+     when a route boards that line), so if an earlier search with penalty Q found route R, and a later penalty P holds all of Q
+     plus only lines R never boards, R costs the same under P while every other route costs the same or more: R is the answer
+     again. G10: the one-line search {M5} finds bus 522, and the cumulative {M5, Metrobüs} would only find 522 again. Same
+     clock, day, ends and blocking for every search of one request, so nothing else can differ. */
+  const answers = [];
+  const search = pen => {
+    for(const a of answers){
+      let same = true;
+      for(const x of a.pen) if(!pen || !pen.has(x)){ same = false; break; }
+      if(same && pen) for(const x of pen) if(!a.pen.has(x) && a.refs.has(x)){ same = false; break; }
+      if(same) return a.res;
+    }
+    const res = routeXY(o, d, pen, t0, near, day);
+    if(res && res.path) answers.push({ pen: new Set(pen || []), refs: new Set(res.path.map(k => nodeMeta[k] && nodeMeta[k].ref)), res });
+    return res;
+  };
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
     const single = (oneLine && oneLine.length) ? oneLine.shift() : null;
-    const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, day);
+    const res=search(single ? new Set([single]) : (penalty.size?penalty:null));
     if(!res){ if(single) continue; break; }
     const it0=buildItinerary(res, true), penBefore=penalty.size;
     if(!single) it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
@@ -696,8 +713,9 @@ function routeOptions(o,d,maxOpts){
     if(!single) sigs.add(sig);
     /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
        counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
-       (added above), so the next search looks elsewhere. The first card is never dropped. */
-    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))) continue;
+       (added above), so the next search looks elsewhere. The first card is never dropped. V5.2 (C4 fix round 1): the slot stays free
+       but the search COUNTS against maxOpts+4, V5.0's search bound, so a run of slow results cannot keep the loop going. */
+    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single) counted++; continue; }
     if(single) sigs.add(sig);   // a slow one-line result is not remembered: the cumulative search judges it as V5.0 did
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));

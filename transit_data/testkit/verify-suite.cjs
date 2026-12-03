@@ -3638,8 +3638,8 @@ const MUTATIONS = [
     name: 'routing-b: (7e) every search scans for the stops near both ends again',
     expect: 'routing-b: the alternatives look up the stops near both ends once per request, not once per search',
     // V5.2 (B5): routeOptions passes the plan's day as a sixth argument; the mutation still drops only `near`
-    apply: h => h.replace("const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, day);",   // V5.2 (C4): re-anchored
-      "const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, undefined, day);"),
+    apply: h => h.replace("const res = routeXY(o, d, pen, t0, near, day);",   // V5.2 (C4 fix round 1): re-anchored into search()
+      "const res = routeXY(o, d, pen, t0, undefined, day);"),
   },
   {
     name: 'routing-b: (7e) the day type builds a new date formatter on every call',
@@ -3855,8 +3855,8 @@ const MUTATIONS = [
   {
     name: 'v5.2: the search takes its day from its own anchor, so arrive-by set just before the time flips to tomorrow',
     expect: 'v5.2: arrive-by 09:00 set at 08:50 is today',
-    apply: h => h.replace('const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, day);',
-      "const res=routeXY(o,d, single ? new Set([single]) : (penalty.size?penalty:null), t0, near, planDayType({ mode:'depart', min:t0 }, nowIstanbulMin(), istWeekday()));"),
+    apply: h => h.replace('const res = routeXY(o, d, pen, t0, near, day);',   // V5.2 (C4 fix round 1): re-anchored into search()
+      "const res = routeXY(o, d, pen, t0, near, planDayType({ mode:'depart', min:t0 }, nowIstanbulMin(), istWeekday()));"),
   },
   {
     name: 'v5.2: "now" with a leftover minute is planned as tomorrow',
@@ -3888,7 +3888,7 @@ const MUTATIONS = [
   {
     name: 'v5.2: a slow card is dropped only after the loop, so it still uses up a slot',
     expect: 'v5.2: a dropped slow card frees its slot for another search',
-    apply: h => h.replace('if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))) continue;', ''),
+    apply: h => h.replace('if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single) counted++; continue; }', ''),   // V5.2 (C4 fix round 1): re-anchored
   },
   {
     name: 'v5.2: the final detour pass measures from card 1, so a slow card kept before a faster one stays',
@@ -3926,6 +3926,21 @@ const MUTATIONS = [
     expect: 'v5.2: one-line searches stay inside the time budget and the ceiling',
     apply: h => h.replace('const single = (oneLine && oneLine.length) ? oneLine.shift() : null;',
       'const single = (oneLine && oneLine.length) ? (k--, oneLine.shift()) : null;'),
+  },
+  {
+    name: 'v5.2: a slow result dropped by the 2.2x filter does not count, so slow results keep the loop going',
+    expect: 'v5.2: slow results in a row still count, so the search stops at the counted bound',
+    apply: h => h.replace('{ if(!single) counted++; continue; }', '{ continue; }'),
+  },
+  {
+    name: 'v5.2: every search is run again even when its answer cannot change',
+    expect: 'v5.2: a search whose answer cannot change is not run again',
+    apply: h => h.replace('if(same) return a.res;', ''),
+  },
+  {
+    name: 'v5.2: a stored answer is reused even when the new penalty adds a line it rides',
+    expect: 'v5.2: a search whose answer cannot change is not run again',
+    apply: h => h.replace('if(!a.pen.has(x) && a.refs.has(x)){ same = false; break; }', ''),
   },
   {
     name: 'v5.2: a one-line card goes in front of card 1',
