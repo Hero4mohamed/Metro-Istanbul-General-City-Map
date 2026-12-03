@@ -558,7 +558,7 @@ document.getElementById('rOpts').addEventListener('click', e=>{ const b=e.target
     routeLayer.clearLayers(); ++routeToken; abandonSearch();
     if(goState) exitGo();
     document.getElementById('rout').classList.remove('show');
-    document.getElementById('rOpts').innerHTML=''; currentOpts=[]; currentOptIdx=0;
+    dropTrip();
   }); }
 // "avoid this line" from a step in the results → replan without it
 document.getElementById('rSteps').addEventListener('click', e=>{ const b=e.target.closest('.st-avoid'); if(b){ e.stopPropagation(); avoidLine(b.dataset.ref); } });
@@ -641,7 +641,7 @@ document.getElementById('advClear').addEventListener('click', ()=>{
 document.getElementById('busSearch').addEventListener('input', e=> renderBusList(e.target.value));
 document.getElementById('route').addEventListener('click', runRoute);
 document.getElementById('clear').addEventListener('click', ()=>{
-  routeLayer.clearLayers(); abandonSearch();   // the warm-up of the cleared search must not draw it back
+  routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up of the cleared search must not draw it back
   document.getElementById('rout').classList.remove('show');
   setPoint('O',null); setPoint('D',null);
 });

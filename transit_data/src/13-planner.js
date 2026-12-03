@@ -396,7 +396,10 @@ let optTapGen = -1;
 /* Final review: leaving a search ends it, as a newer search does. Clear, the clear-route button and switching planner tab call this,
    so a warm-up still loading for the left search gives up (gen !== optsGen) instead of redrawing a cleared trip, refitting the
    map or wiping the Adventure drawing when its timetables arrive. Only runRoute starts a search the warm-up follows again. */
-function abandonSearch(){ ++optsGen; currentOpts=[]; currentOptIdx=0; }   // and no cards: a language change (relocalise) redraws only an open search
+function abandonSearch(){ ++optsGen; }
+/* Clear and clear-route END the trip (a tab peek does not): the cards, the chips and the shown itinerary go, so nothing later
+   (a language change, a Now/Depart/Arrive reflow) draws the cleared trip back. goCurrent is read null-safely by Go and the assistant. */
+function dropTrip(){ document.getElementById('rOpts').innerHTML=''; currentOpts=[]; currentOptIdx=0; goCurrent=null; }
 /* After the cards are drawn: read the timetables for EVERY card's rail stations once, time each card on them, and re-rank, so the
    order and the chips are on the same numbers for all cards, not only the open one. A newer search discards a late answer. */
 async function warmAllOptions(gen){

@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-InmJtWH946f4AK1VAOA0oQJoX0trBN2aj8uRQQGMKX8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wZE75wItNkj2YZBU3sXTKyT2+es47dgmeE85KmWi638='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261203112639";
+const BUILD = "20261203113305";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -3890,7 +3890,7 @@ function relocalise(){
   try{ renderNotifState(); }catch(e){}            // Settings > You > Notifications says its state in the new language (V4.8.1)
   try{ if(currentTab==='bus' && document.getElementById('busSearch')) renderBusList(document.getElementById('busSearch').value); }catch(e){}
   try{ if(currentTab==='airport') renderAirports(); }catch(e){}
-  try{ if(currentOpts && currentOpts.length){ renderOptChips(); selectOption(currentOptIdx); } }catch(e){}
+  try{ if(plannerMode==='trip' && currentOpts && currentOpts.length){ renderOptChips(); selectOption(currentOptIdx); } }catch(e){}
   try{ rebuildAdvRows(); }catch(e){}
   /* Both of these render translated text and neither was on this list, so the mode chips and
      the sources panel kept whatever language the page booted in until something else happened
@@ -11574,7 +11574,10 @@ let optTapGen = -1;
 /* Final review: leaving a search ends it, as a newer search does. Clear, the clear-route button and switching planner tab call this,
    so a warm-up still loading for the left search gives up (gen !== optsGen) instead of redrawing a cleared trip, refitting the
    map or wiping the Adventure drawing when its timetables arrive. Only runRoute starts a search the warm-up follows again. */
-function abandonSearch(){ ++optsGen; currentOpts=[]; currentOptIdx=0; }   // and no cards: a language change (relocalise) redraws only an open search
+function abandonSearch(){ ++optsGen; }
+/* Clear and clear-route END the trip (a tab peek does not): the cards, the chips and the shown itinerary go, so nothing later
+   (a language change, a Now/Depart/Arrive reflow) draws the cleared trip back. goCurrent is read null-safely by Go and the assistant. */
+function dropTrip(){ document.getElementById('rOpts').innerHTML=''; currentOpts=[]; currentOptIdx=0; goCurrent=null; }
 /* After the cards are drawn: read the timetables for EVERY card's rail stations once, time each card on them, and re-rank, so the
    order and the chips are on the same numbers for all cards, not only the open one. A newer search discards a late answer. */
 async function warmAllOptions(gen){
@@ -14119,7 +14122,7 @@ document.getElementById('rOpts').addEventListener('click', e=>{ const b=e.target
     routeLayer.clearLayers(); ++routeToken; abandonSearch();
     if(goState) exitGo();
     document.getElementById('rout').classList.remove('show');
-    document.getElementById('rOpts').innerHTML=''; currentOpts=[]; currentOptIdx=0;
+    dropTrip();
   }); }
 // "avoid this line" from a step in the results → replan without it
 document.getElementById('rSteps').addEventListener('click', e=>{ const b=e.target.closest('.st-avoid'); if(b){ e.stopPropagation(); avoidLine(b.dataset.ref); } });
@@ -14202,7 +14205,7 @@ document.getElementById('advClear').addEventListener('click', ()=>{
 document.getElementById('busSearch').addEventListener('input', e=> renderBusList(e.target.value));
 document.getElementById('route').addEventListener('click', runRoute);
 document.getElementById('clear').addEventListener('click', ()=>{
-  routeLayer.clearLayers(); abandonSearch();   // the warm-up of the cleared search must not draw it back
+  routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up of the cleared search must not draw it back
   document.getElementById('rout').classList.remove('show');
   setPoint('O',null); setPoint('D',null);
 });

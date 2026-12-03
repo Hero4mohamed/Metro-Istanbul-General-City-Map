@@ -101,12 +101,15 @@ function langKit() {
   const els = {}, el = () => ({ classList: { add() {}, remove() {}, toggle() {} }, style: {}, innerHTML: '' });
   const ctx = { optsGen: 0, currentOpts: [], currentOptIdx: 0, routeToken: 0, goState: null, chips: 0, shown: [], focus: 0,
     routeLayer: { clearLayers() {} }, clearRouteFocus() {}, setPoint() {}, setRouteFocus() { ctx.focus++; },
-    renderOptChips() { ctx.chips++; }, showItinerary(res, it) { ctx.shown.push(it); }, itinRefs: () => new Set(),
+    renderOptChips() { ctx.chips++; }, showItinerary(res, it) { ctx.shown.push(it); ctx.goCurrent = { res, it }; }, goCurrent: null,
+    plannerMode: 'trip', endpointLayer: { clearLayers() {} }, pickMode: null, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {}, itinRefs: () => new Set(),
     document: { getElementById: id => els[id] || (els[id] = el()), querySelectorAll: () => [] } };
   vm.createContext(ctx);
   const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
     assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
-  vm.runInContext([fnSrc('abandonSearch'), fnSrc('selectOption'), fnSrc('relocalise'),
+  const rf = /const reflow = \(\) => \{ if\(goCurrent\) showItinerary\(goCurrent\.res, goCurrent\.it\); \};/.exec(APP);
+  assert.ok(rf, 'the Now/Depart/Arrive reflow is found');
+  vm.runInContext([fnSrc('abandonSearch'), ...(APP.includes('function dropTrip(') ? [fnSrc('dropTrip')] : []), fnSrc('setPlannerTab'), fnSrc('selectOption'), fnSrc('relocalise'), rf[0] + ' this.reflow = reflow;',
     'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), ctx);
   ctx.search = () => { ctx.currentOpts = [{ res: {}, it: { n: 1 } }, { res: {}, it: { n: 2 } }]; ctx.currentOptIdx = 0; ++ctx.optsGen; };
   ctx.reset = () => { ctx.chips = 0; ctx.shown.length = 0; ctx.focus = 0; };
@@ -120,9 +123,6 @@ test('v5.2: a language change after Clear does not bring the cleared trip back',
     assert.strictEqual(x.focus, 0, how + ': the route focus is not set again');
     assert.strictEqual(x.chips, 0, how + ': the option chips are not redrawn');
   }
-  // leaving for another planner tab and coming back with no new search is the same: that search is over
-  const t = langKit(); t.search(); t.abandonSearch(); t.reset(); t.relocalise();
-  assert.strictEqual(t.shown.length, 0, 'a left search is not redrawn');
   // a NEW search after Clear is drawn again in the new language
   const n = langKit(); n.search(); n.clearClick(); n.search(); n.reset(); n.relocalise();
   assert.strictEqual(n.shown.length, 1, 'a new search after Clear is redrawn on a language change');
@@ -132,4 +132,27 @@ test('v5.2: a language change with an open trip redraws the open card in the new
   x.relocalise();
   assert.strictEqual(x.chips, 1, 'the chips are rebuilt');
   assert.deepStrictEqual(x.shown.map(s => s.n), [2], 'the open (second) card is drawn again');
+});
+test('v5.2: peeking at the Adventure tab and coming back keeps the trip (chips tap, count)', () => {
+  const x = langKit(); x.search(); x.selectOption(0);
+  x.setPlannerTab('adv'); x.setPlannerTab('trip'); x.reset();
+  assert.strictEqual(x.currentOpts.length, 2, 'the cards are still there');
+  x.selectOption(1);
+  assert.deepStrictEqual(x.shown.map(v => v.n), [2], 'tapping a chip draws its card');
+});
+test('v5.2: after Clear a Now/Depart/Arrive change does not draw the cleared trip', () => {
+  for (const how of ['clearClick', 'clearRouteClick']) {
+    const x = langKit(); x.search(); x.selectOption(0); x[how](); x.reset();
+    x.reflow();
+    assert.strictEqual(x.shown.length, 0, how + ': the time-mode reflow draws nothing');
+    assert.strictEqual(x.goCurrent, null, how + ': nothing remembered for Go');
+  }
+  const y = langKit(); y.search(); y.selectOption(0); y.reset(); y.reflow();
+  assert.strictEqual(y.shown.length, 1, 'with an open trip the reflow still redraws it');
+});
+test('v5.2: a language change on the Adventure tab does not draw the trip over it', () => {
+  const x = langKit(); x.search(); x.setPlannerTab('adv'); x.reset();
+  x.relocalise();
+  assert.strictEqual(x.shown.length, 0, 'no trip drawn on the Adventure tab');
+  assert.strictEqual(x.chips, 0);
 });

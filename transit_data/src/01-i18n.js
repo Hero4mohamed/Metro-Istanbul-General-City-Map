@@ -1026,7 +1026,7 @@ function relocalise(){
   try{ renderNotifState(); }catch(e){}            // Settings > You > Notifications says its state in the new language (V4.8.1)
   try{ if(currentTab==='bus' && document.getElementById('busSearch')) renderBusList(document.getElementById('busSearch').value); }catch(e){}
   try{ if(currentTab==='airport') renderAirports(); }catch(e){}
-  try{ if(currentOpts && currentOpts.length){ renderOptChips(); selectOption(currentOptIdx); } }catch(e){}
+  try{ if(plannerMode==='trip' && currentOpts && currentOpts.length){ renderOptChips(); selectOption(currentOptIdx); } }catch(e){}
   try{ rebuildAdvRows(); }catch(e){}
   /* Both of these render translated text and neither was on this list, so the mode chips and
      the sources panel kept whatever language the page booted in until something else happened

@@ -3816,9 +3816,14 @@ const MUTATIONS = [
     apply: h => h.replace('optWalkOnly:"Yürüyerek"', 'optWalkOnly:"Yürü"'),
   },
   {
-    name: 'v5.2: a left search keeps its cards, so a language change redraws the cleared trip',
+    name: 'v5.2: Clear keeps the trip cards, so a language change or a time reflow redraws it',
     expect: 'v5.2: a language change after Clear does not bring the cleared trip back',
-    apply: h => h.replace("function abandonSearch(){ ++optsGen; currentOpts=[]; currentOptIdx=0; }", "function abandonSearch(){ ++optsGen; }"),
+    apply: h => h.replace("abandonSearch(); dropTrip();   // the warm-up", "abandonSearch();   // the warm-up"),
+  },
+  {
+    name: 'v5.2: a language change on the Adventure tab draws the trip over it',
+    expect: 'v5.2: a language change on the Adventure tab does not draw the trip over it',
+    apply: h => h.replace("if(plannerMode==='trip' && currentOpts && currentOpts.length){", "if(currentOpts && currentOpts.length){"),
   },
 ];
 
