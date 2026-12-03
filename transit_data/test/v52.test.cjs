@@ -321,3 +321,35 @@ test('v5.2: the timeline reads its departures on the planned day', () => {
   c.ct(HM('08:30'), { lat: 41, lng: 29, name: 'S1' }, { lat: 41, lng: 29.001, ref: 'X', bus: true, name: 'S2' }, { day: 'sat' });
   assert.ok(seen.length && seen.every(d => d === 'sat'), 'checkTransfer asks for the planned day: ' + seen);
 });
+
+test('v5.2: a plan keeps the day it was searched on when it is redrawn later', () => {
+  /* Friday 08:25, "depart 08:30": the search runs on Friday's service. At 08:31 a redraw (the timeline, Go, a reminder, the
+     assistant's what_if_later) sees 08:30 < now; it must not move the trip to Saturday's columns. */
+  let now = HM('08:25');
+  const k = dayKit(0, 'Fri', { mode: 'depart', min: HM('08:30') }), asked = [];
+  k.ctx.nowIstanbulMin = () => now;
+  let cards = null;
+  Object.assign(k.ctx, {
+    performance: { now: () => 0 }, clearWaitCache() {}, fillSiblings() {}, optDoor: x => x.it.doorTotal,
+    routeXY(o, d, pen, start, near, day) { return cards ? null : { doorTotal: 20, total: 20, day }; },
+    walkOption: (o, d, f, w, t0) => (cards = 1, { res: { walk: true }, it: { steps: [{ type: 'walk', mins: 5 }], total: 5, doorTotal: 5 } }),
+    buildItinerary: () => ({ steps: [], total: 20, doorTotal: 20, walkOnly: true }), applyShortBusRule: (r, it) => it, mergeDuplicates: a => a,
+    lineByRef: {}, WALK: 80, metersBetween: () => 100, transferBuffer: () => 1, changeMin: () => 2, expectedWaitFor: h => h / 2,
+    waitAt: () => 5, legArrival: () => null, journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
+    departureInfo: (ref, o) => { asked.push(o.day); return { exact: false, next: null, waitMin: 5, headwayMin: 10 }; },
+    checkTransfer: (arr, a, b, o) => { asked.push(o && o.day); return { readyMin: arr + 1, verdict: 'frequency' }; } });
+  vm.runInContext([fnSrc('searchStartMin'), fnSrc('routeOptions'), fnSrc('itinPlan'), 'this.ro = routeOptions; this.plan = itinPlan;'].join('\n'), k.ctx);
+  const opts = k.ctx.ro({ lat: 41, lng: 29 }, { lat: 41.1, lng: 29 }, 4);
+  assert.ok(opts.length >= 1, 'a card came back');
+  const ride = { type: 'ride', ref: 'X', stops: 4, refId: 1, bus: true, from: 'A', to: 'B', fromLat: 41, fromLng: 29, toLat: 41.01, toLng: 29 };
+  const it = opts[0].it; it.steps = [ride]; it.total = 20;
+  k.ctx.plan(it, HM('08:30'));
+  assert.deepStrictEqual(asked, ['wd'], 'drawn at 08:25: Friday');
+  now = HM('08:31'); asked.length = 0;
+  k.ctx.plan(it, HM('08:30'));
+  assert.deepStrictEqual(asked, ['wd'], 'redrawn at 08:31: still Friday, the day the card was searched on');
+  assert.strictEqual(k.day(), 'wd', 'and the engine waits the timeline reads stay on Friday');
+  // a trip that never came from routeOptions (an Adventure leg, a Go reroute) still asks the plan's day
+  asked.length = 0; k.ctx.plan({ steps: [ride], total: 20 }, HM('08:30'));
+  assert.deepStrictEqual(asked, ['sat'], 'an itinerary with no searched day of its own: planDay');
+});

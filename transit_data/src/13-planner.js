@@ -707,7 +707,9 @@ function routeOptions(o,d,maxOpts){
       opts.forEach((x,i)=>{ if(i>0 && x!==walk && (worst<0 || optDoor(x)>optDoor(opts[worst]))) worst=i; });
       if(worst > 0) opts.splice(worst, 1); }
   }
-  opts.forEach(x => fillSiblings(x.it));
+  /* V5.2 (B5, review round 1): each card keeps the day it was searched on. A redraw after the chosen minute has passed (Friday
+     08:25 "depart 08:30", redrawn at 08:31) would otherwise read 08:30 < now as tomorrow and time the trip on Saturday. */
+  opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; });
   return opts;
 }
 /* The card's line text: the walk card is "Walk"; a merged card names the other lines ("🚌46T or 46KT"). */
@@ -842,7 +844,8 @@ function arriveStepBack(p){
   return Math.max(0, ready - (r.board - gap)) + 0.01;
 }
 /* V5.2 (B5): the day type this plan runs on, honouring the Now / Depart / Arrive choice (planDayType: a chosen time earlier than
-   now is tomorrow). The search (routeOptions), the timeline and its re-time (itinPlan) all read it, so their waits agree. */
+   now is tomorrow). routeOptions decides it once per search and stores it on each card (it.dayType), which the timeline and its
+   re-time (itinPlan) reuse, so their waits agree however much later the card is redrawn. */
 function planDay(){ return planDayType(planWhen, nowIstanbulMin(), istWeekday()); }
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
@@ -891,8 +894,9 @@ function itinPlan(it, startMin){
   const rideTotal = (it.total != null) ? Math.max(0, it.total - fixed) : rideRawSum;
   const rows = []; let t = startMin, wait = 0;
   const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
-  /* V5.2 (B5): the plan's day, for the departures asked for below and for the engine's waits (waitAt reads the search day) */
-  const day = useRouteDay(planDay());
+  /* V5.2 (B5): the plan's day, for the departures asked for below and for the engine's waits (waitAt reads the search day): the
+     day the card was searched on (routeOptions stores it), or planDay() for a trip that never came from routeOptions */
+  const day = useRouteDay(it.dayType || planDay());
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){

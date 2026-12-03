@@ -3868,6 +3868,16 @@ const MUTATIONS = [
     expect: 'v5.2: the timeline reads its departures on the planned day',
     apply: h => h.replace('toLat: s.toLat, toLng: s.toLng, day });', 'toLat: s.toLat, toLng: s.toLng });'),
   },
+  {
+    name: 'v5.2: a card forgets the day it was searched on, so a redraw after the chosen minute moves it to tomorrow',
+    expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
+    apply: h => h.replace('opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; });', 'opts.forEach(x => { fillSiblings(x.it); });'),
+  },
+  {
+    name: 'v5.2: the timeline decides the day again on every redraw',
+    expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
+    apply: h => h.replace('const day = useRouteDay(it.dayType || planDay());', 'const day = useRouteDay(planDay());'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
