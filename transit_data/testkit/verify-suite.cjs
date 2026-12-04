@@ -3798,8 +3798,8 @@ const MUTATIONS = [
   {
     name: 'routing-b: (G6) the bridged walk is timed as the two walks via the pole (station to pole metres added)',
     expect: 'routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk',
-    apply: h => h.replace("const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng]), w=TRANSFER_MIN+dd/80;",
-      "const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng])+56, w=2*TRANSFER_MIN+dd/80;"),
+    // V5.2 (D3): the bridge's edge is made by the shared walkLink now; the mutation adds the station-to-pole 56 m to its metres
+    apply: h => h.replace("walkLink(b, s, metersBetween([a.lat,a.lng],[c.lat,c.lng]));", "walkLink(b, s, metersBetween([a.lat,a.lng],[c.lat,c.lng])+56);"),
   },
   /* ---- V5.2 (route-planner follow-ups). Run: MUT_ONLY="v5.2:" ---- */
   {
@@ -3957,6 +3957,52 @@ const MUTATIONS = [
     expect: "v5.2: a 02:00 search keeps V5.0's first card",
     apply: h => h.replace('opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));',
       'opts = mergeDuplicates(single ? [{ res: it.res || res, it, sig }].concat(opts) : opts.concat([{ res: it.res || res, it, sig }]));'),
+  },
+  /* Task 7 (D3): the stations' own walking lists */
+  {
+    name: 'v5.2: stations make no list of their own again (18 Metrobüs stations without a street bus)',
+    expect: 'v5.2: every Metrobüs station has a street-bus walk link',
+    apply: h => h.replace("const m=nodeMeta[k]; if(m.kind==='bus') continue;", "const m=nodeMeta[k]; if(m.kind==='bus' || m) continue;"),
+  },
+  {
+    name: 'v5.2: a station\'s list counts stops, not distinct lines (two directions of one line take two slots)',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace("if(refs.has(r)) continue; refs.add(r);", "refs.add(k2);"),
+  },
+  {
+    name: 'v5.2: a station links a stop again that its own list already reached',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace("if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd);", "walkLink(k, k2, dd);"),
+  },
+  {
+    name: 'v5.2: a station link is timed as half its real walk',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace("if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd);", "if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd/2);"),
+  },
+  {
+    name: 'v5.2: a station link claims no metres at all (an instant walk)',
+    expect: 'v5.2: the A* lower bound still holds with the new links',
+    apply: h => h.replace("if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd);", "if(!G[k].some(e => e.to===k2)) walkLink(k, k2, 0);"),
+  },
+  {
+    name: 'v5.2: the walk links take 4 per list, not 5',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace('const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 5;', 'const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 4;'),
+  },
+  {
+    name: 'v5.2: the walk links reach 150 m, not 170 m',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace('const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 5;', 'const WALK_LINK_M = 150, WALK_LINKS_PER_STOP = 5;'),
+  },
+  {
+    name: 'v5.2: a station with no bus stop near it stops the graph build',
+    expect: 'v5.2: thin-data cities still build',
+    apply: h => h.replace("if(!c.length) continue;", "if(!c.length) throw new Error('no bus stop near ' + m.name);"),
+  },
+  {
+    name: 'v5.2: step-free no longer keeps the short bus (onto a station-side link)',
+    expect: 'v5.2: step-free keeps the short bus onto a station-side walk link',
+    apply: h => h.replace("if(stepFree || !leg || !leg.bus", "if(!leg || !leg.bus"),
   },
 ];
 

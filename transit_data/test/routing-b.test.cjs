@@ -1134,9 +1134,14 @@ test('routing-b: a street bus never names a Metrobüs route (or the T2 tram\'s b
 /* The real spot (bus data, 29 Nov 2026): 19 lines stop at the street pole "BEYLİKDÜZÜ BELEDİYE METROBÜS" (P), the Metrobüs station
    "Beylikdüzü Belediye" is 101 m off (S), and the İETT 34B pole "B.BELEDİYE" (Q) is 154 m from P and 56 m from S. */
 const G6P = [41.01241, 28.64852], G6S = [41.01237, 28.64972], G6Q = [41.01217, 28.65033];
+/* V5.2 (D3): a station now makes its own list (its 5 nearest bus lines), which would link P's lines on its own. Five made-up lines
+   at G6D fill that list: G6D is 99.7 m from the station (nearer than P's 100.8 m) and 155.4 m from the pole (farther than P's
+   154.2 m), so the pole's own list still reaches P's stops and the only way from the 76 stop to the station is the pole's bridge. */
+const G6D = [41.01267, 28.6486];
 function g6Kit(withPole) {
   const far = [41.03, 28.70];
-  const street = ['76', '76BA', '144', '145T', '303A', '400A'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6P[0], G6P[1], 'BEYLİKDÜZÜ BELEDİYE METROBÜS'], [far[0], far[1], ref + ' far']] }));
+  const street = ['76', '76BA', '144', '145T', '303A', '400A'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6P[0], G6P[1], 'BEYLİKDÜZÜ BELEDİYE METROBÜS'], [far[0], far[1], ref + ' far']] }))
+    .concat(['X1', 'X2', 'X3', 'X4', 'X5'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6D[0], G6D[1], 'NEARER STOP'], [far[0], far[1], ref + ' far']] })));
   const graph = withPole ? street.concat([{ ref: '34B', dir: 0, head: '34B', stops: [[G6Q[0], G6Q[1], 'B.BELEDİYE'], [41.05, 28.75, 'far']] }]) : street;
   /* the station is in the graph before the buses join it, as the rail build puts it there */
   const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
@@ -1154,7 +1159,10 @@ function g6Kit(withPole) {
 test('routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk', () => {
   const without = g6Kit(false);
   assert.strictEqual(without.toStation.length, 0,
-    'the cause: the street stop\'s 5 nearest other lines are all 0 m away, so the station 101 m off is never in its list');
+    'the cause: the street stop\'s 5 nearest other lines are all 0 m away, so the station 101 m off is never in its list (and the station\'s own list is full of nearer lines)');
+  const g = (a, b) => without.mb(a, b);
+  assert.ok(g(G6D, G6S) < g(G6P, G6S) && g(G6D, G6Q) > g(G6P, G6Q), 'the made-up lines are nearer the station and farther from the pole than P');
+  assert.strictEqual(without.ctx.G['Metrobüs#3'].filter(e => without.ctx.nodeMeta[e.to].kind === 'bus').length, 5, 'the station\'s own list holds the five nearer lines');
   const k = g6Kit(true);
   assert.ok(!Object.values(k.ctx.nodeMeta).some(m => m.ref === '34B'), 'the 34B pole is not a node: never ridden, never a start');
   assert.strictEqual(k.toStation.length, 1, 'one direct change edge from the 76 stop to the station');
@@ -1189,6 +1197,17 @@ test('routing-b: (G6) with the real bus data, the Metrobüs stations keep their 
   assert.ok(st && s76.length, 'the G6 station and stop are in the data');
   const e = s76.map(k => G[k].find(x => x.to === st)).find(Boolean);
   assert.ok(e && Math.round(e.xm) === 101, 'the 76 stop links to Beylikdüzü Belediye by its real 101 m: ' + (e && e.xm));
+  /* V5.2 (D3): each station now makes its own list (its 5 nearest bus lines), which covers most of what the poles joined. These
+     links still come ONLY through the poles (bus data of 29 Nov 2026): Haramidere's own list is full of nearer lines; the 50B at
+     İncirli is linked by a pole the street stop's own list reaches (poleNear); the 89A at Beşyol (202 m) and the 1 at Acıbadem
+     (159 m) come through two poles at one spot (one group). */
+  const POLE_ONLY = [['Haramidere', '76', 'HARAMİDERE', 38], ['İncirli', '50B', 'İNCİRLİ ÖMÜR', 96], ['Beşyol', '89A', 'BEŞYOL', 202],
+    ['Acıbadem', '1', 'ACIBADEM METROBÜS', 159]];
+  for (const [stName, ref, stop, m] of POLE_ONLY) {
+    const s = mbKeys.find(x => nodeMeta[x].name === stName);
+    const hit = s && G[s].find(x => nodeMeta[x.to].ref === ref && nodeMeta[x.to].name === stop);
+    assert.ok(hit && Math.round(hit.xm) === m, 'the ' + ref + ' stop "' + stop + '" links to ' + stName + ' through the poles, ' + m + ' m: ' + (hit && hit.xm));
+  }
   // every change edge's metres are the real distance between its two ends; no skipped line is a node
   const bad = [];
   for (const k in G) for (const x of G[k]) if (x.xm != null && Math.abs(x.xm - metersBetween([nodeMeta[k].lat, nodeMeta[k].lng], [nodeMeta[x.to].lat, nodeMeta[x.to].lng])) > 0.01) bad.push(k + '->' + x.to);

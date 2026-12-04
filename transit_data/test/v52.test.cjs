@@ -581,3 +581,165 @@ test('v5.2: a one-line search never brings back a line the rider avoided', () =>
   assert.ok(bc.length >= 1 && !bc.includes('99'), 'no bus card when buses are avoided: ' + JSON.stringify(bc));
   assert.ok(plain.includes('99'), 'and with nothing avoided the bus is a card');
 });
+
+/* ===================== Task 7 (D3): street buses can walk to every Metrobüs station ===================== */
+
+/* The app's isLive (04-preprocess.js), lifted out of the build: a planned line counts once its launch date has passed. */
+const isLiveLine = (() => { const ctx = { Date }; vm.createContext(ctx); vm.runInContext(fnSrc('isLive') + '\nthis.f = isLive;', ctx); return ctx.f; })();
+const mBetween = (p, q) => metres({ lat: p[0], lng: p[1] }, { lat: q[0], lng: q[1] });
+/* stationKit: a city's routing graph as the app builds it once the bus data arrives. Every live, non-intercity line's stations
+   are nodes first (ref#idx, as 07-routing.js keys them: rail, Metrobüs, trams, ferries, funiculars), then the app's own
+   integrateBuses (the whole block from BUS_SPEED to the heap, lifted out of the build) adds the buses and the walking links.
+   busGraph defaults to the city's real bus file; a city without one gets []. The rail-to-rail change edges are not built:
+   nothing here reads them. */
+function stationKit(city, busGraph) {
+  const nodeMeta = {}, G = {};
+  for (const l of H.cities()[city].lines) {
+    if (!isLiveLine(l) || l.scope === 'intercity' || !l.stations) continue;
+    l.stations.forEach((st, idx) => { const k = l.ref + '#' + idx; G[k] = []; nodeMeta[k] = { ref: l.ref, idx, name: st.name, lat: st.lat, lng: st.lng, kind: l.kind }; });
+  }
+  if (busGraph === undefined) busGraph = H.exists('transit_data/bus-data-' + city + '.json') ? H.json('bus-data-' + city + '.json').graph : [];
+  const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
+  assert.ok(a >= 0 && b > a, 'the bus-integration block was not found');
+  const ctx = { Map, Set, Math, Object, metersBetween: mBetween, TRANSFER_MIN: 4, CITY_ID: city, G, nodeMeta, BUS_GRAPH: busGraph, registerBusPlaces() {} };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, b) + '\nthis.f = { integrateBuses };', ctx);
+  ctx.f.integrateBuses();
+  const stations = Object.keys(nodeMeta).filter(k => nodeMeta[k].kind !== 'bus');
+  return { G, nodeMeta, stations, busEdges: k => G[k].filter(e => nodeMeta[e.to].kind === 'bus') };
+}
+let _ist = null;
+const istanbulKit = () => (_ist ??= stationKit('istanbul'));
+/* What a station's own list must hold (the spec, worked out here independently of the app's grid): its 5 nearest bus nodes of
+   DISTINCT refs within 170 m, the nearest node of each ref. */
+function ownList(kit, s) {
+  const m = kit.nodeMeta[s], best = new Map();
+  kit.bus ??= Object.keys(kit.nodeMeta).filter(k => kit.nodeMeta[k].kind === 'bus');
+  for (const k of kit.bus) {
+    const b = kit.nodeMeta[k]; if (b.ref === m.ref) continue;
+    if (Math.abs(b.lat - m.lat) > 0.002 || Math.abs(b.lng - m.lng) > 0.003) continue;   // > 220 m / > 250 m apart: never inside 170 m
+    const d = mBetween([m.lat, m.lng], [b.lat, b.lng]);
+    if (d < 170 && (!best.has(b.ref) || d < best.get(b.ref)[0])) best.set(b.ref, [d, k]);
+  }
+  return [...best.values()].sort((x, y) => x[0] - y[0]).slice(0, 5);
+}
+
+test('v5.2: every Metrobüs station has a street-bus walk link', () => {
+  const kit = istanbulKit();
+  const mb = kit.stations.filter(s => kit.nodeMeta[s].ref === 'Metrobüs');
+  assert.ok(mb.length >= 40, 'the Metrobüs stations are in the graph: ' + mb.length);
+  const unlinked = mb.filter(s => !kit.busEdges(s).length).map(s => kit.nodeMeta[s].name);
+  /* Before D3, 18 had none (Mecidiyeköy, Bahçelievler, Şirinevler, Söğütlüçeşme ...): a busy street pole fills its 5 slots with
+     the other lines standing at it, and a station made no list of its own. A station may stay unlinked only if no routed street
+     bus stops within 170 m of it (the İETT Metrobüs routes are walk-only poles, not stops). */
+  const noStop = s => !ownList(kit, s).length;
+  const bad = mb.filter(s => !kit.busEdges(s).length && !noStop(s)).map(s => kit.nodeMeta[s].name);
+  assert.deepStrictEqual(bad, [], unlinked.length + ' of ' + mb.length + ' Metrobüs stations link to no street bus although one stops within 170 m');
+  /* The exceptions, by name (bus data of 29 Nov 2026): the nearest routed street stop is 188 m off (76, "İ.Ü. CERRAHPAŞA AVC.
+     KAMP.") and 205 m off (92B, "PTT AVRUPA MÜDÜRLÜĞÜ"), past the 170 m walk-link limit. */
+  assert.deepStrictEqual(unlinked.filter(n => !['Avcılar Merkez-Üniversite Kampüsü', 'Topkapı - Şehit Mustafa Cambaz'].includes(n)), [],
+    'only the two stations with no street stop within 170 m stay unlinked: ' + JSON.stringify(unlinked));
+  // the same holds for every station of every mode: a station with a bus stop within 170 m links to one
+  const any = kit.stations.filter(s => !kit.busEdges(s).length && !noStop(s)).map(s => kit.nodeMeta[s].ref + ' ' + kit.nodeMeta[s].name);
+  assert.deepStrictEqual(any, [], 'rail, tram and ferry stations too');
+});
+
+test('v5.2: station links are real metres', () => {
+  const kit = istanbulKit();
+  let lists = 0, pairs = 0;
+  for (const s of kit.stations) {
+    const m = kit.nodeMeta[s], want = ownList(kit, s);
+    if (want.length) lists++;
+    // its own list: each of the 5 nearest distinct refs, by the nearest stop of that ref, is one change edge both ways
+    for (const [d, b] of want) {
+      const e = kit.G[s].filter(x => x.to === b), r = kit.G[b].filter(x => x.to === s);
+      assert.ok(e.length === 1 && r.length === 1, m.ref + ' ' + m.name + ' -> ' + kit.nodeMeta[b].ref + ': one edge each way, not ' + e.length + '/' + r.length);
+      assert.ok(Math.abs(e[0].xm - d) < 1e-6 && Math.abs(r[0].xm - d) < 1e-6, 'xm is the real ' + d.toFixed(1) + ' m: ' + e[0].xm);
+      assert.ok(Math.abs(e[0].w - (4 + d / 80)) < 1e-9, 'w = TRANSFER_MIN + metres/80, as every change edge');
+      assert.ok(e[0].p === 0 && e[0].m === 0 && r[0].p === 0 && r[0].m === 0, 'with the per-pace cache fields (edgeMin)');
+      pairs++;
+    }
+    // no station is joined to the same stop twice (its own list is de-duplicated against the stop's list and the poles' bridge)
+    const tos = kit.busEdges(s).map(x => x.to);
+    assert.strictEqual(new Set(tos).size, tos.length, m.ref + ' ' + m.name + ' has a duplicate edge');
+  }
+  assert.ok(lists > 150 && pairs > 500, 'a real check: ' + lists + ' stations with a list, ' + pairs + ' links');
+  /* every change edge between a station and a bus is as long as its real walk: inside 170 m, or inside 2 x 170 m for a walk the
+     poles' bridge (G6) made, which joins a street stop and a station that a pole linked from either side */
+  const off = [];
+  for (const s of kit.stations) for (const e of kit.busEdges(s)) {
+    const a = kit.nodeMeta[s], b = kit.nodeMeta[e.to], d = mBetween([a.lat, a.lng], [b.lat, b.lng]);
+    if (e.xm == null || Math.abs(e.xm - d) > 0.01 || !(e.xm < 340)) off.push(a.name + ' -> ' + b.ref + ' ' + e.xm);
+  }
+  assert.deepStrictEqual(off.slice(0, 5), [], 'station-bus edges carry their real metres');
+});
+
+test('v5.2: thin-data cities still build', () => {
+  // Bursa and Antalya have no bus file (the app stays rail-only there); an empty bus graph must still build without an error
+  for (const city of ['bursa', 'antalya']) {
+    const kit = stationKit(city, []);
+    assert.ok(kit.stations.length > 20, city + ' has its stations');
+    assert.ok(kit.stations.every(s => kit.G[s].length === 0), city + ': no walking link is made out of nothing');
+  }
+  // Kocaeli: a thin bus file; every station with a bus stop within 170 m makes its own list
+  const ko = stationKit('kocaeli');
+  const want = ko.stations.filter(s => ownList(ko, s).length);
+  assert.ok(want.length > 0, 'Kocaeli has stations with a bus stop within 170 m');
+  const miss = want.filter(s => !ownList(ko, s).every(([, b]) => ko.G[s].some(e => e.to === b))).map(s => ko.nodeMeta[s].name);
+  assert.deepStrictEqual(miss, [], 'Kocaeli stations whose own list is not linked');
+  const dangling = Object.keys(ko.G).filter(k => ko.G[k].some(e => !ko.nodeMeta[e.to]));
+  assert.deepStrictEqual(dangling, [], 'every edge leads to a node');
+});
+
+test('v5.2: the A* lower bound still holds with the new links', () => {
+  /* routing-b's 7e check ran integrateBuses on a graph WITHOUT stations. Here the stations are in it, so the new station-side
+     links are checked too. The bound: FASTEST_KMH is never below BUS_SPEED x 1.05 (routing-b checks that), so no edge from or
+     to a bus (ride or change) may be faster than BUS_SPEED x 1.05, less the heuristic's 2% flat-earth margin. A change is timed
+     as the planner times it: changeMin from its metres (xm) at the fastest walking pace. */
+  const pace = vm.runInNewContext('(' + /const WALK_PACE=(\{[^}]*\})/.exec(APP)[1] + ')'), fast = Math.max(...Object.values(pace));
+  const bus = +/const BUS_SPEED = ([\d.]+);/.exec(APP)[1], lim = bus * 1.05 / 1.02;
+  const bad = [];
+  for (const city of ['istanbul', 'ankara', 'izmir', 'kocaeli']) {
+    const kit = city === 'istanbul' ? istanbulKit() : stationKit(city), nm = kit.nodeMeta;
+    let st = 0;
+    for (const [u, adj] of Object.entries(kit.G)) for (const e of adj) {
+      const a = nm[u], b = nm[e.to], d = mBetween([a.lat, a.lng], [b.lat, b.lng]);
+      const mins = e.xm != null ? k.changeMin(a.name, a.kind, a.ref, b.name, b.kind, b.ref, e.xm, fast) : e.w;
+      if (e.xm != null && (a.kind !== 'bus') !== (b.kind !== 'bus')) st++;
+      if (e.xm != null && Math.abs(e.xm - d) > 0.01) bad.push(city + ' ' + a.name + ' -> ' + b.name + ': xm ' + e.xm + ' but ' + d.toFixed(1) + ' m');
+      const kmh = d / 1000 / (mins / 60);
+      if (kmh > lim) bad.push(city + ' ' + a.ref + ' ' + a.name + ' -> ' + b.ref + ' ' + b.name + ': ' + kmh.toFixed(1) + ' km/h');
+    }
+    assert.ok(st > 100, city + ' has its station-bus links in the check: ' + st);
+  }
+  assert.deepStrictEqual(bad.slice(0, 5), [], 'nothing is faster than the speed the A* heuristic divides by');
+});
+
+/* A street hop that only a STATION's own list joins to the tram: bus H rides 1 stop (350 m) from the door to stop h1, 90 m from
+   tram stop T1. Five other lines stand 5 m from h1, so h1's own 5 slots are full and only T1's list links it. The edges come from
+   the app's integrateBuses; realKit then plans door (0, 0) -> (4050, 0) with the real engine and the PLANOPTS rules. */
+function d3HopGraph() {
+  const P = (n, e, name) => { const p = at6(n, e); return [p.lat, p.lng, name]; };
+  const busGraph = [{ ref: 'H', dir: 0, head: 'H', stops: [P(30, 0, 'Hop start'), P(380, 0, 'Hop end')] }];
+  for (const r of ['D1', 'D2', 'D3', 'D4', 'D5']) busGraph.push({ ref: r, dir: 0, head: r, stops: [P(375, 0, r + ' stop'), P(375, 3000, r + ' far')] });
+  const t1 = at6(470, 0), t2 = at6(4000, 0);
+  const nodeMeta = { t1: { ref: 'T', idx: 0, name: 'Tram A', lat: t1.lat, lng: t1.lng, kind: 'tram' }, t2: { ref: 'T', idx: 1, name: 'Tram B', lat: t2.lat, lng: t2.lng, kind: 'tram' } };
+  const G = { t1: [{ to: 't2', w: 8 }], t2: [{ to: 't1', w: 8 }] };
+  const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
+  const ctx = { Map, Set, Math, Object, metersBetween: mBetween, TRANSFER_MIN: 4, CITY_ID: 'istanbul', G, nodeMeta, BUS_GRAPH: busGraph, registerBusPlaces() {} };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, b) + '\nthis.f = { integrateBuses };', ctx);
+  ctx.f.integrateBuses();
+  // back to realKit's form: positions in metres north / east of BASE6 (the exact inverse of at6)
+  const nodes = {}, kLng = 111195 * Math.cos(BASE6[0] * Math.PI / 180);
+  for (const id in nodeMeta) { const m = nodeMeta[id]; nodes[id] = { ...m, n: (m.lat - BASE6[0]) * 111195, e: (m.lng - BASE6[1]) * kLng }; }
+  return { nodes, edges: G, lines: { T: { kind: 'tram' } } };
+}
+test('v5.2: step-free keeps the short bus onto a station-side walk link', () => {
+  const g = d3HopGraph(), h1 = Object.keys(g.nodes).find(id => g.nodes[id].ref === 'H' && g.nodes[id].idx === 1);
+  assert.ok(g.edges.t1.some(e => e.to === h1), 'the tram stop links to the hop end (its own list)');
+  const cards = sf => { const kit = realKit(g); kit.ctx.ACCESS = 200; kit.ctx.stepFreePref = sf;
+    return kit.ctx.ro(at6(0, 0), at6(4050, 0), 4).map(x => x.it.steps.filter(s => s.type === 'ride').map(s => s.ref).join('>')); };
+  assert.strictEqual(cards(false)[0], 'T', 'without step-free the 1-stop hop that walking beats is walked: ' + JSON.stringify(cards(false)));
+  assert.strictEqual(cards(true)[0], 'H>T', 'with step-free on, the bus stays: ' + JSON.stringify(cards(true)));
+});
