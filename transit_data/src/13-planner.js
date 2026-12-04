@@ -673,6 +673,7 @@ function routeOptions(o,d,maxOpts){
      lines and modes, a notice's closed track or stations) is routeXY's own and applies to every search, these included.
      A card 1 of one line skips its one-line search: that search IS the cumulative loop's next one (same penalty, same answer). */
   let oneLine = null;   // the lines still to try one at a time (null until card 1 exists)
+  let slowRun = 0;      // cumulative results dropped as too slow, in a row (fix round 2)
   /* V5.2 (C4 fix round 1, speed): a search whose answer cannot change is not run again. A line penalty only ever ADDS cost (+45
      when a route boards that line), so if an earlier search with penalty Q found route R, and a later penalty P holds all of Q
      plus only lines R never boards, R costs the same under P while every other route costs the same or more: R is the answer
@@ -714,8 +715,11 @@ function routeOptions(o,d,maxOpts){
     /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
        counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
        (added above), so the next search looks elsewhere. The first card is never dropped. V5.2 (C4 fix round 1): the slot stays free
-       but the search COUNTS against maxOpts+4, V5.0's search bound, so a run of slow results cannot keep the loop going. */
-    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single) counted++; continue; }
+       but the search COUNTS against maxOpts+4, V5.0's search bound, so a run of slow results cannot keep the loop going.
+       Fix round 2 (speed, G10 08:30): two slow results in a row end the refills. The penalties only grow, so once two searches
+       in a row have come back too slow the rest are slower searches for little (no benchmark trip found a card after two). */
+    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }
+    if(!single) slowRun = 0;
     if(single) sigs.add(sig);   // a slow one-line result is not remembered: the cumulative search judges it as V5.0 did
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));

@@ -3888,7 +3888,7 @@ const MUTATIONS = [
   {
     name: 'v5.2: a slow card is dropped only after the loop, so it still uses up a slot',
     expect: 'v5.2: a dropped slow card frees its slot for another search',
-    apply: h => h.replace('if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single) counted++; continue; }', ''),   // V5.2 (C4 fix round 1): re-anchored
+    apply: h => h.replace('if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }', ''),   // V5.2 (C4 fix round 1): re-anchored
   },
   {
     name: 'v5.2: the final detour pass measures from card 1, so a slow card kept before a faster one stays',
@@ -3929,8 +3929,18 @@ const MUTATIONS = [
   },
   {
     name: 'v5.2: a slow result dropped by the 2.2x filter does not count, so slow results keep the loop going',
-    expect: 'v5.2: slow results in a row still count, so the search stops at the counted bound',
-    apply: h => h.replace('{ if(!single) counted++; continue; }', '{ continue; }'),
+    expect: 'v5.2: slow results still count, so the search stops at the counted bound',
+    apply: h => h.replace('{ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }', '{ if(!single){ if(++slowRun >= 2) break; } continue; }'),
+  },
+  {
+    name: 'v5.2: slow results in a row never end the refills',
+    expect: 'v5.2: two slow results in a row end the refills',
+    apply: h => h.replace('if(++slowRun >= 2) break;', '++slowRun;'),
+  },
+  {
+    name: 'v5.2: a kept result does not start the slow count again',
+    expect: 'v5.2: two slow results in a row end the refills',
+    apply: h => h.replace('if(!single) slowRun = 0;', ''),
   },
   {
     name: 'v5.2: every search is run again even when its answer cannot change',

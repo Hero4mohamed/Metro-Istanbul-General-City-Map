@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1aVedXIY6xdEKvMGMlm44vr59iUnX5bsMqF/P3G6Ndk='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1qsiJcVnljwtGJ9sg1+PRCg2kZ3aMf8Mb51SNt/8wMs='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2755,7 +2755,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261203165330";
+const BUILD = "20261203221431";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -11879,6 +11879,7 @@ function routeOptions(o,d,maxOpts){
      lines and modes, a notice's closed track or stations) is routeXY's own and applies to every search, these included.
      A card 1 of one line skips its one-line search: that search IS the cumulative loop's next one (same penalty, same answer). */
   let oneLine = null;   // the lines still to try one at a time (null until card 1 exists)
+  let slowRun = 0;      // cumulative results dropped as too slow, in a row (fix round 2)
   /* V5.2 (C4 fix round 1, speed): a search whose answer cannot change is not run again. A line penalty only ever ADDS cost (+45
      when a route boards that line), so if an earlier search with penalty Q found route R, and a later penalty P holds all of Q
      plus only lines R never boards, R costs the same under P while every other route costs the same or more: R is the answer
@@ -11920,8 +11921,11 @@ function routeOptions(o,d,maxOpts){
     /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
        counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
        (added above), so the next search looks elsewhere. The first card is never dropped. V5.2 (C4 fix round 1): the slot stays free
-       but the search COUNTS against maxOpts+4, V5.0's search bound, so a run of slow results cannot keep the loop going. */
-    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single) counted++; continue; }
+       but the search COUNTS against maxOpts+4, V5.0's search bound, so a run of slow results cannot keep the loop going.
+       Fix round 2 (speed, G10 08:30): two slow results in a row end the refills. The penalties only grow, so once two searches
+       in a row have come back too slow the rest are slower searches for little (no benchmark trip found a card after two). */
+    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }
+    if(!single) slowRun = 0;
     if(single) sigs.add(sig);   // a slow one-line result is not remembered: the cumulative search judges it as V5.0 did
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));

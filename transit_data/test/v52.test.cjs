@@ -384,19 +384,33 @@ test('v5.2: the detour filter measures from the fastest card, not card 1', () =>
 });
 
 test('v5.2: a dropped slow card frees its slot for another search', () => {
-  // maxOpts 4: three too-slow results (> 2.2 x 30 = 66) must not use up the slots; the acceptable 35 after them is kept
-  const r = slowKit([30, 80, 81, 82, 35], 4);
-  assert.deepStrictEqual(r.doors, [30, 35], 'the slow cards are gone and the 35 is found: ' + JSON.stringify(r.doors));
-  assert.strictEqual(r.calls, 6, 'every scripted search ran, then the engine had nothing more');
+  /* maxOpts 2: a too-slow result (> 2.2 x 30 = 66) must not use up the slot; the acceptable 35 after it is kept. (Task 6 fix round 2:
+     one drop is refilled; two in a row end the refills, next test.) */
+  const r = slowKit([30, 80, 35], 2);
+  assert.deepStrictEqual(r.doors, [30, 35], 'the slow card is gone and the 35 is found: ' + JSON.stringify(r.doors));
+  assert.strictEqual(r.calls, 3, 'every scripted search ran');
 });
 
-test('v5.2: slow results in a row still count, so the search stops at the counted bound', () => {
-  /* Task 6 fix round 1: a card the 2.2x filter drops frees its slot but its search COUNTS (V5.0's maxOpts+4 bound). Card 1 = 30, then
-     an endless run of too-slow distinct results (> 66): card 1 + 7 slow = 8 counted searches for maxOpts 4, then the loop stops. */
-  const slow = [30]; for (let i = 0; i < 30; i++) slow.push(100 + i);
-  const r = slowKit(slow, 4);
-  assert.deepStrictEqual(r.doors, [30], 'only card 1');
-  assert.strictEqual(r.calls, 8, 'card 1 + 7 dropped results = maxOpts + 4 counted searches: ' + r.calls);
+test('v5.2: two slow results in a row end the refills', () => {
+  /* Task 6 fix round 2 (speed, G10 08:30): after two results in a row are dropped as too slow, the search stops. The 35 after
+     them is never searched. */
+  const r = slowKit([30, 80, 81, 35], 4);
+  assert.deepStrictEqual(r.doors, [30], 'only card 1: ' + JSON.stringify(r.doors));
+  assert.strictEqual(r.calls, 3, 'card 1 and the two slow results, then the loop stops: ' + r.calls);
+  // a kept result between two drops starts the count again
+  const k = slowKit([30, 80, 40, 81, 45], 4);
+  assert.deepStrictEqual(k.doors, [30, 40, 45], 'drop, keep, drop, keep: ' + JSON.stringify(k.doors));
+});
+
+test('v5.2: slow results still count, so the search stops at the counted bound', () => {
+  /* Task 6 fix round 1: a card the 2.2x filter drops frees its slot but its search COUNTS (V5.0's maxOpts+4 bound). Card 1 = A (30),
+     then street buses S (absorbed into card 1: never counted, never a card) alternate with too-slow routes T (door 100, dropped),
+     so no two drops come in a row. Card 1 + 7 drops = 8 counted searches for maxOpts 4: 1 + 7 S + 7 T = 15 searches, then stop. */
+  const routes = [{ lines: ['A'], door: 30 }];
+  for (let i = 1; i <= 16; i++) routes.push({ lines: ['S' + i], door: 31, cost: 40 + 2 * i }, { lines: ['T' + i], door: 100, cost: 41 + 2 * i });
+  const r = lineKit(routes, 4, { merge: a => a.filter((x, i) => i === 0 || !/^S/.test(x.sig)) });
+  assert.deepStrictEqual(r.cards, ['A'], 'only card 1');
+  assert.strictEqual(r.log.length, 15, 'card 1 + 7 S + 7 dropped T, then the counted bound: ' + r.log.length);
 });
 
 /* ===================== Task 6 (C4): the lost rail alternatives, one line at a time ===================== */
