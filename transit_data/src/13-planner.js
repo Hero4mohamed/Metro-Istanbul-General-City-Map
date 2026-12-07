@@ -752,7 +752,10 @@ function routeOptions(o,d,maxOpts){
   }
   /* V5.2 (B5, review round 1): each card keeps the day it was searched on. A redraw after the chosen minute has passed (Friday
      08:25 "depart 08:30", redrawn at 08:31) would otherwise read 08:30 < now as tomorrow and time the trip on Saturday. */
-  opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; });
+  /* V5.2 (final review): and the choice it was searched with (a copy: the time box edits planWhen in place), so itinPlan can tell a
+     redraw of the same choice from a switch to another one. */
+  const when = { mode: planWhen && planWhen.mode, min: planWhen && planWhen.min };
+  opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; x.it.dayWhen = when; });
   return opts;
 }
 /* The card's line text: the walk card is "Walk"; a merged card names the other lines ("🚌46T or 46KT"). */
@@ -914,6 +917,11 @@ function plannedStart(it){
    Every change is checked for feasibility: arrival + measured walk + interchange buffer is
    compared against the real next departure, and when the connection cannot be made the plan
    rolls forward to the one that can instead of quietly quoting a time nobody could achieve. */
+/* V5.2 (final review): the minutes a change between two rides is shown as, in the timeline AND in Go (one number everywhere):
+   changeMin (the hub time or the street walk at the rider's pace), never under the interchange buffer of the station boarded. */
+function changeWalkMin(nameA, kindA, refA, nameB, kindB, refB, metres){
+  return Math.max(transferBuffer(nameB), changeMin(nameA, kindA, refA, nameB, kindB, refB, metres, WALK));
+}
 function itinPlan(it, startMin){
   const steps = it.steps || [];
   const kindOf = s => s.bus ? 'bus' : ((lineByRef[s.ref] && lineByRef[s.ref].kind) || 'rail');
@@ -927,7 +935,7 @@ function itinPlan(it, startMin){
     for(let k = i + 1; k < steps.length; k++) if(steps[k].type === 'ride'){ b = steps[k]; break; }
     if(!a || !b) return 0;
     const m = (a.toLat != null && b.fromLat != null) ? metersBetween([a.toLat, a.toLng], [b.fromLat, b.fromLng]) : 0;
-    return Math.max(transferBuffer(b.from), changeMin(a.to, kindOf(a), a.ref, b.from, kindOf(b), b.ref, m, WALK));
+    return changeWalkMin(a.to, kindOf(a), a.ref, b.from, kindOf(b), b.ref, m);
   });
   /* The rides share what is left of the router's moving total once the walks (platform minutes included) and the changes are taken
      out, by stops ridden; so the parts sum to the headline's moving time by construction. */
@@ -938,8 +946,12 @@ function itinPlan(it, startMin){
   const rows = []; let t = startMin, wait = 0;
   const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
   /* V5.2 (B5): the plan's day, for the departures asked for below and for the engine's waits (waitAt reads the search day): the
-     day the card was searched on (routeOptions stores it), or planDay() for a trip that never came from routeOptions */
-  const day = useRouteDay(it.dayType || planDay());
+     day the card was searched on (routeOptions stores it), or planDay() for a trip that never came from routeOptions.
+     V5.2 (final review): the searched day holds only while the Now / Depart / Arrive choice is still the one the card was searched
+     with (it.dayWhen). A switch after the search (Friday 23:00 "Now", then "Depart 08:30") redraws the card without a new search,
+     and that is the new choice's day (Saturday), not Friday's columns. The same choice redrawn later keeps its day (Task 4). */
+  const dw = it.dayWhen, sameWhen = !!(dw && planWhen && dw.mode === planWhen.mode && (dw.mode === 'now' || dw.min === planWhen.min));
+  const day = useRouteDay((it.dayType && sameWhen) ? it.dayType : planDay());
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){
@@ -1135,24 +1147,30 @@ function buildGoPlan(res, it){
   /* the walk out is the card's walk BEFORE its first ride (a middle walk, with no walk out, must not be taken for it) */
   const firstRide=(it.steps||[]).findIndex(s=>s.type==='ride'), wOut=(it.steps||[]).slice(0, firstRide<0?undefined:firstRide).find(s=>s.type==='walk' && !s.dest);
   if(wOut && pm.length) steps.push({type:'walk', to:pm[0].name, toLat:pm[0].lat, toLng:pm[0].lng, mins:wOut.mins});
-  let i=0, prevAlight=null;
+  let i=0, a=null;   // a: the node the previous ride got off at
   while(i<pm.length){
     const ref=pm[i].ref, bus=pm[i].kind==='bus'; let j=i;
     while(j+1<pm.length && pm[j+1].ref===ref && (pm[j+1].kind==='bus')===bus) j++;
+    /* V5.2 (final review): a ONE-node run between two other runs is a station the path only passes through between two change edges
+       (D3's station-side links: bus 22 -> the T1 Kabataş stop -> the pier). The card (buildItinerary) drops it and shows one change;
+       Go does the same, so it never says "take T1" for a ride from Kabataş to Kabataş. `a` stays the previous ride's last node, so
+       the change below is measured and timed from there straight to the next boarding stop. */
+    if(j===i && a && j+1<pm.length){ i=j+1; continue; }
     const ls=pm.slice(i,j+1);
-    if(prevAlight){
+    if(a){
       /* Task 3b (B4): two rides more than 150 m apart (a bus hop the short-bus rule walked, or a long hub change) are joined by
-         the WALK, with its real metres and minutes: the card's own middle walk step when it has one, else the card's change minutes (changeMin: street walk x detour / pace, with the hub floor).
+         the WALK, with its real metres and minutes: the card's own middle walk step when it has one, else the card timeline's
+         change minutes (changeWalkMin: street walk x detour / pace with the hub floor, never under the interchange buffer).
          It carries the next line (ref, bus) so the prompt still says what to take. A same-platform change keeps its transfer. */
-      const a=pm[i-1], gap=metersBetween([a.lat,a.lng],[pm[i].lat,pm[i].lng]);
+      const gap=metersBetween([a.lat,a.lng],[pm[i].lat,pm[i].lng]);
       if(gap>150){
         const cw=cardWalks.find(w=>w!==wOut && w!==wIn && w.to===pm[i].name);
         steps.push({type:'walk', to:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, metres:(cw&&cw.metres!=null)?cw.metres:gap,
-                    mins:(cw&&cw.mins!=null)?cw.mins:changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});
+                    mins:(cw&&cw.mins!=null)?cw.mins:changeWalkMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap), ref, bus});
       } else steps.push({type:'transfer', at:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, ref, bus});
     }
     steps.push({type:'ride', ref, bus, from:ls[0].name, to:ls[ls.length-1].name, stops:ls.map(s=>({name:s.name,lat:s.lat,lng:s.lng}))});
-    prevAlight=ls[ls.length-1].name; i=j+1;
+    a=ls[ls.length-1]; i=j+1;
   }
   if(wIn) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:wIn.mins});   // the walk card's one walk too (no waiting)
   else if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});
@@ -1240,9 +1258,14 @@ function goReroute(here){
   showToast(t('goRerouting'));
   const from={ name:t('myLocation'), lat:here[0], lng:here[1] }, to=goState.dest;
   setTimeout(function(){
-    let res=null; try{ res=routeXY(from,to); }catch(e){}
+    /* V5.2 (final review): a reroute is a search from where the rider is NOW, so it runs on today's service (depDayType), never on
+       the plan's day: with "Depart 08:30" still chosen, a reroute at 09:00 is not tomorrow's. The card keeps that day (dayType, and
+       the choice it was made under, dayWhen) so its timeline agrees. */
+    const day=depDayType();
+    let res=null; try{ res=routeXY(from,to,null,undefined,undefined,day); }catch(e){}
     if(!res){ goState.rerouting=false; goState.off=0; showToast(t('goOffRoute'),'err'); return; }
     const it=buildItinerary(res);
+    it.dayType=day; it.dayWhen={ mode:planWhen.mode, min:planWhen.min };
     goCurrent={res,it};
     routeLayer.clearLayers();
     const allPts=[], legs=[]; drawItin(res,it,allPts,legs);

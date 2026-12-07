@@ -58,6 +58,8 @@ function fnSrc(name) {
   }
   throw new Error('unbalanced ' + name);
 }
+/* a function's source when the build has it, else nothing: a helper a later fix added, loaded where the code under test may call it */
+function fnSrcIf(name) { return APP.indexOf('function ' + name + '(') >= 0 ? fnSrc(name) : ''; }
 function walkRows(lang, steps) {      // the REAL stepsHTML, run on walk-only steps
   const v = H.i18nValues()[lang];
   const ctx = { estimateFare: () => ({}), itinPlan: () => { throw new Error('no plan'); }, plannedStart: () => 0,
@@ -175,9 +177,9 @@ function goKit(gapM, hub) {
     for (const n of ['a1', 'a2']) Object.assign(nodeMeta[n], { ref: 'MARMARAY', kind: 'marmaray' }); nodeMeta.a2.name = 'Yenikapı';
     for (const n of ['b1', 'b2']) Object.assign(nodeMeta[n], { ref: 'T1', kind: 'tram' }); nodeMeta.b1.name = 'Yenikapı';
   }
-  const ctx = { nodeMeta, metersBetween, WALK: 80, t: s => s, Date, Math };
+  const ctx = { nodeMeta, metersBetween, WALK: 80, t: s => s, Date, Math, transferBuffer: () => 1 };
   vm.createContext(ctx);
-  vm.runInContext(region('ROUTERULES') + '\n' + fnSrc('itDoor') + '\n' + fnSrc('buildGoPlan') + '\nthis.go = buildGoPlan;', ctx);
+  vm.runInContext(region('ROUTERULES') + '\n' + fnSrc('itDoor') + '\n' + fnSrcIf('changeWalkMin') + '\n' + fnSrc('buildGoPlan') + '\nthis.go = buildGoPlan;', ctx);
   const res = { path: ['a1', 'a2', 'b1', 'b2'], origin: { name: 'O', ...at(0) }, dest: { name: 'D', ...at(4000 + gapM) } };
   const it = { steps: [], total: 40, doorTotal: 40 };
   return { go: () => ctx.go(res, it), it, ctx, res };
@@ -301,7 +303,7 @@ test('v5.2: the timeline reads its departures on the planned day', () => {
     journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
     departureInfo: (ref, o) => { asked.push(['dep', o.day]); return { exact: false, next: null, waitMin: 5, headwayMin: 10 }; },
     checkTransfer: (arr, a, b, o) => { asked.push(['xfer', o && o.day]); return { readyMin: arr + 1, verdict: 'frequency' }; } });
-  vm.runInContext(fnSrc('itinPlan') + '\nthis.plan = itinPlan;', k.ctx);
+  vm.runInContext(fnSrcIf('changeWalkMin') + '\n' + fnSrc('itinPlan') + '\nthis.plan = itinPlan;', k.ctx);
   k.ctx.plan({ steps: [ride('A', 1), { type: 'transfer' }, ride('B', 2)], total: 30 }, HM('08:30'));
   assert.deepStrictEqual(asked, [['dep', 'sat'], ['xfer', 'sat'], ['dep', 'sat']], 'Friday night planning 08:30: Saturday\'s departures');
   assert.strictEqual(k.day(), 'sat', 'and the engine waits the timeline reads are on that day too');
@@ -778,4 +780,144 @@ test('v5.2: step-free keeps the short bus onto a station-side walk link', () => 
     return kit.ctx.ro(at6(0, 0), at6(4050, 0), 4).map(x => x.it.steps.filter(s => s.type === 'ride').map(s => s.ref).join('>')); };
   assert.strictEqual(cards(false)[0], 'T', 'without step-free the 1-stop hop that walking beats is walked: ' + JSON.stringify(cards(false)));
   assert.strictEqual(cards(true)[0], 'H>T', 'with step-free on, the bus stays: ' + JSON.stringify(cards(true)));
+});
+
+/* ===================== Final review fix wave ===================== */
+
+/* cardKit: the app's own buildItinerary (the card), itinPlan (its timeline) and buildGoPlan (Go) on one made-up path along a
+   meridian. `nodes` maps a key to [ref, kind, name, metres north]; transferBuffer is stubbed to `buf`, the rider's pace is `pace`.
+   Returns the card, the timeline's minutes for each change, and Go's steps. */
+function cardKit(nodes, path, buf, pace) {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const metersBetween = (a, b) => {
+    const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]), la1 = rad(a[0]), la2 = rad(b[0]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const at = n => ({ lat: 41 + n / 111195, lng: 29 });
+  const nodeMeta = {}, lineByRef = {}; let idx = 0;
+  for (const key of Object.keys(nodes)) {
+    const [ref, kind, name, m] = nodes[key];
+    nodeMeta[key] = { ref, kind, name, idx: idx++, refId: 1, ...at(m) };
+    lineByRef[ref] = { kind };
+  }
+  const ctx = { nodeMeta, lineByRef, metersBetween, WALK: pace || 80, t: s => s, Date, Math, transferBuffer: () => buf,
+    legTerminus: () => null, siblingBuses: () => [], useRouteDay: d => d, planDay: () => 'wd', waitAt: () => 5, legArrival: () => null,
+    expectedWaitFor: h => h / 2, journeyConfidence: () => ({}),
+    departureInfo: () => ({ exact: false, next: null, waitMin: 5, headwayMin: 10 }),
+    checkTransfer: arr => ({ readyMin: arr + 1, verdict: 'frequency' }) };
+  vm.createContext(ctx);
+  vm.runInContext([region('ROUTERULES'), fnSrc('itDoor'), fnSrc('buildItinerary'), fnSrcIf('changeWalkMin'), fnSrc('itinPlan'),
+    fnSrc('buildGoPlan'), 'this.f = { buildItinerary, itinPlan, buildGoPlan, changeMin };'].join('\n'), ctx);
+  const last = nodeMeta[path[path.length - 1]];
+  const res = { path, origin: { name: 'O', ...at(0) }, dest: { name: 'D', lat: last.lat, lng: last.lng } };
+  const card = ctx.f.buildItinerary(res, true); card.total = 60; card.doorTotal = 60;
+  const plan = ctx.f.itinPlan(card, 600);
+  const changes = plan.rows.filter(r => r.s.type === 'transfer').map(r => r.off - r.board);
+  return { card, changes, go: ctx.f.buildGoPlan(res, card).steps, changeMin: ctx.f.changeMin };
+}
+
+test('v5.2: Go skips a one-stop station between two changes, as the card does', () => {
+  /* ferry -> ONE tram node (the station-side link's Kabataş T1 stop) -> bus 22: the card shows one change, ferry to bus. The tram
+     node is 100 m from the pier and 250 m from the bus stop; the pier is 350 m from the bus stop. */
+  const x = cardKit({ f1: ['FERRY', 'ferry', 'Pier A', 0], f2: ['FERRY', 'ferry', 'Pier B', 2000], t1: ['T1', 'tram', 'Tram B', 2100],
+                      b1: ['22', 'bus', 'Stop B', 2350], b2: ['22', 'bus', 'Stop C', 4000] }, ['f1', 'f2', 't1', 'b1', 'b2'], 1, 80);
+  const cardRides = Array.from(x.card.steps.filter(s => s.type === 'ride'), s => s.ref);
+  assert.deepStrictEqual(cardRides, ['FERRY', '22'], 'the card: ferry, then bus 22');
+  assert.strictEqual(x.changes.length, 1, 'the card has one change');
+  const goRides = Array.from(x.go.filter(s => s.type === 'ride'), s => s.ref);
+  assert.deepStrictEqual(goRides, ['FERRY', '22'], 'Go rides what the card rides, no T1 Kabataş -> Kabataş: ' + x.go.map(s => s.type + ':' + (s.ref || s.to)));
+  const fi = x.go.findIndex(s => s.type === 'ride' && s.ref === 'FERRY'), bi = x.go.findIndex(s => s.type === 'ride' && s.ref === '22');
+  const mid = x.go.slice(fi + 1, bi);
+  assert.strictEqual(mid.length, 1, 'one step between the ferry and the bus: ' + mid.map(s => s.type));
+  const w = mid[0];
+  assert.strictEqual(w.type, 'walk', 'the pier is 350 m from the bus stop: a walk');
+  assert.strictEqual(w.to, 'Stop B', 'to the bus stop');
+  assert.strictEqual(w.ref, '22', 'and it says take 22');
+  assert.ok(Math.abs(w.metres - 350) < 2, 'measured from the pier, not the tram stop: ' + w.metres);
+  assert.ok(Math.abs(w.mins - x.changes[0]) < 1e-9, 'the card timeline\'s change minutes: ' + w.mins + ' vs ' + x.changes[0]);
+  // a one-stop run at the very start is still the card's 0-stop ride (unchanged): only a run between two others is skipped
+});
+
+test("v5.2: Go's change walk shows the timeline's minutes at a busy station", () => {
+  /* pace 100, a 180 m change: the street walk is 180 x 1.35 / 100 = 2.43 min, but five lines meet there, so the interchange buffer
+     (3.0) is what the timeline counts. Go must say the same. */
+  const nodes = { a1: ['A', 'subway', 'Alpha', 0], a2: ['A', 'subway', 'Beta', 2000], b1: ['15', 'bus', 'Gamma', 2180], b2: ['15', 'bus', 'Delta', 4000] };
+  const busy = cardKit(nodes, ['a1', 'a2', 'b1', 'b2'], 3.0, 100);
+  const w = busy.go.find(s => s.type === 'walk');
+  assert.ok(w, 'a 180 m change is a walk in Go');
+  assert.ok(Math.abs(busy.changes[0] - 3.0) < 1e-9, 'the timeline counts the 3.0 buffer: ' + busy.changes[0]);
+  assert.ok(Math.abs(w.mins - busy.changes[0]) < 1e-9, 'Go says the timeline\'s minutes (3.0), not ~2: ' + w.mins);
+  // where the walk is longer than the buffer, both show the walk
+  const quiet = cardKit(nodes, ['a1', 'a2', 'b1', 'b2'], 1, 100), w2 = quiet.go.find(s => s.type === 'walk');
+  assert.ok(Math.abs(w2.mins - 180 * 1.35 / 100) < 0.01 && Math.abs(w2.mins - quiet.changes[0]) < 1e-9, 'the walk itself: ' + w2.mins);
+});
+
+/* searchedKit: dayKit plus the app's own routeOptions and itinPlan, the engine stubbed (one walk card per search). `asked` records the
+   day each departure is asked for; search() runs routeOptions and returns its first card with one bus ride on it. */
+function searchedKit(now, wd, when) {
+  const k = dayKit(0, wd, when), asked = [];
+  k.ctx.nowIstanbulMin = () => k.now;
+  k.now = now;
+  let cards = null;
+  Object.assign(k.ctx, {
+    performance: { now: () => 0 }, clearWaitCache() {}, fillSiblings() {}, optDoor: x => x.it.doorTotal,
+    routeXY(o, d, pen, start, near, day) { return cards ? null : { doorTotal: 20, total: 20, day }; },
+    walkOption: () => (cards = 1, { res: { walk: true }, it: { steps: [{ type: 'walk', mins: 5 }], total: 5, doorTotal: 5 } }),
+    buildItinerary: () => ({ steps: [], total: 20, doorTotal: 20, walkOnly: true }), applyShortBusRule: (r, it) => it, mergeDuplicates: a => a,
+    lineByRef: {}, WALK: 80, metersBetween: () => 100, transferBuffer: () => 1, changeMin: () => 2, expectedWaitFor: h => h / 2,
+    waitAt: () => 5, legArrival: () => null, journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
+    departureInfo: (ref, o) => { asked.push(o.day); return { exact: false, next: null, waitMin: 5, headwayMin: 10 }; },
+    checkTransfer: (arr, a, b, o) => { asked.push(o && o.day); return { readyMin: arr + 1, verdict: 'frequency' }; } });
+  vm.runInContext([fnSrc('searchStartMin'), fnSrcIf('changeWalkMin'), fnSrc('routeOptions'), fnSrc('itinPlan'),
+    'this.ro = routeOptions; this.plan = itinPlan;'].join('\n'), k.ctx);
+  const ride = { type: 'ride', ref: 'X', stops: 4, refId: 1, bus: true, from: 'A', to: 'B', fromLat: 41, fromLng: 29, toLat: 41.01, toLng: 29 };
+  k.search = () => { cards = null; const it = k.ctx.ro({ lat: 41, lng: 29 }, { lat: 41.1, lng: 29 }, 4)[0].it; it.steps = [ride]; it.total = 20; return it; };
+  k.dayAsked = (it, start) => { asked.length = 0; k.ctx.plan(it, start); return asked.slice(); };
+  k.ride = ride;
+  return k;
+}
+
+test("v5.2: a Go reroute searches today's service, not the planned day", () => {
+  /* Friday 09:00, "Depart 08:30" still chosen: the plan's day is Saturday (08:30 < now), but a reroute is a search from where the rider
+     is NOW. */
+  const k = searchedKit(HM('09:00'), 'Fri', { mode: 'depart', min: HM('08:30') }), calls = [];
+  assert.strictEqual(k.planDay(), 'sat', 'the plan alone would say Saturday');
+  Object.assign(k.ctx, {
+    goState: { rerouting: false, reroutes: 0, dest: { name: 'D', lat: 41.1, lng: 29 } }, goCurrent: null, routeToken: 0, lineRenderer: null,
+    showToast() {}, t: s => s, setTimeout: f => f(), routeLayer: { clearLayers() {} }, drawItin() {}, upgradeRoute() {}, renderGo() {},
+    L: { polyline: () => ({ addTo: () => ({}) }) }, buildGoPlan: () => ({ steps: [] }), itDoor: it => it.doorTotal,
+    routeXY(...a) { calls.push(a); return { path: [], total: 20, doorTotal: 20 }; },
+    buildItinerary: () => ({ steps: [], total: 20, doorTotal: 20 }) });
+  vm.runInContext(fnSrc('goReroute') + '\nthis.rr = goReroute;', k.ctx);
+  k.ctx.rr([41, 29]);
+  assert.strictEqual(calls.length, 1, 'one reroute search');
+  assert.strictEqual(calls[0][5], 'wd', "routeXY is given today's day (Friday, a weekday): " + calls[0][5]);
+  const it = k.ctx.goCurrent.it;
+  assert.strictEqual(it.dayType, 'wd', 'the rerouted card keeps that day');
+  // and its timeline asks Friday's departures too, while the choice stays as it was
+  it.steps = [k.ride];
+  assert.deepStrictEqual(k.dayAsked(it, HM('09:00')), ['wd'], "the rerouted card's timeline: Friday");
+});
+
+test('v5.2: a Now/Depart/Arrive switch after a search times the card on the new choice\'s day', () => {
+  // Friday 23:00, searched with "Now": Friday's service
+  const k = searchedKit(HM('23:00'), 'Fri', { mode: 'now', min: null }), it = k.search();
+  assert.deepStrictEqual(k.dayAsked(it, HM('23:00')), ['wd'], 'searched Friday 23:00 with Now: Friday');
+  // switch to "Depart 08:30" (setPlanWhen changes planWhen in place), no new search: 08:30 < 23:00 is Saturday morning
+  k.ctx.planWhen.mode = 'depart'; k.ctx.planWhen.min = HM('08:30');
+  assert.deepStrictEqual(k.dayAsked(it, HM('08:30')), ['sat'], 'switched to Depart 08:30: Saturday, not Friday\'s columns');
+  // back to "Now": the choice the card was searched with, so its own day again
+  k.ctx.planWhen.mode = 'now'; k.ctx.planWhen.min = null;
+  assert.deepStrictEqual(k.dayAsked(it, HM('23:00')), ['wd'], 'back to Now: Friday');
+  // a time edit in place (the time box) is a new choice too: searched "Depart 23:30" (Friday), then edited to 08:30
+  k.ctx.planWhen.mode = 'depart'; k.ctx.planWhen.min = HM('23:30');
+  const it2 = k.search();
+  assert.deepStrictEqual(k.dayAsked(it2, HM('23:30')), ['wd'], 'Depart 23:30 on Friday night: Friday');
+  k.ctx.planWhen.min = HM('08:30');
+  assert.deepStrictEqual(k.dayAsked(it2, HM('08:30')), ['sat'], 'the time edited to 08:30: Saturday');
+  // the same choice redrawn later keeps the searched day (Task 4): searched 08:25 "Depart 08:30", redrawn at 08:31
+  const r = searchedKit(HM('08:25'), 'Fri', { mode: 'depart', min: HM('08:30') }), it3 = r.search();
+  r.now = HM('08:31');
+  assert.deepStrictEqual(r.dayAsked(it3, HM('08:30')), ['wd'], 'same choice, redrawn after the minute: still Friday');
 });

@@ -3473,7 +3473,8 @@ const MUTATIONS = [
   {
     name: 'routing-b: the timeline drops the hub time from a change',
     expect: 'routing-b: the timeline never shows a hub change shorter than the hub time',
-    apply: h => h.replace("Math.max(transferBuffer(b.from), changeMin(", "Math.max(transferBuffer(b.from), 0 * changeMin("),
+    // V5.2 (final review): the expression moved into changeWalkMin, shared by the timeline and Go
+    apply: h => h.replace("return Math.max(transferBuffer(nameB), changeMin(", "return Math.max(transferBuffer(nameB), 0 * changeMin("),
   },
   {
     name: 'routing-b: the first walk step forgets its platform minutes',
@@ -3845,7 +3846,8 @@ const MUTATIONS = [
   {
     name: 'v5.2: Go times a hub walk by the street alone, below the hub floor',
     expect: 'v5.2: a hub change Go walks shows the card change minutes, the hub floor included',
-    apply: h => h.replace('changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});', 'gap*WALK_DETOUR/WALK, ref, bus});'),
+    // V5.2 (final review): re-anchored, Go times the change with changeWalkMin now
+    apply: h => h.replace('changeWalkMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap), ref, bus});', 'gap*WALK_DETOUR/WALK, ref, bus});'),
   },
   {
     name: 'v5.2: a chosen time earlier than now is planned on today\'s service again',
@@ -3872,12 +3874,14 @@ const MUTATIONS = [
   {
     name: 'v5.2: a card forgets the day it was searched on, so a redraw after the chosen minute moves it to tomorrow',
     expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
-    apply: h => h.replace('opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; });', 'opts.forEach(x => { fillSiblings(x.it); });'),
+    // V5.2 (final review): re-anchored, the card stamps the choice it was searched with too
+    apply: h => h.replace('opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; x.it.dayWhen = when; });', 'opts.forEach(x => { fillSiblings(x.it); });'),
   },
   {
     name: 'v5.2: the timeline decides the day again on every redraw',
     expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
-    apply: h => h.replace('const day = useRouteDay(it.dayType || planDay());', 'const day = useRouteDay(planDay());'),
+    // V5.2 (final review): re-anchored, the searched day now also needs the same Now / Depart / Arrive choice
+    apply: h => h.replace('const day = useRouteDay((it.dayType && sameWhen) ? it.dayType : planDay());', 'const day = useRouteDay(planDay());'),
   },
   {
     name: 'v5.2: the detour filter measures from card 1 again, in the loop and after it',
@@ -4018,6 +4022,48 @@ const MUTATIONS = [
     name: 'v5.2: step-free no longer keeps the short bus (onto a station-side link)',
     expect: 'v5.2: step-free keeps the short bus onto a station-side walk link',
     apply: h => h.replace("if(stepFree || !leg || !leg.bus", "if(!leg || !leg.bus"),
+  },
+  /* V5.2 final-review fixes */
+  {
+    name: 'v5.2: Go rides the one-stop station between two changes again ("take T1" Kabataş to Kabataş)',
+    expect: 'v5.2: Go skips a one-stop station between two changes, as the card does',
+    apply: h => h.replace('if(j===i && a && j+1<pm.length){ i=j+1; continue; }', ''),
+  },
+  {
+    name: 'v5.2: Go measures the change from the skipped station, not from the ride it got off',
+    expect: 'v5.2: Go skips a one-stop station between two changes, as the card does',
+    apply: h => h.replace('if(j===i && a && j+1<pm.length){ i=j+1; continue; }', 'if(j===i && a && j+1<pm.length){ a=pm[i]; i=j+1; continue; }'),
+  },
+  {
+    name: 'v5.2: Go times a change by the walk alone, under the interchange buffer the timeline counts',
+    expect: "v5.2: Go's change walk shows the timeline's minutes at a busy station",
+    apply: h => h.replace('changeWalkMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap), ref, bus});', 'changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});'),
+  },
+  {
+    name: 'v5.2: the shared change minutes drop the interchange buffer',
+    expect: "v5.2: Go's change walk shows the timeline's minutes at a busy station",
+    apply: h => h.replace('return Math.max(transferBuffer(nameB), changeMin(', 'return (changeMin('),
+  },
+  {
+    name: 'v5.2: a Go reroute searches the plan\'s day again (tomorrow, after the chosen minute)',
+    expect: "v5.2: a Go reroute searches today's service, not the planned day",
+    apply: h => h.replace('let res=null; try{ res=routeXY(from,to,null,undefined,undefined,day); }catch(e){}', 'let res=null; try{ res=routeXY(from,to); }catch(e){}'),
+  },
+  {
+    name: 'v5.2: a rerouted card forgets the day it was searched on',
+    expect: "v5.2: a Go reroute searches today's service, not the planned day",
+    apply: h => h.replace('it.dayType=day; it.dayWhen={ mode:planWhen.mode, min:planWhen.min };', ''),
+  },
+  {
+    name: 'v5.2: a Now/Depart/Arrive switch after a search keeps the searched day',
+    expect: "v5.2: a Now/Depart/Arrive switch after a search times the card on the new choice's day",
+    apply: h => h.replace("const dw = it.dayWhen, sameWhen = !!(dw && planWhen && dw.mode === planWhen.mode && (dw.mode === 'now' || dw.min === planWhen.min));",
+      'const dw = it.dayWhen, sameWhen = true;'),
+  },
+  {
+    name: 'v5.2: the card stamps the live choice, so an in-place time edit looks like the same choice',
+    expect: "v5.2: a Now/Depart/Arrive switch after a search times the card on the new choice's day",
+    apply: h => h.replace('const when = { mode: planWhen && planWhen.mode, min: planWhen && planWhen.min };', 'const when = planWhen;'),
   },
 ];
 

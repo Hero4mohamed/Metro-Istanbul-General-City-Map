@@ -862,7 +862,8 @@ function itinKit(graph, o) {
     legArrival: () => null,
     journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
   });
-  vm.runInContext(fnSrcAll('itinPlan') + '\nthis.plan = itinPlan;', kit.ctx);
+  // V5.2 (final review): the change minutes live in changeWalkMin, shared with Go
+  vm.runInContext(fnSrcAll('changeWalkMin') + '\n' + fnSrcAll('itinPlan') + '\nthis.plan = itinPlan;', kit.ctx);
   kit.itinPlan = (it, start) => kit.ctx.plan(it, start);
   return kit;
 }
@@ -913,7 +914,9 @@ test('routing-b: the timeline matches the engine at rush hour, so chip = headlin
 });
 
 test('routing-b: the timeline never shows a hub change shorter than the hub time', () => {
-  const src = fnSrcAll('itinPlan');
+  // V5.2 (final review): the timeline's change minutes are changeWalkMin's, the helper Go shares
+  const src = fnSrcAll('changeWalkMin');
+  assert.ok(/changeWalkMin\(/.test(fnSrcAll('itinPlan')), 'the timeline times its changes with changeWalkMin');
   assert.ok(/Math\.max\(transferBuffer\(/.test(src) && /changeMin\(/.test(src), 'the change takes at least the hub time (changeMin) and the interchange buffer');
   // Yenikapı is a hub: two deep platforms = 3 minutes, though the interchange buffer says 1
   const g = railTrip(); g.nodes.a2.name = 'Yenikapı'; g.nodes.b1.name = 'Yenikapı';
