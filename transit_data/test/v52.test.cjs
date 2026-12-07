@@ -608,6 +608,9 @@ function stationKit(city, busGraph) {
   const stations = Object.keys(nodeMeta).filter(k => nodeMeta[k].kind !== 'bus');
   return { G, nodeMeta, stations, busEdges: k => G[k].filter(e => nodeMeta[e.to].kind === 'bus') };
 }
+/* the station kinds that make their own list (fix round 1: surface stations only) */
+const LIST_KINDS = ['metrobus', 'tram', 'ferry'];
+const listsOwn = (kit, s) => LIST_KINDS.includes(kit.nodeMeta[s].kind);
 let _ist = null;
 const istanbulKit = () => (_ist ??= stationKit('istanbul'));
 /* What a station's own list must hold (the spec, worked out here independently of the app's grid): its 5 nearest bus nodes of
@@ -639,16 +642,16 @@ test('v5.2: every Metrobüs station has a street-bus walk link', () => {
      KAMP.") and 205 m off (92B, "PTT AVRUPA MÜDÜRLÜĞÜ"), past the 170 m walk-link limit. */
   assert.deepStrictEqual(unlinked.filter(n => !['Avcılar Merkez-Üniversite Kampüsü', 'Topkapı - Şehit Mustafa Cambaz'].includes(n)), [],
     'only the two stations with no street stop within 170 m stay unlinked: ' + JSON.stringify(unlinked));
-  // the same holds for every station of every mode: a station with a bus stop within 170 m links to one
-  const any = kit.stations.filter(s => !kit.busEdges(s).length && !noStop(s)).map(s => kit.nodeMeta[s].ref + ' ' + kit.nodeMeta[s].name);
-  assert.deepStrictEqual(any, [], 'rail, tram and ferry stations too');
+  // the same holds for every tram stop and ferry pier: one with a bus stop within 170 m links to one
+  const any = kit.stations.filter(s => listsOwn(kit, s) && !kit.busEdges(s).length && !noStop(s)).map(s => kit.nodeMeta[s].ref + ' ' + kit.nodeMeta[s].name);
+  assert.deepStrictEqual(any, [], 'tram and ferry stations too');
 });
 
 test('v5.2: station links are real metres', () => {
   const kit = istanbulKit();
   let lists = 0, pairs = 0;
   for (const s of kit.stations) {
-    const m = kit.nodeMeta[s], want = ownList(kit, s);
+    const m = kit.nodeMeta[s], want = listsOwn(kit, s) ? ownList(kit, s) : [];
     if (want.length) lists++;
     // its own list: each of the 5 nearest distinct refs, by the nearest stop of that ref, is one change edge both ways
     for (const [d, b] of want) {
@@ -663,7 +666,7 @@ test('v5.2: station links are real metres', () => {
     const tos = kit.busEdges(s).map(x => x.to);
     assert.strictEqual(new Set(tos).size, tos.length, m.ref + ' ' + m.name + ' has a duplicate edge');
   }
-  assert.ok(lists > 150 && pairs > 500, 'a real check: ' + lists + ' stations with a list, ' + pairs + ' links');
+  assert.ok(lists > 120 && pairs > 400, 'a real check: ' + lists + ' stations with a list, ' + pairs + ' links');
   /* every change edge between a station and a bus is as long as its real walk: inside 170 m, or inside 2 x 170 m for a walk the
      poles' bridge (G6) made, which joins a street stop and a station that a pole linked from either side */
   const off = [];
@@ -681,10 +684,10 @@ test('v5.2: thin-data cities still build', () => {
     assert.ok(kit.stations.length > 20, city + ' has its stations');
     assert.ok(kit.stations.every(s => kit.G[s].length === 0), city + ': no walking link is made out of nothing');
   }
-  // Kocaeli: a thin bus file; every station with a bus stop within 170 m makes its own list
+  // Kocaeli: a thin bus file; every tram stop or pier with a bus stop within 170 m makes its own list
   const ko = stationKit('kocaeli');
-  const want = ko.stations.filter(s => ownList(ko, s).length);
-  assert.ok(want.length > 0, 'Kocaeli has stations with a bus stop within 170 m');
+  const want = ko.stations.filter(s => listsOwn(ko, s) && ownList(ko, s).length);
+  assert.ok(want.length > 0, 'Kocaeli has tram stops or piers with a bus stop within 170 m');
   const miss = want.filter(s => !ownList(ko, s).every(([, b]) => ko.G[s].some(e => e.to === b))).map(s => ko.nodeMeta[s].name);
   assert.deepStrictEqual(miss, [], 'Kocaeli stations whose own list is not linked');
   const dangling = Object.keys(ko.G).filter(k => ko.G[k].some(e => !ko.nodeMeta[e.to]));
@@ -713,6 +716,39 @@ test('v5.2: the A* lower bound still holds with the new links', () => {
     assert.ok(st > 100, city + ' has its station-bus links in the check: ' + st);
   }
   assert.deepStrictEqual(bad.slice(0, 5), [], 'nothing is faster than the speed the A* heuristic divides by');
+});
+
+/* Task 7 fix round 1 (controller ruling): only SURFACE stations make their own list: the Metrobüs, trams and ferries. A subway
+   (or Marmaray, funicular...) station keeps the pre-V5.2 links: every metro station on a long ride opened five bus lines to the
+   search (G17 2.28x V5.0). One bus stop B whose own 5 slots are full (five lines 5 m away), and one station of each kind 90 m
+   from it: only a station's own list can join it to B. */
+function kindsKit() {
+  const P = (n, e, name) => { const p = at6(n, e); return [p.lat, p.lng, name]; };
+  const busGraph = [{ ref: 'B', dir: 0, head: 'B', stops: [P(0, 0, 'B stop'), P(3000, 0, 'B far')] }];
+  for (const r of ['D1', 'D2', 'D3', 'D4', 'D5']) busGraph.push({ ref: r, dir: 0, head: r, stops: [P(0, 5, r + ' stop'), P(0, 3000, r + ' far')] });
+  const KINDS = ['metrobus', 'tram', 'ferry', 'subway', 'marmaray', 'funicular', 'suburban', 'cable'];
+  const nodeMeta = {}, G = {};
+  // each 90 m from B on the west side, so B (not a D line, 5 m east of it) is the nearest bus stop to every station
+  KINDS.forEach((kind, i) => { const a = -Math.PI / 2 + Math.PI * (i + 0.5) / KINDS.length, p = at6(90 * Math.sin(a), -90 * Math.cos(a));
+    nodeMeta[kind] = { ref: 'S' + i, idx: 0, name: kind + ' station', lat: p.lat, lng: p.lng, kind }; G[kind] = []; });
+  const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
+  const ctx = { Map, Set, Math, Object, metersBetween: mBetween, TRANSFER_MIN: 4, CITY_ID: 'istanbul', G, nodeMeta, BUS_GRAPH: busGraph, registerBusPlaces() {} };
+  vm.createContext(ctx);
+  vm.runInContext(APP.slice(a, b) + '\nthis.f = { integrateBuses };', ctx);
+  ctx.f.integrateBuses();
+  const stop = Object.keys(nodeMeta).find(k => nodeMeta[k].ref === 'B' && nodeMeta[k].idx === 0);
+  return { G, nodeMeta, stop, KINDS };
+}
+test('v5.2: only Metrobüs, tram and ferry stations make their own walking list', () => {
+  const kit = kindsKit();
+  assert.deepStrictEqual([...new Set(kit.G[kit.stop].filter(e => e.xm != null && kit.nodeMeta[e.to].kind === 'bus').map(e => kit.nodeMeta[e.to].ref))].sort(),
+    ['D1', 'D2', 'D3', 'D4', 'D5'], "the stop's own list is full of the five lines beside it, so only a station's list can reach it");
+  const linked = kit.KINDS.filter(kind => kit.G[kind].some(e => e.to === kit.stop));
+  assert.deepStrictEqual(linked, ['metrobus', 'tram', 'ferry'], 'the surface stations link the stop 90 m off; underground and rail stations do not');
+  for (const kind of linked) {
+    const e = kit.G[kind].find(x => x.to === kit.stop), s = kit.nodeMeta[kind], b = kit.nodeMeta[kit.stop];
+    assert.ok(Math.abs(e.xm - mBetween([s.lat, s.lng], [b.lat, b.lng])) < 1e-6 && Math.round(e.xm) === 90, kind + ': its real 90 m');
+  }
 });
 
 /* A street hop that only a STATION's own list joins to the tram: bus H rides 1 stop (350 m) from the door to stop h1, 90 m from

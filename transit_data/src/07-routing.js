@@ -55,6 +55,11 @@ const BUS_DWELL = 0.45;   // minutes per stop
    planner times at search time (edgeMin / changeMin); w = TRANSFER_MIN + metres/80 for older readers; p/m are edgeMin's per-pace
    cache, so every change edge has one shape. */
 const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 5;
+/* V5.2 (D3, fix round 1): the station kinds that make their own walking list (integrateBuses). Surface stops only: subway,
+   Marmaray, funicular, suburban and cable-car stations keep the links the bus stops and poles give them. With every metro
+   station on a long ride opening five bus lines, the search widened (G17 2.28x V5.0, measured); the target (the Metrobüs
+   stations' street buses) is met by these three. */
+const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry']);
 function walkLink(a, b, dd){ const w = TRANSFER_MIN + dd/80; G[a].push({to:b,w,xm:dd,p:0,m:0}); G[b].push({to:a,w,xm:dd,p:0,m:0}); }
 /* Route planner B (C2): the İETT Metrobüs routes sit in the İstanbul bus data as ordinary buses (18 km/h + dwell), but the real
    Metrobüs is already in the graph as the trunk line "Metrobüs". Routed as buses they only made phantom "34AS, 1 stop" cards that
@@ -117,13 +122,13 @@ BUS_GRAPH.forEach((line, li) => {
     for(let n=0;n<Math.min(c.length,WALK_LINKS_PER_STOP);n++) poleLinks.push([pi, c[n][1], c[n][2]]);
   });
   bridgeStations(poles, poleLinks);
-  /* V5.2 (D3): every station (any node that is not a bus stop: rail, Metrobüs, tram, ferry, funicular, cable car) makes its own
-     list too: its WALK_LINKS_PER_STOP nearest bus stops of DISTINCT refs (the nearest stop of each) within WALK_LINK_M. A busy
-     street pole fills its own list with the other lines standing at it, 0 m away, so before this 18 Metrobüs stations
-     (Mecidiyeköy, Bahçelievler, Şirinevler, Söğütlüçeşme ...) had no walk to a street bus. A pair already joined (by the stop's
-     own list or the poles' bridge) is not joined twice. Added last, so every earlier edge keeps its place in its list. */
+  /* V5.2 (D3): every SURFACE station (STATION_LIST_KINDS: the Metrobüs, trams, ferries) makes its own list too: its
+     WALK_LINKS_PER_STOP nearest bus stops of DISTINCT refs (the nearest stop of each) within WALK_LINK_M. A busy street pole fills
+     its own list with the other lines standing at it, 0 m away, so before this 18 Metrobüs stations (Mecidiyeköy, Bahçelievler,
+     Şirinevler, Söğütlüçeşme ...) had no walk to a street bus. A pair already joined (by the stop's own list or the poles'
+     bridge) is not joined twice. Added last, so every earlier edge keeps its place in its list. */
   for(const k of all){
-    const m=nodeMeta[k]; if(m.kind==='bus') continue;
+    const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind)) continue;
     const c=[];
     nearCells(grid, m, k2 => { const m2=nodeMeta[k2]; if(m2.kind!=='bus' || m2.ref===m.ref) return; const dd=metersBetween([m.lat,m.lng],[m2.lat,m2.lng]); if(dd<WALK_LINK_M) c.push([dd,k2]); });
     if(!c.length) continue;

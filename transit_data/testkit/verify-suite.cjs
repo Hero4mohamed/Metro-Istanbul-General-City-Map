@@ -3962,7 +3962,22 @@ const MUTATIONS = [
   {
     name: 'v5.2: stations make no list of their own again (18 Metrobüs stations without a street bus)',
     expect: 'v5.2: every Metrobüs station has a street-bus walk link',
-    apply: h => h.replace("const m=nodeMeta[k]; if(m.kind==='bus') continue;", "const m=nodeMeta[k]; if(m.kind==='bus' || m) continue;"),
+    apply: h => h.replace("const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind)) continue;", "const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind) || m) continue;"),
+  },
+  {
+    name: 'v5.2: every station makes its own list again, subway and Marmaray included (fix round 1)',
+    expect: 'v5.2: only Metrobüs, tram and ferry stations make their own walking list',
+    apply: h => h.replace("const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind)) continue;", "const m=nodeMeta[k]; if(m.kind==='bus') continue;"),
+  },
+  {
+    name: 'v5.2: subway stations make their own list too',
+    expect: 'v5.2: only Metrobüs, tram and ferry stations make their own walking list',
+    apply: h => h.replace("const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry']);", "const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry', 'subway']);"),
+  },
+  {
+    name: 'v5.2: only the Metrobüs makes its own list (trams and ferries left out)',
+    expect: 'v5.2: only Metrobüs, tram and ferry stations make their own walking list',
+    apply: h => h.replace("const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry']);", "const STATION_LIST_KINDS = new Set(['metrobus']);"),
   },
   {
     name: 'v5.2: a station\'s list counts stops, not distinct lines (two directions of one line take two slots)',
