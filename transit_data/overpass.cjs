@@ -79,8 +79,12 @@ const sleepMs = ms => new Promise(res => setTimeout(res, ms));
 async function askOverpass(q, {
   ua = 'istanbul-rail-network/1.0',
   mirrors = MIRRORS,
-  rounds = 3,
-  waits = [0, 30000, 90000],          // before round 1, 2, 3
+  /* Five rounds, about twelve minutes of waiting in all. On 7 Dec 2026 kumi.systems and private.coffee both answered
+     every query with "runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base" (their database
+     was gone) and overpass-api.de with "502 ... at capacity" most of the time, so in practice one mirror had to be
+     caught between bursts: three rounds over two and a half minutes caught it for five cities of six. */
+  rounds = 5,
+  waits = [0, 60000, 120000, 240000, 300000],   // before round 1..5
   pauseBetweenMirrors = 5000,
   timeoutMs = 280000,
   deadline = Infinity,                // ms since epoch; past it nothing more is asked
