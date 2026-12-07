@@ -1,9 +1,12 @@
 [
   {
-    "id": "m7-al-yor",
+    "id": "m7-mecidiyek-y",
     "ref": "M7",
     "source": "metro.istanbul",
-    "scope": "line",
+    "scope": "stations",
+    "stations": [
+      "Mecidiyeköy"
+    ],
     "severity": "partial",
     "title": "Section affected",
     "messageTr": "Teknik bir arıza nedeniyle seferler Nurtepe-Mahmutbey arasında normal işletme döngüsünde, Nurtepe-Çağlayan arasında ise mekik seferi olarak yapılmaktadır.",
