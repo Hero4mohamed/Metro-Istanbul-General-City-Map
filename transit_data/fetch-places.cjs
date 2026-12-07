@@ -22,18 +22,24 @@
  * Be a polite client, like fetch-landuse.cjs: descriptive User-Agent, a pause between requests, a mirror fallback,
  * retries, and the city split into sub-boxes so no single answer is enormous. Each answer is REDUCED as it arrives
  * (a street keeps its middle point and length, not its 40 vertices), so the dump stays small enough to keep around.
+ *
+ * EXIT CODE
+ *   0  every city fetched
+ *   2  only "Overpass out of reach" failures (busy mirrors, timeouts, the time budget used up): the workflow makes that
+ *      a warning and stops before processing, so no city is left half-refreshed and nothing is committed
+ *   1  anything else (an unknown city, a query Overpass cannot parse, a crash): the job fails and emails
  */
-const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { ringsOfElement, simplify } = require('./process-landuse.cjs');
+const { askOverpass } = require('./overpass.cjs');
+const { exitCodeFor, isOutOfReach } = require('./source-reach.cjs');
 
 const DIR = __dirname;
 const UA = 'istanbul-rail-network/1.0 (places refresh; https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map)';
-const MIRRORS = [
-  { host: 'overpass-api.de', path: '/api/interpreter' },
-  { host: 'overpass.kumi.systems', path: '/api/interpreter' },
-];
+/* The whole run takes one to two hours. The job is cut off at 340 minutes; past this budget the fetch stops asking and
+   ends as "out of reach" rather than being killed mid-city by the timeout (which would be a failure and an email). */
+const BUDGET_MS = (+process.env.OVERPASS_BUDGET_MIN || 290) * 60000;
 const STEP = 0.3;                          // degrees: street geometry is the heavy part; this answers in seconds
 
 /* ---- what is asked for ---------------------------------------------------------------------------------------- */
@@ -73,44 +79,10 @@ relation["boundary"="administrative"]["admin_level"~"^(6|8)$"]["name"](${b});
 out body geom qt;`;
 
 /* ---- the network -------------------------------------------------------------------------------------------------- */
-function post(mirror, q, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const body = 'data=' + encodeURIComponent(q);
-    const req = https.request({
-      host: mirror.host, path: mirror.path, method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body),
-                 'User-Agent': UA, 'Accept': 'application/json' },
-    }, res => {
-      const chunks = [];
-      res.on('data', c => chunks.push(c));
-      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
-    });
-    req.on('error', reject);
-    req.setTimeout(timeoutMs, () => { req.destroy(); reject(new Error('timeout after ' + timeoutMs + 'ms')); });
-    req.write(body);
-    req.end();
-  });
-}
-async function ask(q) {
-  let lastErr = null;
-  for (const m of MIRRORS) {
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const r = await post(m, q, 290000);
-        if (r.status === 200 && r.body[0] === '{') {
-          const j = JSON.parse(r.body);
-          if (!Array.isArray(j.elements)) throw new Error('response has no elements array');
-          if (j.remark && /runtime error|out of memory/i.test(j.remark)) throw new Error('server: ' + j.remark);
-          return j;
-        }
-        lastErr = new Error(m.host + ' answered HTTP ' + r.status);
-        if (r.status === 429 || r.status >= 500) await sleep(9000 * attempt);
-        else break;
-      } catch (e) { lastErr = e; await sleep(6000 * attempt); }
-    }
-  }
-  throw lastErr || new Error('no mirror answered');
-}
+/* The shared client (overpass.cjs). The old one here read "HTTP 200 but not JSON" — Overpass's XML "too busy" answer —
+   as a 4xx, our query's fault, and gave up on that mirror at once: on 4 Dec 2026 four of six cities failed that way. */
+let DEADLINE = Infinity;
+const ask = q => askOverpass(q, { ua: UA, timeoutMs: 290000, deadline: DEADLINE, log: m => process.stdout.write('\n' + m + '\n') });
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 
 /* ---- reducing what comes back ----------------------------------------------------------------------------------- */
@@ -176,9 +148,10 @@ function subBoxes(b) {
   const cities = JSON.parse(fs.readFileSync(path.join(DIR, 'cities.json'), 'utf8'));
   const want = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const list = want.length ? want : Object.keys(cities);
-  let failed = 0;
+  const failures = [];
+  DEADLINE = Date.now() + BUDGET_MS;
   for (const city of list) {
-    if (!cities[city]) { console.error('unknown city: ' + city); failed++; continue; }
+    if (!cities[city]) { console.error('unknown city: ' + city); failures.push(new Error('unknown city: ' + city)); continue; }
     const file = path.join(DIR, 'places-osm-' + city + '.json');
     const boxes = subBoxes(cities[city].box);
     const t0 = Date.now();
@@ -208,7 +181,11 @@ function subBoxes(b) {
       } catch (e) { bad = e; process.stdout.write('x'); break; }
       await sleep(3500);
     }
-    if (bad) { failed++; console.log(' FAILED — ' + bad.message + ' (existing file left untouched)'); continue; }
+    if (bad) {
+      failures.push(bad);
+      console.log(' FAILED' + (isOutOfReach(bad) ? ' (Overpass out of reach)' : '') + ' — ' + bad.message + ' (existing file left untouched)');
+      continue;
+    }
     const out = { fetched: new Date().toISOString(), osmBase, city, box: cities[city].box,
                   streets: [...streets.values()], pois: [...pois.values()], admin: [...admin.values()] };
     fs.writeFileSync(file, JSON.stringify(out));
@@ -217,5 +194,8 @@ function subBoxes(b) {
                 withRings + ' with outlines)  (OSM data as of ' + (osmBase || '?') + ', ' + ((Date.now() - t0) / 60000).toFixed(1) + ' min)');
     await sleep(4000);
   }
-  if (failed) { console.error(failed + ' city fetch(es) failed; existing files were left untouched.'); process.exit(1); }
-})();
+  const code = exitCodeFor(failures);
+  if (code === 2) console.error(failures.length + ' city fetch(es) could not reach Overpass; existing files were left untouched.');
+  else if (code) console.error(failures.length + ' city fetch(es) failed; existing files were left untouched.');
+  process.exitCode = code;
+})().catch(e => { console.error(e); process.exitCode = 1; });

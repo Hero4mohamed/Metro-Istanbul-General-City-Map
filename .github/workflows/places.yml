@@ -39,16 +39,34 @@ jobs:
 
       # Exits non-zero if ANY city fails, and the job stops there: a half-refreshed set would give one city
       # search and leave its neighbour with a month-old list.
+      # Exit 2 means only "Overpass could not be reached" (busy mirrors or the time budget used up, after retries
+      # across all three mirrors): on 3 Nov and 4 Dec 2026 that failed this job and emailed the owner. Like the
+      # disruptions job (PR #49), it is a warning and a quiet stop: nothing is processed or committed, and the
+      # shipped places stay as they were. Any other exit code (a bug, a broken query) still fails and still emails.
       - name: Fetch places from OpenStreetMap
-        run: node transit_data/fetch-places.cjs
+        id: fetch
+        run: |
+          set +e
+          node transit_data/fetch-places.cjs
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::warning title=Places refresh skipped::Overpass could not be reached after retries on every mirror; nothing was processed or committed, and the search places stay as they were. Next month's run tries again (or run the workflow by hand)."
+            echo "reached=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
       - name: Process
+        if: steps.fetch.outputs.reached != 'false'
         run: node transit_data/process-places.cjs
       - name: Rebuild the site
+        if: steps.fetch.outputs.reached != 'false'
         run: node transit_data/build.cjs
       - name: Verify the rebuilt artifact
+        if: steps.fetch.outputs.reached != 'false'
         run: npm test
 
       - name: Commit if changed
+        if: steps.fetch.outputs.reached != 'false'
         id: commit
         run: |
           FILES="transit_data/places-istanbul.json transit_data/places-ankara.json transit_data/places-izmir.json transit_data/places-bursa.json transit_data/places-antalya.json transit_data/places-kocaeli.json index.html sw.js"
@@ -76,7 +94,7 @@ jobs:
       # Pushing is not enough: GitHub does not start a workflow from a push made with the default
       # GITHUB_TOKEN, so pages.yml has to be asked for explicitly.
       - name: Publish to Pages
-        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.fetch.outputs.reached != 'false' && (steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --ref main
