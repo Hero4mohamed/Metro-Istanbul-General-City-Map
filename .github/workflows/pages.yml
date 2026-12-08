@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -55,5 +55,25 @@ jobs:
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: .
-      - id: deployment
+      # Every day or two (6 Dec 2026, runs 47595846288, 47426123669, 47089874744, 46595810890, 46296658597,
+      # 45710066460) the deploy failed with "Fetching artifact metadata failed" / "No artifacts named
+      # github-pages were found for this workflow run" although the upload step had just reported the artifact
+      # finalized: on 6 Dec the upload finished at 02:00:02.003 and deploy-pages listed the run's artifacts at
+      # 02:00:02.227 and found none. The artifact service had not caught up with its own write yet.
+      # deploy-pages lists the artifacts once and gives up; that code is unchanged in its newest release
+      # (v5.0.1, src/internal/api-client.js getArtifactMetadata), so upgrading would not fix this, and v3 upload
+      # + v4 deploy is the pairing the actions document. So: try, and if that fails, wait and try once more.
+      # The first try may fail quietly; a second failure in a row is real and still fails the job (and emails).
+      - name: Deploy to GitHub Pages
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::The first deploy attempt failed (usually the artifact service lagging behind the upload); trying again in 30 s."
+          sleep 30
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
