@@ -1042,9 +1042,12 @@ const MUTATIONS = [
   {
     name: 'rate a shut line as a high-confidence departure',
     expect: 'a journey through a shut line does not claim timetable-grade confidence',
+    /* V5.2 Task 8: re-anchored on ONE line. The old two-line anchor joined its lines with \n, and a Windows checkout (autocrlf)
+       builds index.html with \r\n, so it never matched there (it did on CI's LF build). The line is the first of the two
+       closed-line returns (a suspension); the test's "no high confidence beside reason 'closed'" check covers either. */
     apply: h => h.replace(
-      "return { source: 'modeDefault', confidence: 'low', exact: false, headwayMin: null,\n             times: null, next: null, waitMin: null, reason: 'closed', closed };",
-      "return { source: 'modeDefault', confidence: 'high', exact: false, headwayMin: null,\n             times: null, next: null, waitMin: null, reason: 'closed', closed };"),
+      "return { source: 'modeDefault', confidence: 'low', exact: false, headwayMin: null,",
+      "return { source: 'modeDefault', confidence: 'high', exact: false, headwayMin: null,"),
   },
   {
     name: 'put second-level precision back on a modelled arrivals board',
@@ -3712,7 +3715,12 @@ const MUTATIONS = [
   {
     name: 'routing-b: (final) Clear leaves the search running, so its warm-up draws the cleared trip back',
     expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
-    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
+    /* V5.2 Task 8: retargeted. Task 3 gave Clear a second guard: dropTrip() empties currentOpts, and the warm-up already gives up
+       when the cards it started with are gone (currentOpts.length !== opts.length), and only runRoute fills them again, bumping
+       optsGen in the same tick. So dropping abandonSearch() ALONE cannot redraw the trip any more (an equivalent mutant; the
+       other half, dropTrip alone, is the "v5.2: Clear keeps the trip cards" row). The defect named here, Clear leaving the
+       search running so its warm-up draws the cleared trip back, now needs both guards gone. */
+    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
   },
   {
     name: 'routing-b: (final) switching planner tab leaves the search running, so its warm-up wipes the Adventure drawing',
@@ -3768,7 +3776,7 @@ const MUTATIONS = [
   {
     name: 'routing-b: (7f2) a change between two underground lines in a hub takes the 4.5 surface time',
     expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
-    apply: h => h.replace("if(deepA && deepB) return 3.0;", "if(deepA && deepB) return 4.5;"),
+    apply: h => h.replace("if(deepA && deepB) return Math.max(3.0, walk);", "if(deepA && deepB) return Math.max(4.5, walk);"),   // V5.2 Task 8: re-anchored (A1 floors the hub time at the walk)
   },
   {
     name: 'routing-b: (7f2) Marmaray Halkalı is listed as a deep station (M11 <-> Marmaray becomes 3.0)',
@@ -4076,7 +4084,12 @@ console.log('Mutation check - each row must FAIL the named test.\n');
 /* MUT_ONLY=<text>: run only the rows whose name contains it (a quick look at new rows; the full run takes over an hour). */
 const ONLY = process.env.MUT_ONLY || '';
 const ROW_LIMIT_MS = 10 * 60 * 1000;   // one row's whole-suite run; a normal one takes 5-20 s
-for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
+/* A row that times out is run ONCE more before it is reported. The limit is wall-clock time, and a laptop that goes to sleep
+   (Modern Standby) mid-row freezes the suite with it: on waking the frozen row is past the limit at once. V5.2's full run
+   (7-8 Dec 2026, 17 hours across a night's standby) reported four V4.9 notice rows "timed out" for exactly that, one per wake-up
+   (03:02, 03:44, 07:50, 13:01); each is caught in about 15 s when run awake. A real hang times out again, so it is still reported. */
+const ROW_TRIES = 2;
+rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
   const mutated = m.apply(original);
   if (mutated === original) {
     console.log('  ??  ' + m.name);
@@ -4087,7 +4100,7 @@ for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
   fs.writeFileSync(TMP, mutated);
 
   let out = '';
-  try {
+  for (let attempt = 1; attempt <= ROW_TRIES; attempt++) try {
     /* --test-reporter=tap: the "not ok N - name" lines below are TAP. Node 26 prints its "spec" format even when the output is
        piped, so without asking for TAP every row read as "not caught" (21 Nov 2026: 0 of 579 caught, the suite itself fine). */
     /* --test-timeout / --test-force-exit: a mutation can leave a test waiting on a promise that never settles
@@ -4112,22 +4125,28 @@ for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
          grows is worse than none. */
       maxBuffer: 256 * 1024 * 1024,
     });
+    break;
   } catch (e) {
     out = (e.stdout || '') + (e.stderr || '');
     // A non-zero exit is the NORMAL case here: the suite is supposed to fail. Losing the output
     // is not, and it looks identical to "not caught" unless we say so.
     if (e.code === 'ETIMEDOUT' || (e.signal === 'SIGKILL' && !out.includes('not ok'))) {
+      if (attempt < ROW_TRIES) {
+        console.log('  ..  ' + m.name + ' - timed out once (a sleep mid-row looks the same); running it again');
+        continue;
+      }
       console.log('  ??  ' + m.name);
-      console.log('      TIMED OUT - the suite ran for over ' + ROW_LIMIT_MS / 60000 + ' minutes on this break and was stopped.');
+      console.log('      TIMED OUT - the suite ran for over ' + ROW_LIMIT_MS / 60000 + ' minutes on this break, ' + ROW_TRIES + ' times, and was stopped.');
       problems.push(m.name + ' (timed out)');
-      continue;
+      continue rows;
     }
     if (e.code === 'ENOBUFS' || /maxBuffer/i.test(String(e.message || ''))) {
       console.log('  ??  ' + m.name);
       console.log('      UNREADABLE - the suite\'s output overran the buffer, so this row proves nothing.');
       problems.push(m.name + ' (output truncated)');
-      continue;
+      continue rows;
     }
+    break;   // the normal case: the suite failed, and its output is read below
   }
 
   const escaped = m.expect.replace(/[.*+?^${}()|[\]\\]/g, ch => '\\' + ch);

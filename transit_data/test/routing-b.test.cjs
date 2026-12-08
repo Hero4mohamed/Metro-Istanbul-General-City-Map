@@ -469,6 +469,10 @@ test('routing-b: (7f2) a change at a missing hub is timed by its hub class', () 
   const s = (ref, name) => live7f2(ref, name);
   // underground <-> underground: 3.0 (ESTIMATE)
   assert.ok(Math.abs(ch(s('M7', 'Kağıthane'), s('M11', 'Kağıthane')) - walk7f2(s('M7', 'Kağıthane'), s('M11', 'Kağıthane'))) < 1e-9, 'Kağıthane M7 <-> M11: V5.2 (A1) floors the 3.0 hub time at its ~299 m walk');
+  /* V5.2 Task 8: at its real ~299 m the walk (5.05 min) is shown hub or no hub, so the line above cannot tell whether Kağıthane is
+     a hub at all. Timed as if 100 m apart (a 1.7-minute walk), the class shows: the hub's 3.0, not the street walk's 2-minute floor. */
+  const k7 = s('M7', 'Kağıthane'), k11 = s('M11', 'Kağıthane');
+  assert.strictEqual(k.changeMin(k7.name, k7.kind, k7.ref, k11.name, k11.kind, k11.ref, 100, 80), 3, 'Kağıthane M7 <-> M11 is the 3.0 underground hub class');
   assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('M3', 'İncirli')), 3, 'İncirli M1A <-> M3');
   // underground <-> surface: 4.5 (ESTIMATE); the Gebze-Halkalı Marmaray stops and the Metrobüs are surface (Task 4 list)
   assert.ok(Math.abs(ch(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır')) - walk7f2(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır'))) < 1e-9, 'Ünalan M4 <-> Uzunçayır Metrobüs: V5.2 (A1) floors the 4.5 hub time at its ~313 m walk');
@@ -764,6 +768,9 @@ test('routing-b: a street bundle of parallel buses does not use up the search fo
   const { graph, bundle } = bundleGraph();
   const kit = optionsKit(graph);
   kit.ctx.siblingBuses = (b, a, ex) => bundle.filter(r => r !== ex);
+  /* the loop's rounds, read where each result is turned into a trip (routeOptions builds one itinerary per result it gets) */
+  let rounds = 0; const build = kit.ctx.buildItinerary;
+  kit.ctx.buildItinerary = function () { rounds++; return build.apply(this, arguments); };
   const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 4);
   const lines = opts.map(x => [...x.it.steps.filter(s => s.type === 'ride').map(s => s.ref)].join('>'));
   assert.ok(lines.includes('X'), 'the different line is reached: ' + JSON.stringify(lines));
@@ -775,6 +782,10 @@ test('routing-b: a street bundle of parallel buses does not use up the search fo
   assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], 'that names the other seven');
   // 8 bundle searches, U, X, then S1 again with nothing new to penalise: the search stops there instead of repeating it
   assert.ok(kit.calls <= 11, 'no search repeated once nothing new can come: ' + kit.calls);
+  /* V5.2 Task 8: since C4's reuse rule, a search whose penalty did not change is answered from the stored result without calling
+     routeXY, so the count above no longer sees a loop that runs on past the repeat. The loop must still stop there: rounds that
+     only replay the stored S1 answer (up to the maxOpts+4 cap) are work that cannot find anything. */
+  assert.ok(rounds <= 11, 'the loop stops at the repeat, not even replaying a stored answer: ' + rounds + ' rounds');
 });
 
 test('routing-b: the quick box test in siblingBuses keeps every stop within 300 m', () => {
