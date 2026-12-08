@@ -28,18 +28,36 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
+      # Exit 2 means only "data.ibb.gov.tr did not answer" (after retries with a 60 s connect allowance). Since late
+      # Oct 2026 GitHub's runners cannot connect to it at all (net-probe, 24 Oct: curl gave up after 35 s), which
+      # failed this job on 3 Nov and 4 Dec and emailed the owner. Like the disruptions job (PR #49), that is a
+      # warning and a quiet stop: the script wrote nothing, and nothing is rebuilt or committed. Any other exit
+      # code (a 404 because the dataset moved, a changed CSV format, a feed with far fewer routes) still fails.
       - name: Build routes + schedules from İETT GTFS
-        run: node --max-old-space-size=3072 transit_data/fetch-bus-gtfs.cjs
+        id: fetch
+        run: |
+          set +e
+          node --max-old-space-size=3072 transit_data/fetch-bus-gtfs.cjs
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::warning title=Bus GTFS refresh skipped::data.ibb.gov.tr could not be reached from GitHub's servers; bus-graph.json and bus-schedules.json were left as they were. Run fetch-bus-gtfs.cjs from a machine in Turkey to refresh them."
+            echo "reached=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
       - name: Rebuild site
+        if: steps.fetch.outputs.reached != 'false'
         run: node transit_data/build.cjs
       # These bots commit a rebuilt index.html. If the rebuild is broken, the commit both
       # ships the break and triggers a deploy of it, so the suite runs before anything is
       # committed rather than after.
       - name: Verify the rebuilt artifact
+        if: steps.fetch.outputs.reached != 'false'
         run: npm test
       # No [skip ci]: Pages publishes the last artifact uploaded by pages.yml, so a commit that
       # skips CI rebuilds index.html in the repo and never puts it on the live site.
       - name: Commit if changed
+        if: steps.fetch.outputs.reached != 'false'
         id: commit
         run: |
           if git diff --quiet -- transit_data/bus-graph.json transit_data/bus-schedules.json index.html; then
@@ -67,7 +85,7 @@ jobs:
       # with the default GITHUB_TOKEN, so this job's own commit can never trigger pages.yml.
       # workflow_dispatch is the documented exception, so the publish is asked for explicitly.
       - name: Publish to Pages
-        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.fetch.outputs.reached != 'false' && (steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --ref main

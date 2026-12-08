@@ -41,13 +41,29 @@ jobs:
       # The OSM dumps are not committed (large, regenerable), so every run starts by fetching them.
       # fetch-planned.cjs exits non-zero if any city fails, and the job stops there: processing with a
       # city missing would drop that city's lines from the map.
+      # Exit 2 means only "Overpass could not be reached" (busy mirrors, after retries across all three):
+      # it failed this job five weeks running in Nov-Dec 2026, a different city each time, and emailed the
+      # owner about nothing he could fix. Like the disruptions job (PR #49), that is a warning and a quiet
+      # stop: no later step runs, so nothing is processed or committed. Any other exit code (a bug, a query
+      # Overpass cannot parse) still fails the job and still sends the email.
       - name: Fetch planned and under-construction lines from OpenStreetMap
-        run: node transit_data/fetch-planned.cjs
+        id: fetch
+        run: |
+          set +e
+          node transit_data/fetch-planned.cjs
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::warning title=Vision refresh skipped::Overpass could not be reached after retries on every mirror; nothing was processed or committed, and the Vision data stays as it was. The next weekly run tries again."
+            echo "reached=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
 
       # A changed page layout must not erase facts that are still true: the script refuses to overwrite
       # when it parses far fewer projects than before. That is a warning here, not a failure, so the
       # OSM half of the refresh still lands.
       - name: Fetch Metro İstanbul project facts
+        if: steps.fetch.outputs.reached != 'false'
         id: facts
         continue-on-error: true
         run: node transit_data/fetch-planned-facts.cjs
@@ -56,10 +72,12 @@ jobs:
         run: echo "::warning::fetch-planned-facts.cjs failed - Metro İstanbul facts were left as they were. The page layout has probably changed."
 
       - name: Merge registry + facts + OpenStreetMap
+        if: steps.fetch.outputs.reached != 'false'
         run: node transit_data/process-planned.cjs | tee /tmp/planned.txt
 
       # What a person should look at, as annotations and in the run summary.
       - name: Report what needs a human
+        if: steps.fetch.outputs.reached != 'false'
         run: |
           node -e '
             const fs = require("fs");
@@ -76,13 +94,16 @@ jobs:
           '
 
       - name: Rebuild the site
+        if: steps.fetch.outputs.reached != 'false'
         run: node transit_data/build.cjs
       - name: Verify the rebuilt artifact
+        if: steps.fetch.outputs.reached != 'false'
         run: npm test
 
       # No [skip ci]: Pages publishes the last artifact uploaded by pages.yml, so a commit that skips CI
       # rebuilds index.html in the repo and never puts it on the live site.
       - name: Commit if changed
+        if: steps.fetch.outputs.reached != 'false'
         id: commit
         run: |
           FILES="transit_data/planned-lines.json transit_data/planned-facts-mi.json transit_data/openings.json index.html sw.js"
@@ -110,7 +131,7 @@ jobs:
       # Pushing is not enough: GitHub does not start a workflow from a push made with the default
       # GITHUB_TOKEN, so pages.yml has to be asked for explicitly (workflow_dispatch is the exception).
       - name: Publish to Pages
-        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.fetch.outputs.reached != 'false' && (steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --ref main

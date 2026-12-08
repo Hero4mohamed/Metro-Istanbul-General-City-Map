@@ -21,37 +21,24 @@
  * sidings are filtered later, not here, so the raw file stays a faithful copy of what OSM says.
  *
  * Be a polite client: one query per city, a descriptive User-Agent, a pause between cities, and a
- * mirror fallback. Overpass is a free public service.
+ * mirror fallback (overpass.cjs: three mirrors, rounds with back-off). Overpass is a free public service.
+ *
+ * EXIT CODE
+ *   0  every city fetched
+ *   2  only "Overpass out of reach" failures (busy mirrors, timeouts): the workflow makes that a warning and stops
+ *      before processing, so no city's lines are dropped and nothing is committed
+ *   1  anything else (an unknown city, a query Overpass cannot parse, a crash): the job fails and emails
  */
-const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const { askOverpass } = require('./overpass.cjs');
+const { exitCodeFor, isOutOfReach } = require('./source-reach.cjs');
 
 const DIR = __dirname;
 const UA = 'istanbul-rail-network/1.0 (planned-lines refresh; https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map)';
-const MIRRORS = [
-  { host: 'overpass-api.de', path: '/api/interpreter' },
-  { host: 'overpass.kumi.systems', path: '/api/interpreter' },
-];
-
-function post(mirror, q, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const body = 'data=' + encodeURIComponent(q);
-    const req = https.request({
-      host: mirror.host, path: mirror.path, method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body),
-                 'User-Agent': UA, 'Accept': 'application/json' },
-    }, res => {
-      const chunks = [];
-      res.on('data', c => chunks.push(c));
-      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
-    });
-    req.on('error', reject);
-    req.setTimeout(timeoutMs, () => { req.destroy(); reject(new Error('timeout after ' + timeoutMs + 'ms')); });
-    req.write(body);
-    req.end();
-  });
-}
+/* Six cities answer in about five minutes on a good day. Past this budget (busy mirrors, long waits) the run stops
+   asking and ends as "out of reach" instead of running into the job's six-hour limit. */
+const BUDGET_MS = (+process.env.OVERPASS_BUDGET_MIN || 200) * 60000;
 
 function query(b) {
   const bb = `${b.s},${b.w},${b.n},${b.e}`;
@@ -71,51 +58,39 @@ function query(b) {
 out body;`;
 }
 
-async function fetchCity(city, box) {
-  const q = query(box);
-  let lastErr = null;
-  for (const m of MIRRORS) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const r = await post(m, q, 280000);
-        if (r.status === 200) {
-          const j = JSON.parse(r.body);
-          if (!Array.isArray(j.elements)) throw new Error('response has no elements array');
-          return j;
-        }
-        lastErr = new Error(m.host + ' answered HTTP ' + r.status);
-        if (r.status === 429 || r.status >= 500) await new Promise(res => setTimeout(res, 8000 * attempt));
-        else break;                                  // a 4xx is our query's fault: do not hammer it
-      } catch (e) {
-        lastErr = e;
-        await new Promise(res => setTimeout(res, 5000 * attempt));
-      }
-    }
-  }
-  throw lastErr || new Error('no mirror answered');
+/* The query is light (16 ways for Antalya, ~930 for İstanbul; a city answers in under a minute), so it is not split
+   into sub-boxes. The failures of Nov-Dec 2026 were busy servers — a different city each week, and on 7 Dec an XML
+   "error" answer within seconds for Ankara and Antalya while the far bigger İstanbul query succeeded — which the shared
+   client now retries across the three mirrors. */
+function fetchCity(box, deadline) {
+  return askOverpass(query(box), { ua: UA, timeoutMs: 280000, deadline, log: m => console.log(m) });
 }
 
 (async () => {
   const cities = JSON.parse(fs.readFileSync(path.join(DIR, 'cities.json'), 'utf8'));
   const want = process.argv.slice(2);
   const list = want.length ? want : Object.keys(cities);
-  let failed = 0;
+  const failures = [];
+  const deadline = Date.now() + BUDGET_MS;
   for (const city of list) {
-    if (!cities[city]) { console.error('unknown city: ' + city); failed++; continue; }
-    process.stdout.write(city.padEnd(10));
+    if (!cities[city]) { console.error('unknown city: ' + city); failures.push(new Error('unknown city: ' + city)); continue; }
+    console.log(city.padEnd(10) + 'asking Overpass…');
     try {
-      const j = await fetchCity(city, cities[city].box);
+      const j = await fetchCity(cities[city].box, deadline);
       const ways = j.elements.filter(e => e.type === 'way').length, nodes = j.elements.length - ways;
       /* keep the server's own timestamp: it is what makes "when was this true" answerable later */
       const out = { fetched: new Date().toISOString(), osmBase: j.osm3s && j.osm3s.timestamp_osm_base || null,
                     city, box: cities[city].box, elements: j.elements };
       fs.writeFileSync(path.join(DIR, 'planned-osm-' + city + '.json'), JSON.stringify(out));
-      console.log(ways + ' ways, ' + nodes + ' nodes  (OSM data as of ' + (out.osmBase || '?') + ')');
+      console.log(city.padEnd(10) + ways + ' ways, ' + nodes + ' nodes  (OSM data as of ' + (out.osmBase || '?') + ')');
     } catch (e) {
-      failed++;
-      console.log('FAILED — ' + e.message);
+      failures.push(e);
+      console.log(city.padEnd(10) + 'FAILED' + (isOutOfReach(e) ? ' (Overpass out of reach)' : '') + ' — ' + e.message);
     }
     await new Promise(res => setTimeout(res, 4000));  // pause between cities
   }
-  if (failed) { console.error(failed + ' city fetch(es) failed; existing files were left untouched.'); process.exit(1); }
-})();
+  const code = exitCodeFor(failures);
+  if (code === 2) console.error(failures.length + ' city fetch(es) could not reach Overpass; existing files were left untouched.');
+  else if (code) console.error(failures.length + ' city fetch(es) failed; existing files were left untouched.');
+  process.exitCode = code;
+})().catch(e => { console.error(e); process.exitCode = 1; });

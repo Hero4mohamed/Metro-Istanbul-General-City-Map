@@ -21,7 +21,85 @@ async function eachRow(file, cb){
   const rl=readline.createInterface({ input: fs.createReadStream(file), crlfDelay:Infinity });
   for await (const line of rl){ if(ci===null){ ci={}; line.split(',').forEach((c,i)=>ci[c.trim().replace(/^﻿/,'')]=i); continue; } if(line) cb(line.split(','), ci); }
 }
-async function getText(u){ const r = await fetch(u, { headers:{'accept':'text/csv,*/*'} }); if(!r.ok) throw new Error(u+' HTTP '+r.status); return r.text(); }
+
+/* ---- downloading, and "the source is out of reach" ------------------------------------------------------------------
+ * On 3 Nov and 4 Dec 2026 the monthly job died on "fetch failed ... ConnectTimeoutError (attempted address:
+ * data.ibb.gov.tr:443, timeout: 10000ms)" and emailed the owner. It is not a bug here: the net-probe run of 24 Oct 2026
+ * showed GitHub's runners cannot connect to data.ibb.gov.tr at all (curl gave up after 35 s), while the Sep and Oct runs
+ * had worked. So each file is downloaded with a longer connect allowance (Node's fetch gives up after 10 s) and retried
+ * with back-off; if the host still does not answer, the script exits 2 — "source out of reach, existing files kept" —
+ * which the workflow turns into a warning (the owner's rule from PR #49). bus-graph.json and bus-schedules.json are
+ * only written at the very end, after everything was read, so an exit before that never touches them.
+ * What is still a genuine failure (exit 1, an email): an HTTP 404 or other 4xx (the dataset moved), a zip that is not a
+ * zip, a CSV without the columns read below, and a feed with far fewer routes than the files it would replace. */
+const https = require('https');
+const { outOfReach, isOutOfReach, withRetry, netReason } = require('./source-reach.cjs');
+const UA = process.env.FETCH_USER_AGENT || 'istanbul-rail-network/1.0 (bus GTFS refresh)';
+
+/* -> { ok: true } | { ok: false, transient, reason }. `kind` is what the body must be: 'csv' or 'zip'. */
+function classifyDownload({ error, status, body, kind }){
+  if(error) return { ok:false, transient:true, reason: netReason(error) };
+  if(status === 429 || status >= 500) return { ok:false, transient:true, reason:'HTTP '+status };
+  if(status !== 200) return { ok:false, transient:false, reason:'HTTP '+status };
+  const b = body || Buffer.alloc(0);
+  const head = b.slice(0, 512).toString('utf8').replace(/^﻿/, '').trimStart();
+  const looksHtml = /^<(!doctype|html|head|body|\?xml)/i.test(head);
+  if(kind === 'zip'){
+    if(b.length >= 4 && b[0]===0x50 && b[1]===0x4b && b[2]===0x03 && b[3]===0x04) return { ok:true };
+    if(looksHtml) return { ok:false, transient:true, reason:'an HTML page instead of the zip (a block or maintenance page)' };
+    return { ok:false, transient:false, reason:'the download is not a zip file ('+b.length+' bytes)' };
+  }
+  if(looksHtml) return { ok:false, transient:true, reason:'an HTML page instead of the CSV (a block or maintenance page)' };
+  return { ok:true };
+}
+
+/* one GET, following redirects; `idleMs` covers the connect too (an unanswered connect is an idle socket) */
+function httpsGet(url, idleMs, hops = 0){
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers:{ 'User-Agent':UA, 'Accept':'text/csv,application/zip,*/*' } }, res => {
+      if(res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops < 5){
+        res.resume();
+        resolve(httpsGet(new URL(res.headers.location, url).toString(), idleMs, hops + 1));
+        return;
+      }
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks) }));
+      res.on('error', reject);
+    });
+    req.on('error', reject);
+    req.setTimeout(idleMs, () => req.destroy(Object.assign(new Error('no answer within '+Math.round(idleMs/1000)+' s'), { code:'ETIMEDOUT' })));
+  });
+}
+
+async function download(url, kind, { get = httpsGet, idleMs = 60000, attempts = 3, waits = [0, 30000, 90000], sleep } = {}){
+  const name = url.split('/').pop();
+  return withRetry(async () => {
+    let res, c;
+    try { res = await get(url, idleMs); c = classifyDownload({ status: res.status, body: res.body, kind }); }
+    catch(e){ c = classifyDownload({ error: e }); }
+    if(c.ok) return res.body;
+    const msg = name + ': ' + c.reason;
+    if(c.transient) throw outOfReach(msg);
+    throw new Error(msg);
+  }, { attempts, waits, sleep, log: m => console.log('  ' + name + ' ' + m) });
+}
+async function getText(u){ return (await download(u, 'csv')).toString('utf8'); }
+
+/* The build reads these columns by name; a feed without them is a changed format, not an outage. */
+function requireColumns(parsed, cols, name){
+  const missing = cols.filter(c => parsed.idx[c] == null);
+  if(missing.length) throw new Error(name + ' has no ' + missing.join(', ') + ' column — the feed format changed');
+}
+/* Refuse to replace a good file with one that lost more than half its routes: a partial feed, not a timetable change. */
+function shrinkRefusal(oldCount, newCount){
+  if(!oldCount) return null;
+  if(newCount >= oldCount * 0.5) return null;
+  return 'the new feed has ' + newCount + ' route-directions against ' + oldCount + ' in the current bus-graph.json; refusing to overwrite it';
+}
+function countExisting(file){
+  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(j) ? j.length : 0; } catch(e){ return 0; }
+}
 
 // İETT GTFS uses ';' delimiters and quoted fields
 function parseCSV(text){
@@ -46,7 +124,7 @@ const hhmmToMin = t => { const p=(t||'').split(':'); return p.length>=2 ? (+p[0]
 const minToHHMM = m => { if(m==null) return null; m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
 function headway(mins){ if(mins.length<2) return null; const s=[...mins].sort((a,b)=>a-b); const d=[]; for(let i=1;i<s.length;i++){ const g=s[i]-s[i-1]; if(g>0&&g<=120) d.push(g); } if(!d.length) return null; d.sort((a,b)=>a-b); return d[Math.floor(d.length/2)]; }
 
-(async () => {
+async function main(){
   console.log('downloading GTFS…');
   const [routesT, tripsT, stopsT, calT] = await Promise.all([getText(URLS.routes), getText(URLS.trips), getText(URLS.stops), getText(URLS.calendar)]);
 
@@ -55,20 +133,20 @@ function headway(mins){ if(mins.length<2) return null; const s=[...mins].sort((a
   // longest alternatives first; lone Å/Ä fall through to Ş/İ (CP1254 drops the trailing byte in refs)
   const demoji = s => (s||'').replace(/Åž|ÅŸ|Äž|ÄŸ|Ä°|Ã‡|Ã–|Ãœ|Ã§|Ã¶|Ã¼|Ä±|Å|Ä/g, m=>MOJI[m]);
   // routes: route_id -> short name (the bus ref, e.g. "500T", "46Ç")
-  const R = parseCSV(routesT); const routeRef = new Map();
+  const R = parseCSV(routesT); requireColumns(R, ['route_id', 'route_short_name'], 'routes.csv'); const routeRef = new Map();
   for(const r of R.rows){ const id=r[R.idx.route_id]; const sn=demoji((r[R.idx.route_short_name]||'').trim()) || demoji((r[R.idx.route_long_name]||'').trim()); if(id) routeRef.set(id, sn); }
 
   // calendar: service_id -> day-type bucket (wd / sat / sun)
-  const C = parseCSV(calT); const svcType = new Map();
+  const C = parseCSV(calT); requireColumns(C, ['service_id', 'monday', 'saturday', 'sunday'], 'calendar.csv'); const svcType = new Map();
   for(const r of C.rows){ const sid=r[C.idx.service_id]; const mon=+r[C.idx.monday], sat=+r[C.idx.saturday], sun=+r[C.idx.sunday];
     svcType.set(sid, mon? 'wd' : sat? 'sat' : sun? 'sun' : 'wd'); }
 
   // stops: stop_id -> {name,lat,lon}
-  const S = parseCSV(stopsT); const stop = new Map();
+  const S = parseCSV(stopsT); requireColumns(S, ['stop_id', 'stop_name', 'stop_lat', 'stop_lon'], 'stops.csv'); const stop = new Map();
   for(const r of S.rows){ const id=r[S.idx.stop_id]; if(!id) continue; stop.set(id, { name:(r[S.idx.stop_name]||'').trim(), lat:coord(r[S.idx.stop_lat]), lon:coord(r[S.idx.stop_lon]) }); }
 
   // trips: trip_id -> {ref, dir, svc, head}; also group trip ids by ref+dir
-  const T = parseCSV(tripsT); const trip = new Map(); const byRefDir = new Map();
+  const T = parseCSV(tripsT); requireColumns(T, ['trip_id', 'route_id', 'service_id'], 'trips.csv'); const trip = new Map(); const byRefDir = new Map();
   for(const r of T.rows){ const tid=r[T.idx.trip_id]; if(!tid) continue;
     const ref=routeRef.get(r[T.idx.route_id]); if(!ref) continue;
     const dir=(r[T.idx.direction_id]||'0').trim()||'0';
@@ -83,7 +161,7 @@ function headway(mins){ if(mins.length<2) return null; const s=[...mins].sort((a
   console.log('downloading stop_times.zip (22 MB) + extracting…');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gtfs-'));
   const zipPath = path.join(tmp, 'st.zip');
-  fs.writeFileSync(zipPath, Buffer.from(await (await fetch(URLS.stop_times_zip)).arrayBuffer()));
+  fs.writeFileSync(zipPath, await download(URLS.stop_times_zip, 'zip'));
   cp.execSync('unzip -o ' + JSON.stringify(zipPath) + ' -d ' + JSON.stringify(tmp), { stdio: 'ignore' });
   const stPath = path.join(tmp, fs.readdirSync(tmp).find(f => /stop_times\.txt$/i.test(f)));
 
@@ -127,6 +205,8 @@ function headway(mins){ if(mins.length<2) return null; const s=[...mins].sort((a
   }
   graph.sort((a,b)=>{ const na=parseInt(a.ref)||9999, nb=parseInt(b.ref)||9999; return na-nb || a.ref.localeCompare(b.ref,'tr') || a.dir-b.dir; });
 
+  const refusal = shrinkRefusal(countExisting(path.join(DIR,'bus-graph.json')), graph.length);
+  if(refusal) throw new Error(refusal);
   fs.writeFileSync(path.join(DIR,'bus-graph.json'), JSON.stringify(graph));
   fs.writeFileSync(path.join(DIR,'bus-schedules.json'), JSON.stringify(sched));
   const refs=new Set(graph.map(g=>g.ref)).size, bothDir=[...new Set(graph.map(g=>g.ref))].filter(rf=>graph.filter(g=>g.ref===rf).length>1).length;
@@ -134,4 +214,19 @@ function headway(mins){ if(mins.length<2) return null; const s=[...mins].sort((a
   console.log('WROTE bus-schedules.json', (fs.statSync(path.join(DIR,'bus-schedules.json')).size/1024).toFixed(0)+' KB', ' refs:', Object.keys(sched).length);
   const ex=graph.find(g=>g.ref==='500T')||graph[0];
   console.log('sample', ex.ref+'#'+ex.dir, '('+ex.stops.length+' stops) →', ex.head, '| sched', JSON.stringify((sched[ex.ref]||[])[0]));
-})();
+}
+
+module.exports = { classifyDownload, download, requireColumns, shrinkRefusal };
+
+/* exit 2 = the İETT host did not answer after the retries (nothing was written); exit 1 = anything else */
+if(require.main === module){
+  main().catch(e => {
+    if(isOutOfReach(e)){
+      console.error('İETT GTFS source out of reach (' + e.message + '); bus-graph.json and bus-schedules.json were left as they were.');
+      process.exitCode = 2;
+    } else {
+      console.error(e);
+      process.exitCode = 1;
+    }
+  });
+}
