@@ -22,6 +22,13 @@ const OFFLINE_PAGES = __OFFLINE_PAGES__;
        offline/<city>.pack, see build-offline-packs.cjs) that the page stores in the PACKS cache; a tile that cannot be fetched is
        read out of it. */
 const APP_FILES = __APP_FILES__;
+/* V6.0 Wave 0: the cities' data left the page for transit_data/city-<id>.json (+ the intercity file), which the page's pre-start loader
+   fetches at ?v=<build> before the app runs. They are kept in the SHELL cache next to the page that needs them, all six at install, so
+   any city opens offline exactly as it did when its data rode inside the page. The ?v= is this worker's VERSION (one build stamp for both),
+   and they are looked up by their exact address, so a page never reads another build's data. */
+const BOOT_FILES = __BOOT_FILES__;
+const BOOT_URLS = Object.values(BOOT_FILES.cities).concat(BOOT_FILES.intercity).map(p => p + '?v=' + VERSION);
+const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines)\.json$/;
 const PACKS = 'raynet-packs-v1';
 const APP_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : '/';   // the app's own address, e.g. /Metro-Istanbul-General-City-Map/
 /* v2, and the activate handler below drops v1. Tiles are cached by URL, so the CARTO entries
@@ -73,6 +80,8 @@ async function precache() {
   const shell = await caches.open(SHELL), pages = await caches.open(PAGES), stat = await caches.open(STATIC), vec = await caches.open(VEC_TILES);
   await Promise.all([
     quiet(fetch(base).then(r => (r.ok ? shell.put('shell', r) : null))),
+    /* the cities' data files at this build's ?v= (V6.0): the page cannot start without its city's file */
+    ...BOOT_URLS.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok ? shell.put(u, r) : null))); }),
     ...OFFLINE_PAGES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok && isHtml(r) ? pages.put(u, r) : null))); }),
     /* the app's own files: 'no-cache' asks the server whether the browser's copy is still good, so a new version is never skipped */
     ...APP_FILES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? stat.put(u, r) : null))); }),
@@ -261,6 +270,21 @@ self.addEventListener('fetch', e => {
   // live data: always straight to the network (freshness is the product)
   if (/api\.ibb|overpass|open-meteo|routing\.openstreetmap/.test(url.host)) return;
 
+  /* V6.0: a city's data file (or the intercity file) the loader asks for. Its address carries the build, so the kept copy is always right:
+     cache-first from SHELL by the exact address; on a miss, the network, and the answer is kept. Never another build's copy: with no
+     connection and nothing kept, an error, and the loader shows its "try again" message. */
+  if (url.origin === location.origin && BOOT_FILE.test(url.pathname)) {
+    e.respondWith((async () => {
+      const hit = await caches.match(e.request.url, { cacheName: SHELL });
+      if (hit) return hit;
+      try {
+        const r = await fetch(e.request);
+        if (r && r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(e.request.url, copy)).catch(() => {}); }   // copied NOW, before the page reads it
+        return r;
+      } catch (_) { return Response.error(); }
+    })());
+    return;
+  }
   // the big lazy-loaded bus dataset: stale-while-revalidate → instant on repeat visits, works
   // offline after the first load, silently refreshed in the background when it changes
   // bus-geom-* is matched too: road geometry used to travel inside bus-data-*, and splitting it

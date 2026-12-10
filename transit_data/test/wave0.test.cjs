@@ -194,3 +194,94 @@ test('boot: the failure message follows the app language (Turkish, Arabic right-
     if (lang === 'ar-EG') assert.strictEqual(err.attrs.dir, 'rtl');
   }
 });
+
+/* ---------- Task 4: the service worker keeps the city files offline ---------- */
+
+const SCOPE = 'https://example.github.io/Metro-Istanbul-General-City-Map/';
+const BASE = '/Metro-Istanbul-General-City-Map/';
+/* a fake browser around the built sw.js (the same shape as offline-maps.test.cjs uses) */
+function swBoot() {
+  const src = H.read('sw.js');
+  const net = { online: true, routes: new Map(), log: [] }, stores = new Map();
+  const cacheOf = name => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const m = stores.get(name);
+    return {
+      put: async (k, v) => { m.set(typeof k === 'string' ? k : k.url, v.clone()); },
+      match: async k => { const v = m.get(typeof k === 'string' ? k : k.url); return v ? v.clone() : undefined; },
+      keys: async () => [...m.keys()].map(u => ({ url: u })), delete: async k => m.delete(typeof k === 'string' ? k : k.url),
+    };
+  };
+  const caches = {
+    open: async n => cacheOf(n),
+    match: async (k, q) => { for (const n of stores.keys()) { if (q && q.cacheName && q.cacheName !== n) continue; const r = await cacheOf(n).match(k); if (r) return r; } return undefined; },
+    keys: async () => [...stores.keys()], delete: async n => stores.delete(n),
+  };
+  const fetchFn = async req => {
+    const url = typeof req === 'string' ? req : req.url;
+    net.log.push(url);
+    if (!net.online) throw new TypeError('Failed to fetch');
+    const route = net.routes.get(url) || net.routes.get(new URL(url).pathname + new URL(url).search) || net.routes.get(new URL(url).pathname);
+    return route ? route() : new Response('not found', { status: 404 });
+  };
+  const handlers = {};
+  const self = { registration: { scope: SCOPE }, addEventListener: (t, fn) => { handlers[t] = fn; }, skipWaiting: () => {}, clients: { claim: async () => {} }, navigator: { get onLine() { return net.online; } } };
+  const ctx = vm.createContext({ self, caches, location: { origin: new URL(SCOPE).origin }, URL, Response, Request, Headers, Promise, setTimeout, fetch: fetchFn, Map, Set, console, Blob, DataView, JSON });
+  vm.runInContext(src, ctx);
+  return {
+    net, stores, cacheOf,
+    install: async () => { let p; handlers.install({ waitUntil: x => { p = x; } }); await p; },
+    get: async (url, mode) => { let p; handlers.fetch({ request: { method: 'GET', url, mode: mode || 'cors' }, respondWith: x => { p = x; } }); return p ? await p : undefined; },
+  };
+}
+const SWV = () => /const VERSION = '(\d+)'/.exec(H.read('sw.js'))[1];
+const bootUrls = v => { const F = H.bootFiles(); return Object.values(F.cities).concat(F.intercity).map(p => p + '?v=' + v); };
+/* every data file answers with its path, so a test can tell which one came back */
+function serveData(b) { for (const u of bootUrls(SWV())) b.net.routes.set(BASE + u.split('?')[0], () => new Response('DATA:' + u.split('?')[0], { status: 200 })); }
+
+test('sw: the worker and the loader carry the same build stamp', () => {
+  assert.strictEqual(/const BUILD = "(\d+)"/.exec(H.loaderScript())[1], SWV(), 'the page would ask for ?v= files the worker never stored');
+});
+
+test('sw: install pre-caches the six city files and intercity at this build\'s ?v=', async () => {
+  const b = swBoot(); serveData(b);
+  await b.install();
+  const shell = b.stores.get('raynet-shell-' + SWV());
+  assert.ok(shell, 'no shell cache');
+  const want = bootUrls(SWV()).map(u => SCOPE + u);
+  assert.strictEqual(want.length, 7);
+  for (const u of want) assert.ok(shell.has(u), 'not kept at install: ' + u);
+});
+
+test('sw: a city file is served from the shell cache when offline', async () => {
+  const b = swBoot(); serveData(b);
+  await b.install();
+  b.net.online = false;
+  for (const id of ['bursa', 'izmir']) {
+    const r = await b.get(SCOPE + 'transit_data/city-' + id + '.json?v=' + SWV());
+    assert.ok(r && r.status === 200, id + ' did not answer offline');
+    assert.strictEqual(await r.text(), 'DATA:transit_data/city-' + id + '.json');
+  }
+});
+
+test('sw: a city file not kept yet is fetched once and then answers offline', async () => {
+  const b = swBoot(); serveData(b);
+  const u = SCOPE + 'transit_data/city-antalya.json?v=' + SWV();
+  const r = await b.get(u);
+  assert.strictEqual(await r.text(), 'DATA:transit_data/city-antalya.json');
+  await new Promise(r => setTimeout(r, 20));
+  b.net.online = false;
+  const again = await b.get(u);
+  assert.ok(again && again.status === 200, 'the fetched city file was not kept');
+});
+
+test('sw: an old build\'s city file is not served to a new page', async () => {
+  const b = swBoot();
+  const v = SWV(), old = SCOPE + 'transit_data/city-bursa.json?v=19990101000000';
+  await b.cacheOf('raynet-shell-' + v).put(old, new Response('OLD', { status: 200 }));
+  await b.cacheOf('raynet-static-v1').put(old, new Response('OLD', { status: 200 }));
+  b.net.online = false;
+  const r = await b.get(SCOPE + 'transit_data/city-bursa.json?v=' + v);
+  assert.ok(r, 'the worker did not handle the city file');
+  assert.ok(r.status !== 200, 'a missing new-build file must fail (the loader shows its message), not come back as another build\'s data');
+});

@@ -358,6 +358,6 @@ const swVersion = buildStamp;   // one stamp for the worker and the diagnostics 
    so the app starts with no connection after its first visit. Licence and readme files are not needed to run. */
 const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]);
 const APP_FILES = ['manifest.webmanifest'].concat(walk('vendor'), walk('assets')).filter(f => !/(^|\/)(README\.md|LICEN[SC]E[^/]*)$/i.test(f)).sort();
-fs.writeFileSync(path.join(ROOT, 'sw.js'), swTpl.replace('__SW_VERSION__', () => swVersion).replace('__OFFLINE_PAGES__', () => JSON.stringify(LEGAL_FILES)).replace('__APP_FILES__', () => JSON.stringify(APP_FILES)));
+fs.writeFileSync(path.join(ROOT, 'sw.js'), swTpl.replace('__SW_VERSION__', () => swVersion).replace('__OFFLINE_PAGES__', () => JSON.stringify(LEGAL_FILES)).replace('__APP_FILES__', () => JSON.stringify(APP_FILES)).replace('__BOOT_FILES__', () => JSON.stringify(BOOT_FILES)));
 console.log('APP FILES kept for offline:', APP_FILES.length);
 console.log('WROTE sw.js  version', swVersion);
