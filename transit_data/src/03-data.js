@@ -8,7 +8,7 @@
 /* --- Network dataset (injected from OpenStreetMap-derived build) --- */
 const NETWORK = CITY.lines.concat(INTERCITY_LINES_JSON);
 /* --- Bus directory: every İETT line {ref,from,to,id,op} (geometry fetched on demand) --- */
-const BUS_ALL = __BUS_JSON__;                     // { city: [routes] }
+const BUS_ALL = { [window.__TM.id]: window.__TM.bus };                     // { city: [routes] }
 const BUS_OPERATOR = CITY.busOperator || '';      // İETT, UlaşımPark, …
 const BUS_DIR = HAS.bus ? (BUS_ALL[CITY_ID] || []) : [];
 /* --- Live disruptions: faults / closures / suspensions (editable transit_data/disruptions.json) --- */

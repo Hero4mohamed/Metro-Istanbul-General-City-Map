@@ -36,13 +36,35 @@ function appStyle() {
   return m[1];
 }
 
-/** Cities as the app sees them, evaluated out of the built page. */
+/** The pre-start loader (V6.0 Wave 0): the second inline <script>, after the app held as text/plain. */
+function loaderScript() {
+  const all = [...html().matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+  if (all.length < 2) throw new Error('no loader <script> after the app in index.html');
+  return all[1][1];
+}
+
+/** The data files the shipped loader fetches: { cities: {id: path}, intercity: path }, read out of the built loader. */
+function bootFiles() {
+  const L = loaderScript(), head = 'const FILES = ', at = L.indexOf(head);
+  if (at < 0) throw new Error('FILES not found in the loader');
+  const line = L.slice(at + head.length, L.indexOf('\n', at)).trim();   // one line of JSON, then ';' (and '\r' on a Windows checkout)
+  return JSON.parse(line.replace(/;$/, ''));
+}
+
+/** Cities as the app sees them: since V6.0 each city's full data lives in transit_data/city-<id>.json, fetched by the loader.
+ *  Keyed in the loader's order, which is the order of CITY_IDS. */
 let _cities = null;
 function cities() {
   if (_cities) return _cities;
-  const m = /const CITIES\s*=\s*(\{[\s\S]*?\});\s*\n/.exec(html());
-  if (!m) throw new Error('CITIES literal not found in index.html');
-  return (_cities = eval('(' + m[1] + ')'));   // our own build output, not third-party input
+  const out = {};
+  for (const [id, p] of Object.entries(bootFiles().cities)) out[id] = JSON.parse(read(p)).city;
+  return (_cities = out);
+}
+
+/** What the loader puts on window.__TM before the app runs, for tests that evaluate the whole app script in a vm. */
+function bootData(id) {
+  const F = bootFiles(), f = JSON.parse(read(F.cities[id]));
+  return { id, city: f.city, bus: f.bus, card: f.card, intercity: JSON.parse(read(F.intercity)) };
 }
 
 /** Every i18n dictionary in the built page as {lang:{key:value}} — values, not just names.
@@ -131,4 +153,4 @@ function codeOnly(src) {
   return out;
 }
 
-module.exports = { ROOT, DATA, read, readData, json, exists, html, appScript, appStyle, cities, i18n, i18nValues, codeOnly };
+module.exports = { ROOT, DATA, read, readData, json, exists, html, appScript, loaderScript, bootFiles, bootData, appStyle, cities, i18n, i18nValues, codeOnly };

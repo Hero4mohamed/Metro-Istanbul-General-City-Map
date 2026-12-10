@@ -59,12 +59,16 @@ if (window.top !== window.self) {
    it — switching city reloads the page so nothing can be left half-updated.
    Intercity (TCDD) rail is national and is appended for every city.
    --------------------------------------------------------------------------- */
-const CITIES = __CITIES_JSON__;
-const INTERCITY_LINES_JSON = __INTERCITY_JSON__;
+/* V6.0 Wave 0: the page carries only a small stub per city (name, label, feature flags, line count, modes: what the city menu and
+   the offline / favourites panels read). The open city's full data and the intercity list come from the pre-start loader
+   (boot/loader.js), which fetched them before this script ran. */
+const CITIES = (s => Object.assign(s, { [window.__TM.id]: Object.assign({}, s[window.__TM.id], window.__TM.city) }))(__CITY_STUBS_JSON__);
+const INTERCITY_LINES_JSON = window.__TM.intercity;
 const CITY_IDS = Object.keys(CITIES);
 /* is this a city of the app? An own key of CITIES only: CITIES['toString'] is truthy too, and a stored 'toString' once broke every start */
 function cityKnown(id){ return typeof id === 'string' && Object.prototype.hasOwnProperty.call(CITIES, id); }
 function pickCityId(){
+  if(window.__TM && cityKnown(window.__TM.id)) return window.__TM.id;   // the loader already chose (same rules, below) and fetched its data
   try{
     const q = new URLSearchParams(location.search).get('city');
     if(cityKnown(q)) { localStorage.setItem('irn_city', q); return q; }
