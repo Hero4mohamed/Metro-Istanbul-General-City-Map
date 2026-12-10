@@ -56,7 +56,23 @@ function snapshot(html) {
   return out;
 }
 
-if (require.main === module) {
+/* After Wave 0, a release that changes a city's data ON PURPOSE re-pins the fixture to the files it ships:
+     node transit_data/testkit/wave0-snapshot.cjs --from-files
+   (V5.2's page no longer holds the newer data, so the git snapshot can't). Do it only for a deliberate data change. */
+function snapshotFiles() {
+  const dir = path.join(ROOT, 'transit_data');
+  const out = { from: 'files', cities: {}, intercity: canonHash(JSON.parse(fs.readFileSync(path.join(dir, 'intercity-lines.json'), 'utf8'))) };
+  for (const f of fs.readdirSync(dir).filter(f => /^city-[a-z]+\.json$/.test(f)).sort()) {
+    const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    out.cities[f.slice(5, -5)] = { city: canonHash(j.city), bus: canonHash(j.bus), card: canonHash(j.card) };
+  }
+  return out;
+}
+
+if (require.main === module && process.argv.includes('--from-files')) {
+  fs.writeFileSync(OUT, JSON.stringify(snapshotFiles(), null, 2) + '\n');
+  console.log('re-pinned', path.relative(ROOT, OUT), 'to the current city files');
+} else if (require.main === module) {
   const sha = execFileSync('git', ['rev-parse', FROM], { cwd: ROOT, encoding: 'utf8' }).trim();
   const html = execFileSync('git', ['show', FROM + ':index.html'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
   const snap = snapshot(html);

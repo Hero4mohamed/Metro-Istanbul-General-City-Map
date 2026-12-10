@@ -28,3 +28,26 @@ test('wave0: each city file carries V5.2\'s data unchanged', () => {
   }
   assert.strictEqual(canonHash(JSON.parse(H.readData('intercity-lines.json'))), FIX.intercity, 'intercity list differs from V5.2');
 });
+
+/* ---------- Task 2: the stubs the page keeps ---------- */
+
+const { cityStub } = require('../boot/stubs.cjs');
+// V5.2's own menu rules (18-mobile-shell.js at f8fa22d), restated here as the reference
+const v52LineCount = c => (c.lines || []).filter(l => !l.partOf && l.scope !== 'planned').length;
+const v52ModeSet = c => {
+  const seen = new Set();
+  (c.lines || []).forEach(l => { if (l.scope === 'active' || !l.scope) seen.add(l.kind); });
+  if (c.has && c.has.bus) seen.add('bus');
+  return seen;
+};
+
+test('wave0: stubs match the full city data', () => {
+  for (const id of SIX) {
+    const c = cityFile(id).city, s = cityStub(c);
+    assert.strictEqual(s.lineCount, v52LineCount(c), id + ': line count');
+    assert.deepStrictEqual(new Set(s.modeKeys), v52ModeSet(c), id + ': modes');
+    assert.strictEqual(s.modeKeys.length, new Set(s.modeKeys).size, id + ': modes listed twice');
+    assert.strictEqual(s.label, c.label); assert.strictEqual(s.name, c.name); assert.deepStrictEqual(s.has, c.has);
+    assert.ok(s.lineCount > 0, id + ': a city with no lines');
+  }
+});

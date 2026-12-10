@@ -124,6 +124,22 @@ cities.kocaeli.lines  = liveOnly(kocaeli).concat(plannedFor('kocaeli'));
   }
 }
 const data = JSON.stringify(cities);
+/* V6.0 Wave 0: each city's data in its own file, fetched by the pre-start loader (boot/loader.js) instead of riding inside
+   index.html. The content is exactly what V5.2 embedded (test/wave0.test.cjs checks it against V5.2's hashes); the page keeps
+   only a small stub per city for the city menu. The files are plain JSON.stringify, so a rebuild writes identical bytes. */
+const { cityStub } = require('./boot/stubs.cjs');
+const cityStubs = {};
+for (const id of Object.keys(cities)) {
+  const file = { city: cities[id], bus: busDirs[id] || [], card: (cardImg.cities || {})[id] || null };
+  fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify(file));
+  cityStubs[id] = cityStub(cities[id]);
+}
+/* the files the loader fetches, as paths without the build stamp: the loader adds ?v=<its BUILD> itself, so the stamp sits
+   in one `const BUILD = "…"` that CI's drift check already normalises */
+const BOOT_FILES = {
+  cities: Object.fromEntries(Object.keys(cities).map(id => [id, 'transit_data/city-' + id + '.json'])),
+  intercity: 'transit_data/intercity-lines.json',
+};
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any
 // disruption that still contains Turkish (safety net for wording newer than the vocab)

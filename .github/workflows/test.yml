@@ -72,6 +72,13 @@ jobs:
             diff /tmp/committed.html /tmp/rebuilt.html | head -20 || true
             exit 1
           fi
+          # V6.0: the cities' data lives in transit_data/city-<id>.json, written by the same build. They carry no
+          # stamp, so the rebuilt files must equal the committed ones byte for byte.
+          if ! git diff --quiet -- 'transit_data/city-*.json'; then
+            echo "::error::transit_data/city-*.json are not what transit_data/build.cjs produces — run the build and commit the result"
+            git diff --stat -- 'transit_data/city-*.json' || true
+            exit 1
+          fi
           echo "committed build is current (build stamp and CSP hash normalised)"
 
       # Finally, prove the suite can still fail. A green suite that no longer detects the
