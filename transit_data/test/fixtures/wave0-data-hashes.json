@@ -1,0 +1,36 @@
+{
+  "from": "f8fa22dad7d4e3fb272db502de9ba34edcec4d49",
+  "cities": {
+    "istanbul": {
+      "city": "02983f44b8acdbedc1b5dede730ef3f2959006c5689883d6002a929197e5b6a2",
+      "bus": "69da2a3ad543cb28d7b33288df9414ce1035035a79850333e847b21e80c14612",
+      "card": "c367a3df858cd11f18e364e66cc1e16d62ac5ae1495fbe201cb5e7df688905d6"
+    },
+    "ankara": {
+      "city": "9d6417977b69789761fbd627f0dca863cde657213062b06afa64254e577a08c7",
+      "bus": "5e950bfef3be7e98ec4b6c066548e99a11eece387a6dd4f176282341614e38d7",
+      "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "bursa": {
+      "city": "cc438e32931f63ad044c2150db5f8f3eca86fea5df9961633936518fd4a088b3",
+      "bus": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "card": "b715fce1c68051d28bb5e07e643eceaec93ca2aeaef17d5ea1427e94e9a71b97"
+    },
+    "antalya": {
+      "city": "f487a6706f35f0740a0138e374e035c251193b9e5f46625c1791efed1562afc1",
+      "bus": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "izmir": {
+      "city": "473e62e1789af0eeb67b643994097be34fd02e03cd1a03c3d01723d0fa2de396",
+      "bus": "5b9fefe46287979acb028c317c6b894168ae63f9fefd21d3754b244570e85fac",
+      "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "kocaeli": {
+      "city": "23e66a85e88ff711f5ad31e30e7cfbab7443638e81970393da4175f624d0e359",
+      "bus": "85e6bb4ef943b2b2b1dad7057c7e9d3ea12e0daa24a0be3182c76a2878728008",
+      "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    }
+  },
+  "intercity": "5455cae46d66118bb9ed479fc6889beb660f3727ef7c3cfe3966e62ff55a2992"
+}
