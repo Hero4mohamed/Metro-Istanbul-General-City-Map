@@ -1,9 +1,9 @@
 {
- "generated": "2026-11-29T10:27:17.472Z",
+ "generated": "2026-12-08T11:47:24.888Z",
  "page": "index.html",
  "stage": 1,
  "device": "laptop-edge",
- "browser": "Edg/158.0.4370.45",
+ "browser": "Edg/158.0.4370.61",
  "times": [
   "0830",
   "1400",
@@ -15,7 +15,7 @@
   "date": "2026-11-23",
   "type": "wd",
   "page": {
-   "now": "2026-11-23T10:25:17.417Z",
+   "now": "2026-11-23T11:45:32.994Z",
    "date": "2026-11-23",
    "type": "wd"
   }
@@ -28,11 +28,11 @@
    "km": 1.9,
    "runs": {
     "1400": {
-     "ms": 66,
+     "ms": 41,
      "msAll": [
-      110,
-      66,
-      38
+      44,
+      41,
+      39
      ],
      "options": [
       {
@@ -115,11 +115,11 @@
      }
     },
     "0830": {
-     "ms": 61,
+     "ms": 54,
      "msAll": [
-      117,
-      61,
-      53
+      118,
+      49,
+      54
      ],
      "options": [
       {
@@ -202,11 +202,11 @@
      }
     },
     "0200": {
-     "ms": 4,
+     "ms": 3,
      "msAll": [
       4,
-      5,
-      4
+      3,
+      3
      ],
      "options": [
       {
@@ -265,11 +265,11 @@
    "km": 1.7,
    "runs": {
     "1400": {
-     "ms": 59,
+     "ms": 26,
      "msAll": [
-      59,
-      50,
-      67
+      34,
+      26,
+      26
      ],
      "options": [
       {
@@ -410,9 +410,9 @@
         "HM3"
        ],
        "or": [
-        "46Ç",
-        "46KT",
         "46T",
+        "46KT",
+        "46Ç",
         "54Ç"
        ]
       },
@@ -451,11 +451,11 @@
      }
     },
     "0830": {
-     "ms": 45,
+     "ms": 47,
      "msAll": [
-      53,
-      45,
-      42
+      58,
+      47,
+      39
      ],
      "options": [
       {
@@ -596,9 +596,9 @@
         "HM3"
        ],
        "or": [
-        "46T",
-        "46KT",
         "46Ç",
+        "46KT",
+        "46T",
         "54Ç"
        ]
       },
@@ -637,11 +637,11 @@
      }
     },
     "0200": {
-     "ms": 12,
+     "ms": 5,
      "msAll": [
-      12,
-      12,
-      14
+      6,
+      4,
+      5
      ],
      "options": [
       {
@@ -723,11 +723,11 @@
    "km": 1.1,
    "runs": {
     "1400": {
-     "ms": 21,
+     "ms": 10,
      "msAll": [
-      25,
-      21,
-      16
+      16,
+      10,
+      10
      ],
      "options": [
       {
@@ -736,6 +736,30 @@
        "walkMin": 17.8,
        "walkOnly": true,
        "legs": [],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 25.6,
+       "changes": 0,
+       "walkMin": 8.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "T3",
+         "bus": false,
+         "mode": "tram",
+         "stops": 4,
+         "fromLat": 40.98938,
+         "fromLng": 29.02885,
+         "toLat": 40.98406,
+         "toLng": 29.02438,
+         "waitMin": 10,
+         "rideMin": 7.4,
+         "metres": 701
+        }
+       ],
        "card": null,
        "also": [],
        "or": []
@@ -751,11 +775,11 @@
      }
     },
     "0830": {
-     "ms": 27,
+     "ms": 9,
      "msAll": [
-      33,
-      22,
-      27
+      13,
+      9,
+      9
      ],
      "options": [
       {
@@ -764,6 +788,30 @@
        "walkMin": 17.8,
        "walkOnly": true,
        "legs": [],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 21.6,
+       "changes": 0,
+       "walkMin": 8.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "T3",
+         "bus": false,
+         "mode": "tram",
+         "stops": 4,
+         "fromLat": 40.98938,
+         "fromLng": 29.02885,
+         "toLat": 40.98406,
+         "toLng": 29.02438,
+         "waitMin": 6,
+         "rideMin": 7.4,
+         "metres": 701
+        }
+       ],
        "card": null,
        "also": [],
        "or": []
@@ -779,11 +827,11 @@
      }
     },
     "0200": {
-     "ms": 572,
+     "ms": 362,
      "msAll": [
-      512,
-      596,
-      572
+      443,
+      362,
+      346
      ],
      "options": [
       {
@@ -815,11 +863,11 @@
    "km": 2.1,
    "runs": {
     "1400": {
-     "ms": 22,
+     "ms": 12,
      "msAll": [
-      25,
-      19,
-      22
+      21,
+      12,
+      10
      ],
      "options": [
       {
@@ -960,11 +1008,11 @@
      }
     },
     "0830": {
-     "ms": 13,
+     "ms": 9,
      "msAll": [
-      24,
       13,
-      13
+      9,
+      9
      ],
      "options": [
       {
@@ -1105,11 +1153,11 @@
      }
     },
     "0200": {
-     "ms": 7,
+     "ms": 4,
      "msAll": [
+      4,
       5,
-      10,
-      7
+      4
      ],
      "options": [
       {
@@ -1204,11 +1252,11 @@
    "km": 24.9,
    "runs": {
     "1400": {
-     "ms": 29,
+     "ms": 14,
      "msAll": [
-      29,
-      30,
-      16
+      16,
+      14,
+      13
      ],
      "options": [
       {
@@ -1246,11 +1294,11 @@
      }
     },
     "0830": {
-     "ms": 25,
+     "ms": 14,
      "msAll": [
-      43,
-      21,
-      25
+      25,
+      14,
+      12
      ],
      "options": [
       {
@@ -1338,11 +1386,11 @@
    "km": 30.8,
    "runs": {
     "1400": {
-     "ms": 338,
+     "ms": 169,
      "msAll": [
-      338,
-      333,
-      364
+      171,
+      168,
+      169
      ],
      "options": [
       {
@@ -1413,199 +1461,249 @@
        "or": []
       },
       {
-       "door": 148.5,
-       "changes": 2,
-       "walkMin": 12.5,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "BM6",
-         "bus": true,
-         "mode": "bus",
-         "stops": 10,
-         "fromLat": 40.99414,
-         "fromLng": 28.64883,
-         "toLat": 41.01514,
-         "toLng": 28.64151,
-         "waitMin": 12,
-         "rideMin": 14.3,
-         "metres": 2415
-        },
-        {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 40,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
-         "toLat": 40.99361,
-         "toLng": 29.04701,
-         "waitMin": 2,
-         "rideMin": 71.5,
-         "metres": 34057
-        },
-        {
-         "ref": "8A",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99311,
-         "fromLng": 29.04655,
-         "toLat": 40.99267,
-         "toLng": 29.02445,
-         "waitMin": 5,
-         "rideMin": 13.2,
-         "metres": 1855
-        }
-       ],
-       "card": null,
-       "also": [
-        "76",
-        "145T",
-        "BM5",
-        "BM7",
-        "10B"
-       ],
-       "or": []
-      },
-      {
-       "door": 156,
+       "door": 129.5,
        "changes": 3,
-       "walkMin": 19.3,
+       "walkMin": 24.5,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "458",
-         "bus": true,
-         "mode": "bus",
-         "stops": 3,
-         "fromLat": 40.99478,
-         "fromLng": 28.66854,
-         "toLat": 41.00666,
-         "toLng": 28.66431,
-         "waitMin": 5,
-         "rideMin": 6.1,
-         "metres": 1368
-        },
-        {
-         "ref": "76BA",
+         "ref": "HT29",
          "bus": true,
          "mode": "bus",
          "stops": 4,
-         "fromLat": 41.00666,
-         "fromLng": 28.66431,
-         "toLat": 41.01514,
-         "toLng": 28.64151,
-         "waitMin": 12,
-         "rideMin": 8.9,
-         "metres": 2133
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00569,
+         "toLng": 28.67305,
+         "waitMin": 5,
+         "rideMin": 6.9,
+         "metres": 1271
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 40,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
-         "toLat": 40.99361,
-         "toLng": 29.04701,
+         "stops": 8,
+         "fromLat": 41.00597,
+         "fromLng": 28.67328,
+         "toLat": 40.98655,
+         "toLng": 28.77033,
          "waitMin": 2,
-         "rideMin": 71.5,
-         "metres": 34057
+         "rideMin": 14.1,
+         "metres": 8426
         },
         {
-         "ref": "10B",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99311,
-         "fromLng": 29.04655,
-         "toLat": 40.99246,
-         "toLng": 29.02385,
-         "waitMin": 12,
-         "rideMin": 13.3,
-         "metres": 1907
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 13,
+         "fromLat": 40.98855,
+         "fromLng": 28.77306,
+         "toLat": 41.00028,
+         "toLng": 29.03027,
+         "waitMin": 6,
+         "rideMin": 40.5,
+         "metres": 21626
+        },
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 1,
+         "fromLat": 41.00018,
+         "fromLng": 29.03058,
+         "toLat": 40.99049,
+         "toLng": 29.02222,
+         "waitMin": 4,
+         "rideMin": 2.1,
+         "metres": 1286
         }
        ],
        "card": null,
        "also": [
-        "76",
-        "76G",
-        "76TM",
-        "144",
-        "144H",
-        "145T",
-        "303A",
-        "400A",
-        "401",
-        "401T",
-        "418",
-        "429A",
-        "448",
-        "BM5",
-        "ES1",
-        "ES3",
-        "HT18",
-        "HT48",
-        "8A"
+        "458",
+        "BM4",
+        "BM6",
+        "BM7"
        ],
        "or": []
       },
       {
-       "door": 191.4,
+       "door": 130.1,
        "changes": 2,
        "walkMin": 12.9,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "145T",
-         "bus": true,
-         "mode": "bus",
-         "stops": 18,
-         "fromLat": 40.99413,
-         "fromLng": 28.64849,
-         "toLat": 41.02191,
-         "toLng": 28.92557,
-         "waitMin": 12,
-         "rideMin": 99.2,
-         "metres": 23454
-        },
-        {
-         "ref": "28",
+         "ref": "76",
          "bus": true,
          "mode": "bus",
          "stops": 12,
-         "fromLat": 41.02191,
-         "fromLng": 28.92557,
-         "toLat": 41.01811,
-         "toLng": 28.97077,
+         "fromLat": 40.99413,
+         "fromLng": 28.64849,
+         "toLat": 41.01241,
+         "toLng": 28.64852,
          "waitMin": 12,
-         "rideMin": 23.5,
-         "metres": 3815
+         "rideMin": 16.1,
+         "metres": 2033
         },
         {
-         "ref": "Kadıköy–Eminönü",
+         "ref": "Metrobüs",
          "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.018,
-         "fromLng": 28.97414,
-         "toLat": 40.99303,
-         "toLng": 29.02298,
-         "waitMin": 12,
-         "rideMin": 13,
-         "metres": 4950
+         "mode": "metrobus",
+         "stops": 40,
+         "fromLat": 41.01237,
+         "fromLng": 28.64972,
+         "toLat": 40.99201,
+         "toLng": 29.03782,
+         "waitMin": 2,
+         "rideMin": 72,
+         "metres": 32647
+        },
+        {
+         "ref": "8A",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.99233,
+         "fromLng": 29.0372,
+         "toLat": 40.99267,
+         "toLng": 29.02445,
+         "waitMin": 5,
+         "rideMin": 6.1,
+         "metres": 1071
         }
        ],
        "card": null,
        "also": [
-        "28T",
-        "31E",
-        "32",
-        "33",
-        "33E",
-        "33Y",
-        "79E"
+        "145T",
+        "BM5",
+        "BM7",
+        "4",
+        "8",
+        "8E",
+        "9K",
+        "10B",
+        "10E",
+        "10G",
+        "13Y",
+        "14AK",
+        "14B",
+        "14CE",
+        "14ÇK",
+        "14E",
+        "14ES",
+        "14ŞB",
+        "14Y",
+        "15ÇK",
+        "15SK",
+        "15YK",
+        "16",
+        "16D",
+        "17",
+        "19ES",
+        "19F",
+        "19K",
+        "19M",
+        "19S",
+        "19Y",
+        "20D",
+        "20K",
+        "ER1",
+        "ER2",
+        "FB1",
+        "FB2",
+        "GZ1"
+       ],
+       "or": []
+      },
+      {
+       "door": 131.9,
+       "changes": 2,
+       "walkMin": 20.1,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "HT29",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00569,
+         "toLng": 28.67305,
+         "waitMin": 5,
+         "rideMin": 6.9,
+         "metres": 1271
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 37,
+         "fromLat": 41.00597,
+         "fromLng": 28.67328,
+         "toLat": 40.99201,
+         "toLng": 29.03782,
+         "waitMin": 2,
+         "rideMin": 68.8,
+         "metres": 30632
+        },
+        {
+         "ref": "8A",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.99233,
+         "fromLng": 29.0372,
+         "toLat": 40.99267,
+         "toLng": 29.02445,
+         "waitMin": 5,
+         "rideMin": 6.1,
+         "metres": 1071
+        }
+       ],
+       "card": null,
+       "also": [
+        "458",
+        "BM4",
+        "BM6",
+        "BM7",
+        "4",
+        "8",
+        "8E",
+        "9K",
+        "10B",
+        "10E",
+        "10G",
+        "13Y",
+        "14AK",
+        "14B",
+        "14CE",
+        "14ÇK",
+        "14E",
+        "14ES",
+        "14ŞB",
+        "14Y",
+        "15ÇK",
+        "15SK",
+        "15YK",
+        "16",
+        "16D",
+        "17",
+        "19ES",
+        "19F",
+        "19K",
+        "19M",
+        "19S",
+        "19Y",
+        "20D",
+        "20K",
+        "ER1",
+        "ER2",
+        "FB1",
+        "FB2",
+        "GZ1"
        ],
        "or": []
       }
@@ -1620,11 +1718,11 @@
      }
     },
     "0830": {
-     "ms": 328,
+     "ms": 151,
      "msAll": [
-      375,
-      310,
-      328
+      172,
+      151,
+      149
      ],
      "options": [
       {
@@ -1695,201 +1793,249 @@
        "or": []
       },
       {
-       "door": 147,
-       "changes": 2,
-       "walkMin": 12.5,
+       "door": 124.5,
+       "changes": 3,
+       "walkMin": 24.5,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "BM6",
+         "ref": "HT29",
          "bus": true,
          "mode": "bus",
-         "stops": 10,
-         "fromLat": 40.99414,
-         "fromLng": 28.64883,
-         "toLat": 41.01514,
-         "toLng": 28.64151,
+         "stops": 4,
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00569,
+         "toLng": 28.67305,
+         "waitMin": 5,
+         "rideMin": 6.9,
+         "metres": 1271
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 8,
+         "fromLat": 41.00597,
+         "fromLng": 28.67328,
+         "toLat": 40.98655,
+         "toLng": 28.77033,
+         "waitMin": 0.5,
+         "rideMin": 14.1,
+         "metres": 8426
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 13,
+         "fromLat": 40.98855,
+         "fromLng": 28.77306,
+         "toLat": 41.00028,
+         "toLng": 29.03027,
+         "waitMin": 2.5,
+         "rideMin": 40.5,
+         "metres": 21626
+        },
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 1,
+         "fromLat": 41.00018,
+         "fromLng": 29.03058,
+         "toLat": 40.99049,
+         "toLng": 29.02222,
+         "waitMin": 4,
+         "rideMin": 2.1,
+         "metres": 1286
+        }
+       ],
+       "card": null,
+       "also": [
+        "458",
+        "BM4",
+        "BM6",
+        "BM7"
+       ],
+       "or": []
+      },
+      {
+       "door": 128.6,
+       "changes": 2,
+       "walkMin": 12.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "76",
+         "bus": true,
+         "mode": "bus",
+         "stops": 12,
+         "fromLat": 40.99413,
+         "fromLng": 28.64849,
+         "toLat": 41.01241,
+         "toLng": 28.64852,
          "waitMin": 12,
-         "rideMin": 14.3,
-         "metres": 2415
+         "rideMin": 16.1,
+         "metres": 2033
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
          "stops": 40,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
-         "toLat": 40.99361,
-         "toLng": 29.04701,
+         "fromLat": 41.01237,
+         "fromLng": 28.64972,
+         "toLat": 40.99201,
+         "toLng": 29.03782,
          "waitMin": 0.5,
-         "rideMin": 71.5,
-         "metres": 34057
+         "rideMin": 72,
+         "metres": 32647
         },
         {
          "ref": "8A",
          "bus": true,
          "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99311,
-         "fromLng": 29.04655,
+         "stops": 4,
+         "fromLat": 40.99233,
+         "fromLng": 29.0372,
          "toLat": 40.99267,
          "toLng": 29.02445,
          "waitMin": 5,
-         "rideMin": 13.2,
-         "metres": 1855
+         "rideMin": 6.1,
+         "metres": 1071
         }
        ],
        "card": null,
        "also": [
-        "76",
         "145T",
         "BM5",
         "BM7",
-        "10B"
+        "4",
+        "8",
+        "8E",
+        "9K",
+        "10B",
+        "10E",
+        "10G",
+        "13Y",
+        "14AK",
+        "14B",
+        "14CE",
+        "14ÇK",
+        "14E",
+        "14ES",
+        "14ŞB",
+        "14Y",
+        "15ÇK",
+        "15SK",
+        "15YK",
+        "16",
+        "16D",
+        "17",
+        "19ES",
+        "19F",
+        "19K",
+        "19M",
+        "19S",
+        "19Y",
+        "20D",
+        "20K",
+        "ER1",
+        "ER2",
+        "FB1",
+        "FB2",
+        "GZ1"
        ],
        "or": []
       },
       {
-       "door": 150.5,
-       "changes": 3,
-       "walkMin": 22,
+       "door": 130.4,
+       "changes": 2,
+       "walkMin": 20.1,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "458",
-         "bus": true,
-         "mode": "bus",
-         "stops": 3,
-         "fromLat": 40.99478,
-         "fromLng": 28.66854,
-         "toLat": 41.00666,
-         "toLng": 28.66431,
-         "waitMin": 5,
-         "rideMin": 6.1,
-         "metres": 1368
-        },
-        {
-         "ref": "76BA",
+         "ref": "HT29",
          "bus": true,
          "mode": "bus",
          "stops": 4,
-         "fromLat": 41.00666,
-         "fromLng": 28.66431,
-         "toLat": 41.01514,
-         "toLng": 28.64151,
-         "waitMin": 12,
-         "rideMin": 8.9,
-         "metres": 2133
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00569,
+         "toLng": 28.67305,
+         "waitMin": 5,
+         "rideMin": 6.9,
+         "metres": 1271
         },
         {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 38,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
-         "toLat": 41.0144,
-         "toLng": 29.05759,
+         "stops": 37,
+         "fromLat": 41.00597,
+         "fromLng": 28.67328,
+         "toLat": 40.99201,
+         "toLng": 29.03782,
          "waitMin": 0.5,
-         "rideMin": 67.1,
-         "metres": 34854
+         "rideMin": 68.8,
+         "metres": 30632
         },
         {
-         "ref": "14E",
+         "ref": "8A",
          "bus": true,
          "mode": "bus",
-         "stops": 12,
-         "fromLat": 41.01481,
-         "fromLng": 29.05609,
-         "toLat": 40.99415,
-         "toLng": 29.02466,
+         "stops": 4,
+         "fromLat": 40.99233,
+         "fromLng": 29.0372,
+         "toLat": 40.99267,
+         "toLng": 29.02445,
          "waitMin": 5,
-         "rideMin": 17.7,
-         "metres": 3498
+         "rideMin": 6.1,
+         "metres": 1071
         }
        ],
        "card": null,
        "also": [
-        "76",
-        "76G",
-        "76TM",
-        "144",
-        "144H",
-        "145T",
-        "303A",
-        "400A",
-        "401",
-        "401T",
-        "418",
-        "429A",
-        "448",
-        "BM5",
-        "ES1",
-        "ES3",
-        "HT18",
-        "HT48",
-        "1",
-        "3A",
-        "3B"
-       ],
-       "or": []
-      },
-      {
-       "door": 191.4,
-       "changes": 2,
-       "walkMin": 12.9,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "145T",
-         "bus": true,
-         "mode": "bus",
-         "stops": 18,
-         "fromLat": 40.99413,
-         "fromLng": 28.64849,
-         "toLat": 41.02191,
-         "toLng": 28.92557,
-         "waitMin": 12,
-         "rideMin": 99.2,
-         "metres": 23454
-        },
-        {
-         "ref": "28",
-         "bus": true,
-         "mode": "bus",
-         "stops": 12,
-         "fromLat": 41.02191,
-         "fromLng": 28.92557,
-         "toLat": 41.01811,
-         "toLng": 28.97077,
-         "waitMin": 12,
-         "rideMin": 23.5,
-         "metres": 3815
-        },
-        {
-         "ref": "Kadıköy–Eminönü",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.018,
-         "fromLng": 28.97414,
-         "toLat": 40.99303,
-         "toLng": 29.02298,
-         "waitMin": 12,
-         "rideMin": 13,
-         "metres": 4950
-        }
-       ],
-       "card": null,
-       "also": [
-        "28T",
-        "31E",
-        "32",
-        "33",
-        "33E",
-        "33Y",
-        "79E"
+        "458",
+        "BM4",
+        "BM6",
+        "BM7",
+        "4",
+        "8",
+        "8E",
+        "9K",
+        "10B",
+        "10E",
+        "10G",
+        "13Y",
+        "14AK",
+        "14B",
+        "14CE",
+        "14ÇK",
+        "14E",
+        "14ES",
+        "14ŞB",
+        "14Y",
+        "15ÇK",
+        "15SK",
+        "15YK",
+        "16",
+        "16D",
+        "17",
+        "19ES",
+        "19F",
+        "19K",
+        "19M",
+        "19S",
+        "19Y",
+        "20D",
+        "20K",
+        "ER1",
+        "ER2",
+        "FB1",
+        "FB2",
+        "GZ1"
        ],
        "or": []
       }
@@ -1904,15 +2050,219 @@
      }
     },
     "0200": {
-     "ms": 278,
+     "ms": 123,
      "msAll": [
-      302,
-      275,
-      278
+      124,
+      121,
+      123
      ],
      "options": [
       {
-       "door": 296.1,
+       "door": 293,
+       "changes": 2,
+       "walkMin": 20.5,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "458",
+         "bus": true,
+         "mode": "bus",
+         "stops": 12,
+         "fromLat": 40.99476,
+         "fromLng": 28.66882,
+         "toLat": 40.99468,
+         "toLng": 28.70617,
+         "waitMin": 161.5,
+         "rideMin": 25.3,
+         "metres": 3135
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 34,
+         "fromLat": 40.99462,
+         "fromLng": 28.70697,
+         "toLat": 40.99201,
+         "toLng": 29.03782,
+         "waitMin": 2,
+         "rideMin": 63.9,
+         "metres": 27769
+        },
+        {
+         "ref": "8A",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.99233,
+         "fromLng": 29.0372,
+         "toLat": 40.99267,
+         "toLng": 29.02445,
+         "waitMin": 5,
+         "rideMin": 6.1,
+         "metres": 1071
+        }
+       ],
+       "card": null,
+       "also": [
+        "4",
+        "8",
+        "8E",
+        "9K",
+        "10B",
+        "10E",
+        "10G",
+        "13Y",
+        "14AK",
+        "14B",
+        "14CE",
+        "14ÇK",
+        "14E",
+        "14ES",
+        "14ŞB",
+        "14Y",
+        "15ÇK",
+        "15SK",
+        "15YK",
+        "16",
+        "16D",
+        "17",
+        "19ES",
+        "19F",
+        "19K",
+        "19M",
+        "19S",
+        "19Y",
+        "20D",
+        "20K",
+        "ER1",
+        "ER2",
+        "FB1",
+        "FB2",
+        "GZ1"
+       ],
+       "or": []
+      },
+      {
+       "door": 297.1,
+       "changes": 2,
+       "walkMin": 24.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "458",
+         "bus": true,
+         "mode": "bus",
+         "stops": 12,
+         "fromLat": 40.99476,
+         "fromLng": 28.66882,
+         "toLat": 40.99468,
+         "toLng": 28.70617,
+         "waitMin": 161.5,
+         "rideMin": 25.3,
+         "metres": 3135
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 32,
+         "fromLat": 40.99462,
+         "fromLng": 28.70697,
+         "toLat": 40.99862,
+         "toLng": 29.05633,
+         "waitMin": 2,
+         "rideMin": 60.9,
+         "metres": 29323
+        },
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 3,
+         "fromLat": 40.99795,
+         "fromLng": 29.05995,
+         "toLat": 40.99049,
+         "toLng": 29.02222,
+         "waitMin": 4,
+         "rideMin": 6.5,
+         "metres": 3273
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 310.6,
+       "changes": 3,
+       "walkMin": 24.5,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "HT29",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.99478,
+         "fromLng": 28.66854,
+         "toLat": 41.00569,
+         "toLng": 28.67305,
+         "waitMin": 176.9,
+         "rideMin": 6.9,
+         "metres": 1271
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 8,
+         "fromLat": 41.00597,
+         "fromLng": 28.67328,
+         "toLat": 40.98655,
+         "toLng": 28.77033,
+         "waitMin": 2,
+         "rideMin": 14.1,
+         "metres": 8426
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 13,
+         "fromLat": 40.98855,
+         "fromLng": 28.77306,
+         "toLat": 41.00028,
+         "toLng": 29.03027,
+         "waitMin": 6,
+         "rideMin": 40.5,
+         "metres": 21626
+        },
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 1,
+         "fromLat": 41.00018,
+         "fromLng": 29.03058,
+         "toLat": 40.99049,
+         "toLng": 29.02222,
+         "waitMin": 4,
+         "rideMin": 2.1,
+         "metres": 1286
+        }
+       ],
+       "card": null,
+       "also": [
+        "458",
+        "BM4",
+        "BM6",
+        "BM7"
+       ],
+       "or": []
+      },
+      {
+       "door": 316.1,
        "changes": 4,
        "walkMin": 24.9,
        "walkOnly": false,
@@ -1934,40 +2284,40 @@
          "ref": "145",
          "bus": true,
          "mode": "bus",
-         "stops": 9,
+         "stops": 11,
          "fromLat": 40.99206,
          "fromLng": 28.71085,
-         "toLat": 40.97783,
-         "toLng": 28.74539,
+         "toLat": 40.98978,
+         "toLng": 28.77243,
          "waitMin": 0.6,
-         "rideMin": 17.1,
-         "metres": 3303
+         "rideMin": 27.1,
+         "metres": 5175
         },
         {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 1,
-         "fromLat": 40.97809,
-         "fromLng": 28.74519,
-         "toLat": 40.98655,
-         "toLng": 28.77033,
-         "waitMin": 2,
-         "rideMin": 3.5,
-         "metres": 2310
+         "ref": "BN1",
+         "bus": true,
+         "mode": "bus",
+         "stops": 6,
+         "fromLat": 40.9909,
+         "fromLng": 28.77195,
+         "toLat": 40.96853,
+         "toLng": 28.79668,
+         "waitMin": 5,
+         "rideMin": 14.7,
+         "metres": 3240
         },
         {
          "ref": "Marmaray",
          "bus": false,
          "mode": "marmaray",
-         "stops": 13,
-         "fromLat": 40.98855,
-         "fromLng": 28.77306,
+         "stops": 11,
+         "fromLat": 40.96787,
+         "fromLng": 28.79708,
          "toLat": 41.00028,
          "toLng": 29.03027,
-         "waitMin": 0,
-         "rideMin": 40.5,
-         "metres": 21626
+         "waitMin": 6,
+         "rideMin": 35.6,
+         "metres": 19903
         },
         {
          "ref": "M4",
@@ -1978,185 +2328,13 @@
          "fromLng": 29.03058,
          "toLat": 40.99049,
          "toLng": 29.02222,
-         "waitMin": 4,
+         "waitMin": 2,
          "rideMin": 2.1,
          "metres": 1286
         }
        ],
        "card": null,
-       "also": [
-        "76",
-        "146"
-       ],
-       "or": []
-      },
-      {
-       "door": 309.2,
-       "changes": 2,
-       "walkMin": 20.1,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "HT29",
-         "bus": true,
-         "mode": "bus",
-         "stops": 4,
-         "fromLat": 40.99478,
-         "fromLng": 28.66854,
-         "toLat": 41.00569,
-         "toLng": 28.67305,
-         "waitMin": 176.9,
-         "rideMin": 6.9,
-         "metres": 1271
-        },
-        {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 35,
-         "fromLat": 41.00439,
-         "fromLng": 28.68514,
-         "toLat": 40.99361,
-         "toLng": 29.04701,
-         "waitMin": 2,
-         "rideMin": 65.7,
-         "metres": 30392
-        },
-        {
-         "ref": "8A",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99311,
-         "fromLng": 29.04655,
-         "toLat": 40.99267,
-         "toLng": 29.02445,
-         "waitMin": 5,
-         "rideMin": 13.2,
-         "metres": 1855
-        }
-       ],
-       "card": null,
-       "also": [
-        "458",
-        "BM4",
-        "BM6",
-        "BM7",
-        "10B"
-       ],
-       "or": []
-      },
-      {
-       "door": 352.2,
-       "changes": 2,
-       "walkMin": 16.1,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "BM5",
-         "bus": true,
-         "mode": "bus",
-         "stops": 8,
-         "fromLat": 40.99081,
-         "fromLng": 28.64787,
-         "toLat": 41.01241,
-         "toLng": 28.64852,
-         "waitMin": 217.8,
-         "rideMin": 13.8,
-         "metres": 2402
-        },
-        {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 38,
-         "fromLat": 41.01524,
-         "fromLng": 28.64217,
-         "toLat": 41.0144,
-         "toLng": 29.05759,
-         "waitMin": 2,
-         "rideMin": 67.1,
-         "metres": 34854
-        },
-        {
-         "ref": "14E",
-         "bus": true,
-         "mode": "bus",
-         "stops": 12,
-         "fromLat": 41.01481,
-         "fromLng": 29.05609,
-         "toLat": 40.99415,
-         "toLng": 29.02466,
-         "waitMin": 5,
-         "rideMin": 17.7,
-         "metres": 3498
-        }
-       ],
-       "card": null,
-       "also": [
-        "BM7",
-        "1",
-        "3A",
-        "3B"
-       ],
-       "or": []
-      },
-      {
-       "door": 392.5,
-       "changes": 2,
-       "walkMin": 15,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "145T",
-         "bus": true,
-         "mode": "bus",
-         "stops": 17,
-         "fromLat": 40.99558,
-         "fromLng": 28.64769,
-         "toLat": 41.02191,
-         "toLng": 28.92557,
-         "waitMin": 212,
-         "rideMin": 98.2,
-         "metres": 23500
-        },
-        {
-         "ref": "28",
-         "bus": true,
-         "mode": "bus",
-         "stops": 12,
-         "fromLat": 41.02191,
-         "fromLng": 28.92557,
-         "toLat": 41.01811,
-         "toLng": 28.97077,
-         "waitMin": 12,
-         "rideMin": 23.5,
-         "metres": 3815
-        },
-        {
-         "ref": "Kadıköy–Eminönü",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.018,
-         "fromLng": 28.97414,
-         "toLat": 40.99303,
-         "toLng": 29.02298,
-         "waitMin": 12,
-         "rideMin": 13,
-         "metres": 4950
-        }
-       ],
-       "card": null,
-       "also": [
-        "28T",
-        "31E",
-        "32",
-        "33",
-        "33E",
-        "33Y",
-        "79E"
-       ],
+       "also": [],
        "or": []
       }
      ],
@@ -2178,11 +2356,11 @@
    "km": 6,
    "runs": {
     "1400": {
-     "ms": 51,
+     "ms": 40,
      "msAll": [
-      51,
-      50,
-      56
+      40,
+      34,
+      40
      ],
      "options": [
       {
@@ -2354,11 +2532,11 @@
      }
     },
     "0830": {
-     "ms": 53,
+     "ms": 37,
      "msAll": [
-      64,
-      53,
-      45
+      39,
+      36,
+      37
      ],
      "options": [
       {
@@ -2483,40 +2661,65 @@
        "or": []
       },
       {
-       "door": 63,
+       "door": 58.7,
        "changes": 1,
-       "walkMin": 14.5,
+       "walkMin": 13.7,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "Boğaz (Avrupa)",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.04131,
-         "fromLng": 29.00817,
-         "toLat": 41.018,
-         "toLng": 28.97414,
-         "waitMin": 12,
-         "rideMin": 9.6,
-         "metres": 3856
+         "ref": "22",
+         "bus": true,
+         "mode": "bus",
+         "stops": 3,
+         "fromLat": 41.04317,
+         "fromLng": 29.00783,
+         "toLat": 41.03466,
+         "toLng": 28.99265,
+         "waitMin": 5,
+         "rideMin": 6.7,
+         "metres": 1586
         },
         {
-         "ref": "Kadıköy–Eminönü",
+         "ref": "Adalar (Kabataş)",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
-         "fromLat": 41.018,
-         "fromLng": 28.97414,
+         "fromLat": 41.03287,
+         "fromLng": 28.994,
          "toLat": 40.99303,
          "toLng": 29.02298,
          "waitMin": 12,
-         "rideMin": 13,
-         "metres": 4950
+         "rideMin": 13.3,
+         "metres": 5053
         }
        ],
        "card": null,
-       "also": [],
+       "also": [
+        "22B",
+        "26",
+        "26A",
+        "26B",
+        "27E",
+        "27SE",
+        "28",
+        "28T",
+        "29C",
+        "29D",
+        "30D",
+        "40",
+        "40T",
+        "41E",
+        "43R",
+        "55G",
+        "58A",
+        "58N",
+        "58S",
+        "58UL",
+        "62",
+        "63",
+        "559C",
+        "DT1"
+       ],
        "or": []
       }
      ],
@@ -2530,16 +2733,16 @@
      }
     },
     "0200": {
-     "ms": 183,
+     "ms": 127,
      "msAll": [
-      194,
-      182,
-      183
+      130,
+      127,
+      122
      ],
      "options": [
       {
-       "door": 202.8,
-       "changes": 3,
+       "door": 188.7,
+       "changes": 2,
        "walkMin": 16.7,
        "walkOnly": false,
        "legs": [
@@ -2560,27 +2763,14 @@
          "ref": "25G",
          "bus": true,
          "mode": "bus",
-         "stops": 19,
+         "stops": 21,
          "fromLat": 41.15628,
          "fromLng": 29.03582,
-         "toLat": 41.07594,
-         "toLng": 29.01435,
+         "toLat": 41.0669,
+         "toLng": 29.01316,
          "waitMin": 12,
-         "rideMin": 44.6,
-         "metres": 9113
-        },
-        {
-         "ref": "SG-2",
-         "bus": true,
-         "mode": "bus",
-         "stops": 1,
-         "fromLat": 41.07594,
-         "fromLng": 29.01435,
-         "toLat": 41.06525,
-         "toLng": 29.01237,
-         "waitMin": 12,
-         "rideMin": 4.5,
-         "metres": 1200
+         "rideMin": 48.9,
+         "metres": 10118
         },
         {
          "ref": "Metrobüs",
@@ -2600,33 +2790,7 @@
        "also": [
         "40B",
         "42",
-        "42Z",
-        "59RS",
-        "25G",
-        "27E",
-        "27SE",
-        "29",
-        "29A",
-        "29C",
-        "29D",
-        "29E",
-        "29P",
-        "36G",
-        "36Z",
-        "41A",
-        "41E",
-        "43R",
-        "50Z",
-        "58A",
-        "58N",
-        "58UL",
-        "59K",
-        "62",
-        "62G",
-        "63",
-        "559C",
-        "DT1",
-        "U1"
+        "42Z"
        ],
        "or": []
       },
@@ -2668,49 +2832,36 @@
        "or": []
       },
       {
-       "door": 291.4,
-       "changes": 3,
-       "walkMin": 13.9,
+       "door": 287.4,
+       "changes": 2,
+       "walkMin": 16.8,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "55G",
+         "ref": "22",
          "bus": true,
          "mode": "bus",
-         "stops": 10,
-         "fromLat": 41.04191,
-         "fromLng": 29.00655,
-         "toLat": 41.02347,
-         "toLng": 28.96057,
-         "waitMin": 12,
-         "rideMin": 20.6,
-         "metres": 4368
-        },
-        {
-         "ref": "T5",
-         "bus": false,
-         "mode": "tram",
-         "stops": 2,
-         "fromLat": 41.02423,
-         "fromLng": 28.96029,
-         "toLat": 41.01821,
-         "toLng": 28.96999,
-         "waitMin": 205.3,
-         "rideMin": 3.5,
-         "metres": 1054
+         "stops": 3,
+         "fromLat": 41.04317,
+         "fromLng": 29.00783,
+         "toLat": 41.03466,
+         "toLng": 28.99265,
+         "waitMin": 227.1,
+         "rideMin": 6.7,
+         "metres": 1586
         },
         {
          "ref": "T1",
          "bus": false,
          "mode": "tram",
-         "stops": 1,
-         "fromLat": 41.01745,
-         "fromLng": 28.97321,
+         "stops": 5,
+         "fromLat": 41.03448,
+         "fromLng": 28.99267,
          "toLat": 41.01516,
          "toLng": 28.97583,
-         "waitMin": 5,
-         "rideMin": 1.5,
-         "metres": 336
+         "waitMin": 1.3,
+         "rideMin": 10.8,
+         "metres": 2571
         },
         {
          "ref": "Marmaray",
@@ -2727,7 +2878,32 @@
         }
        ],
        "card": null,
-       "also": [],
+       "also": [
+        "22B",
+        "26",
+        "26A",
+        "26B",
+        "27E",
+        "27SE",
+        "28",
+        "28T",
+        "29C",
+        "29D",
+        "30D",
+        "40",
+        "40T",
+        "41E",
+        "43R",
+        "55G",
+        "58A",
+        "58N",
+        "58S",
+        "58UL",
+        "62",
+        "63",
+        "559C",
+        "DT1"
+       ],
        "or": []
       },
       {
@@ -2773,11 +2949,11 @@
    "km": 9.2,
    "runs": {
     "1400": {
-     "ms": 30,
+     "ms": 21,
      "msAll": [
-      32,
-      30,
-      28
+      22,
+      20,
+      21
      ],
      "options": [
       {
@@ -2815,11 +2991,11 @@
      }
     },
     "0830": {
-     "ms": 52,
+     "ms": 40,
      "msAll": [
-      60,
-      49,
-      52
+      40,
+      36,
+      41
      ],
      "options": [
       {
@@ -2857,9 +3033,9 @@
      }
     },
     "0200": {
-     "ms": 4,
+     "ms": 3,
      "msAll": [
-      5,
+      3,
       4,
       3
      ],
@@ -2907,11 +3083,11 @@
    "km": 15.9,
    "runs": {
     "1400": {
-     "ms": 158,
+     "ms": 63,
      "msAll": [
-      139,
-      158,
-      163
+      64,
+      59,
+      63
      ],
      "options": [
       {
@@ -2945,6 +3121,56 @@
          "waitMin": 4.5,
          "rideMin": 17.2,
          "metres": 9518
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 61.1,
+       "changes": 2,
+       "walkMin": 12.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M3",
+         "bus": false,
+         "mode": "subway",
+         "stops": 1,
+         "fromLat": 40.98179,
+         "fromLng": 28.87431,
+         "toLat": 40.99765,
+         "toLng": 28.87532,
+         "waitMin": 5,
+         "rideMin": 3.3,
+         "metres": 1766
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 13,
+         "fromLat": 40.99843,
+         "fromLng": 28.87441,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
+         "waitMin": 2,
+         "rideMin": 19.7,
+         "metres": 12454
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
+         "toLat": 41.07706,
+         "toLng": 29.0138,
+         "waitMin": 4.5,
+         "rideMin": 4.4,
+         "metres": 2247
         }
        ],
        "card": null,
@@ -3022,87 +3248,6 @@
        "or": []
       },
       {
-       "door": 76.6,
-       "changes": 2,
-       "walkMin": 11.2,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "50B",
-         "bus": true,
-         "mode": "bus",
-         "stops": 5,
-         "fromLat": 40.98271,
-         "fromLng": 28.87302,
-         "toLat": 40.99781,
-         "toLng": 28.87362,
-         "waitMin": 12,
-         "rideMin": 8.3,
-         "metres": 1680
-        },
-        {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 14,
-         "fromLat": 40.99843,
-         "fromLng": 28.87441,
-         "toLat": 41.06594,
-         "toLng": 29.01292,
-         "waitMin": 2,
-         "rideMin": 22.7,
-         "metres": 13832
-        },
-        {
-         "ref": "SG-2",
-         "bus": true,
-         "mode": "bus",
-         "stops": 1,
-         "fromLat": 41.06525,
-         "fromLng": 29.01237,
-         "toLat": 41.07594,
-         "toLng": 29.01435,
-         "waitMin": 12,
-         "rideMin": 4.5,
-         "metres": 1200
-        }
-       ],
-       "card": null,
-       "also": [
-        "71T",
-        "72T",
-        "25G",
-        "27E",
-        "27SE",
-        "29",
-        "29A",
-        "29C",
-        "29D",
-        "29E",
-        "29P",
-        "36G",
-        "36Z",
-        "40B",
-        "41A",
-        "41E",
-        "42",
-        "42Z",
-        "43R",
-        "50Z",
-        "58A",
-        "58N",
-        "58UL",
-        "59K",
-        "62",
-        "62G",
-        "63",
-        "559C",
-        "DT1",
-        "U1"
-       ],
-       "or": []
-      },
-      {
        "door": 110.4,
        "changes": 1,
        "walkMin": 10.6,
@@ -3153,11 +3298,11 @@
      }
     },
     "0830": {
-     "ms": 149,
+     "ms": 130,
      "msAll": [
-      157,
       149,
-      146
+      130,
+      124
      ],
      "options": [
       {
@@ -3191,6 +3336,56 @@
          "waitMin": 2,
          "rideMin": 17.2,
          "metres": 9518
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 54.6,
+       "changes": 2,
+       "walkMin": 12.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M3",
+         "bus": false,
+         "mode": "subway",
+         "stops": 1,
+         "fromLat": 40.98179,
+         "fromLng": 28.87431,
+         "toLat": 40.99765,
+         "toLng": 28.87532,
+         "waitMin": 2.5,
+         "rideMin": 3.3,
+         "metres": 1766
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 13,
+         "fromLat": 40.99843,
+         "fromLng": 28.87441,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
+         "waitMin": 0.5,
+         "rideMin": 19.7,
+         "metres": 12454
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
+         "toLat": 41.07706,
+         "toLng": 29.0138,
+         "waitMin": 2,
+         "rideMin": 4.4,
+         "metres": 2247
         }
        ],
        "card": null,
@@ -3359,15 +3554,15 @@
      }
     },
     "0200": {
-     "ms": 245,
+     "ms": 67,
      "msAll": [
-      231,
-      245,
-      260
+      67,
+      65,
+      99
      ],
      "options": [
       {
-       "door": 256.3,
+       "door": 256.7,
        "changes": 2,
        "walkMin": 12,
        "walkOnly": false,
@@ -3419,46 +3614,148 @@
        "or": []
       },
       {
-       "door": 282.6,
-       "changes": 1,
-       "walkMin": 9.6,
+       "door": 260.1,
+       "changes": 2,
+       "walkMin": 9.4,
        "walkOnly": false,
        "legs": [
         {
-         "ref": "Marmaray",
+         "ref": "146",
+         "bus": true,
+         "mode": "bus",
+         "stops": 18,
+         "fromLat": 40.98271,
+         "fromLng": 28.87302,
+         "toLat": 40.98749,
+         "toLng": 28.78962,
+         "waitMin": 154.9,
+         "rideMin": 39.6,
+         "metres": 7021
+        },
+        {
+         "ref": "Metrobüs",
          "bus": false,
-         "mode": "marmaray",
-         "stops": 4,
-         "fromLat": 40.98044,
-         "fromLng": 28.8724,
-         "toLat": 41.00528,
-         "toLng": 28.95156,
-         "waitMin": 237.2,
-         "rideMin": 11.1,
-         "metres": 7195
+         "mode": "metrobus",
+         "stops": 20,
+         "fromLat": 40.98687,
+         "fromLng": 28.78887,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 35.4,
+         "metres": 20750
+        },
+        {
+         "ref": "50Z",
+         "bus": true,
+         "mode": "bus",
+         "stops": 3,
+         "fromLat": 41.06513,
+         "fromLng": 29.0127,
+         "toLat": 41.08018,
+         "toLng": 29.01195,
+         "waitMin": 7.5,
+         "rideMin": 7.3,
+         "metres": 1675
+        }
+       ],
+       "card": null,
+       "also": [
+        "76",
+        "25G",
+        "27E",
+        "27SE",
+        "29",
+        "29A",
+        "29C",
+        "29D",
+        "29E",
+        "29P",
+        "36G",
+        "36Z",
+        "40B",
+        "41A",
+        "41E",
+        "42",
+        "42Z",
+        "62",
+        "62G",
+        "63"
+       ],
+       "or": []
+      },
+      {
+       "door": 261.7,
+       "changes": 2,
+       "walkMin": 12.7,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "98H",
+         "bus": true,
+         "mode": "bus",
+         "stops": 7,
+         "fromLat": 40.9809,
+         "fromLng": 28.86957,
+         "toLat": 40.99486,
+         "toLng": 28.8639,
+         "waitMin": 189.2,
+         "rideMin": 10.5,
+         "metres": 1624
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 14,
+         "fromLat": 40.99522,
+         "fromLng": 28.86391,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
+         "waitMin": 2,
+         "rideMin": 21.1,
+         "metres": 13372
         },
         {
          "ref": "M2",
          "bus": false,
          "mode": "subway",
-         "stops": 8,
-         "fromLat": 41.00547,
-         "fromLng": 28.95159,
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
          "toLat": 41.07706,
          "toLng": 29.0138,
          "waitMin": 4.5,
-         "rideMin": 17.2,
-         "metres": 9518
+         "rideMin": 4.4,
+         "metres": 2247
         }
        ],
        "card": null,
-       "also": [],
+       "also": [
+        "73B",
+        "76",
+        "76V",
+        "79B",
+        "89YB",
+        "98",
+        "98A",
+        "98AB",
+        "98B",
+        "98M",
+        "98MB",
+        "98S",
+        "98T",
+        "98TB",
+        "146",
+        "AVR1",
+        "E-57"
+       ],
        "or": []
       },
       {
-       "door": 288.6,
+       "door": 272.4,
        "changes": 2,
-       "walkMin": 12.4,
+       "walkMin": 17.5,
        "walkOnly": false,
        "legs": [
         {
@@ -3475,127 +3772,34 @@
          "metres": 9590
         },
         {
-         "ref": "28",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 41.01811,
-         "fromLng": 28.97077,
-         "toLat": 41.04362,
-         "toLng": 29.00685,
-         "waitMin": 12,
-         "rideMin": 18.2,
-         "metres": 4148
+         "ref": "T5",
+         "bus": false,
+         "mode": "tram",
+         "stops": 1,
+         "fromLat": 41.01821,
+         "fromLng": 28.96999,
+         "toLat": 41.02092,
+         "toLng": 28.96326,
+         "waitMin": 6.4,
+         "rideMin": 2.1,
+         "metres": 640
         },
         {
-         "ref": "62",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 41.04362,
-         "fromLng": 29.00685,
-         "toLat": 41.07867,
-         "toLng": 29.01186,
-         "waitMin": 3.5,
-         "rideMin": 17.5,
-         "metres": 3920
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 6,
+         "fromLat": 41.02262,
+         "fromLng": 28.96664,
+         "toLat": 41.07706,
+         "toLng": 29.0138,
+         "waitMin": 4.5,
+         "rideMin": 13.2,
+         "metres": 7231
         }
        ],
        "card": null,
-       "also": [
-        "26",
-        "28T",
-        "30D",
-        "27E",
-        "27SE",
-        "29A",
-        "29C",
-        "29D",
-        "29E",
-        "36G",
-        "40B",
-        "41E",
-        "62G",
-        "63"
-       ],
-       "or": []
-      },
-      {
-       "door": 305.9,
-       "changes": 2,
-       "walkMin": 10.1,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "98",
-         "bus": true,
-         "mode": "bus",
-         "stops": 7,
-         "fromLat": 40.9809,
-         "fromLng": 28.86957,
-         "toLat": 40.99486,
-         "toLng": 28.8639,
-         "waitMin": 189.2,
-         "rideMin": 10.5,
-         "metres": 1624
-        },
-        {
-         "ref": "31",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99486,
-         "fromLng": 28.8639,
-         "toLat": 41.01903,
-         "toLng": 28.9198,
-         "waitMin": 8.5,
-         "rideMin": 22.3,
-         "metres": 5406
-        },
-        {
-         "ref": "41AT",
-         "bus": true,
-         "mode": "bus",
-         "stops": 25,
-         "fromLat": 41.01903,
-         "fromLng": 28.9198,
-         "toLat": 41.08018,
-         "toLng": 29.01195,
-         "waitMin": 9.5,
-         "rideMin": 51.8,
-         "metres": 10293
-        }
-       ],
-       "card": null,
-       "also": [
-        "73B",
-        "76",
-        "76V",
-        "79B",
-        "89YB",
-        "98A",
-        "98AB",
-        "98B",
-        "98H",
-        "98M",
-        "98MB",
-        "98S",
-        "98T",
-        "98TB",
-        "146",
-        "AVR1",
-        "E-57",
-        "31E",
-        "73",
-        "73F",
-        "76D",
-        "82",
-        "89",
-        "89B",
-        "89K",
-        "97",
-        "97BT"
-       ],
+       "also": [],
        "or": []
       }
      ],
@@ -3619,11 +3823,11 @@
    "km": 8,
    "runs": {
     "1400": {
-     "ms": 107,
+     "ms": 87,
      "msAll": [
-      105,
-      107,
-      107
+      104,
+      85,
+      87
      ],
      "options": [
       {
@@ -3777,11 +3981,11 @@
      }
     },
     "0830": {
-     "ms": 115,
+     "ms": 97,
      "msAll": [
-      130,
-      115,
-      111
+      123,
+      97,
+      83
      ],
      "options": [
       {
@@ -3856,11 +4060,11 @@
      }
     },
     "0200": {
-     "ms": 39,
+     "ms": 30,
      "msAll": [
-      39,
-      38,
-      44
+      41,
+      29,
+      30
      ],
      "options": [
       {
@@ -3937,6 +4141,93 @@
        "card": null,
        "also": [],
        "or": []
+      },
+      {
+       "door": 237.7,
+       "changes": 2,
+       "walkMin": 15.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "15BK",
+         "bus": true,
+         "mode": "bus",
+         "stops": 10,
+         "fromLat": 41.03007,
+         "fromLng": 29.09913,
+         "toLat": 40.99273,
+         "toLng": 29.07188,
+         "waitMin": 171.2,
+         "rideMin": 23,
+         "metres": 4740
+        },
+        {
+         "ref": "11T",
+         "bus": true,
+         "mode": "bus",
+         "stops": 2,
+         "fromLat": 40.99273,
+         "fromLng": 29.07188,
+         "toLat": 40.99857,
+         "toLng": 29.05647,
+         "waitMin": 2,
+         "rideMin": 5.7,
+         "metres": 1447
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 5,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 13.8,
+         "metres": 8324
+        }
+       ],
+       "card": null,
+       "also": [
+        "9K",
+        "15TK",
+        "15YK",
+        "3A",
+        "3B",
+        "13M",
+        "14A",
+        "14BK",
+        "14DK",
+        "15BK",
+        "16A",
+        "16F",
+        "16M",
+        "16S",
+        "16U",
+        "18",
+        "18A",
+        "18D",
+        "18E",
+        "18F",
+        "18K",
+        "18M",
+        "18Ü",
+        "18V",
+        "18Y",
+        "19",
+        "19A",
+        "19EK",
+        "19T",
+        "20E",
+        "20Ü",
+        "130A",
+        "130Ş",
+        "319",
+        "320A",
+        "E-10"
+       ],
+       "or": []
       }
      ],
      "metrobusBest": null,
@@ -3957,15 +4248,15 @@
    "km": 34.6,
    "runs": {
     "1400": {
-     "ms": 545,
+     "ms": 320,
      "msAll": [
-      514,
-      545,
-      592
+      337,
+      320,
+      301
      ],
      "options": [
       {
-       "door": 90.1,
+       "door": 90.8,
        "changes": 2,
        "walkMin": 20.3,
        "walkOnly": false,
@@ -4015,7 +4306,57 @@
        "or": []
       },
       {
-       "door": 102.2,
+       "door": 101.3,
+       "changes": 2,
+       "walkMin": 20.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "T1",
+         "bus": false,
+         "mode": "tram",
+         "stops": 10,
+         "fromLat": 41.00811,
+         "fromLng": 28.97551,
+         "toLat": 41.01929,
+         "toLng": 28.91945,
+         "waitMin": 5,
+         "rideMin": 16.7,
+         "metres": 4865
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 10,
+         "fromLat": 41.02027,
+         "fromLng": 28.91718,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 16.1,
+         "metres": 9500
+        },
+        {
+         "ref": "M11",
+         "bus": false,
+         "mode": "subway",
+         "stops": 6,
+         "fromLat": 41.06701,
+         "fromLng": 29.01075,
+         "toLat": 41.25603,
+         "toLng": 28.7426,
+         "waitMin": 6,
+         "rideMin": 27.9,
+         "metres": 30752
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 103,
        "changes": 2,
        "walkMin": 26.1,
        "walkOnly": false,
@@ -4113,69 +4454,6 @@
        "card": null,
        "also": [],
        "or": []
-      },
-      {
-       "door": 138.5,
-       "changes": 3,
-       "walkMin": 27.2,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "BN1",
-         "bus": true,
-         "mode": "bus",
-         "stops": 2,
-         "fromLat": 41.00445,
-         "fromLng": 28.9831,
-         "toLat": 41.01712,
-         "toLng": 28.97538,
-         "waitMin": 5,
-         "rideMin": 8.4,
-         "metres": 1551
-        },
-        {
-         "ref": "T5",
-         "bus": false,
-         "mode": "tram",
-         "stops": 12,
-         "fromLat": 41.01821,
-         "fromLng": 28.96999,
-         "toLat": 41.07843,
-         "toLng": 28.94944,
-         "waitMin": 5,
-         "rideMin": 28,
-         "metres": 6914
-        },
-        {
-         "ref": "M7",
-         "bus": false,
-         "mode": "subway",
-         "stops": 2,
-         "fromLat": 41.07913,
-         "fromLng": 28.94957,
-         "toLat": 41.07963,
-         "toLng": 28.97313,
-         "waitMin": 4.5,
-         "rideMin": 3.9,
-         "metres": 1976
-        },
-        {
-         "ref": "M11",
-         "bus": false,
-         "mode": "subway",
-         "stops": 5,
-         "fromLat": 41.08019,
-         "fromLng": 28.97662,
-         "toLat": 41.25603,
-         "toLng": 28.7426,
-         "waitMin": 6,
-         "rideMin": 25.1,
-         "metres": 27677
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -4188,15 +4466,15 @@
      }
     },
     "0830": {
-     "ms": 518,
+     "ms": 301,
      "msAll": [
-      504,
-      518,
-      575
+      321,
+      301,
+      300
      ],
      "options": [
       {
-       "door": 83.1,
+       "door": 83.8,
        "changes": 2,
        "walkMin": 20.3,
        "walkOnly": false,
@@ -4246,7 +4524,7 @@
        "or": []
       },
       {
-       "door": 94.2,
+       "door": 95,
        "changes": 2,
        "walkMin": 26.1,
        "walkOnly": false,
@@ -4276,6 +4554,56 @@
          "waitMin": 2,
          "rideMin": 15.4,
          "metres": 8650
+        },
+        {
+         "ref": "M11",
+         "bus": false,
+         "mode": "subway",
+         "stops": 6,
+         "fromLat": 41.06701,
+         "fromLng": 29.01075,
+         "toLat": 41.25603,
+         "toLng": 28.7426,
+         "waitMin": 4,
+         "rideMin": 27.9,
+         "metres": 30752
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 95.3,
+       "changes": 2,
+       "walkMin": 20.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "T1",
+         "bus": false,
+         "mode": "tram",
+         "stops": 10,
+         "fromLat": 41.00811,
+         "fromLng": 28.97551,
+         "toLat": 41.01929,
+         "toLng": 28.91945,
+         "waitMin": 2.5,
+         "rideMin": 16.7,
+         "metres": 4865
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 10,
+         "fromLat": 41.02027,
+         "fromLng": 28.91718,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 0.5,
+         "rideMin": 16.1,
+         "metres": 9500
         },
         {
          "ref": "M11",
@@ -4344,69 +4672,6 @@
        "card": null,
        "also": [],
        "or": []
-      },
-      {
-       "door": 132.5,
-       "changes": 3,
-       "walkMin": 27.2,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "BN1",
-         "bus": true,
-         "mode": "bus",
-         "stops": 2,
-         "fromLat": 41.00445,
-         "fromLng": 28.9831,
-         "toLat": 41.01712,
-         "toLng": 28.97538,
-         "waitMin": 5,
-         "rideMin": 8.4,
-         "metres": 1551
-        },
-        {
-         "ref": "T5",
-         "bus": false,
-         "mode": "tram",
-         "stops": 12,
-         "fromLat": 41.01821,
-         "fromLng": 28.96999,
-         "toLat": 41.07843,
-         "toLng": 28.94944,
-         "waitMin": 3,
-         "rideMin": 28,
-         "metres": 6914
-        },
-        {
-         "ref": "M7",
-         "bus": false,
-         "mode": "subway",
-         "stops": 2,
-         "fromLat": 41.07913,
-         "fromLng": 28.94957,
-         "toLat": 41.07963,
-         "toLng": 28.97313,
-         "waitMin": 2.5,
-         "rideMin": 3.9,
-         "metres": 1976
-        },
-        {
-         "ref": "M11",
-         "bus": false,
-         "mode": "subway",
-         "stops": 5,
-         "fromLat": 41.08019,
-         "fromLng": 28.97662,
-         "toLat": 41.25603,
-         "toLng": 28.7426,
-         "waitMin": 4,
-         "rideMin": 25.1,
-         "metres": 27677
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -4419,11 +4684,11 @@
      }
     },
     "0200": {
-     "ms": 495,
+     "ms": 314,
      "msAll": [
-      549,
-      495,
-      489
+      321,
+      314,
+      304
      ],
      "options": [
       {
@@ -4477,7 +4742,120 @@
        "or": []
       },
       {
-       "door": 320.1,
+       "door": 310.7,
+       "changes": 3,
+       "walkMin": 27.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "BN1",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 41.00445,
+         "fromLng": 28.9831,
+         "toLat": 41.00143,
+         "toLng": 28.94917,
+         "waitMin": 168,
+         "rideMin": 11.6,
+         "metres": 2867
+        },
+        {
+         "ref": "31",
+         "bus": true,
+         "mode": "bus",
+         "stops": 11,
+         "fromLat": 41.00143,
+         "fromLng": 28.94917,
+         "toLat": 41.017,
+         "toLng": 28.91094,
+         "waitMin": 22.4,
+         "rideMin": 21,
+         "metres": 3645
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 11,
+         "fromLat": 41.01698,
+         "fromLng": 28.91174,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 17,
+         "metres": 10082
+        },
+        {
+         "ref": "M11",
+         "bus": false,
+         "mode": "subway",
+         "stops": 6,
+         "fromLat": 41.06701,
+         "fromLng": 29.01075,
+         "toLat": 41.25603,
+         "toLng": 28.7426,
+         "waitMin": 6,
+         "rideMin": 27.9,
+         "metres": 30752
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 319.2,
+       "changes": 2,
+       "walkMin": 34,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 1,
+         "fromLat": 41.01382,
+         "fromLng": 28.9773,
+         "toLat": 41.00528,
+         "toLng": 28.95156,
+         "waitMin": 221.2,
+         "rideMin": 3.5,
+         "metres": 2359
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 7,
+         "fromLat": 41.00547,
+         "fromLng": 28.95159,
+         "toLat": 41.06897,
+         "toLng": 29.01117,
+         "waitMin": 4.5,
+         "rideMin": 15.4,
+         "metres": 8650
+        },
+        {
+         "ref": "M11",
+         "bus": false,
+         "mode": "subway",
+         "stops": 6,
+         "fromLat": 41.06701,
+         "fromLng": 29.01075,
+         "toLat": 41.25603,
+         "toLng": 28.7426,
+         "waitMin": 6,
+         "rideMin": 27.9,
+         "metres": 30752
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 320.8,
        "changes": 2,
        "walkMin": 20.3,
        "walkOnly": false,
@@ -4525,119 +4903,6 @@
        "card": null,
        "also": [],
        "or": []
-      },
-      {
-       "door": 330.8,
-       "changes": 1,
-       "walkMin": 34,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 13,
-         "fromLat": 41.01382,
-         "fromLng": 28.9773,
-         "toLat": 41.01844,
-         "toLng": 28.76685,
-         "waitMin": 221.2,
-         "rideMin": 35.9,
-         "metres": 17664
-        },
-        {
-         "ref": "M11",
-         "bus": false,
-         "mode": "subway",
-         "stops": 8,
-         "fromLat": 41.0199,
-         "fromLng": 28.76796,
-         "toLat": 41.25603,
-         "toLng": 28.7426,
-         "waitMin": 6,
-         "rideMin": 29.1,
-         "metres": 26342
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
-       "door": 346.1,
-       "changes": 4,
-       "walkMin": 26.1,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "T6",
-         "bus": false,
-         "mode": "tram",
-         "stops": 2,
-         "fromLat": 41.00558,
-         "fromLng": 28.98295,
-         "toLat": 41.00484,
-         "toLng": 28.95224,
-         "waitMin": 229.1,
-         "rideMin": 7.4,
-         "metres": 2578
-        },
-        {
-         "ref": "M1A",
-         "bus": false,
-         "mode": "subway",
-         "stops": 3,
-         "fromLat": 41.00573,
-         "fromLng": 28.95057,
-         "toLat": 41.02388,
-         "toLng": 28.93062,
-         "waitMin": 5,
-         "rideMin": 4.8,
-         "metres": 2622
-        },
-        {
-         "ref": "T4",
-         "bus": false,
-         "mode": "tram",
-         "stops": 2,
-         "fromLat": 41.02557,
-         "fromLng": 28.92924,
-         "toLat": 41.03414,
-         "toLng": 28.92829,
-         "waitMin": 6,
-         "rideMin": 4.2,
-         "metres": 956
-        },
-        {
-         "ref": "Metrobüs",
-         "bus": false,
-         "mode": "metrobus",
-         "stops": 8,
-         "fromLat": 41.03373,
-         "fromLng": 28.92996,
-         "toLat": 41.06594,
-         "toLng": 29.01292,
-         "waitMin": 2,
-         "rideMin": 13.2,
-         "metres": 7825
-        },
-        {
-         "ref": "M11",
-         "bus": false,
-         "mode": "subway",
-         "stops": 6,
-         "fromLat": 41.06701,
-         "fromLng": 29.01075,
-         "toLat": 41.25603,
-         "toLng": 28.7426,
-         "waitMin": 6,
-         "rideMin": 27.9,
-         "metres": 30752
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -4660,11 +4925,11 @@
    "km": 5.9,
    "runs": {
     "1400": {
-     "ms": 46,
+     "ms": 40,
      "msAll": [
-      41,
-      46,
-      53
+      42,
+      40,
+      38
      ],
      "options": [
       {
@@ -4674,7 +4939,7 @@
        "walkOnly": false,
        "legs": [
         {
-         "ref": "Adalar (Kabataş)",
+         "ref": "Kadıköy–Kabataş",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -4702,7 +4967,9 @@
        ],
        "card": null,
        "also": [],
-       "or": []
+       "or": [
+        "Adalar (Kabataş)"
+       ]
       },
       {
        "door": 43.2,
@@ -4726,7 +4993,9 @@
        ],
        "card": null,
        "also": [],
-       "or": []
+       "or": [
+        "Adalar (Kabataş)"
+       ]
       },
       {
        "door": 54.9,
@@ -4826,10 +5095,10 @@
      }
     },
     "0830": {
-     "ms": 29,
+     "ms": 43,
      "msAll": [
-      44,
-      29,
+      66,
+      43,
       29
      ],
      "options": [
@@ -4840,7 +5109,7 @@
        "walkOnly": false,
        "legs": [
         {
-         "ref": "Adalar (Kabataş)",
+         "ref": "Kadıköy–Kabataş",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -4868,7 +5137,9 @@
        ],
        "card": null,
        "also": [],
-       "or": []
+       "or": [
+        "Adalar (Kabataş)"
+       ]
       },
       {
        "door": 43.2,
@@ -4892,7 +5163,9 @@
        ],
        "card": null,
        "also": [],
-       "or": []
+       "or": [
+        "Adalar (Kabataş)"
+       ]
       },
       {
        "door": 47.3,
@@ -4992,13 +5265,166 @@
      }
     },
     "0200": {
-     "ms": 362,
+     "ms": 307,
      "msAll": [
-      349,
-      399,
-      362
+      307,
+      251,
+      326
      ],
      "options": [
+      {
+       "door": 246.8,
+       "changes": 2,
+       "walkMin": 10.8,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "E-10",
+         "bus": true,
+         "mode": "bus",
+         "stops": 7,
+         "fromLat": 40.99365,
+         "fromLng": 29.0246,
+         "toLat": 40.99857,
+         "toLng": 29.05647,
+         "waitMin": 12,
+         "rideMin": 14.3,
+         "metres": 2730
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 5,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 13.8,
+         "metres": 8324
+        },
+        {
+         "ref": "SG-2",
+         "bus": true,
+         "mode": "bus",
+         "stops": 1,
+         "fromLat": 41.06525,
+         "fromLng": 29.01237,
+         "toLat": 41.04111,
+         "toLng": 28.98478,
+         "waitMin": 12,
+         "rideMin": 12.3,
+         "metres": 3544
+        }
+       ],
+       "card": null,
+       "also": [
+        "3A",
+        "3B",
+        "14A",
+        "14BK",
+        "14DK",
+        "15BK",
+        "15TK",
+        "18A",
+        "18D",
+        "18E",
+        "18F",
+        "18K",
+        "18V",
+        "19",
+        "19A",
+        "19EK",
+        "19T",
+        "20E",
+        "20Ü",
+        "130A",
+        "130Ş",
+        "319",
+        "SG-1",
+        "25G",
+        "256",
+        "DT1"
+       ],
+       "or": [
+        "130A"
+       ]
+      },
+      {
+       "door": 249.7,
+       "changes": 2,
+       "walkMin": 7.8,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "E-10",
+         "bus": true,
+         "mode": "bus",
+         "stops": 7,
+         "fromLat": 40.99365,
+         "fromLng": 29.0246,
+         "toLat": 40.99857,
+         "toLng": 29.05647,
+         "waitMin": 12,
+         "rideMin": 14.3,
+         "metres": 2730
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 6,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
+         "waitMin": 2,
+         "rideMin": 16.8,
+         "metres": 9320
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
+         "toLat": 41.03802,
+         "toLng": 28.98575,
+         "waitMin": 19.3,
+         "rideMin": 5,
+         "metres": 2995
+        }
+       ],
+       "card": null,
+       "also": [
+        "3A",
+        "3B",
+        "14A",
+        "14BK",
+        "14DK",
+        "15BK",
+        "15TK",
+        "18A",
+        "18D",
+        "18E",
+        "18F",
+        "18K",
+        "18V",
+        "19",
+        "19A",
+        "19EK",
+        "19T",
+        "20E",
+        "20Ü",
+        "130A",
+        "130Ş",
+        "319",
+        "SG-1"
+       ],
+       "or": []
+      },
       {
        "door": 258.7,
        "changes": 1,
@@ -5101,114 +5527,6 @@
         "E-10"
        ],
        "or": []
-      },
-      {
-       "door": 263.6,
-       "changes": 2,
-       "walkMin": 7.6,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "19EK",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 40.99237,
-         "fromLng": 29.02486,
-         "toLat": 40.99594,
-         "toLng": 29.0648,
-         "waitMin": 157.4,
-         "rideMin": 22.3,
-         "metres": 3375
-        },
-        {
-         "ref": "251",
-         "bus": true,
-         "mode": "bus",
-         "stops": 2,
-         "fromLat": 40.99594,
-         "fromLng": 29.0648,
-         "toLat": 41.06571,
-         "toLng": 29.01422,
-         "waitMin": 8,
-         "rideMin": 30.7,
-         "metres": 8842
-        },
-        {
-         "ref": "DT1",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 41.06513,
-         "fromLng": 29.0127,
-         "toLat": 41.03533,
-         "toLng": 28.98769,
-         "waitMin": 1.9,
-         "rideMin": 18.7,
-         "metres": 3922
-        }
-       ],
-       "card": null,
-       "also": [
-        "14A",
-        "14BK",
-        "14DK",
-        "15BK",
-        "15TK",
-        "18A",
-        "18D",
-        "18E",
-        "18F",
-        "18K",
-        "18V",
-        "19",
-        "19T",
-        "20E",
-        "20Ü",
-        "130A",
-        "130Ş",
-        "319",
-        "E-10",
-        "559C"
-       ],
-       "or": []
-      },
-      {
-       "door": 273.7,
-       "changes": 1,
-       "walkMin": 26.6,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 3,
-         "fromLat": 41.00028,
-         "fromLng": 29.03027,
-         "toLat": 41.00528,
-         "toLng": 28.95156,
-         "waitMin": 218.1,
-         "rideMin": 13.8,
-         "metres": 6628
-        },
-        {
-         "ref": "M2",
-         "bus": false,
-         "mode": "subway",
-         "stops": 4,
-         "fromLat": 41.00547,
-         "fromLng": 28.95159,
-         "toLat": 41.03802,
-         "toLng": 28.98575,
-         "waitMin": 4.5,
-         "rideMin": 7.8,
-         "metres": 4617
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -5229,11 +5547,11 @@
    "km": 4.6,
    "runs": {
     "1400": {
-     "ms": 29,
+     "ms": 24,
      "msAll": [
-      29,
-      29,
-      32
+      25,
+      24,
+      24
      ],
      "options": [
       {
@@ -5349,11 +5667,11 @@
      }
     },
     "0830": {
-     "ms": 33,
+     "ms": 26,
      "msAll": [
-      42,
-      31,
-      33
+      35,
+      25,
+      26
      ],
      "options": [
       {
@@ -5469,11 +5787,11 @@
      }
     },
     "0200": {
-     "ms": 47,
+     "ms": 30,
      "msAll": [
-      76,
-      47,
-      38
+      33,
+      30,
+      29
      ],
      "options": [
       {
@@ -5612,11 +5930,11 @@
    "km": 13.1,
    "runs": {
     "1400": {
-     "ms": 107,
+     "ms": 48,
      "msAll": [
-      121,
-      107,
-      107
+      48,
+      43,
+      49
      ],
      "options": [
       {
@@ -5654,6 +5972,126 @@
        ],
        "card": null,
        "also": [],
+       "or": []
+      },
+      {
+       "door": 59.4,
+       "changes": 2,
+       "walkMin": 5.6,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 7,
+         "fromLat": 40.95399,
+         "fromLng": 29.09492,
+         "toLat": 41.02584,
+         "toLng": 29.01326,
+         "waitMin": 6,
+         "rideMin": 17.9,
+         "metres": 10526
+        },
+        {
+         "ref": "Üsküdar–Kabataş",
+         "bus": false,
+         "mode": "ferry",
+         "stops": 1,
+         "fromLat": 41.02745,
+         "fromLng": 29.01467,
+         "toLat": 41.03287,
+         "toLng": 28.994,
+         "waitMin": 12,
+         "rideMin": 5.2,
+         "metres": 1836
+        },
+        {
+         "ref": "F1",
+         "bus": false,
+         "mode": "funicular",
+         "stops": 1,
+         "fromLat": 41.03393,
+         "fromLng": 28.99228,
+         "toLat": 41.03678,
+         "toLng": 28.98667,
+         "waitMin": 2.5,
+         "rideMin": 2.5,
+         "metres": 567
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 70.4,
+       "changes": 3,
+       "walkMin": 6.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "10",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.95265,
+         "fromLng": 29.0955,
+         "toLat": 40.96408,
+         "toLng": 29.10455,
+         "waitMin": 4,
+         "rideMin": 6.8,
+         "metres": 1481
+        },
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 4,
+         "fromLat": 40.96455,
+         "fromLng": 29.1051,
+         "toLat": 40.99795,
+         "toLng": 29.05995,
+         "waitMin": 4,
+         "rideMin": 8.8,
+         "metres": 5306
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 6,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
+         "waitMin": 2,
+         "rideMin": 16.8,
+         "metres": 9320
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
+         "toLat": 41.03802,
+         "toLng": 28.98575,
+         "waitMin": 4.5,
+         "rideMin": 5,
+         "metres": 2995
+        }
+       ],
+       "card": null,
+       "also": [
+        "10B",
+        "10F",
+        "13AB",
+        "19D",
+        "129T",
+        "KM46"
+       ],
        "or": []
       },
       {
@@ -5725,67 +6163,6 @@
         "KM46"
        ],
        "or": []
-      },
-      {
-       "door": 94.9,
-       "changes": 1,
-       "walkMin": 16.9,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Bostancı–Kadıköy",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 2,
-         "fromLat": 40.95232,
-         "fromLng": 29.09398,
-         "toLat": 41.0211,
-         "toLng": 28.97681,
-         "waitMin": 12,
-         "rideMin": 50.4,
-         "metres": 12459
-        },
-        {
-         "ref": "T1",
-         "bus": false,
-         "mode": "tram",
-         "stops": 3,
-         "fromLat": 41.02223,
-         "fromLng": 28.97476,
-         "toLat": 41.03448,
-         "toLng": 28.99267,
-         "waitMin": 5,
-         "rideMin": 7,
-         "metres": 2028
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
-       "door": 95,
-       "changes": 0,
-       "walkMin": 9.8,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "129T",
-         "bus": true,
-         "mode": "bus",
-         "stops": 28,
-         "fromLat": 40.95265,
-         "fromLng": 29.0955,
-         "toLat": 41.03986,
-         "toLng": 28.98936,
-         "waitMin": 12,
-         "rideMin": 73.2,
-         "metres": 13168
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -5798,11 +6175,11 @@
      }
     },
     "0830": {
-     "ms": 104,
+     "ms": 45,
      "msAll": [
-      104,
-      104,
-      124
+      50,
+      38,
+      45
      ],
      "options": [
       {
@@ -5843,6 +6220,126 @@
        "or": []
       },
       {
+       "door": 55,
+       "changes": 2,
+       "walkMin": 5.6,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 8,
+         "fromLat": 40.95399,
+         "fromLng": 29.09492,
+         "toLat": 41.01382,
+         "toLng": 28.9773,
+         "waitMin": 2.5,
+         "rideMin": 22.6,
+         "metres": 11905
+        },
+        {
+         "ref": "T1",
+         "bus": false,
+         "mode": "tram",
+         "stops": 5,
+         "fromLat": 41.01516,
+         "fromLng": 28.97583,
+         "toLat": 41.03448,
+         "toLng": 28.99267,
+         "waitMin": 2.5,
+         "rideMin": 10.8,
+         "metres": 2571
+        },
+        {
+         "ref": "F1",
+         "bus": false,
+         "mode": "funicular",
+         "stops": 1,
+         "fromLat": 41.03393,
+         "fromLng": 28.99228,
+         "toLat": 41.03678,
+         "toLng": 28.98667,
+         "waitMin": 2,
+         "rideMin": 2.5,
+         "metres": 567
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 64.4,
+       "changes": 3,
+       "walkMin": 6.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "10",
+         "bus": true,
+         "mode": "bus",
+         "stops": 4,
+         "fromLat": 40.95265,
+         "fromLng": 29.0955,
+         "toLat": 40.96408,
+         "toLng": 29.10455,
+         "waitMin": 4,
+         "rideMin": 6.8,
+         "metres": 1481
+        },
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 4,
+         "fromLat": 40.96455,
+         "fromLng": 29.1051,
+         "toLat": 40.99795,
+         "toLng": 29.05995,
+         "waitMin": 2,
+         "rideMin": 8.8,
+         "metres": 5306
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 6,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
+         "waitMin": 0.5,
+         "rideMin": 16.8,
+         "metres": 9320
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
+         "toLat": 41.03802,
+         "toLng": 28.98575,
+         "waitMin": 2,
+         "rideMin": 5,
+         "metres": 2995
+        }
+       ],
+       "card": null,
+       "also": [
+        "10B",
+        "10F",
+        "13AB",
+        "19D",
+        "129T",
+        "KM46"
+       ],
+       "or": []
+      },
+      {
        "door": 73,
        "changes": 3,
        "walkMin": 5,
@@ -5875,7 +6372,7 @@
          "metres": 7532
         },
         {
-         "ref": "Kadıköy–Kabataş",
+         "ref": "Adalar (Kabataş)",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -5911,67 +6408,6 @@
         "KM46"
        ],
        "or": []
-      },
-      {
-       "door": 92.4,
-       "changes": 1,
-       "walkMin": 16.9,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Bostancı–Kadıköy",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 2,
-         "fromLat": 40.95232,
-         "fromLng": 29.09398,
-         "toLat": 41.0211,
-         "toLng": 28.97681,
-         "waitMin": 12,
-         "rideMin": 50.4,
-         "metres": 12459
-        },
-        {
-         "ref": "T1",
-         "bus": false,
-         "mode": "tram",
-         "stops": 3,
-         "fromLat": 41.02223,
-         "fromLng": 28.97476,
-         "toLat": 41.03448,
-         "toLng": 28.99267,
-         "waitMin": 2.5,
-         "rideMin": 7,
-         "metres": 2028
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
-       "door": 95,
-       "changes": 0,
-       "walkMin": 9.8,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "129T",
-         "bus": true,
-         "mode": "bus",
-         "stops": 28,
-         "fromLat": 40.95265,
-         "fromLng": 29.0955,
-         "toLat": 41.03986,
-         "toLng": 28.98936,
-         "waitMin": 12,
-         "rideMin": 73.2,
-         "metres": 13168
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -5984,16 +6420,16 @@
      }
     },
     "0200": {
-     "ms": 111,
+     "ms": 125,
      "msAll": [
-      121,
-      111,
-      107
+      136,
+      125,
+      123
      ],
      "options": [
       {
-       "door": 268.2,
-       "changes": 3,
+       "door": 263,
+       "changes": 2,
        "walkMin": 11.9,
        "walkOnly": false,
        "legs": [
@@ -6011,30 +6447,17 @@
          "metres": 6780
         },
         {
-         "ref": "8A",
-         "bus": true,
-         "mode": "bus",
-         "stops": 5,
-         "fromLat": 40.99233,
-         "fromLng": 29.0372,
-         "toLat": 40.99311,
-         "toLng": 29.04655,
-         "waitMin": 5.6,
-         "rideMin": 7.2,
-         "metres": 790
-        },
-        {
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 7,
-         "fromLat": 40.99361,
-         "fromLng": 29.04701,
+         "stops": 8,
+         "fromLat": 40.99201,
+         "fromLng": 29.03782,
          "toLat": 41.06691,
          "toLng": 28.9919,
          "waitMin": 2,
-         "rideMin": 18.3,
-         "metres": 9370
+         "rideMin": 19.8,
+         "metres": 9176
         },
         {
          "ref": "M2",
@@ -6164,7 +6587,7 @@
          "metres": 7532
         },
         {
-         "ref": "Kadıköy–Kabataş",
+         "ref": "Adalar (Kabataş)",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -6209,11 +6632,11 @@
    "km": 17,
    "runs": {
     "1400": {
-     "ms": 133,
+     "ms": 58,
      "msAll": [
-      128,
-      133,
-      138
+      58,
+      58,
+      60
      ],
      "options": [
       {
@@ -6247,6 +6670,93 @@
          "waitMin": 6,
          "rideMin": 11.1,
          "metres": 7195
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 74.8,
+       "changes": 1,
+       "walkMin": 8.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M3",
+         "bus": false,
+         "mode": "subway",
+         "stops": 13,
+         "fromLat": 41.1082,
+         "fromLng": 28.80162,
+         "toLat": 40.99765,
+         "toLng": 28.87532,
+         "waitMin": 5,
+         "rideMin": 27.4,
+         "metres": 13759
+        },
+        {
+         "ref": "M1A",
+         "bus": false,
+         "mode": "subway",
+         "stops": 12,
+         "fromLat": 40.99664,
+         "fromLng": 28.87539,
+         "toLat": 41.00573,
+         "toLng": 28.95057,
+         "waitMin": 5,
+         "rideMin": 25.4,
+         "metres": 6389
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 94.2,
+       "changes": 2,
+       "walkMin": 13.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "MK31",
+         "bus": true,
+         "mode": "bus",
+         "stops": 9,
+         "fromLat": 41.10537,
+         "fromLng": 28.80188,
+         "toLat": 41.07046,
+         "toLng": 28.80423,
+         "waitMin": 12,
+         "rideMin": 18.8,
+         "metres": 3887
+        },
+        {
+         "ref": "M9",
+         "bus": false,
+         "mode": "subway",
+         "stops": 11,
+         "fromLat": 41.07103,
+         "fromLng": 28.80343,
+         "toLat": 40.97983,
+         "toLng": 28.85628,
+         "waitMin": 5,
+         "rideMin": 22.2,
+         "metres": 11068
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 5,
+         "fromLat": 40.9803,
+         "fromLng": 28.85623,
+         "toLat": 41.00528,
+         "toLng": 28.95156,
+         "waitMin": 6,
+         "rideMin": 13,
+         "metres": 8469
         }
        ],
        "card": null,
@@ -6298,99 +6808,6 @@
         "336Y"
        ],
        "or": []
-      },
-      {
-       "door": 106.7,
-       "changes": 2,
-       "walkMin": 11.7,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "MK31",
-         "bus": true,
-         "mode": "bus",
-         "stops": 9,
-         "fromLat": 41.10537,
-         "fromLng": 28.80188,
-         "toLat": 41.07046,
-         "toLng": 28.80423,
-         "waitMin": 12,
-         "rideMin": 18.8,
-         "metres": 3887
-        },
-        {
-         "ref": "M9",
-         "bus": false,
-         "mode": "subway",
-         "stops": 10,
-         "fromLat": 41.07103,
-         "fromLng": 28.80343,
-         "toLat": 40.98942,
-         "toLng": 28.8377,
-         "waitMin": 5,
-         "rideMin": 18.6,
-         "metres": 9519
-        },
-        {
-         "ref": "M1A",
-         "bus": false,
-         "mode": "subway",
-         "stops": 15,
-         "fromLat": 40.98944,
-         "fromLng": 28.83674,
-         "toLat": 41.00573,
-         "toLng": 28.95057,
-         "waitMin": 5,
-         "rideMin": 31.6,
-         "metres": 9723
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
-       "door": 108.5,
-       "changes": 1,
-       "walkMin": 9.5,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "78G",
-         "bus": true,
-         "mode": "bus",
-         "stops": 12,
-         "fromLat": 41.10669,
-         "fromLng": 28.80391,
-         "toLat": 41.06454,
-         "toLng": 28.80682,
-         "waitMin": 12,
-         "rideMin": 22.4,
-         "metres": 4693
-        },
-        {
-         "ref": "76A",
-         "bus": true,
-         "mode": "bus",
-         "stops": 17,
-         "fromLat": 41.06454,
-         "fromLng": 28.80682,
-         "toLat": 41.00191,
-         "toLng": 28.94817,
-         "waitMin": 5,
-         "rideMin": 57.6,
-         "metres": 13750
-        }
-       ],
-       "card": null,
-       "also": [
-        "78B",
-        "98H",
-        "146M",
-        "MK31",
-        "146T"
-       ],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -6403,11 +6820,11 @@
      }
     },
     "0830": {
-     "ms": 137,
+     "ms": 52,
      "msAll": [
-      137,
-      138,
-      114
+      57,
+      46,
+      52
      ],
      "options": [
       {
@@ -6441,6 +6858,93 @@
          "waitMin": 2.5,
          "rideMin": 11.1,
          "metres": 7195
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 69.8,
+       "changes": 1,
+       "walkMin": 8.9,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M3",
+         "bus": false,
+         "mode": "subway",
+         "stops": 13,
+         "fromLat": 41.1082,
+         "fromLng": 28.80162,
+         "toLat": 40.99765,
+         "toLng": 28.87532,
+         "waitMin": 2.5,
+         "rideMin": 27.4,
+         "metres": 13759
+        },
+        {
+         "ref": "M1A",
+         "bus": false,
+         "mode": "subway",
+         "stops": 12,
+         "fromLat": 40.99664,
+         "fromLng": 28.87539,
+         "toLat": 41.00573,
+         "toLng": 28.95057,
+         "waitMin": 2.5,
+         "rideMin": 25.4,
+         "metres": 6389
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 88.7,
+       "changes": 2,
+       "walkMin": 13.2,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "MK31",
+         "bus": true,
+         "mode": "bus",
+         "stops": 9,
+         "fromLat": 41.10537,
+         "fromLng": 28.80188,
+         "toLat": 41.07046,
+         "toLng": 28.80423,
+         "waitMin": 12,
+         "rideMin": 18.8,
+         "metres": 3887
+        },
+        {
+         "ref": "M9",
+         "bus": false,
+         "mode": "subway",
+         "stops": 11,
+         "fromLat": 41.07103,
+         "fromLng": 28.80343,
+         "toLat": 40.97983,
+         "toLng": 28.85628,
+         "waitMin": 3,
+         "rideMin": 22.2,
+         "metres": 11068
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 5,
+         "fromLat": 40.9803,
+         "fromLng": 28.85623,
+         "toLat": 41.00528,
+         "toLng": 28.95156,
+         "waitMin": 2.5,
+         "rideMin": 13,
+         "metres": 8469
         }
        ],
        "card": null,
@@ -6496,95 +7000,6 @@
        "card": null,
        "also": [],
        "or": []
-      },
-      {
-       "door": 104.9,
-       "changes": 1,
-       "walkMin": 10.9,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "79T",
-         "bus": true,
-         "mode": "bus",
-         "stops": 16,
-         "fromLat": 41.10537,
-         "fromLng": 28.80188,
-         "toLat": 41.01079,
-         "toLng": 28.94976,
-         "waitMin": 12,
-         "rideMin": 66.8,
-         "metres": 16259
-        },
-        {
-         "ref": "31Y",
-         "bus": true,
-         "mode": "bus",
-         "stops": 3,
-         "fromLat": 41.01079,
-         "fromLng": 28.94976,
-         "toLat": 41.00143,
-         "toLng": 28.94917,
-         "waitMin": 7.5,
-         "rideMin": 5.8,
-         "metres": 1042
-        }
-       ],
-       "card": null,
-       "also": [
-        "78",
-        "146B",
-        "31",
-        "50Y",
-        "76A",
-        "88A",
-        "146T",
-        "336Y"
-       ],
-       "or": []
-      },
-      {
-       "door": 108.5,
-       "changes": 1,
-       "walkMin": 9.5,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "78G",
-         "bus": true,
-         "mode": "bus",
-         "stops": 12,
-         "fromLat": 41.10669,
-         "fromLng": 28.80391,
-         "toLat": 41.06454,
-         "toLng": 28.80682,
-         "waitMin": 12,
-         "rideMin": 22.4,
-         "metres": 4693
-        },
-        {
-         "ref": "76A",
-         "bus": true,
-         "mode": "bus",
-         "stops": 17,
-         "fromLat": 41.06454,
-         "fromLng": 28.80682,
-         "toLat": 41.00191,
-         "toLng": 28.94817,
-         "waitMin": 5,
-         "rideMin": 57.6,
-         "metres": 13750
-        }
-       ],
-       "card": null,
-       "also": [
-        "78B",
-        "98H",
-        "146M",
-        "MK31",
-        "146T"
-       ],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -6597,11 +7012,11 @@
      }
     },
     "0200": {
-     "ms": 153,
+     "ms": 152,
      "msAll": [
-      153,
-      165,
-      153
+      170,
+      152,
+      133
      ],
      "options": [
       {
@@ -6807,11 +7222,11 @@
    "km": 2,
    "runs": {
     "1400": {
-     "ms": 36,
+     "ms": 31,
      "msAll": [
-      36,
-      36,
-      47
+      31,
+      29,
+      31
      ],
      "options": [
       {
@@ -6836,6 +7251,68 @@
        ],
        "card": null,
        "also": [],
+       "or": []
+      },
+      {
+       "door": 45.9,
+       "changes": 1,
+       "walkMin": 6.4,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "Üsküdar–Kabataş",
+         "bus": false,
+         "mode": "ferry",
+         "stops": 1,
+         "fromLat": 41.02745,
+         "fromLng": 29.01467,
+         "toLat": 41.03287,
+         "toLng": 28.994,
+         "waitMin": 12,
+         "rideMin": 5.2,
+         "metres": 1836
+        },
+        {
+         "ref": "22",
+         "bus": true,
+         "mode": "bus",
+         "stops": 3,
+         "fromLat": 41.03466,
+         "fromLng": 28.99265,
+         "toLat": 41.04317,
+         "toLng": 29.00783,
+         "waitMin": 5,
+         "rideMin": 6.7,
+         "metres": 1586
+        }
+       ],
+       "card": null,
+       "also": [
+        "22B",
+        "26",
+        "26A",
+        "26B",
+        "27E",
+        "27SE",
+        "28",
+        "28T",
+        "29C",
+        "29D",
+        "30D",
+        "40",
+        "40T",
+        "41E",
+        "43R",
+        "55G",
+        "58A",
+        "58N",
+        "58S",
+        "58UL",
+        "62",
+        "63",
+        "559C",
+        "DT1"
+       ],
        "or": []
       },
       {
@@ -6912,63 +7389,6 @@
        "or": []
       },
       {
-       "door": 53.6,
-       "changes": 2,
-       "walkMin": 5.2,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Üsküdar–Kabataş",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.02745,
-         "fromLng": 29.01467,
-         "toLat": 41.03287,
-         "toLng": 28.994,
-         "waitMin": 12,
-         "rideMin": 5.2,
-         "metres": 1836
-        },
-        {
-         "ref": "F1",
-         "bus": false,
-         "mode": "funicular",
-         "stops": 1,
-         "fromLat": 41.03393,
-         "fromLng": 28.99228,
-         "toLat": 41.03678,
-         "toLng": 28.98667,
-         "waitMin": 2.5,
-         "rideMin": 2.5,
-         "metres": 567
-        },
-        {
-         "ref": "55G",
-         "bus": true,
-         "mode": "bus",
-         "stops": 5,
-         "fromLat": 41.037,
-         "fromLng": 28.98728,
-         "toLat": 41.04272,
-         "toLng": 29.0069,
-         "waitMin": 12,
-         "rideMin": 9,
-         "metres": 1764
-        }
-       ],
-       "card": null,
-       "also": [
-        "40",
-        "40T",
-        "129T",
-        "559C",
-        "DT1",
-        "DT2"
-       ],
-       "or": []
-      },
-      {
        "door": 54,
        "changes": 1,
        "walkMin": 9.1,
@@ -7016,11 +7436,11 @@
      }
     },
     "0830": {
-     "ms": 37,
+     "ms": 29,
      "msAll": [
-      38,
-      33,
-      37
+      32,
+      27,
+      29
      ],
      "options": [
       {
@@ -7045,6 +7465,68 @@
        ],
        "card": null,
        "also": [],
+       "or": []
+      },
+      {
+       "door": 43.4,
+       "changes": 1,
+       "walkMin": 6.4,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "Üsküdar–Kabataş",
+         "bus": false,
+         "mode": "ferry",
+         "stops": 1,
+         "fromLat": 41.02745,
+         "fromLng": 29.01467,
+         "toLat": 41.03287,
+         "toLng": 28.994,
+         "waitMin": 12,
+         "rideMin": 5.2,
+         "metres": 1836
+        },
+        {
+         "ref": "22",
+         "bus": true,
+         "mode": "bus",
+         "stops": 3,
+         "fromLat": 41.03466,
+         "fromLng": 28.99265,
+         "toLat": 41.04317,
+         "toLng": 29.00783,
+         "waitMin": 5,
+         "rideMin": 6.7,
+         "metres": 1586
+        }
+       ],
+       "card": null,
+       "also": [
+        "22B",
+        "26",
+        "26A",
+        "26B",
+        "27E",
+        "27SE",
+        "28",
+        "28T",
+        "29C",
+        "29D",
+        "30D",
+        "40",
+        "40T",
+        "41E",
+        "43R",
+        "55G",
+        "58A",
+        "58N",
+        "58S",
+        "58UL",
+        "62",
+        "63",
+        "559C",
+        "DT1"
+       ],
        "or": []
       },
       {
@@ -7121,63 +7603,6 @@
        "or": []
       },
       {
-       "door": 50.9,
-       "changes": 2,
-       "walkMin": 9.5,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 2,
-         "fromLat": 41.02584,
-         "fromLng": 29.01326,
-         "toLat": 41.00528,
-         "toLng": 28.95156,
-         "waitMin": 2.5,
-         "rideMin": 8.2,
-         "metres": 5659
-        },
-        {
-         "ref": "M2",
-         "bus": false,
-         "mode": "subway",
-         "stops": 5,
-         "fromLat": 41.00547,
-         "fromLng": 28.95159,
-         "toLat": 41.05279,
-         "toLng": 28.98762,
-         "waitMin": 2,
-         "rideMin": 10.4,
-         "metres": 6068
-        },
-        {
-         "ref": "30M",
-         "bus": true,
-         "mode": "bus",
-         "stops": 6,
-         "fromLat": 41.05311,
-         "fromLng": 28.98918,
-         "toLat": 41.04272,
-         "toLng": 29.0069,
-         "waitMin": 3,
-         "rideMin": 10.1,
-         "metres": 1882
-        }
-       ],
-       "card": null,
-       "also": [
-        "26",
-        "26B",
-        "30A",
-        "55ET",
-        "DT1",
-        "DT2"
-       ],
-       "or": []
-      },
-      {
        "door": 54,
        "changes": 1,
        "walkMin": 9.1,
@@ -7225,11 +7650,11 @@
      }
     },
     "0200": {
-     "ms": 151,
+     "ms": 103,
      "msAll": [
-      179,
-      151,
-      144
+      105,
+      103,
+      101
      ],
      "options": [
       {
@@ -7277,9 +7702,88 @@
        "or": []
       },
       {
-       "door": 254.3,
+       "door": 233.8,
+       "changes": 2,
+       "walkMin": 5.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "11ÜS",
+         "bus": true,
+         "mode": "bus",
+         "stops": 8,
+         "fromLat": 41.02538,
+         "fromLng": 29.01712,
+         "toLat": 41.02377,
+         "toLng": 29.05147,
+         "waitMin": 146.9,
+         "rideMin": 13.9,
+         "metres": 2887
+        },
+        {
+         "ref": "522",
+         "bus": true,
+         "mode": "bus",
+         "stops": 2,
+         "fromLat": 41.02377,
+         "fromLng": 29.05147,
+         "toLat": 41.06571,
+         "toLng": 29.01422,
+         "waitMin": 10,
+         "rideMin": 19.7,
+         "metres": 5613
+        },
+        {
+         "ref": "27E",
+         "bus": true,
+         "mode": "bus",
+         "stops": 6,
+         "fromLat": 41.0669,
+         "fromLng": 29.01316,
+         "toLat": 41.04362,
+         "toLng": 29.00685,
+         "waitMin": 4.4,
+         "rideMin": 11.5,
+         "metres": 2642
+        }
+       ],
+       "card": null,
+       "also": [
+        "11C",
+        "11E",
+        "11L",
+        "11P",
+        "11Y",
+        "M5",
+        "27SE",
+        "29A",
+        "29C",
+        "29D",
+        "29E",
+        "30A",
+        "36G",
+        "40B",
+        "41E",
+        "43R",
+        "58A",
+        "58N",
+        "58S",
+        "58UL",
+        "62",
+        "62G",
+        "63",
+        "559C",
+        "DT1",
+        "DT2",
+        "U1",
+        "U2"
+       ],
+       "or": []
+      },
+      {
+       "door": 240.1,
        "changes": 3,
-       "walkMin": 5.5,
+       "walkMin": 4.7,
        "walkOnly": false,
        "legs": [
         {
@@ -7302,37 +7806,37 @@
          "stops": 8,
          "fromLat": 40.99508,
          "fromLng": 29.02451,
-         "toLat": 40.99594,
-         "toLng": 29.0648,
+         "toLat": 40.99857,
+         "toLng": 29.05647,
          "waitMin": 91.6,
-         "rideMin": 20.9,
-         "metres": 3383
+         "rideMin": 16.2,
+         "metres": 2710
         },
         {
-         "ref": "251",
-         "bus": true,
-         "mode": "bus",
-         "stops": 2,
-         "fromLat": 40.99594,
-         "fromLng": 29.0648,
-         "toLat": 41.06571,
-         "toLng": 29.01422,
-         "waitMin": 8,
-         "rideMin": 30.7,
-         "metres": 8842
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 4,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.0351,
+         "toLng": 29.04372,
+         "waitMin": 2,
+         "rideMin": 7.2,
+         "metres": 4192
         },
         {
-         "ref": "DT1",
+         "ref": "129T",
          "bus": true,
          "mode": "bus",
-         "stops": 6,
-         "fromLat": 41.06513,
-         "fromLng": 29.0127,
-         "toLat": 41.04317,
-         "toLng": 29.00783,
-         "waitMin": 1.9,
-         "rideMin": 11,
-         "metres": 2476
+         "stops": 3,
+         "fromLat": 41.03647,
+         "fromLng": 29.04311,
+         "toLat": 41.04191,
+         "toLng": 29.00655,
+         "waitMin": 12,
+         "rideMin": 16.6,
+         "metres": 3125
         }
        ],
        "card": null,
@@ -7361,6 +7865,96 @@
         "130Ş",
         "319",
         "E-10",
+        "SG-1"
+       ],
+       "or": []
+      },
+      {
+       "door": 243.8,
+       "changes": 3,
+       "walkMin": 4.4,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "15F",
+         "bus": true,
+         "mode": "bus",
+         "stops": 15,
+         "fromLat": 41.02756,
+         "fromLng": 29.01615,
+         "toLat": 40.99508,
+         "toLng": 29.02451,
+         "waitMin": 37.8,
+         "rideMin": 26.4,
+         "metres": 3679
+        },
+        {
+         "ref": "19EK",
+         "bus": true,
+         "mode": "bus",
+         "stops": 8,
+         "fromLat": 40.99508,
+         "fromLng": 29.02451,
+         "toLat": 40.99857,
+         "toLng": 29.05647,
+         "waitMin": 91.6,
+         "rideMin": 16.2,
+         "metres": 2710
+        },
+        {
+         "ref": "Metrobüs",
+         "bus": false,
+         "mode": "metrobus",
+         "stops": 5,
+         "fromLat": 40.99862,
+         "fromLng": 29.05633,
+         "toLat": 41.06594,
+         "toLng": 29.01292,
+         "waitMin": 2,
+         "rideMin": 13.8,
+         "metres": 8324
+        },
+        {
+         "ref": "62",
+         "bus": true,
+         "mode": "bus",
+         "stops": 6,
+         "fromLat": 41.0669,
+         "fromLng": 29.01316,
+         "toLat": 41.04362,
+         "toLng": 29.00685,
+         "waitMin": 1.2,
+         "rideMin": 11.5,
+         "metres": 2642
+        }
+       ],
+       "card": null,
+       "also": [
+        "12",
+        "12A",
+        "3A",
+        "3B",
+        "14A",
+        "14BK",
+        "14DK",
+        "15BK",
+        "15TK",
+        "18A",
+        "18D",
+        "18E",
+        "18F",
+        "18K",
+        "18V",
+        "19",
+        "19A",
+        "19T",
+        "20E",
+        "20Ü",
+        "130A",
+        "130Ş",
+        "319",
+        "E-10",
+        "SG-1",
         "27E",
         "27SE",
         "29A",
@@ -7368,7 +7962,6 @@
         "29D",
         "29E",
         "30A",
-        "30M",
         "36G",
         "40B",
         "41E",
@@ -7377,74 +7970,14 @@
         "58N",
         "58S",
         "58UL",
-        "62",
         "62G",
         "63",
         "559C",
+        "DT1",
+        "DT2",
         "U1",
         "U2"
        ],
-       "or": []
-      },
-      {
-       "door": 280,
-       "changes": 0,
-       "walkMin": 9.1,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Üsküdar–Beşiktaş",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.02745,
-         "fromLng": 29.01467,
-         "toLat": 41.04131,
-         "toLng": 29.00817,
-         "waitMin": 266.9,
-         "rideMin": 4.1,
-         "metres": 1635
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
-       "door": 285.5,
-       "changes": 1,
-       "walkMin": 13.3,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 1,
-         "fromLat": 41.02584,
-         "fromLng": 29.01326,
-         "toLat": 41.01382,
-         "toLng": 28.9773,
-         "waitMin": 232.6,
-         "rideMin": 4.7,
-         "metres": 3300
-        },
-        {
-         "ref": "Boğaz (Avrupa)",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.018,
-         "fromLng": 28.97414,
-         "toLat": 41.04131,
-         "toLng": 29.00817,
-         "waitMin": 9.9,
-         "rideMin": 9.6,
-         "metres": 3856
-        }
-       ],
-       "card": null,
-       "also": [],
        "or": []
       }
      ],
@@ -7466,15 +7999,15 @@
    "km": 31.3,
    "runs": {
     "1400": {
-     "ms": 143,
+     "ms": 156,
      "msAll": [
-      140,
-      160,
-      143
+      177,
+      156,
+      151
      ],
      "options": [
       {
-       "door": 108.8,
+       "door": 109.9,
        "changes": 2,
        "walkMin": 22.3,
        "walkOnly": false,
@@ -7517,6 +8050,56 @@
          "waitMin": 4.5,
          "rideMin": 5,
          "metres": 2995
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 113.9,
+       "changes": 2,
+       "walkMin": 22.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 21,
+         "fromLat": 40.90644,
+         "fromLng": 29.31148,
+         "toLat": 41.00018,
+         "toLng": 29.03058,
+         "waitMin": 4,
+         "rideMin": 49.6,
+         "metres": 25790
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 3,
+         "fromLat": 41.00028,
+         "fromLng": 29.03027,
+         "toLat": 41.00528,
+         "toLng": 28.95156,
+         "waitMin": 6,
+         "rideMin": 13.8,
+         "metres": 6628
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 4,
+         "fromLat": 41.00547,
+         "fromLng": 28.95159,
+         "toLat": 41.03802,
+         "toLng": 28.98575,
+         "waitMin": 4.5,
+         "rideMin": 7.8,
+         "metres": 4617
         }
        ],
        "card": null,
@@ -7609,56 +8192,6 @@
        "card": null,
        "also": [],
        "or": []
-      },
-      {
-       "door": 123.4,
-       "changes": 2,
-       "walkMin": 33.5,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "M4",
-         "bus": false,
-         "mode": "subway",
-         "stops": 21,
-         "fromLat": 40.90644,
-         "fromLng": 29.31148,
-         "toLat": 41.00018,
-         "toLng": 29.03058,
-         "waitMin": 4,
-         "rideMin": 49.6,
-         "metres": 25790
-        },
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 1,
-         "fromLat": 41.00028,
-         "fromLng": 29.03027,
-         "toLat": 41.02584,
-         "toLng": 29.01326,
-         "waitMin": 6,
-         "rideMin": 5.6,
-         "metres": 3180
-        },
-        {
-         "ref": "Üsküdar–Kabataş",
-         "bus": false,
-         "mode": "ferry",
-         "stops": 1,
-         "fromLat": 41.02745,
-         "fromLng": 29.01467,
-         "toLat": 41.03287,
-         "toLng": 28.994,
-         "waitMin": 12,
-         "rideMin": 5.2,
-         "metres": 1836
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
       }
      ],
      "metrobusBest": null,
@@ -7671,15 +8204,15 @@
      }
     },
     "0830": {
-     "ms": 127,
+     "ms": 136,
      "msAll": [
-      137,
-      125,
-      127
+      155,
+      130,
+      136
      ],
      "options": [
       {
-       "door": 104.1,
+       "door": 106.4,
        "changes": 2,
        "walkMin": 22.3,
        "walkOnly": false,
@@ -7701,27 +8234,77 @@
          "ref": "Metrobüs",
          "bus": false,
          "mode": "metrobus",
-         "stops": 5,
+         "stops": 6,
          "fromLat": 40.99862,
          "fromLng": 29.05633,
-         "toLat": 41.06594,
-         "toLng": 29.01292,
+         "toLat": 41.06691,
+         "toLng": 28.9919,
          "waitMin": 0.5,
-         "rideMin": 13.8,
-         "metres": 8324
+         "rideMin": 16.8,
+         "metres": 9320
         },
         {
          "ref": "M2",
          "bus": false,
          "mode": "subway",
-         "stops": 3,
-         "fromLat": 41.06897,
-         "fromLng": 29.01117,
+         "stops": 2,
+         "fromLat": 41.06441,
+         "fromLng": 28.9929,
          "toLat": 41.03802,
          "toLng": 28.98575,
+         "waitMin": 4.5,
+         "rideMin": 5,
+         "metres": 2995
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
+       "door": 108.4,
+       "changes": 2,
+       "walkMin": 22.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 21,
+         "fromLat": 40.90644,
+         "fromLng": 29.31148,
+         "toLat": 41.00018,
+         "toLng": 29.03058,
          "waitMin": 2,
-         "rideMin": 7.6,
-         "metres": 4048
+         "rideMin": 49.6,
+         "metres": 25790
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 3,
+         "fromLat": 41.00028,
+         "fromLng": 29.03027,
+         "toLat": 41.00528,
+         "toLng": 28.95156,
+         "waitMin": 2.5,
+         "rideMin": 13.8,
+         "metres": 6628
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 4,
+         "fromLat": 41.00547,
+         "fromLng": 28.95159,
+         "toLat": 41.03802,
+         "toLng": 28.98575,
+         "waitMin": 4.5,
+         "rideMin": 7.8,
+         "metres": 4617
         }
        ],
        "card": null,
@@ -7779,56 +8362,6 @@
        "or": []
       },
       {
-       "door": 115.6,
-       "changes": 2,
-       "walkMin": 30.4,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "M4",
-         "bus": false,
-         "mode": "subway",
-         "stops": 21,
-         "fromLat": 40.90644,
-         "fromLng": 29.31148,
-         "toLat": 41.00018,
-         "toLng": 29.03058,
-         "waitMin": 2,
-         "rideMin": 49.6,
-         "metres": 25790
-        },
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 2,
-         "fromLat": 41.00028,
-         "fromLng": 29.03027,
-         "toLat": 41.01382,
-         "toLng": 28.9773,
-         "waitMin": 2.5,
-         "rideMin": 10.3,
-         "metres": 4693
-        },
-        {
-         "ref": "T1",
-         "bus": false,
-         "mode": "tram",
-         "stops": 5,
-         "fromLat": 41.01516,
-         "fromLng": 28.97583,
-         "toLat": 41.03448,
-         "toLng": 28.99267,
-         "waitMin": 2.5,
-         "rideMin": 10.8,
-         "metres": 2571
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
        "door": 117.4,
        "changes": 1,
        "walkMin": 33.5,
@@ -7876,15 +8409,15 @@
      }
     },
     "0200": {
-     "ms": 181,
+     "ms": 180,
      "msAll": [
-      181,
-      170,
-      184
+      180,
+      193,
+      161
      ],
      "options": [
       {
-       "door": 324.7,
+       "door": 325.9,
        "changes": 2,
        "walkMin": 22.3,
        "walkOnly": false,
@@ -7934,6 +8467,56 @@
        "or": []
       },
       {
+       "door": 329.8,
+       "changes": 2,
+       "walkMin": 22.3,
+       "walkOnly": false,
+       "legs": [
+        {
+         "ref": "M4",
+         "bus": false,
+         "mode": "subway",
+         "stops": 21,
+         "fromLat": 40.90644,
+         "fromLng": 29.31148,
+         "toLat": 41.00018,
+         "toLng": 29.03058,
+         "waitMin": 222.4,
+         "rideMin": 49.6,
+         "metres": 25790
+        },
+        {
+         "ref": "Marmaray",
+         "bus": false,
+         "mode": "marmaray",
+         "stops": 3,
+         "fromLat": 41.00028,
+         "fromLng": 29.03027,
+         "toLat": 41.00528,
+         "toLng": 28.95156,
+         "waitMin": 6,
+         "rideMin": 13.8,
+         "metres": 6628
+        },
+        {
+         "ref": "M2",
+         "bus": false,
+         "mode": "subway",
+         "stops": 4,
+         "fromLat": 41.00547,
+         "fromLng": 28.95159,
+         "toLat": 41.03802,
+         "toLng": 28.98575,
+         "waitMin": 2,
+         "rideMin": 7.8,
+         "metres": 4617
+        }
+       ],
+       "card": null,
+       "also": [],
+       "or": []
+      },
+      {
        "door": 332.9,
        "changes": 2,
        "walkMin": 21,
@@ -7953,7 +8536,7 @@
          "metres": 26029
         },
         {
-         "ref": "Adalar (Kabataş)",
+         "ref": "Kadıköy–Kabataş",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -8003,7 +8586,7 @@
          "metres": 26029
         },
         {
-         "ref": "Kadıköy–Kabataş",
+         "ref": "Adalar (Kabataş)",
          "bus": false,
          "mode": "ferry",
          "stops": 1,
@@ -8014,56 +8597,6 @@
          "waitMin": 12,
          "rideMin": 13.3,
          "metres": 5053
-        }
-       ],
-       "card": null,
-       "also": [],
-       "or": []
-      },
-      {
-       "door": 339.5,
-       "changes": 2,
-       "walkMin": 30.4,
-       "walkOnly": false,
-       "legs": [
-        {
-         "ref": "M4",
-         "bus": false,
-         "mode": "subway",
-         "stops": 21,
-         "fromLat": 40.90644,
-         "fromLng": 29.31148,
-         "toLat": 41.00018,
-         "toLng": 29.03058,
-         "waitMin": 222.4,
-         "rideMin": 49.6,
-         "metres": 25790
-        },
-        {
-         "ref": "Marmaray",
-         "bus": false,
-         "mode": "marmaray",
-         "stops": 2,
-         "fromLat": 41.00028,
-         "fromLng": 29.03027,
-         "toLat": 41.01382,
-         "toLng": 28.9773,
-         "waitMin": 6,
-         "rideMin": 10.3,
-         "metres": 4693
-        },
-        {
-         "ref": "T1",
-         "bus": false,
-         "mode": "tram",
-         "stops": 5,
-         "fromLat": 41.01516,
-         "fromLng": 28.97583,
-         "toLat": 41.03448,
-         "toLng": 28.99267,
-         "waitMin": 2.5,
-         "rideMin": 10.8,
-         "metres": 2571
         }
        ],
        "card": null,
@@ -8089,11 +8622,11 @@
    "km": 3.7,
    "runs": {
     "1400": {
-     "ms": 22,
+     "ms": 14,
      "msAll": [
-      26,
-      22,
-      17
+      16,
+      14,
+      12
      ],
      "options": [
       {
@@ -8206,11 +8739,11 @@
      }
     },
     "0830": {
-     "ms": 19,
+     "ms": 23,
      "msAll": [
-      38,
-      19,
-      15
+      43,
+      23,
+      12
      ],
      "options": [
       {
@@ -8323,11 +8856,11 @@
      }
     },
     "0200": {
-     "ms": 12,
+     "ms": 13,
      "msAll": [
-      18,
+      17,
       12,
-      10
+      13
      ],
      "options": [
       {
@@ -8448,11 +8981,11 @@
    "km": 4.2,
    "runs": {
     "1400": {
-     "ms": 39,
+     "ms": 29,
      "msAll": [
-      41,
-      39,
-      34
+      34,
+      29,
+      27
      ],
      "options": [
       {
@@ -8590,11 +9123,11 @@
      }
     },
     "0830": {
-     "ms": 29,
+     "ms": 27,
      "msAll": [
-      83,
-      29,
-      25
+      75,
+      27,
+      26
      ],
      "options": [
       {
@@ -8732,11 +9265,11 @@
      }
     },
     "0200": {
-     "ms": 60,
+     "ms": 62,
      "msAll": [
-      78,
-      57,
-      60
+      82,
+      55,
+      62
      ],
      "options": [
       {
@@ -8888,7 +9421,7 @@
      "msAll": [
       2,
       2,
-      2
+      1
      ],
      "options": [
       {
@@ -8926,10 +9459,10 @@
      }
     },
     "0830": {
-     "ms": 2,
+     "ms": 1,
      "msAll": [
-      8,
-      2,
+      14,
+      1,
       1
      ],
      "options": [
@@ -8970,9 +9503,9 @@
     "0200": {
      "ms": 1,
      "msAll": [
+      3,
       1,
-      1,
-      0
+      1
      ],
      "options": [
       {

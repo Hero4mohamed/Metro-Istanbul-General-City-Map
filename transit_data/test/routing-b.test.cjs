@@ -114,6 +114,8 @@ function engineKit(graph) {
     avoidModes: new Set(), tripAvoidLines: new Set(), ensureRefIds() {}, suspendedRefs: () => new Set(),
     markBlocked: () => false, searchStartMin: () => 600, stepFreePref: false, routePref: 'fast',
     depDayType: () => 'wd',
+    // V5.2 (B5): routeXY sets its day through useRouteDay (lifted below when the build has it); the default day is a weekday
+    searchDay: () => 'wd', planDay: () => 'wd', _waitFacts: [], _routeDay: null, useRouteDay: d => d,
     waitAt: (ref, isBus, atMin) => {
       const w = ref in waits ? waits[ref] : 5;
       if (typeof w === 'number') return w;
@@ -141,7 +143,8 @@ function engineKit(graph) {
   const optsSrc = (a5 >= 0 && b5 > a5) ? APP.slice(a5, b5) +
     '\nthis.opts = { applyShortBusRule, mergeDuplicates, walkOption };' : '';
   ctx.lineByRef = {};
-  vm.runInContext([region('ROUTERULES'), minHeapSrc(), edgeMinSrc, fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
+  const dayFnSrc = APP.includes('function useRouteDay(') ? fnSrcAll('useRouteDay') : '';
+  vm.runInContext([region('ROUTERULES'), minHeapSrc(), edgeMinSrc, dayFnSrc, fnSrcAll('nearbyNodes'), fnSrcAll('routeXY'),
     fnSrcAll('buildItinerary'), 'this.api = { routeXY, nearbyNodes, buildItinerary };', optsSrc].join('\n'), ctx);
   return { ctx, ...ctx.api, ...(ctx.opts || {}) };
 }
@@ -411,7 +414,7 @@ test('routing-b: the hub and deep-station names, as the data spells them, are re
   assert.deepStrictEqual(marmaray.filter(s => k.stationAccessMin('Marmaray', 'marmaray', s.name) === 4).map(s => s.name).sort(),
     deep.slice().sort(), 'no other Marmaray station is deep');
   // the M7 <-> M2 change at Mecidiyeköy is a hub change between two underground lines
-  assert.strictEqual(k.changeMin(named('M7', 'Mecidiyeköy').name, 'subway', 'M7', named('M2', 'Şişli').name, 'subway', 'M2', 220, 80), 3);
+  assert.strictEqual(k.changeMin(named('M7', 'Mecidiyeköy').name, 'subway', 'M7', named('M2', 'Şişli').name, 'subway', 'M2', 220, 80), 220 * 1.35 / 80);  // V5.2 (A1): 3.0 is floored by the 220 m street walk
   // Marmaray's Zeytinburnu-Fişekhane is about 2 km from the Zeytinburnu interchange: a surface stop, not part of it
   const fis = named('Marmaray', 'Zeytinburnu-Fişekhane');
   assert.strictEqual(k.hubOf(fis.name), null);
@@ -440,6 +443,7 @@ function live7f2(ref, name) {
   assert.ok(s, ref + ' has a station called "' + name + '" in the data');
   return { ref, kind: line.kind, name: s.name, lat: s.lat, lng: s.lng };
 }
+const walk7f2 = (a, b) => Math.max(2, metres7f2(a, b) * 1.35 / 80);   // V5.2 (A1): the street walk at pace 80
 function metres7f2(a, b) {
   const rad = d => d * Math.PI / 180, R = 6371000, dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
@@ -464,11 +468,15 @@ test('routing-b: (7f2) a change at a missing hub is timed by its hub class', () 
   const ch = (a, b) => k.changeMin(a.name, a.kind, a.ref, b.name, b.kind, b.ref, metres7f2(a, b), 80);
   const s = (ref, name) => live7f2(ref, name);
   // underground <-> underground: 3.0 (ESTIMATE)
-  assert.strictEqual(ch(s('M7', 'Kağıthane'), s('M11', 'Kağıthane')), 3, 'Kağıthane M7 <-> M11');
+  assert.ok(Math.abs(ch(s('M7', 'Kağıthane'), s('M11', 'Kağıthane')) - walk7f2(s('M7', 'Kağıthane'), s('M11', 'Kağıthane'))) < 1e-9, 'Kağıthane M7 <-> M11: V5.2 (A1) floors the 3.0 hub time at its ~299 m walk');
+  /* V5.2 Task 8: at its real ~299 m the walk (5.05 min) is shown hub or no hub, so the line above cannot tell whether Kağıthane is
+     a hub at all. Timed as if 100 m apart (a 1.7-minute walk), the class shows: the hub's 3.0, not the street walk's 2-minute floor. */
+  const k7 = s('M7', 'Kağıthane'), k11 = s('M11', 'Kağıthane');
+  assert.strictEqual(k.changeMin(k7.name, k7.kind, k7.ref, k11.name, k11.kind, k11.ref, 100, 80), 3, 'Kağıthane M7 <-> M11 is the 3.0 underground hub class');
   assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('M3', 'İncirli')), 3, 'İncirli M1A <-> M3');
   // underground <-> surface: 4.5 (ESTIMATE); the Gebze-Halkalı Marmaray stops and the Metrobüs are surface (Task 4 list)
-  assert.strictEqual(ch(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır')), 4.5, 'Ünalan M4 <-> Uzunçayır Metrobüs');
-  assert.strictEqual(ch(s('Metrobüs', 'Uzunçayır'), s('M4', 'Ünalan')), 4.5, 'and the other way');
+  assert.ok(Math.abs(ch(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır')) - walk7f2(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır'))) < 1e-9, 'Ünalan M4 <-> Uzunçayır Metrobüs: V5.2 (A1) floors the 4.5 hub time at its ~313 m walk');
+  assert.ok(Math.abs(ch(s('Metrobüs', 'Uzunçayır'), s('M4', 'Ünalan')) - walk7f2(s('M4', 'Ünalan'), s('Metrobüs', 'Uzunçayır'))) < 1e-9, 'and the other way');
   assert.strictEqual(ch(s('M5', 'Altunizade'), s('Metrobüs', 'Altunizade')), 4.5, 'Altunizade M5 <-> Metrobüs');
   assert.strictEqual(ch(s('M3', 'İncirli'), s('Metrobüs', 'İncirli')), 4.5, 'İncirli M3 <-> Metrobüs');
   assert.strictEqual(ch(s('M1A', 'Bakırköy-İncirli'), s('Metrobüs', 'İncirli')), 4.5, 'İncirli M1A <-> Metrobüs');
@@ -760,6 +768,9 @@ test('routing-b: a street bundle of parallel buses does not use up the search fo
   const { graph, bundle } = bundleGraph();
   const kit = optionsKit(graph);
   kit.ctx.siblingBuses = (b, a, ex) => bundle.filter(r => r !== ex);
+  /* the loop's rounds, read where each result is turned into a trip (routeOptions builds one itinerary per result it gets) */
+  let rounds = 0; const build = kit.ctx.buildItinerary;
+  kit.ctx.buildItinerary = function () { rounds++; return build.apply(this, arguments); };
   const opts = kit.routeOptions(pointAt(0, 0), pointAt(3000, 0), 4);
   const lines = opts.map(x => [...x.it.steps.filter(s => s.type === 'ride').map(s => s.ref)].join('>'));
   assert.ok(lines.includes('X'), 'the different line is reached: ' + JSON.stringify(lines));
@@ -771,6 +782,10 @@ test('routing-b: a street bundle of parallel buses does not use up the search fo
   assert.deepStrictEqual([...bundleCards[0].it.also].sort(), ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], 'that names the other seven');
   // 8 bundle searches, U, X, then S1 again with nothing new to penalise: the search stops there instead of repeating it
   assert.ok(kit.calls <= 11, 'no search repeated once nothing new can come: ' + kit.calls);
+  /* V5.2 Task 8: since C4's reuse rule, a search whose penalty did not change is answered from the stored result without calling
+     routeXY, so the count above no longer sees a loop that runs on past the repeat. The loop must still stop there: rounds that
+     only replay the stored S1 answer (up to the maxOpts+4 cap) are work that cannot find anything. */
+  assert.ok(rounds <= 11, 'the loop stops at the repeat, not even replaying a stored answer: ' + rounds + ' rounds');
 });
 
 test('routing-b: the quick box test in siblingBuses keeps every stop within 300 m', () => {
@@ -835,7 +850,7 @@ test('routing-b: the time budget still stops extra searches when the only card s
 test('routing-b: "or" and "Walk" are written in all four languages', () => {
   const v = H.i18nValues();
   const want = { optOr: { en:'or {l}', tr:'veya {l}', ar:'أو {l}', fr:'ou {l}' },
-                 optWalkOnly: { en:'Walk', tr:'Yürü', ar:'سيرًا', fr:'À pied' } };
+                 optWalkOnly: { en:'Walk', tr:'Yürüyerek', ar:'سيرًا', fr:'À pied' } };
   for (const key in want) for (const lang in want[key]) assert.strictEqual(v[lang][key], want[key][lang], lang + '.' + key);
   const lines = fnSrcAll('renderOptChips') + APP.slice(APP.indexOf('const optLines'), APP.indexOf('function renderOptChips('));
   assert.ok(/t\('optOr'\)/.test(lines) && /\.also/.test(lines), 'the chip text names the merged lines through optOr');
@@ -858,7 +873,8 @@ function itinKit(graph, o) {
     legArrival: () => null,
     journeyConfidence: () => ({ level: 'low', exactLegs: 0, legs: 0, allExact: false }),
   });
-  vm.runInContext(fnSrcAll('itinPlan') + '\nthis.plan = itinPlan;', kit.ctx);
+  // V5.2 (final review): the change minutes live in changeWalkMin, shared with Go
+  vm.runInContext(fnSrcAll('changeWalkMin') + '\n' + fnSrcAll('itinPlan') + '\nthis.plan = itinPlan;', kit.ctx);
   kit.itinPlan = (it, start) => kit.ctx.plan(it, start);
   return kit;
 }
@@ -909,7 +925,9 @@ test('routing-b: the timeline matches the engine at rush hour, so chip = headlin
 });
 
 test('routing-b: the timeline never shows a hub change shorter than the hub time', () => {
-  const src = fnSrcAll('itinPlan');
+  // V5.2 (final review): the timeline's change minutes are changeWalkMin's, the helper Go shares
+  const src = fnSrcAll('changeWalkMin');
+  assert.ok(/changeWalkMin\(/.test(fnSrcAll('itinPlan')), 'the timeline times its changes with changeWalkMin');
   assert.ok(/Math\.max\(transferBuffer\(/.test(src) && /changeMin\(/.test(src), 'the change takes at least the hub time (changeMin) and the interchange buffer');
   // Yenikapı is a hub: two deep platforms = 3 minutes, though the interchange buffer says 1
   const g = railTrip(); g.nodes.a2.name = 'Yenikapı'; g.nodes.b1.name = 'Yenikapı';
@@ -934,7 +952,7 @@ test('routing-b: getting to the platform is a visible step, in minutes, at both 
   assert.ok(Math.abs(w[0].mins - (res.oWalk + 2.5)) < 1e-9 && w[0].accessMin === 2.5, 'the first walk carries its platform minutes: ' + w[0].mins);
   assert.ok(Math.abs(w[1].mins - (res.dWalk + 2.5)) < 1e-9 && w[1].accessMin === 2.5, 'and so does the last: ' + w[1].mins);
   const html = fnSrcAll('stepsHTML');
-  assert.ok(/accessMin/.test(html) && /t\('walkInclAccess'\)/.test(html), 'the card says how much of the walk is the platform');
+  assert.ok(/accessMin/.test(html) && /'walkInclAccess'\)/.test(html), 'the card says how much of the walk is the platform');
   const v = H.i18nValues();
   const want = { en: 'incl. {n} min to the platform', tr: '{n} dk peron yürüyüşü dahil', ar: 'تشمل {n} دقيقة للوصول إلى الرصيف', fr: 'dont {n} min pour rejoindre le quai' };
   for (const lang in want) assert.strictEqual(v[lang].walkInclAccess, want[lang], lang + '.walkInclAccess');
@@ -1130,9 +1148,14 @@ test('routing-b: a street bus never names a Metrobüs route (or the T2 tram\'s b
 /* The real spot (bus data, 29 Nov 2026): 19 lines stop at the street pole "BEYLİKDÜZÜ BELEDİYE METROBÜS" (P), the Metrobüs station
    "Beylikdüzü Belediye" is 101 m off (S), and the İETT 34B pole "B.BELEDİYE" (Q) is 154 m from P and 56 m from S. */
 const G6P = [41.01241, 28.64852], G6S = [41.01237, 28.64972], G6Q = [41.01217, 28.65033];
+/* V5.2 (D3): a station now makes its own list (its 5 nearest bus lines), which would link P's lines on its own. Five made-up lines
+   at G6D fill that list: G6D is 99.7 m from the station (nearer than P's 100.8 m) and 155.4 m from the pole (farther than P's
+   154.2 m), so the pole's own list still reaches P's stops and the only way from the 76 stop to the station is the pole's bridge. */
+const G6D = [41.01267, 28.6486];
 function g6Kit(withPole) {
   const far = [41.03, 28.70];
-  const street = ['76', '76BA', '144', '145T', '303A', '400A'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6P[0], G6P[1], 'BEYLİKDÜZÜ BELEDİYE METROBÜS'], [far[0], far[1], ref + ' far']] }));
+  const street = ['76', '76BA', '144', '145T', '303A', '400A'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6P[0], G6P[1], 'BEYLİKDÜZÜ BELEDİYE METROBÜS'], [far[0], far[1], ref + ' far']] }))
+    .concat(['X1', 'X2', 'X3', 'X4', 'X5'].map(ref => ({ ref, dir: 0, head: ref, stops: [[G6D[0], G6D[1], 'NEARER STOP'], [far[0], far[1], ref + ' far']] })));
   const graph = withPole ? street.concat([{ ref: '34B', dir: 0, head: '34B', stops: [[G6Q[0], G6Q[1], 'B.BELEDİYE'], [41.05, 28.75, 'far']] }]) : street;
   /* the station is in the graph before the buses join it, as the rail build puts it there */
   const a = APP.indexOf('const BUS_SPEED'), b = APP.indexOf('// binary min-heap');
@@ -1150,7 +1173,10 @@ function g6Kit(withPole) {
 test('routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk', () => {
   const without = g6Kit(false);
   assert.strictEqual(without.toStation.length, 0,
-    'the cause: the street stop\'s 5 nearest other lines are all 0 m away, so the station 101 m off is never in its list');
+    'the cause: the street stop\'s 5 nearest other lines are all 0 m away, so the station 101 m off is never in its list (and the station\'s own list is full of nearer lines)');
+  const g = (a, b) => without.mb(a, b);
+  assert.ok(g(G6D, G6S) < g(G6P, G6S) && g(G6D, G6Q) > g(G6P, G6Q), 'the made-up lines are nearer the station and farther from the pole than P');
+  assert.strictEqual(without.ctx.G['Metrobüs#3'].filter(e => without.ctx.nodeMeta[e.to].kind === 'bus').length, 5, 'the station\'s own list holds the five nearer lines');
   const k = g6Kit(true);
   assert.ok(!Object.values(k.ctx.nodeMeta).some(m => m.ref === '34B'), 'the 34B pole is not a node: never ridden, never a start');
   assert.strictEqual(k.toStation.length, 1, 'one direct change edge from the 76 stop to the station');
@@ -1185,6 +1211,17 @@ test('routing-b: (G6) with the real bus data, the Metrobüs stations keep their 
   assert.ok(st && s76.length, 'the G6 station and stop are in the data');
   const e = s76.map(k => G[k].find(x => x.to === st)).find(Boolean);
   assert.ok(e && Math.round(e.xm) === 101, 'the 76 stop links to Beylikdüzü Belediye by its real 101 m: ' + (e && e.xm));
+  /* V5.2 (D3): each station now makes its own list (its 5 nearest bus lines), which covers most of what the poles joined. These
+     links still come ONLY through the poles (bus data of 29 Nov 2026): Haramidere's own list is full of nearer lines; the 50B at
+     İncirli is linked by a pole the street stop's own list reaches (poleNear); the 89A at Beşyol (202 m) and the 1 at Acıbadem
+     (159 m) come through two poles at one spot (one group). */
+  const POLE_ONLY = [['Haramidere', '76', 'HARAMİDERE', 38], ['İncirli', '50B', 'İNCİRLİ ÖMÜR', 96], ['Beşyol', '89A', 'BEŞYOL', 202],
+    ['Acıbadem', '1', 'ACIBADEM METROBÜS', 159]];
+  for (const [stName, ref, stop, m] of POLE_ONLY) {
+    const s = mbKeys.find(x => nodeMeta[x].name === stName);
+    const hit = s && G[s].find(x => nodeMeta[x.to].ref === ref && nodeMeta[x.to].name === stop);
+    assert.ok(hit && Math.round(hit.xm) === m, 'the ' + ref + ' stop "' + stop + '" links to ' + stName + ' through the poles, ' + m + ' m: ' + (hit && hit.xm));
+  }
   // every change edge's metres are the real distance between its two ends; no skipped line is a node
   const bad = [];
   for (const k in G) for (const x of G[k]) if (x.xm != null && Math.abs(x.xm - metersBetween([nodeMeta[k].lat, nodeMeta[k].lng], [nodeMeta[x.to].lat, nodeMeta[x.to].lng])) > 0.01) bad.push(k + '->' + x.to);
@@ -1484,7 +1521,9 @@ test("routing-b: the day type builds its date formatter once (a search asks it o
   let built = 0, day = 'Sat';
   const ctx = { Date, Intl: { DateTimeFormat: function () { built++; this.format = () => day; } } };
   vm.createContext(ctx);
-  vm.runInContext(APP.slice(a, APP.indexOf('\n', a)) + '\n' + fnSrcAll('depDayType') + '\nthis.f = depDayType;', ctx);
+  // V5.2 (B5): the clock read moved into istWeekday / weekdayType, lifted with depDayType when the build has them
+  const helpers = ['istWeekday', 'weekdayType'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll).join('\n');
+  vm.runInContext(APP.slice(a, APP.indexOf('\n', a)) + '\n' + helpers + '\n' + fnSrcAll('depDayType') + '\nthis.f = depDayType;', ctx);
   for (let i = 0; i < 300; i++) assert.strictEqual(ctx.f(500), 'sat');
   assert.strictEqual(built, 1, 'one formatter for 300 calls');
   day = 'Mon'; assert.strictEqual(ctx.f(500), 'wd', 'and every call still reads the clock');
@@ -1683,7 +1722,7 @@ function leaveKit() {
     pickMode: null, plannerMode: 'trip', localStorage: { setItem() {} }, setPoint() {}, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {} });
   const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
     assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
-  vm.runInContext([...['abandonSearch'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
+  vm.runInContext([...['abandonSearch', 'dropTrip'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
     'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), x);
   return w;
 }

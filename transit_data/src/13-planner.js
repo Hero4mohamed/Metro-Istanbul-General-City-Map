@@ -397,6 +397,9 @@ let optTapGen = -1;
    so a warm-up still loading for the left search gives up (gen !== optsGen) instead of redrawing a cleared trip, refitting the
    map or wiping the Adventure drawing when its timetables arrive. Only runRoute starts a search the warm-up follows again. */
 function abandonSearch(){ ++optsGen; }
+/* Clear and clear-route END the trip (a tab peek does not): the cards, the chips and the shown itinerary go, so nothing later
+   (a language change, a Now/Depart/Arrive reflow) draws the cleared trip back. goCurrent is read null-safely by Go and the assistant. */
+function dropTrip(){ document.getElementById('rOpts').innerHTML=''; currentOpts=[]; currentOptIdx=0; goCurrent=null; }
 /* After the cards are drawn: read the timetables for EVERY card's rail stations once, time each card on them, and re-rank, so the
    order and the chips are on the same numbers for all cards, not only the open one. A newer search discards a late answer. */
 async function warmAllOptions(gen){
@@ -629,6 +632,9 @@ function routeOptions(o,d,maxOpts){
      moment or they are not comparable, and the wait cache is only sound within one anchor. */
   clearWaitCache();
   let t0 = searchStartMin();
+  /* V5.2 (B5): one day for the whole set as well: the plan's (planDay). Every search below, the arrive-by probe included, runs on
+     it, so the anchor moving one journey earlier (perhaps before now) never moves the day. */
+  const day = planDay();
   /* "Arrive by 09:00" has to be SEARCHED near 09:00, not near now. Anchoring at the current
      clock meant a plan made at 02:00 was costed against a shut network and came back as a
      night-bus crawl, even though the traveller was asking about the morning.
@@ -637,7 +643,7 @@ function routeOptions(o,d,maxOpts){
      one journey-length earlier and search properly. The probe is one extra search and gets the
      anchor close enough that the waits it charges are the ones the traveller will meet. */
   if(planWhen && planWhen.mode === 'arrive' && planWhen.min != null){
-    const probe = routeXY(o, d, null, planWhen.min, near);
+    const probe = routeXY(o, d, null, planWhen.min, near, day);
     const span = probe ? (probe.doorTotal != null ? probe.doorTotal : probe.total) : 45;
     t0 = planWhen.min - Math.min(240, Math.max(5, span));
   }
@@ -657,38 +663,81 @@ function routeOptions(o,d,maxOpts){
      (3 x (maxOpts+4)) and the time budget above. */
   let walked = false, counted = 0;
   const SEARCH_CEILING = 3*(maxOpts+4);
+  /* V5.2 (C4): one line at a time. The search below penalises EVERY line of every card found so far, so a line the trip cannot
+     avoid (M3 from Metrokent, M4 from Sabiha Gökçen) carries +45 in every later search and the alternatives that share it
+     (M3 › M1A beside card 1's M3 › Marmaray) were never found. So once card 1 exists, up to 3 searches run first that each
+     penalise ONE of its lines, in route order, and nothing else; then the cumulative searches fill the slots left, as before.
+     A one-line result goes through the same short-bus rule, duplicate check, 2.2x drop and merge, and every one-line search
+     counts against SEARCH_CEILING (k) and the time budget like any other. It does not add its lines to `penalty` and does not
+     count against maxOpts+4, so the cumulative searches after it run the same penalty sequence V5.0 ran. Blocking (avoided
+     lines and modes, a notice's closed track or stations) is routeXY's own and applies to every search, these included.
+     A card 1 of one line skips its one-line search: that search IS the cumulative loop's next one (same penalty, same answer). */
+  let oneLine = null;   // the lines still to try one at a time (null until card 1 exists)
+  let slowRun = 0;      // cumulative results dropped as too slow, in a row (fix round 2)
+  /* V5.2 (C4 fix round 1, speed): a search whose answer cannot change is not run again. A line penalty only ever ADDS cost (+45
+     when a route boards that line), so if an earlier search with penalty Q found route R, and a later penalty P holds all of Q
+     plus only lines R never boards, R costs the same under P while every other route costs the same or more: R is the answer
+     again. G10: the one-line search {M5} finds bus 522, and the cumulative {M5, Metrobüs} would only find 522 again. Same
+     clock, day, ends and blocking for every search of one request, so nothing else can differ. */
+  const answers = [];
+  const search = pen => {
+    for(const a of answers){
+      let same = true;
+      for(const x of a.pen) if(!pen || !pen.has(x)){ same = false; break; }
+      if(same && pen) for(const x of pen) if(!a.pen.has(x) && a.refs.has(x)){ same = false; break; }
+      if(same) return a.res;
+    }
+    const res = routeXY(o, d, pen, t0, near, day);
+    if(res && res.path) answers.push({ pen: new Set(pen || []), refs: new Set(res.path.map(k => nodeMeta[k] && nodeMeta[k].ref)), res });
+    return res;
+  };
   for(let k=0; k<SEARCH_CEILING && counted<maxOpts+4 && opts.length<maxOpts; k++){
     /* the time budget applies once ANY candidate exists, the walk card included: at night every search can be slow */
     if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;
-    const res=routeXY(o,d, penalty.size?penalty:null, t0, near);
-    if(!res) break;
+    const single = (oneLine && oneLine.length) ? oneLine.shift() : null;
+    const res=search(single ? new Set([single]) : (penalty.size?penalty:null));
+    if(!res){ if(single) continue; break; }
     const it0=buildItinerary(res, true), penBefore=penalty.size;
-    it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
+    if(!single) it0.steps.forEach(s=>{ if(s.type==='ride') penalty.add(s.ref); });   // steer the next search onto other lines
     /* The engine's 0-stop "ride" (a single-node path) is a walk: the door-to-door walk card below replaces it. When it is the
        engine's OWN answer (the first, unpenalised search) the card is ALWAYS offered, whatever its length, so an answer the
        engine finds is never lost. A walk a later search falls back to only because the good lines now carry +45 is no such
        answer: the card then follows the normal rule (<= 20 min and <= fastest + 5). The same holds for a route the short-bus
-       rule collapsed into a walk. */
-    if(it0.walkOnly){ if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
+       rule collapsed into a walk. A one-line search's walk is such a fallback: it is passed over. */
+    if(it0.walkOnly){ if(single) continue; if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const it=applyShortBusRule(res, it0);
-    if(it.walkOnly){ if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
+    if(it.walkOnly){ if(single) continue; if(penBefore === 0) walked = true; counted++; if(penalty.size === penBefore) break; continue; }
     const sig=it.steps.filter(s=>s.type==='ride').map(s=>(s.bus?'b':'')+s.ref).join('>');
     /* A route seen before whose lines were all penalised already: the penalty did not change, so the next search would
-       return it again. Nothing new can come, stop. */
-    if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }
-    sigs.add(sig);
+       return it again. Nothing new can come, stop. (A one-line search that finds a card already offered just moves on.) */
+    if(sigs.has(sig)){ if(single) continue; if(penalty.size === penBefore) break; counted++; continue; }
+    if(!single) sigs.add(sig);
+    /* V5.2 (B7): a card more than 2.2x the fastest door time found so far is no useful alternative. It is dropped HERE, before it
+       counts or takes a slot, so a slow bus card cannot use up the room a later, better search needs. Its lines stay penalised
+       (added above), so the next search looks elsewhere. The first card is never dropped. V5.2 (C4 fix round 1): the slot stays free
+       but the search COUNTS against maxOpts+4, V5.0's search bound, so a run of slow results cannot keep the loop going.
+       Fix round 2 (speed, G10 08:30): two slow results in a row end the refills. The penalties only grow, so once two searches
+       in a row have come back too slow the rest are slower searches for little (no benchmark trip found a card after two). */
+    if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }
+    if(!single) slowRun = 0;
+    if(single) sigs.add(sig);   // a slow one-line result is not remembered: the cumulative search judges it as V5.0 did
     const before = opts.length;
     opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));
-    if(opts.length > before) counted++;
+    if(!single && opts.length > before) counted++;
+    if(oneLine === null && opts.length){
+      const lines = [...new Set(opts[0].it.steps.filter(s=>s.type==='ride').map(s=>s.ref))].slice(0, 3);
+      oneLine = lines.filter(r => !(penalty.size === 1 && penalty.has(r)));
+    }
     /* Absorbed into a card on the same street: it found nothing new, so it does not count against maxOpts+4 (G1's street
        has seven parallel buses; counting them left no search for the U1 / 57UL card). The bundle's other buses are NOT
        penalised in advance: a sibling list (any line with a stop near both ends, even at 120 m) also names lines whose
        own best ride is a different card, and penalising them lost exactly that card (G1's U1, measured 23 Nov). A line is
        folded into a card only once its own search has found it (task 7d: sameStreetBus, both ways). */
   }
-  // drop unreasonable detours (>2.2× the fastest) so alternatives stay useful — measured
-  // door-to-door, or a route whose whole cost is an overnight wait survives the filter
-  if(opts.length>1){ const best=optDoor(opts[0]);
+  /* Drop unreasonable detours (>2.2x the fastest card), measured door-to-door, or a route whose whole cost is an overnight wait
+     survives the filter. V5.2 (B7): from the FASTEST card, not card 1 (the loop above applies it as results arrive; this pass
+     catches a card kept before a faster one turned up). Card 1 is always kept. */
+  if(opts.length>1){ const best=Math.min(...opts.map(optDoor));
     opts = opts.filter((o,i)=> i===0 || optDoor(o)<=best*2.2); }
   /* The walk card: when walking door to door takes <= 20 min and <= the fastest card + 5, or always when the engine's answer
      (or a route the short-bus rule collapsed) was a walk. It takes a slot of its own; over the cap, the slowest alternative
@@ -701,7 +750,12 @@ function routeOptions(o,d,maxOpts){
       opts.forEach((x,i)=>{ if(i>0 && x!==walk && (worst<0 || optDoor(x)>optDoor(opts[worst]))) worst=i; });
       if(worst > 0) opts.splice(worst, 1); }
   }
-  opts.forEach(x => fillSiblings(x.it));
+  /* V5.2 (B5, review round 1): each card keeps the day it was searched on. A redraw after the chosen minute has passed (Friday
+     08:25 "depart 08:30", redrawn at 08:31) would otherwise read 08:30 < now as tomorrow and time the trip on Saturday. */
+  /* V5.2 (final review): and the choice it was searched with (a copy: the time box edits planWhen in place), so itinPlan can tell a
+     redraw of the same choice from a switch to another one. */
+  const when = { mode: planWhen && planWhen.mode, min: planWhen && planWhen.min };
+  opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; x.it.dayWhen = when; });
   return opts;
 }
 /* The card's line text: the walk card is "Walk"; a merged card names the other lines ("🚌46T or 46KT"). */
@@ -835,6 +889,10 @@ function arriveStepBack(p){
   const ready = (r.xfer && r.xfer.readyMin != null) ? Math.max(r.board - r.wait, r.xfer.readyMin) : r.board - r.wait;   // on the platform
   return Math.max(0, ready - (r.board - gap)) + 0.01;
 }
+/* V5.2 (B5): the day type this plan runs on, honouring the Now / Depart / Arrive choice (planDayType: a chosen time earlier than
+   now is tomorrow). routeOptions decides it once per search and stores it on each card (it.dayType), which the timeline and its
+   re-time (itinPlan) reuse, so their waits agree however much later the card is redrawn. */
+function planDay(){ return planDayType(planWhen, nowIstanbulMin(), istWeekday()); }
 // minute-of-day this itinerary should start at, honouring the Now / Depart / Arrive choice
 function plannedStart(it){
   if(planWhen.mode === 'now' || planWhen.min == null) return nowIstanbulMin();
@@ -859,6 +917,11 @@ function plannedStart(it){
    Every change is checked for feasibility: arrival + measured walk + interchange buffer is
    compared against the real next departure, and when the connection cannot be made the plan
    rolls forward to the one that can instead of quietly quoting a time nobody could achieve. */
+/* V5.2 (final review): the minutes a change between two rides is shown as, in the timeline AND in Go (one number everywhere):
+   changeMin (the hub time or the street walk at the rider's pace), never under the interchange buffer of the station boarded. */
+function changeWalkMin(nameA, kindA, refA, nameB, kindB, refB, metres){
+  return Math.max(transferBuffer(nameB), changeMin(nameA, kindA, refA, nameB, kindB, refB, metres, WALK));
+}
 function itinPlan(it, startMin){
   const steps = it.steps || [];
   const kindOf = s => s.bus ? 'bus' : ((lineByRef[s.ref] && lineByRef[s.ref].kind) || 'rail');
@@ -872,7 +935,7 @@ function itinPlan(it, startMin){
     for(let k = i + 1; k < steps.length; k++) if(steps[k].type === 'ride'){ b = steps[k]; break; }
     if(!a || !b) return 0;
     const m = (a.toLat != null && b.fromLat != null) ? metersBetween([a.toLat, a.toLng], [b.fromLat, b.fromLng]) : 0;
-    return Math.max(transferBuffer(b.from), changeMin(a.to, kindOf(a), a.ref, b.from, kindOf(b), b.ref, m, WALK));
+    return changeWalkMin(a.to, kindOf(a), a.ref, b.from, kindOf(b), b.ref, m);
   });
   /* The rides share what is left of the router's moving total once the walks (platform minutes included) and the changes are taken
      out, by stops ridden; so the parts sum to the headline's moving time by construction. */
@@ -882,6 +945,13 @@ function itinPlan(it, startMin){
   const rideTotal = (it.total != null) ? Math.max(0, it.total - fixed) : rideRawSum;
   const rows = []; let t = startMin, wait = 0;
   const sources = []; let prevRide = null, prevExact = false, prevOff = startMin, missed = 0;
+  /* V5.2 (B5): the plan's day, for the departures asked for below and for the engine's waits (waitAt reads the search day): the
+     day the card was searched on (routeOptions stores it), or planDay() for a trip that never came from routeOptions.
+     V5.2 (final review): the searched day holds only while the Now / Depart / Arrive choice is still the one the card was searched
+     with (it.dayWhen). A switch after the search (Friday 23:00 "Now", then "Depart 08:30") redraws the card without a new search,
+     and that is the new choice's day (Saturday), not Friday's columns. The same choice redrawn later keeps its day (Task 4). */
+  const dw = it.dayWhen, sameWhen = !!(dw && planWhen && dw.mode === planWhen.mode && (dw.mode === 'now' || dw.min === planWhen.min));
+  const day = useRouteDay((it.dayType && sameWhen) ? it.dayType : planDay());
 
   steps.forEach((s, i) => {
     if(s.type === 'ride'){
@@ -894,7 +964,7 @@ function itinPlan(it, startMin){
                                 { lat:s.fromLat, lng:s.fromLng, ref:s.ref, bus:!!s.bus,
                                   name:s.from, towards:s.towards,
                                   fromIdx:s.fromIdx, toIdx:s.toIdx, toLat:s.toLat, toLng:s.toLng },
-                                { arrivalExact:prevExact });
+                                { arrivalExact:prevExact, day });
         if(xfer.verdict === 'infeasible') missed++;
       }
       /* You cannot board before you can physically be on the platform: the change has already moved the clock on (its row), and
@@ -903,7 +973,7 @@ function itinPlan(it, startMin){
       const d = departureInfo(s.ref, { afterMin: ready, bus: !!s.bus,
                                        lat: s.fromLat, lng: s.fromLng,
                                        towards: s.towards, fromIdx: s.fromIdx, toIdx: s.toIdx,
-                                       toLat: s.toLat, toLng: s.toLng });
+                                       toLat: s.toLat, toLng: s.toLng, day });
       /* Board at the real departure when one is known. Otherwise the wait is the ENGINE's (waitAt at the minute you arrive: the
          rush-hour headway, or the minutes until the line starts running), so the timeline cannot disagree with the card; only a
          step with no line id falls back to the oracle's own expectation. */
@@ -1073,16 +1143,34 @@ function buildGoPlan(res, it){
   const steps=[];
   /* Task 7f (C6): the walks are the CARD's own walk steps (buildItinerary): the street walk plus the platform minutes
      (res.accessMin), and an online walking path's refinement once the card has one, so Go says what the card says. */
-  const cardWalks=(it.steps||[]).filter(s=>s.type==='walk'), wOut=cardWalks.find(s=>!s.dest), wIn=cardWalks.find(s=>s.dest);
+  const cardWalks=(it.steps||[]).filter(s=>s.type==='walk'), wIn=cardWalks.find(s=>s.dest);
+  /* the walk out is the card's walk BEFORE its first ride (a middle walk, with no walk out, must not be taken for it) */
+  const firstRide=(it.steps||[]).findIndex(s=>s.type==='ride'), wOut=(it.steps||[]).slice(0, firstRide<0?undefined:firstRide).find(s=>s.type==='walk' && !s.dest);
   if(wOut && pm.length) steps.push({type:'walk', to:pm[0].name, toLat:pm[0].lat, toLng:pm[0].lng, mins:wOut.mins});
-  let i=0, prevAlight=null;
+  let i=0, a=null;   // a: the node the previous ride got off at
   while(i<pm.length){
     const ref=pm[i].ref, bus=pm[i].kind==='bus'; let j=i;
     while(j+1<pm.length && pm[j+1].ref===ref && (pm[j+1].kind==='bus')===bus) j++;
+    /* V5.2 (final review): a ONE-node run between two other runs is a station the path only passes through between two change edges
+       (D3's station-side links: bus 22 -> the T1 Kabataş stop -> the pier). The card (buildItinerary) drops it and shows one change;
+       Go does the same, so it never says "take T1" for a ride from Kabataş to Kabataş. `a` stays the previous ride's last node, so
+       the change below is measured and timed from there straight to the next boarding stop. */
+    if(j===i && a && j+1<pm.length){ i=j+1; continue; }
     const ls=pm.slice(i,j+1);
-    if(prevAlight) steps.push({type:'transfer', at:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, ref, bus});
+    if(a){
+      /* Task 3b (B4): two rides more than 150 m apart (a bus hop the short-bus rule walked, or a long hub change) are joined by
+         the WALK, with its real metres and minutes: the card's own middle walk step when it has one, else the card timeline's
+         change minutes (changeWalkMin: street walk x detour / pace with the hub floor, never under the interchange buffer).
+         It carries the next line (ref, bus) so the prompt still says what to take. A same-platform change keeps its transfer. */
+      const gap=metersBetween([a.lat,a.lng],[pm[i].lat,pm[i].lng]);
+      if(gap>150){
+        const cw=cardWalks.find(w=>w!==wOut && w!==wIn && w.to===pm[i].name);
+        steps.push({type:'walk', to:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, metres:(cw&&cw.metres!=null)?cw.metres:gap,
+                    mins:(cw&&cw.mins!=null)?cw.mins:changeWalkMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap), ref, bus});
+      } else steps.push({type:'transfer', at:pm[i].name, toLat:pm[i].lat, toLng:pm[i].lng, ref, bus});
+    }
     steps.push({type:'ride', ref, bus, from:ls[0].name, to:ls[ls.length-1].name, stops:ls.map(s=>({name:s.name,lat:s.lat,lng:s.lng}))});
-    prevAlight=ls[ls.length-1].name; i=j+1;
+    a=ls[ls.length-1]; i=j+1;
   }
   if(wIn) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:wIn.mins});   // the walk card's one walk too (no waiting)
   else if(!pm.length) steps.push({type:'walk', dest:true, to:dName, toLat:res.dest.lat, toLng:res.dest.lng, mins:it.total});
@@ -1170,9 +1258,14 @@ function goReroute(here){
   showToast(t('goRerouting'));
   const from={ name:t('myLocation'), lat:here[0], lng:here[1] }, to=goState.dest;
   setTimeout(function(){
-    let res=null; try{ res=routeXY(from,to); }catch(e){}
+    /* V5.2 (final review): a reroute is a search from where the rider is NOW, so it runs on today's service (depDayType), never on
+       the plan's day: with "Depart 08:30" still chosen, a reroute at 09:00 is not tomorrow's. The card keeps that day (dayType, and
+       the choice it was made under, dayWhen) so its timeline agrees. */
+    const day=depDayType();
+    let res=null; try{ res=routeXY(from,to,null,undefined,undefined,day); }catch(e){}
     if(!res){ goState.rerouting=false; goState.off=0; showToast(t('goOffRoute'),'err'); return; }
     const it=buildItinerary(res);
+    it.dayType=day; it.dayWhen={ mode:planWhen.mode, min:planWhen.min };
     goCurrent={res,it};
     routeLayer.clearLayers();
     const allPts=[], legs=[]; drawItin(res,it,allPts,legs);
@@ -1197,7 +1290,11 @@ function renderGo(){
     big = remaining>0 ? `${t('getOffIn')} ${remaining} ${remaining===1?t('stop_one'):t('stop_many')}` : `${t('getOffNow')} · ${st.to}`;
     sub = `→ ${st.to}`; badge=st.ref;
   } else if(st.type==='transfer'){ icon='⇄'; col='var(--gold)'; big=`${t('transferAt')} ${st.at}`; sub=`${t('take')} ${st.ref}`; badge=st.ref; }
-  else { icon='🚶'; big = st.dest ? t('walkToDest') : `${t('walkToShort')} ${st.to}`; sub=`~${Math.max(1,Math.round(st.mins||1))} ${t('minUnit')}`; }
+  else {
+    icon='🚶'; big = st.dest ? t('walkToDest') : `${t('walkToShort')} ${st.to}`; sub=`~${Math.max(1,Math.round(st.mins||1))} ${t('minUnit')}`;
+    /* a walk that replaced a change (buildGoPlan, > 150 m apart) still says which line to take */
+    if(!st.dest && st.ref){ col = st.bus?BUS_COLOR:colorForLine(st.ref); badge=st.ref; sub+=` · ${t('take')} ${st.ref}`; }
+  }
   document.getElementById('goNow').innerHTML =
     `<div class="go-ic" style="background:${st.type==='ride'?col:'var(--surface-2)'};color:${st.type==='ride'?inkOn(col):'var(--text)'}">${icon}</div>`
     +`<div class="go-txt"><div class="go-big">${svgEsc(big)}</div><div class="go-sub">${badge?`<span class="badge" style="background:${col};color:${inkOn(col)}">${svgEsc(badge)}</span> `:''}${svgEsc(sub)}</div></div>`;

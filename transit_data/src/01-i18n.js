@@ -154,7 +154,7 @@ const I18N = {
     busNotices:"Notices for this line", detourDrawn:"The detour is drawn on the map as a dashed amber line.",
     serviceHours:"Service hours", every:"every", hours24:"24 hours", interchange:"Interchange", transferWord:"transfer",
     schedDep:"Scheduled departures", official:"OFFICIAL", schedLoading:"Loading official timetable…",
-    schedNone:"No more departures today.", firstDep:"first", lastDep:"last", alternatives:"Alternatives", optOr:"or {l}", optWalkOnly:"Walk", walkInclAccess:"incl. {n} min to the platform",
+    schedNone:"No more departures today.", firstDep:"first", lastDep:"last", alternatives:"Alternatives", optOr:"or {l}", optWalkOnly:"Walk", walkInclAccess:"incl. {n} min to the platform", walkInclAccessOut:"incl. {n} min from the platform",
     tripTab:"Trip", advTab:"✦ Adventure", stopN:"Stop", addStop:"+ Add stop", planAdv:"✦ Plan Adventure",
     leg:"Leg", advEmpty:"Set every stop — search a place or tap 📍 to drop a point on the map.",
     tabWeather:"☀ Weather", wxTitle:"İstanbul · District Weather", istTime:"İstanbul time (GMT+3)",
@@ -393,7 +393,7 @@ const I18N = {
     busNotices:"Bu hat için duyurular", detourDrawn:"Güzergâh değişikliği haritada kesikli turuncu çizgiyle gösterilir.",
     serviceHours:"Servis saatleri", every:"her", hours24:"24 saat", interchange:"Aktarma noktası", transferWord:"aktarma",
     schedDep:"Planlı kalkışlar", official:"RESMÎ", schedLoading:"Resmî tarife yükleniyor…",
-    schedNone:"Bugün başka sefer yok.", firstDep:"ilk", lastDep:"son", alternatives:"Alternatifler", optOr:"veya {l}", optWalkOnly:"Yürü", walkInclAccess:"{n} dk peron yürüyüşü dahil",
+    schedNone:"Bugün başka sefer yok.", firstDep:"ilk", lastDep:"son", alternatives:"Alternatifler", optOr:"veya {l}", optWalkOnly:"Yürüyerek", walkInclAccess:"{n} dk peron yürüyüşü dahil", walkInclAccessOut:"{n} dk peron çıkışı dahil",
     tripTab:"Yolculuk", advTab:"✦ Macera", stopN:"Durak", addStop:"+ Durak ekle", planAdv:"✦ Macerayı Planla",
     leg:"Etap", advEmpty:"Tüm durakları belirleyin — bir yer arayın ya da haritaya 📍 bırakın.",
     tabWeather:"☀ Hava", wxTitle:"İstanbul · İlçe Hava Durumu", istTime:"İstanbul saati (GMT+3)",
@@ -575,7 +575,7 @@ const I18N = {
     busNotices:"إشعارات هذا الخط", detourDrawn:"يظهر التحويل على الخريطة كخط برتقالي متقطع.",
     serviceHours:"ساعات الخدمة", every:"كل", hours24:"على مدار الساعة", interchange:"محطة تحويل", transferWord:"تحويل",
     schedDep:"المغادرات المجدولة", official:"رسمي", schedLoading:"جارٍ تحميل الجدول الرسمي…",
-    schedNone:"لا مغادرات أخرى اليوم.", firstDep:"الأولى", lastDep:"الأخيرة", alternatives:"البدائل", optOr:"أو {l}", optWalkOnly:"سيرًا", walkInclAccess:"تشمل {n} دقيقة للوصول إلى الرصيف",
+    schedNone:"لا مغادرات أخرى اليوم.", firstDep:"الأولى", lastDep:"الأخيرة", alternatives:"البدائل", optOr:"أو {l}", optWalkOnly:"سيرًا", walkInclAccess:"تشمل {n} دقيقة للوصول إلى الرصيف", walkInclAccessOut:"تشمل {n} دقيقة من الرصيف",
     tripTab:"رحلة", advTab:"✦ مغامرة", stopN:"محطة", addStop:"+ إضافة محطة", planAdv:"✦ خطّط المغامرة",
     leg:"مرحلة", advEmpty:"حدّد كل المحطات — ابحث عن مكان أو المس 📍.",
     tabWeather:"☀ الطقس", wxTitle:"إسطنبول · طقس البلديات", istTime:"توقيت إسطنبول (GMT+3)",
@@ -825,7 +825,7 @@ const I18N = {
     busNotices:"Avis pour cette ligne", detourDrawn:"La déviation est tracée sur la carte en pointillés orange.",
     serviceHours:"Horaires de service", every:"toutes les", hours24:"24h/24", interchange:"Pôle d'échange", transferWord:"correspondance",
     schedDep:"Départs programmés", official:"OFFICIEL", schedLoading:"Chargement des horaires officiels…",
-    schedNone:"Plus de départs aujourd'hui.", firstDep:"premier", lastDep:"dernier", alternatives:"Alternatives", optOr:"ou {l}", optWalkOnly:"À pied", walkInclAccess:"dont {n} min pour rejoindre le quai",
+    schedNone:"Plus de départs aujourd'hui.", firstDep:"premier", lastDep:"dernier", alternatives:"Alternatives", optOr:"ou {l}", optWalkOnly:"À pied", walkInclAccess:"dont {n} min pour rejoindre le quai", walkInclAccessOut:"dont {n} min depuis le quai",
     tripTab:"Trajet", advTab:"✦ Aventure", stopN:"Étape", addStop:"+ Ajouter une étape", planAdv:"✦ Planifier l'aventure",
     leg:"Étape", advEmpty:"Définissez chaque étape — cherchez un lieu ou touchez 📍.",
     tabWeather:"☀ Météo", wxTitle:"İstanbul · Météo par district", istTime:"Heure d'İstanbul (GMT+3)",
@@ -1026,7 +1026,7 @@ function relocalise(){
   try{ renderNotifState(); }catch(e){}            // Settings > You > Notifications says its state in the new language (V4.8.1)
   try{ if(currentTab==='bus' && document.getElementById('busSearch')) renderBusList(document.getElementById('busSearch').value); }catch(e){}
   try{ if(currentTab==='airport') renderAirports(); }catch(e){}
-  try{ if(currentOpts && currentOpts.length){ renderOptChips(); selectOption(currentOptIdx); } }catch(e){}
+  try{ if(plannerMode==='trip' && currentOpts && currentOpts.length){ renderOptChips(); selectOption(currentOptIdx); } }catch(e){}
   try{ rebuildAdvRows(); }catch(e){}
   /* Both of these render translated text and neither was on this list, so the mode chips and
      the sources panel kept whatever language the page booted in until something else happened

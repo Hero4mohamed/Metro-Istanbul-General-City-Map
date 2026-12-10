@@ -214,7 +214,7 @@ function stepsHTML(it){
     if(s.type==="walk"){
       return `<div class="step"><div class="rail"><span class="nd" style="border-color:#9fb0c0"></span><span class="pipe" style="background:#9fb0c0"></span></div>
         <div class="tx"><div class="nm">🚶 ${t('walk')} ~${Math.max(1,Math.round(s.mins))} ${t('minUnit')}</div>
-        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}${s.accessMin>=0.5 ? ' · '+t('walkInclAccess').replace('{n}', Math.max(1,Math.round(s.accessMin))) : ''}</div></div></div>`;
+        <div class="mt">${s.dest ? t('toYourDest') : (t('toStop')+' '+s.to)}${s.accessMin>=0.5 ? ' · '+t(s.dest ? 'walkInclAccessOut' : 'walkInclAccess').replace('{n}', Math.max(1,Math.round(s.accessMin))) : ''}</div></div></div>`;
     } else if(s.type==="ride"){
       const c = s.bus ? BUS_COLOR : colorForLine(s.ref);
       const label = s.bus ? t('busLabel') : kindLabel(lineByRef[s.ref].kind);

@@ -1042,9 +1042,12 @@ const MUTATIONS = [
   {
     name: 'rate a shut line as a high-confidence departure',
     expect: 'a journey through a shut line does not claim timetable-grade confidence',
+    /* V5.2 Task 8: re-anchored on ONE line. The old two-line anchor joined its lines with \n, and a Windows checkout (autocrlf)
+       builds index.html with \r\n, so it never matched there (it did on CI's LF build). The line is the first of the two
+       closed-line returns (a suspension); the test's "no high confidence beside reason 'closed'" check covers either. */
     apply: h => h.replace(
-      "return { source: 'modeDefault', confidence: 'low', exact: false, headwayMin: null,\n             times: null, next: null, waitMin: null, reason: 'closed', closed };",
-      "return { source: 'modeDefault', confidence: 'high', exact: false, headwayMin: null,\n             times: null, next: null, waitMin: null, reason: 'closed', closed };"),
+      "return { source: 'modeDefault', confidence: 'low', exact: false, headwayMin: null,",
+      "return { source: 'modeDefault', confidence: 'high', exact: false, headwayMin: null,"),
   },
   {
     name: 'put second-level precision back on a modelled arrivals board',
@@ -3416,28 +3419,28 @@ const MUTATIONS = [
   {
     name: 'routing-b: a result absorbed into a card counts against the search cap again',
     expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
-    apply: h => h.replace("if(opts.length > before) counted++;", "counted++;"),
+    apply: h => h.replace("if(!single && opts.length > before) counted++;", "if(!single) counted++;"),   // V5.2 (C4): re-anchored
   },
   {
     name: "routing-b: a merge penalises the bundle's sibling buses in advance",
     expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
-    apply: h => h.replace("if(opts.length > before) counted++;",
-      "if(opts.length > before) counted++; else it.steps.forEach(s=>{ if(s.type==='ride' && s.bus) siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref).forEach(r=>penalty.add(r)); });"),
+    apply: h => h.replace("if(!single && opts.length > before) counted++;",   // V5.2 (C4): re-anchored
+      "if(!single && opts.length > before) counted++; else it.steps.forEach(s=>{ if(s.type==='ride' && s.bus) siblingBuses([s.fromLat,s.fromLng], [s.toLat,s.toLng], s.ref).forEach(r=>penalty.add(r)); });"),
   },
   {
     name: 'routing-b: a repeated route with nothing new to penalise searches again',
     expect: 'routing-b: a street bundle of parallel buses does not use up the search for other routes',
-    apply: h => h.replace("if(sigs.has(sig)){ if(penalty.size === penBefore) break; counted++; continue; }", "if(sigs.has(sig)){ counted++; continue; }"),
+    apply: h => h.replace("if(sigs.has(sig)){ if(single) continue; if(penalty.size === penBefore) break; counted++; continue; }", "if(sigs.has(sig)){ if(single) continue; counted++; continue; }"),   // V5.2 (C4): re-anchored
   },
   {
     name: "routing-b: the engine's walk answer is dropped unless it is short",
     expect: "routing-b: when the engine's answer is walking, a walk card is always offered",
-    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){"),
+    apply: h => h.replace("if(it0.walkOnly){ if(single) continue; if(penBefore === 0) walked = true;", "if(it0.walkOnly){ if(single) continue;"),   // V5.2 (C4): re-anchored
   },
   {
     name: 'routing-b: any penalised search that walks forces the walk card again',
     expect: 'routing-b: a walk the search falls back to once the good lines are penalised is not forced onto the cards',
-    apply: h => h.replace("if(it0.walkOnly){ if(penBefore === 0) walked = true;", "if(it0.walkOnly){ walked = true;"),
+    apply: h => h.replace("if(it0.walkOnly){ if(single) continue; if(penBefore === 0) walked = true;", "if(it0.walkOnly){ if(single) continue; walked = true;"),   // V5.2 (C4): re-anchored
   },
   {
     name: 'routing-b: the time budget waits for a ride card again',
@@ -3473,7 +3476,8 @@ const MUTATIONS = [
   {
     name: 'routing-b: the timeline drops the hub time from a change',
     expect: 'routing-b: the timeline never shows a hub change shorter than the hub time',
-    apply: h => h.replace("Math.max(transferBuffer(b.from), changeMin(", "Math.max(transferBuffer(b.from), 0 * changeMin("),
+    // V5.2 (final review): the expression moved into changeWalkMin, shared by the timeline and Go
+    apply: h => h.replace("return Math.max(transferBuffer(nameB), changeMin(", "return Math.max(transferBuffer(nameB), 0 * changeMin("),
   },
   {
     name: 'routing-b: the first walk step forgets its platform minutes',
@@ -3637,7 +3641,9 @@ const MUTATIONS = [
   {
     name: 'routing-b: (7e) every search scans for the stops near both ends again',
     expect: 'routing-b: the alternatives look up the stops near both ends once per request, not once per search',
-    apply: h => h.replace("const res=routeXY(o,d, penalty.size?penalty:null, t0, near);", "const res=routeXY(o,d, penalty.size?penalty:null, t0);"),
+    // V5.2 (B5): routeOptions passes the plan's day as a sixth argument; the mutation still drops only `near`
+    apply: h => h.replace("const res = routeXY(o, d, pen, t0, near, day);",   // V5.2 (C4 fix round 1): re-anchored into search()
+      "const res = routeXY(o, d, pen, t0, undefined, day);"),
   },
   {
     name: 'routing-b: (7e) the day type builds a new date formatter on every call',
@@ -3709,7 +3715,12 @@ const MUTATIONS = [
   {
     name: 'routing-b: (final) Clear leaves the search running, so its warm-up draws the cleared trip back',
     expect: 'routing-b: a search the rider left (Clear, clear route, the Adventure tab) is not redrawn when its timetables arrive',
-    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
+    /* V5.2 Task 8: retargeted. Task 3 gave Clear a second guard: dropTrip() empties currentOpts, and the warm-up already gives up
+       when the cards it started with are gone (currentOpts.length !== opts.length), and only runRoute fills them again, bumping
+       optsGen in the same tick. So dropping abandonSearch() ALONE cannot redraw the trip any more (an equivalent mutant; the
+       other half, dropTrip alone, is the "v5.2: Clear keeps the trip cards" row). The defect named here, Clear leaving the
+       search running so its warm-up draws the cleared trip back, now needs both guards gone. */
+    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
   },
   {
     name: 'routing-b: (final) switching planner tab leaves the search running, so its warm-up wipes the Adventure drawing',
@@ -3765,7 +3776,7 @@ const MUTATIONS = [
   {
     name: 'routing-b: (7f2) a change between two underground lines in a hub takes the 4.5 surface time',
     expect: 'routing-b: (7f2) a change at a missing hub is timed by its hub class',
-    apply: h => h.replace("if(deepA && deepB) return 3.0;", "if(deepA && deepB) return 4.5;"),
+    apply: h => h.replace("if(deepA && deepB) return Math.max(3.0, walk);", "if(deepA && deepB) return Math.max(4.5, walk);"),   // V5.2 Task 8: re-anchored (A1 floors the hub time at the walk)
   },
   {
     name: 'routing-b: (7f2) Marmaray Halkalı is listed as a deep station (M11 <-> Marmaray becomes 3.0)',
@@ -3796,8 +3807,271 @@ const MUTATIONS = [
   {
     name: 'routing-b: (G6) the bridged walk is timed as the two walks via the pole (station to pole metres added)',
     expect: 'routing-b: (G6) a street stop crowded with lines still links to the Metrobüs station through the İETT pole, by one real walk',
-    apply: h => h.replace("const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng]), w=TRANSFER_MIN+dd/80;",
-      "const a=nodeMeta[b], c=nodeMeta[s], dd=metersBetween([a.lat,a.lng],[c.lat,c.lng])+56, w=2*TRANSFER_MIN+dd/80;"),
+    // V5.2 (D3): the bridge's edge is made by the shared walkLink now; the mutation adds the station-to-pole 56 m to its metres
+    apply: h => h.replace("walkLink(b, s, metersBetween([a.lat,a.lng],[c.lat,c.lng]));", "walkLink(b, s, metersBetween([a.lat,a.lng],[c.lat,c.lng])+56);"),
+  },
+  /* ---- V5.2 (route-planner follow-ups). Run: MUT_ONLY="v5.2:" ---- */
+  {
+    name: 'v5.2: a hub change is shorter than its walk again',
+    expect: 'v5.2: a hub change is never shorter than its street walk',
+    apply: h => h.replace('if(deepA && deepB) return Math.max(3.0, walk);', 'if(deepA && deepB) return 3.0;').replace('if(deepA || deepB) return Math.max(4.5, walk);', 'if(deepA || deepB) return 4.5;'),
+  },
+  {
+    name: 'v5.2: the destination walk says "to the platform" again',
+    expect: 'v5.2: the walk to the destination says "from the platform"',
+    apply: h => h.replace("t(s.dest ? 'walkInclAccessOut' : 'walkInclAccess')", "t('walkInclAccess')"),
+  },
+  {
+    name: 'v5.2: the Turkish walk label is Yürü again',
+    expect: 'v5.2: the Turkish walk card says Yürüyerek',
+    apply: h => h.replace('optWalkOnly:"Yürüyerek"', 'optWalkOnly:"Yürü"'),
+  },
+  {
+    name: 'v5.2: Clear keeps the trip cards, so a language change or a time reflow redraws it',
+    expect: 'v5.2: a language change after Clear does not bring the cleared trip back',
+    apply: h => h.replace("abandonSearch(); dropTrip();   // the warm-up", "abandonSearch();   // the warm-up"),
+  },
+  {
+    name: 'v5.2: a language change on the Adventure tab draws the trip over it',
+    expect: 'v5.2: a language change on the Adventure tab does not draw the trip over it',
+    apply: h => h.replace("if(plannerMode==='trip' && currentOpts && currentOpts.length){", "if(currentOpts && currentOpts.length){"),
+  },
+  {
+    name: 'v5.2: Go joins two far-apart rides with no walk step again',
+    expect: 'v5.2: Go shows the walk between two rides that a dropped bus hop left',
+    apply: h => h.replace('if(gap>150){', 'if(gap>1e9){'),
+  },
+  {
+    name: 'v5.2: Go adds a walk step to every change, even on the same platform',
+    expect: 'v5.2: a same-platform change gets no extra walk step',
+    apply: h => h.replace('if(gap>150){', 'if(gap>=0){'),
+  },
+  {
+    name: 'v5.2: Go says only "walk to" at a change, with no line to take',
+    expect: 'v5.2: the Go walk at a change still says which line to take',
+    apply: h => h.replace("badge=st.ref; sub+=` · ${t('take')} ${st.ref}`;", "sub+='';"),
+  },
+  {
+    name: 'v5.2: Go times a hub walk by the street alone, below the hub floor',
+    expect: 'v5.2: a hub change Go walks shows the card change minutes, the hub floor included',
+    // V5.2 (final review): re-anchored, Go times the change with changeWalkMin now
+    apply: h => h.replace('changeWalkMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap), ref, bus});', 'gap*WALK_DETOUR/WALK, ref, bus});'),
+  },
+  {
+    name: 'v5.2: a chosen time earlier than now is planned on today\'s service again',
+    expect: "v5.2: a departure time earlier than now is tomorrow's service",
+    apply: h => h.replace('if (!tomorrow) return weekdayType(todayWd);', 'return weekdayType(todayWd);'),
+  },
+  {
+    name: 'v5.2: the search takes its day from its own anchor, so arrive-by set just before the time flips to tomorrow',
+    expect: 'v5.2: arrive-by 09:00 set at 08:50 is today',
+    apply: h => h.replace('const res = routeXY(o, d, pen, t0, near, day);',   // V5.2 (C4 fix round 1): re-anchored into search()
+      "const res = routeXY(o, d, pen, t0, near, planDayType({ mode:'depart', min:t0 }, nowIstanbulMin(), istWeekday()));"),
+  },
+  {
+    name: 'v5.2: "now" with a leftover minute is planned as tomorrow',
+    expect: 'v5.2: "now" is today',
+    apply: h => h.replace("const tomorrow = !!(when && when.mode !== 'now' && when.min != null && when.min < nowMin);",
+      'const tomorrow = !!(when && when.min != null && when.min < nowMin);'),
+  },
+  {
+    name: 'v5.2: the timeline asks for today\'s departures whatever day is planned',
+    expect: 'v5.2: the timeline reads its departures on the planned day',
+    apply: h => h.replace('toLat: s.toLat, toLng: s.toLng, day });', 'toLat: s.toLat, toLng: s.toLng });'),
+  },
+  {
+    name: 'v5.2: a card forgets the day it was searched on, so a redraw after the chosen minute moves it to tomorrow',
+    expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
+    // V5.2 (final review): re-anchored, the card stamps the choice it was searched with too
+    apply: h => h.replace('opts.forEach(x => { fillSiblings(x.it); x.it.dayType = day; x.it.dayWhen = when; });', 'opts.forEach(x => { fillSiblings(x.it); });'),
+  },
+  {
+    name: 'v5.2: the timeline decides the day again on every redraw',
+    expect: 'v5.2: a plan keeps the day it was searched on when it is redrawn later',
+    // V5.2 (final review): re-anchored, the searched day now also needs the same Now / Depart / Arrive choice
+    apply: h => h.replace('const day = useRouteDay((it.dayType && sameWhen) ? it.dayType : planDay());', 'const day = useRouteDay(planDay());'),
+  },
+  {
+    name: 'v5.2: the detour filter measures from card 1 again, in the loop and after it',
+    expect: 'v5.2: the detour filter measures from the fastest card, not card 1',
+    apply: h => h.replace('optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))', 'optDoor({ it }) > 2.2 * optDoor(opts[0])')
+      .replace('const best=Math.min(...opts.map(optDoor));', 'const best=optDoor(opts[0]);'),
+  },
+  {
+    name: 'v5.2: a slow card is dropped only after the loop, so it still uses up a slot',
+    expect: 'v5.2: a dropped slow card frees its slot for another search',
+    apply: h => h.replace('if(opts.length && optDoor({ it }) > 2.2 * Math.min(...opts.map(optDoor))){ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }', ''),   // V5.2 (C4 fix round 1): re-anchored
+  },
+  {
+    name: 'v5.2: the final detour pass measures from card 1, so a slow card kept before a faster one stays',
+    expect: 'v5.2: the detour filter measures from the fastest card, not card 1',
+    apply: h => h.replace('const best=Math.min(...opts.map(optDoor));', 'const best=optDoor(opts[0]);'),
+  },
+  {
+    name: 'v5.2: alternatives penalise every line found so far again, never one line at a time',
+    expect: 'v5.2: avoiding one line at a time finds an alternative that shares the first line',
+    apply: h => h.replace('oneLine = lines.filter(r => !(penalty.size === 1 && penalty.has(r)));', 'oneLine = [];'),
+  },
+  {
+    name: 'v5.2: a penalised search forgets the lines the rider avoided',
+    expect: 'v5.2: a one-line search never brings back a line the rider avoided',
+    apply: h => h.replace('const noLine = tripAvoidLines.size ? tripAvoidLines : null;', 'const noLine = (tripAvoidLines.size && !pen) ? tripAvoidLines : null;'),
+  },
+  {
+    name: 'v5.2: a penalised search rides track a notice closes',
+    expect: 'v5.2: a one-line search never brings back a line the rider avoided',
+    apply: h => h.replace("if(nrEdges && nrEdges.has(u + '>' + e.to)) continue;", "if(nrEdges && !pen && nrEdges.has(u + '>' + e.to)) continue;"),
+  },
+  {
+    name: 'v5.2: a penalised search forgets the modes the rider avoided',
+    expect: 'v5.2: a one-line search never brings back a line the rider avoided',
+    apply: h => h.replace('const avoid = avoidModes.size ? avoidModes : null;', 'const avoid = (avoidModes.size && !pen) ? avoidModes : null;'),
+  },
+  {
+    name: 'v5.2: one-line searches run on past the time budget',
+    expect: 'v5.2: one-line searches stay inside the time budget and the ceiling',
+    apply: h => h.replace('if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS) break;',
+      'if((opts.length >= 1 || walked) && elapsed() > ALT_BUDGET_MS && !(oneLine && oneLine.length)) break;'),
+  },
+  {
+    name: 'v5.2: one-line searches do not count against the search ceiling',
+    expect: 'v5.2: one-line searches stay inside the time budget and the ceiling',
+    apply: h => h.replace('const single = (oneLine && oneLine.length) ? oneLine.shift() : null;',
+      'const single = (oneLine && oneLine.length) ? (k--, oneLine.shift()) : null;'),
+  },
+  {
+    name: 'v5.2: a slow result dropped by the 2.2x filter does not count, so slow results keep the loop going',
+    expect: 'v5.2: slow results still count, so the search stops at the counted bound',
+    apply: h => h.replace('{ if(!single){ counted++; if(++slowRun >= 2) break; } continue; }', '{ if(!single){ if(++slowRun >= 2) break; } continue; }'),
+  },
+  {
+    name: 'v5.2: slow results in a row never end the refills',
+    expect: 'v5.2: two slow results in a row end the refills',
+    apply: h => h.replace('if(++slowRun >= 2) break;', '++slowRun;'),
+  },
+  {
+    name: 'v5.2: a kept result does not start the slow count again',
+    expect: 'v5.2: two slow results in a row end the refills',
+    apply: h => h.replace('if(!single) slowRun = 0;', ''),
+  },
+  {
+    name: 'v5.2: every search is run again even when its answer cannot change',
+    expect: 'v5.2: a search whose answer cannot change is not run again',
+    apply: h => h.replace('if(same) return a.res;', ''),
+  },
+  {
+    name: 'v5.2: a stored answer is reused even when the new penalty adds a line it rides',
+    expect: 'v5.2: a search whose answer cannot change is not run again',
+    apply: h => h.replace('if(!a.pen.has(x) && a.refs.has(x)){ same = false; break; }', ''),
+  },
+  {
+    name: 'v5.2: a one-line card goes in front of card 1',
+    expect: "v5.2: a 02:00 search keeps V5.0's first card",
+    apply: h => h.replace('opts = mergeDuplicates(opts.concat([{ res: it.res || res, it, sig }]));',
+      'opts = mergeDuplicates(single ? [{ res: it.res || res, it, sig }].concat(opts) : opts.concat([{ res: it.res || res, it, sig }]));'),
+  },
+  /* Task 7 (D3): the stations' own walking lists */
+  {
+    name: 'v5.2: stations make no list of their own again (18 Metrobüs stations without a street bus)',
+    expect: 'v5.2: every Metrobüs station has a street-bus walk link',
+    apply: h => h.replace("const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind)) continue;", "const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind) || m) continue;"),
+  },
+  {
+    name: 'v5.2: every station makes its own list again, subway and Marmaray included (fix round 1)',
+    expect: 'v5.2: only Metrobüs, tram and ferry stations make their own walking list',
+    apply: h => h.replace("const m=nodeMeta[k]; if(!STATION_LIST_KINDS.has(m.kind)) continue;", "const m=nodeMeta[k]; if(m.kind==='bus') continue;"),
+  },
+  {
+    name: 'v5.2: subway stations make their own list too',
+    expect: 'v5.2: only Metrobüs, tram and ferry stations make their own walking list',
+    apply: h => h.replace("const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry']);", "const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry', 'subway']);"),
+  },
+  {
+    name: 'v5.2: only the Metrobüs makes its own list (trams and ferries left out)',
+    expect: 'v5.2: only Metrobüs, tram and ferry stations make their own walking list',
+    apply: h => h.replace("const STATION_LIST_KINDS = new Set(['metrobus', 'tram', 'ferry']);", "const STATION_LIST_KINDS = new Set(['metrobus']);"),
+  },
+  {
+    name: 'v5.2: a station\'s list counts stops, not distinct lines (two directions of one line take two slots)',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace("if(refs.has(r)) continue; refs.add(r);", "refs.add(k2);"),
+  },
+  {
+    name: 'v5.2: a station links a stop again that its own list already reached',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace("if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd);", "walkLink(k, k2, dd);"),
+  },
+  {
+    name: 'v5.2: a station link is timed as half its real walk',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace("if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd);", "if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd/2);"),
+  },
+  {
+    name: 'v5.2: a station link claims no metres at all (an instant walk)',
+    expect: 'v5.2: the A* lower bound still holds with the new links',
+    apply: h => h.replace("if(!G[k].some(e => e.to===k2)) walkLink(k, k2, dd);", "if(!G[k].some(e => e.to===k2)) walkLink(k, k2, 0);"),
+  },
+  {
+    name: 'v5.2: the walk links take 4 per list, not 5',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace('const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 5;', 'const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 4;'),
+  },
+  {
+    name: 'v5.2: the walk links reach 150 m, not 170 m',
+    expect: 'v5.2: station links are real metres',
+    apply: h => h.replace('const WALK_LINK_M = 170, WALK_LINKS_PER_STOP = 5;', 'const WALK_LINK_M = 150, WALK_LINKS_PER_STOP = 5;'),
+  },
+  {
+    name: 'v5.2: a station with no bus stop near it stops the graph build',
+    expect: 'v5.2: thin-data cities still build',
+    apply: h => h.replace("if(!c.length) continue;", "if(!c.length) throw new Error('no bus stop near ' + m.name);"),
+  },
+  {
+    name: 'v5.2: step-free no longer keeps the short bus (onto a station-side link)',
+    expect: 'v5.2: step-free keeps the short bus onto a station-side walk link',
+    apply: h => h.replace("if(stepFree || !leg || !leg.bus", "if(!leg || !leg.bus"),
+  },
+  /* V5.2 final-review fixes */
+  {
+    name: 'v5.2: Go rides the one-stop station between two changes again ("take T1" Kabataş to Kabataş)',
+    expect: 'v5.2: Go skips a one-stop station between two changes, as the card does',
+    apply: h => h.replace('if(j===i && a && j+1<pm.length){ i=j+1; continue; }', ''),
+  },
+  {
+    name: 'v5.2: Go measures the change from the skipped station, not from the ride it got off',
+    expect: 'v5.2: Go skips a one-stop station between two changes, as the card does',
+    apply: h => h.replace('if(j===i && a && j+1<pm.length){ i=j+1; continue; }', 'if(j===i && a && j+1<pm.length){ a=pm[i]; i=j+1; continue; }'),
+  },
+  {
+    name: 'v5.2: Go times a change by the walk alone, under the interchange buffer the timeline counts',
+    expect: "v5.2: Go's change walk shows the timeline's minutes at a busy station",
+    apply: h => h.replace('changeWalkMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap), ref, bus});', 'changeMin(a.name,a.kind,a.ref,pm[i].name,pm[i].kind,pm[i].ref,gap,WALK), ref, bus});'),
+  },
+  {
+    name: 'v5.2: the shared change minutes drop the interchange buffer',
+    expect: "v5.2: Go's change walk shows the timeline's minutes at a busy station",
+    apply: h => h.replace('return Math.max(transferBuffer(nameB), changeMin(', 'return (changeMin('),
+  },
+  {
+    name: 'v5.2: a Go reroute searches the plan\'s day again (tomorrow, after the chosen minute)',
+    expect: "v5.2: a Go reroute searches today's service, not the planned day",
+    apply: h => h.replace('let res=null; try{ res=routeXY(from,to,null,undefined,undefined,day); }catch(e){}', 'let res=null; try{ res=routeXY(from,to); }catch(e){}'),
+  },
+  {
+    name: 'v5.2: a rerouted card forgets the day it was searched on',
+    expect: "v5.2: a Go reroute searches today's service, not the planned day",
+    apply: h => h.replace('it.dayType=day; it.dayWhen={ mode:planWhen.mode, min:planWhen.min };', ''),
+  },
+  {
+    name: 'v5.2: a Now/Depart/Arrive switch after a search keeps the searched day',
+    expect: "v5.2: a Now/Depart/Arrive switch after a search times the card on the new choice's day",
+    apply: h => h.replace("const dw = it.dayWhen, sameWhen = !!(dw && planWhen && dw.mode === planWhen.mode && (dw.mode === 'now' || dw.min === planWhen.min));",
+      'const dw = it.dayWhen, sameWhen = true;'),
+  },
+  {
+    name: 'v5.2: the card stamps the live choice, so an in-place time edit looks like the same choice',
+    expect: "v5.2: a Now/Depart/Arrive switch after a search times the card on the new choice's day",
+    apply: h => h.replace('const when = { mode: planWhen && planWhen.mode, min: planWhen && planWhen.min };', 'const when = planWhen;'),
   },
 ];
 
@@ -3810,7 +4084,12 @@ console.log('Mutation check - each row must FAIL the named test.\n');
 /* MUT_ONLY=<text>: run only the rows whose name contains it (a quick look at new rows; the full run takes over an hour). */
 const ONLY = process.env.MUT_ONLY || '';
 const ROW_LIMIT_MS = 10 * 60 * 1000;   // one row's whole-suite run; a normal one takes 5-20 s
-for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
+/* A row that times out is run ONCE more before it is reported. The limit is wall-clock time, and a laptop that goes to sleep
+   (Modern Standby) mid-row freezes the suite with it: on waking the frozen row is past the limit at once. V5.2's full run
+   (7-8 Dec 2026, 17 hours across a night's standby) reported four V4.9 notice rows "timed out" for exactly that, one per wake-up
+   (03:02, 03:44, 07:50, 13:01); each is caught in about 15 s when run awake. A real hang times out again, so it is still reported. */
+const ROW_TRIES = 2;
+rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
   const mutated = m.apply(original);
   if (mutated === original) {
     console.log('  ??  ' + m.name);
@@ -3821,7 +4100,7 @@ for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
   fs.writeFileSync(TMP, mutated);
 
   let out = '';
-  try {
+  for (let attempt = 1; attempt <= ROW_TRIES; attempt++) try {
     /* --test-reporter=tap: the "not ok N - name" lines below are TAP. Node 26 prints its "spec" format even when the output is
        piped, so without asking for TAP every row read as "not caught" (21 Nov 2026: 0 of 579 caught, the suite itself fine). */
     /* --test-timeout / --test-force-exit: a mutation can leave a test waiting on a promise that never settles
@@ -3846,22 +4125,28 @@ for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
          grows is worse than none. */
       maxBuffer: 256 * 1024 * 1024,
     });
+    break;
   } catch (e) {
     out = (e.stdout || '') + (e.stderr || '');
     // A non-zero exit is the NORMAL case here: the suite is supposed to fail. Losing the output
     // is not, and it looks identical to "not caught" unless we say so.
     if (e.code === 'ETIMEDOUT' || (e.signal === 'SIGKILL' && !out.includes('not ok'))) {
+      if (attempt < ROW_TRIES) {
+        console.log('  ..  ' + m.name + ' - timed out once (a sleep mid-row looks the same); running it again');
+        continue;
+      }
       console.log('  ??  ' + m.name);
-      console.log('      TIMED OUT - the suite ran for over ' + ROW_LIMIT_MS / 60000 + ' minutes on this break and was stopped.');
+      console.log('      TIMED OUT - the suite ran for over ' + ROW_LIMIT_MS / 60000 + ' minutes on this break, ' + ROW_TRIES + ' times, and was stopped.');
       problems.push(m.name + ' (timed out)');
-      continue;
+      continue rows;
     }
     if (e.code === 'ENOBUFS' || /maxBuffer/i.test(String(e.message || ''))) {
       console.log('  ??  ' + m.name);
       console.log('      UNREADABLE - the suite\'s output overran the buffer, so this row proves nothing.');
       problems.push(m.name + ' (output truncated)');
-      continue;
+      continue rows;
     }
+    break;   // the normal case: the suite failed, and its output is read below
   }
 
   const escaped = m.expect.replace(/[.*+?^${}()|[\]\\]/g, ch => '\\' + ch);
