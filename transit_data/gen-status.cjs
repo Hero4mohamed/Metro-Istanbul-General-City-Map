@@ -40,8 +40,9 @@ function coverage() {
   const html = rd('index.html');
   /* V6.0: each city's data lives in transit_data/city-<id>.json (the page keeps only a small stub per city) */
   const cities = {};
+  let provinces = 0;
   for (const name of fs.readdirSync(DATA).filter(n => /^city-[a-z]+\.json$/.test(n)).sort())
-    cities[name.slice(5, -5)] = jd(name).city;
+    { const c = jd(name).city; provinces++; if (!c.shell) cities[name.slice(5, -5)] = c; }   // V6.0 Wave 1a: shells have no network yet
   const rows = [];
   let lines = 0, stations = 0;
 
@@ -74,6 +75,7 @@ function coverage() {
     cities: rows,
     totals: {
       cities: rows.length,
+      provinces,
       lines,
       stations,
       busRoutes: rows.reduce((a, r) => a + r.buses, 0),

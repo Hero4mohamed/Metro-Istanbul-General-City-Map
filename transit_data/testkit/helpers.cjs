@@ -57,11 +57,31 @@ function bootFiles() {
 /** Cities as the app sees them: since V6.0 each city's full data lives in transit_data/city-<id>.json, fetched by the loader.
  *  Keyed in the loader's order, which is the order of CITY_IDS. */
 let _cities = null;
-function cities() {
-  if (_cities) return _cities;
+/* V6.0 Wave 1a: 75 more provinces are "shell" cities (no lines of their own). Tests about the six cities' networks keep
+   reading the six; pass { shells: true } for all 81. */
+function cities(opts) {
+  const withShells = !!(opts && opts.shells);
+  if (!withShells && _cities) return _cities;
   const out = {};
-  for (const [id, p] of Object.entries(bootFiles().cities)) out[id] = JSON.parse(read(p)).city;
-  return (_cities = out);
+  for (const [id, p] of Object.entries(bootFiles().cities)) {
+    const c = JSON.parse(read(p)).city;
+    if (withShells || !c.shell) out[id] = c;
+  }
+  return withShells ? out : (_cities = out);
+}
+
+/** The per-city stubs the page carries (the JSON in `const CITIES = (s => …)(<stubs>);`). */
+function cityStubs() {
+  const A = appScript(), at = A.indexOf('const CITIES = (s =>');
+  if (at < 0) throw new Error('the CITIES stub line is not in the page');
+  const start = A.indexOf('))({', at) + 3;
+  let depth = 0, inStr = false, i = start;
+  for (; i < A.length; i++) {
+    const c = A[i];
+    if (inStr) { if (c === '\\') i++; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === '{') depth++; else if (c === '}') { depth--; if (!depth) break; }
+  }
+  return JSON.parse(A.slice(start, i + 1));
 }
 
 /** What the loader puts on window.__TM before the app runs, for tests that evaluate the whole app script in a vm. */
@@ -156,4 +176,4 @@ function codeOnly(src) {
   return out;
 }
 
-module.exports = { ROOT, DATA, read, readData, json, exists, html, appScript, loaderScript, bootFiles, bootData, appStyle, cities, i18n, i18nValues, codeOnly };
+module.exports = { ROOT, DATA, read, readData, json, exists, html, appScript, loaderScript, bootFiles, bootData, appStyle, cities, cityStubs, i18n, i18nValues, codeOnly };

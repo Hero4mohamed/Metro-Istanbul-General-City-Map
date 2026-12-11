@@ -27,8 +27,8 @@ const APP_FILES = __APP_FILES__;
    any city opens offline exactly as it did when its data rode inside the page. The ?v= is this worker's VERSION (one build stamp for both),
    and they are looked up by their exact address, so a page never reads another build's data. */
 const BOOT_FILES = __BOOT_FILES__;
-const BOOT_URLS = Object.values(BOOT_FILES.cities).concat(BOOT_FILES.intercity).map(p => p + '?v=' + VERSION);
-const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines)\.json$/;
+const BOOT_URLS = BOOT_FILES.precache.map(p => p + '?v=' + VERSION);
+const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines|province-map)\.json$/;
 const PACKS = 'raynet-packs-v1';
 const APP_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : '/';   // the app's own address, e.g. /Metro-Istanbul-General-City-Map/
 /* v2, and the activate handler below drops v1. Tiles are cached by URL, so the CARTO entries

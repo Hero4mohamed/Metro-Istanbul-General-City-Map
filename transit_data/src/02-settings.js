@@ -474,7 +474,7 @@ function setStepFree(on, rerun){ stepFreePref=!!on; try{localStorage.setItem('ir
      İzmir    (İzmirim Kart) — base, then transfers FREE inside the 90-min window (xfer:[0]);
                                İZBAN is charged separately and grants no transfer right.
    The generic walker below covers all three: any field a city omits is simply skipped. */
-const FARE = CITY.fare;
+const FARE = CITY.fare || {};   // V6.0 Wave 1a: a shell province has no fare table yet (no lines of its own)
 function bandFare(b,n){
   let i=b.bands.findIndex(x=>n<=x); if(i<0) i=b.bands.length-1;
   return b.min + (b.max-b.min)*(i/(b.bands.length-1));

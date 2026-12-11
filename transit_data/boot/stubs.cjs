@@ -16,8 +16,12 @@ function modeKeys(city) {
   return seen;
 }
 
-function cityStub(city) {
-  return { name: city.name, label: city.label, has: city.has, lineCount: countLines(city.lines), modeKeys: modeKeys(city) };
+/* V6.0 Wave 1a: `meta` adds what the picker reads about every province: tier, region, plate, and shell (a province with no
+   lines of its own yet) */
+function cityStub(city, meta) {
+  const s = { name: city.name, label: city.label, has: city.has, lineCount: countLines(city.lines), modeKeys: modeKeys(city) };
+  if (meta) { s.tier = meta.tier; s.region = meta.region; s.plate = meta.plate; if (meta.shell) s.shell = true; }
+  return s;
 }
 
 module.exports = { cityStub, countLines, modeKeys };

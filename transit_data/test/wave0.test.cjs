@@ -114,7 +114,7 @@ test('page: no city data is built into index.html', () => {
   assert.ok(!page.includes('const BUS_ALL = {"istanbul"'), 'BUS_ALL is still in the page');
   assert.ok(!page.includes('const INTERCITY_LINES_JSON = ['), 'the intercity list is still in the page');
   const v52 = execFileSync('git', ['show', 'f8fa22d:index.html'], { cwd: H.ROOT, maxBuffer: 64 << 20 }).length;
-  const now = Buffer.byteLength(page);
+  const now = Buffer.byteLength(page.split("\r\n").join("\n"));   // git show is LF; a Windows build writes CRLF
   assert.ok(v52 - now >= 750000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
@@ -130,41 +130,7 @@ test('page: both inline scripts are allowed by the CSP hash', () => {
   assert.ok(/<script type="text\/plain" id="tm-app">/.test(page), 'the app is not held as text/plain');
 });
 
-/* a tiny DOM: enough for the loader (getElementById, createElement, body.appendChild, attributes, click) */
-function fakeDom(appText) {
-  const mk = tag => ({
-    tagName: tag, id: '', textContent: '', type: '', children: [], attrs: {}, listeners: {}, parentNode: null,
-    setAttribute(k, v) { this.attrs[k] = String(v); },
-    appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
-    removeChild(c) { this.children = this.children.filter(x => x !== c); c.parentNode = null; return c; },
-    addEventListener(t, f) { this.listeners[t] = f; },
-    click() { if (this.listeners.click) this.listeners.click(); },
-  });
-  const body = mk('body'), app = mk('script');
-  app.id = 'tm-app'; app.textContent = appText; body.appendChild(app);
-  const find = (n, id) => { if (n.id === id) return n; for (const c of n.children) { const r = find(c, id); if (r) return r; } return null; };
-  return { body, createElement: mk, getElementById: id => find(body, id) };
-}
-
-function bootCtx({ search = '', stored = {}, lang = 'en-US', fetchImpl }) {
-  const store = Object.assign({}, stored), calls = [];
-  const ctx = {
-    document: fakeDom(H.appScript()),
-    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
-    location: { search }, navigator: { language: lang }, URLSearchParams, Promise,
-    setTimeout, clearTimeout,
-    fetch: u => { calls.push(u); return fetchImpl(u); },
-  };
-  ctx.window = ctx; ctx.store = store; ctx.calls = calls;
-  vm.createContext(ctx);
-  return ctx;
-}
-const okFetch = u => {
-  const p = u.split('?')[0];
-  return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(JSON.parse(H.read(p))) });
-};
-const tick = () => new Promise(r => setImmediate(r));
-const inserted = ctx => ctx.document.body.children.filter(c => c.tagName === 'script' && c.id !== 'tm-app');
+const { fakeDom, bootCtx, okFetch, tick, inserted } = require('../testkit/boot-harness.cjs');
 
 test('boot: the app starts on the loader\'s data', async () => {
   const ctx = bootCtx({ search: '?city=ankara', fetchImpl: okFetch });
@@ -255,7 +221,8 @@ test('boot: the failure message follows the app language (Turkish, Arabic right-
 test('status page: city coverage is counted from the city files', () => {
   const { coverage } = require('../gen-status.cjs');
   const c = coverage();
-  assert.strictEqual(c.totals.cities, 6, 'cities counted: ' + c.totals.cities);
+  assert.strictEqual(c.totals.cities, 6, 'cities with networks counted: ' + c.totals.cities);
+  assert.strictEqual(c.totals.provinces, 81, 'provinces counted: ' + c.totals.provinces);
   let lines = 0, stations = 0;
   for (const id of SIX) {
     const ls = cityFile(id).city.lines || [];
@@ -306,7 +273,8 @@ function swBoot() {
   };
 }
 const SWV = () => /const VERSION = '(\d+)'/.exec(H.read('sw.js'))[1];
-const bootUrls = v => { const F = H.bootFiles(); return Object.values(F.cities).concat(F.intercity).map(p => p + '?v=' + v); };
+/* V6.0 Wave 1a: install keeps BOOT_FILES.precache (the six, intercity, the picker's map); the 75 shell provinces are kept once opened */
+const bootUrls = v => H.bootFiles().precache.map(p => p + '?v=' + v);
 /* every data file answers with its path, so a test can tell which one came back */
 function serveData(b) { for (const u of bootUrls(SWV())) b.net.routes.set(BASE + u.split('?')[0], () => new Response('DATA:' + u.split('?')[0], { status: 200 })); }
 
@@ -320,7 +288,7 @@ test('sw: install pre-caches the six city files and intercity at this build\'s ?
   const shell = b.stores.get('raynet-shell-' + SWV());
   assert.ok(shell, 'no shell cache');
   const want = bootUrls(SWV()).map(u => SCOPE + u);
-  assert.strictEqual(want.length, 7);
+  assert.strictEqual(want.length, 8, 'the six cities, intercity and the province map');
   for (const u of want) assert.ok(shell.has(u), 'not kept at install: ' + u);
 });
 
@@ -396,5 +364,10 @@ test('page: the city stubs built into the page match the city files', () => {
   }
   const stubs = JSON.parse(A.slice(start, i + 1));
   assert.deepStrictEqual(Object.keys(stubs), Object.keys(H.bootFiles().cities), 'stub order differs from the loader\'s city list');
-  for (const id of Object.keys(stubs)) assert.deepStrictEqual(stubs[id], cityStub(cityFile(id).city), id + ': the page\'s stub is not the city file\'s');
+  /* V6.0 Wave 1a: a stub also carries what the picker reads (tier, region, plate, shell), from provinces.json */
+  const prov = Object.fromEntries(H.json('provinces.json').provinces.map(p => [p.slug, p]));
+  for (const id of Object.keys(stubs)) {
+    const c = cityFile(id).city, p = prov[id];
+    assert.deepStrictEqual(stubs[id], cityStub(c, { tier: p.tier, region: p.region, plate: p.plate, shell: !!c.shell }), id + ': the page\'s stub is not the city file\'s');
+  }
 });
