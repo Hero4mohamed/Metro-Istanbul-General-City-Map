@@ -152,6 +152,7 @@ function bootCtx({ search = '', stored = {}, lang = 'en-US', fetchImpl }) {
     document: fakeDom(H.appScript()),
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
     location: { search }, navigator: { language: lang }, URLSearchParams, Promise,
+    setTimeout, clearTimeout,
     fetch: u => { calls.push(u); return fetchImpl(u); },
   };
   ctx.window = ctx; ctx.store = store; ctx.calls = calls;
@@ -208,6 +209,31 @@ test('boot: a failed fetch shows a message with Retry', async () => {
   assert.strictEqual(ctx.document.getElementById('tm-boot-err'), null, 'the message stays after a good retry');
   assert.strictEqual(ctx.__TM.id, 'bursa');
   assert.strictEqual(inserted(ctx).length, 1);
+});
+
+test('boot: a fetch that never answers (tunnel, captive portal) ends in the message with Retry, not a blank page', async () => {
+  const timers = [];
+  const ctx = bootCtx({ stored: { irn_city: 'izmir' }, fetchImpl: () => new Promise(() => {}) });
+  ctx.setTimeout = (fn, ms) => { timers.push(ms); setImmediate(fn); return timers.length; };
+  ctx.clearTimeout = () => {};
+  vm.runInContext(H.loaderScript(), ctx);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.ok(timers.length > 0 && timers.every(ms => ms >= 10000 && ms <= 30000), 'no 10-30 s give-up timer: ' + timers);
+  assert.ok(ctx.document.getElementById('tm-boot-err'), 'a hanging fetch left no message');
+  assert.ok(ctx.document.getElementById('tm-boot-retry'), 'no Retry button');
+  assert.strictEqual(inserted(ctx).length, 0);
+});
+
+test('boot: a good load clears its give-up timer', async () => {
+  const live = new Set(); let n = 0;
+  const ctx = bootCtx({ search: '?city=kocaeli', fetchImpl: okFetch });
+  ctx.setTimeout = () => { live.add(++n); return n; };
+  ctx.clearTimeout = id => live.delete(id);
+  vm.runInContext(H.loaderScript(), ctx);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.strictEqual(ctx.__TM.id, 'kocaeli');
+  assert.ok(n > 0, 'no give-up timer was set');
+  assert.strictEqual(live.size, 0, 'a timer outlived the load');
 });
 
 test('boot: the failure message follows the app language (Turkish, Arabic right-to-left)', async () => {

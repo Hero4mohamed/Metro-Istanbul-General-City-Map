@@ -48,7 +48,16 @@
   try{ if(new URLSearchParams(location.search).get('city') === id) localStorage.setItem('irn_city', id); }catch(e){}
 
   const url = p => p + '?v=' + BUILD;
-  const getJSON = p => fetch(url(p)).then(r => { if(!r.ok) throw new Error('HTTP ' + r.status + ' ' + p); return r.json(); });
+  /* a fetch on a stalled connection (a tunnel, a captive portal) can hang for minutes without failing: give up after 15 s, so the
+     rider gets the message and Retry instead of a blank page once the loading screen hides itself (12 s) */
+  const WAIT = 15000;
+  const getJSON = p => new Promise(function(ok, no){
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = setTimeout(function(){ if(ac) ac.abort(); no(new Error('timeout ' + p)); }, WAIT);
+    fetch(url(p), ac ? { signal: ac.signal } : undefined)
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status + ' ' + p); return r.json(); })
+      .then(function(j){ clearTimeout(t); ok(j); }, function(e){ clearTimeout(t); no(e); });
+  });
   let started = false;
 
   function showErr(){
