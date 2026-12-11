@@ -27,8 +27,51 @@ const APP_FILES = __APP_FILES__;
    any city opens offline exactly as it did when its data rode inside the page. The ?v= is this worker's VERSION (one build stamp for both),
    and they are looked up by their exact address, so a page never reads another build's data. */
 const BOOT_FILES = __BOOT_FILES__;
-const BOOT_URLS = Object.values(BOOT_FILES.cities).concat(BOOT_FILES.intercity).map(p => p + '?v=' + VERSION);
-const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines)\.json$/;
+const BOOT_URLS = BOOT_FILES.precache.map(p => p + '?v=' + VERSION);
+const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines|province-map)\.json$/;
+/* V6.0 Wave 1a: the 75 shell provinces are not kept at install. One the rider opens is kept in RECENT at its build's ?v=, and
+   served from there by exact URL, so the last RECENT_MAX opened still open offline; a province the page pins (the Home
+   province) is never dropped. At install the kept ones are fetched again at the new ?v=. */
+const RECENT = 'raynet-recent-v1';
+const RECENT_MAX = 4;
+const isShellFile = p => /\/transit_data\/city-[a-z]+\.json$/.test(p) && !BOOT_FILES.precache.some(f => p.endsWith('/' + f));
+const slugOf = u => (/city-([a-z]+)\.json/.exec(u) || [])[1];
+const pinKey = () => self.registration.scope + '__recent-pins';
+async function readPins(c) { try { const r = await c.match(pinKey()); return r ? await r.json() : []; } catch (_) { return []; } }
+async function trimRecent(c) {
+  const pins = await readPins(c);
+  const unpinned = (await c.keys()).map(r => r.url).filter(u => slugOf(u) && !pins.includes(slugOf(u)));   // oldest first
+  while (unpinned.length > RECENT_MAX) await c.delete(unpinned.shift());
+}
+async function recentFile(req) {
+  const c = await caches.open(RECENT);
+  /* the picker's finger-down prefetch (&pre=1) warms the browser's cache but does not take a place in the recent four: only a
+     province the loader opens does */
+  if (new URL(req.url).searchParams.has('pre')) {
+    const kept = await c.match(req.url.replace(/&pre=1$/, ''));
+    if (kept) return kept;
+    try { return await fetch(req); } catch (_) { return Response.error(); }
+  }
+  const hit = await c.match(req.url);
+  if (hit) { const body = hit.clone(); await c.delete(req.url); await c.put(req.url, body); return hit; }   // now the newest
+  try {
+    const r = await fetch(req);
+    if (r && r.ok) { await c.put(req.url, r.clone()); await trimRecent(c); }
+    return r;
+  } catch (_) { return Response.error(); }
+}
+/* at install: every kept province again at this build's ?v= (an old build's copy is never served to a new page) */
+async function refreshRecent() {
+  const c = await caches.open(RECENT);
+  for (const k of (await c.keys()).map(r => r.url)) {
+    if (!slugOf(k)) continue;
+    const u = new URL(k);
+    if (u.searchParams.get('v') === VERSION) continue;
+    u.searchParams.set('v', VERSION);
+    try { const r = await fetch(u.href, { cache: 'no-cache' }); if (r && r.ok) await c.put(u.href, r); } catch (_) { /* kept nothing: strict */ }
+    await c.delete(k);
+  }
+}
 const PACKS = 'raynet-packs-v1';
 const APP_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : '/';   // the app's own address, e.g. /Metro-Istanbul-General-City-Map/
 /* v2, and the activate handler below drops v1. Tiles are cached by URL, so the CARTO entries
@@ -98,6 +141,7 @@ async function precache() {
     keepShell(shell, base),
     /* the cities' data files at this build's ?v= (V6.0): the page cannot start without its city's file */
     ...BOOT_URLS.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok ? shell.put(u, r) : null))); }),
+    quiet(refreshRecent()),
     ...OFFLINE_PAGES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok && isHtml(r) ? pages.put(u, r) : null))); }),
     /* the app's own files: 'no-cache' asks the server whether the browser's copy is still good, so a new version is never skipped */
     ...APP_FILES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? stat.put(u, r) : null))); }),
@@ -199,7 +243,11 @@ self.addEventListener('message', e => {
       .then(([a, b]) => reply({ type:"tileStats", count:a.length + b.length, cap:TILE_CAP + VEC_CAP }))
       .catch(() => reply({ type:"tileStats", count:0, cap:TILE_CAP }));
   }
-  if (e.data === 'packsChanged') packTiles = null;          // the page stored or removed an offline pack: read the indexes again
+  if (e.data === 'packsChanged') packTiles = null;
+  if (e.data && e.data.type === 'recentPins' && Array.isArray(e.data.slugs)) {   // V6.0 Wave 1a: provinces never dropped from RECENT
+    const work = caches.open(RECENT).then(c => c.put(pinKey(), new Response(JSON.stringify(e.data.slugs.filter(x => typeof x === 'string')), { headers: { 'Content-Type': 'application/json' } })).then(() => trimRecent(c)));
+    if (e.waitUntil) e.waitUntil(work.catch(() => {}));
+  }          // the page stored or removed an offline pack: read the indexes again
   if (e.data === 'clearTiles') {
     Promise.all([caches.delete(TILES), caches.delete(VEC_TILES)])
       .then(() => reply({ type:"tileStats", count:0, cap:TILE_CAP }));
@@ -291,6 +339,7 @@ self.addEventListener('fetch', e => {
   /* V6.0: a city's data file (or the intercity file) the loader asks for. Its address carries the build, so the kept copy is always right:
      cache-first from SHELL by the exact address; on a miss, the network, and the answer is kept. Never another build's copy: with no
      connection and nothing kept, an error, and the loader shows its "try again" message. */
+  if (url.origin === location.origin && isShellFile(url.pathname)) { e.respondWith(recentFile(e.request)); return; }
   if (url.origin === location.origin && BOOT_FILE.test(url.pathname)) {
     e.respondWith((async () => {
       const hit = await caches.match(e.request.url, { cacheName: SHELL });

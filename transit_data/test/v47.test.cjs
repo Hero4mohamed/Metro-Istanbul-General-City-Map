@@ -435,7 +435,7 @@ test('profile: opening it loads friends but does not read their positions', asyn
 });
 test('profile: on a phone it is a sheet of its own, not a bottom-bar button', () => {
   const s = APP();
-  assert.match(s, /mSheets=\{ planner:mkSheet\('planner'\), friends:mkSheet\('friends'\), layers:mkSheet\('layers'\), alerts:mkSheet\('alerts'\), modes:mkSheet\('modes'\), profile:mkSheet\('profile'\) \};/);
+  assert.match(s, /mSheets=\{ planner:mkSheet\('planner'\), friends:mkSheet\('friends'\), layers:mkSheet\('layers'\), alerts:mkSheet\('alerts'\), profile:mkSheet\('profile'\) \};/);
   assert.match(s, /const items=\[ \['map','mMap'\], \['friends','mFriends'\], \['layers','mLayers'\], \['alerts','mAlerts'\] \];/, 'the bottom bar changed');
   assert.match(s, /mSheets\.profile\.appendChild\(document\.getElementById\('profileBody'\)\)/, 'the profile is not moved into its sheet');
   const os = /function openSheet\(name\)\{[\s\S]*?\n\}/.exec(s)[0];

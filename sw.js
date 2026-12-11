@@ -2,7 +2,7 @@
    so every deploy activates immediately and the installed app self-updates.
    Strategy: NETWORK-FIRST for the page (updates always win; cached copy only when offline),
    stale-while-revalidate for static assets/CDNs, and NO caching for live data APIs. */
-const VERSION = '20261211141614';
+const VERSION = '20261211200719';
 const SHELL  = 'raynet-shell-' + VERSION;
 const STATIC = 'raynet-static-v1';
 const STATIC_HOSTS = [];     // the page loads no CDN files any more (V4.3): Leaflet and the fonts are shipped with it
@@ -26,9 +26,52 @@ const APP_FILES = ["assets/apple-touch-icon.png","assets/favicon-16.png","assets
    fetches at ?v=<build> before the app runs. They are kept in the SHELL cache next to the page that needs them, all six at install, so
    any city opens offline exactly as it did when its data rode inside the page. The ?v= is this worker's VERSION (one build stamp for both),
    and they are looked up by their exact address, so a page never reads another build's data. */
-const BOOT_FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json"},"intercity":"transit_data/intercity-lines.json"};
-const BOOT_URLS = Object.values(BOOT_FILES.cities).concat(BOOT_FILES.intercity).map(p => p + '?v=' + VERSION);
-const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines)\.json$/;
+const BOOT_FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bilecik":"transit_data/city-bilecik.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","gaziantep":"transit_data/city-gaziantep.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kayseri":"transit_data/city-kayseri.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","konya":"transit_data/city-konya.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","samsun":"transit_data/city-samsun.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json"]};
+const BOOT_URLS = BOOT_FILES.precache.map(p => p + '?v=' + VERSION);
+const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines|province-map)\.json$/;
+/* V6.0 Wave 1a: the 75 shell provinces are not kept at install. One the rider opens is kept in RECENT at its build's ?v=, and
+   served from there by exact URL, so the last RECENT_MAX opened still open offline; a province the page pins (the Home
+   province) is never dropped. At install the kept ones are fetched again at the new ?v=. */
+const RECENT = 'raynet-recent-v1';
+const RECENT_MAX = 4;
+const isShellFile = p => /\/transit_data\/city-[a-z]+\.json$/.test(p) && !BOOT_FILES.precache.some(f => p.endsWith('/' + f));
+const slugOf = u => (/city-([a-z]+)\.json/.exec(u) || [])[1];
+const pinKey = () => self.registration.scope + '__recent-pins';
+async function readPins(c) { try { const r = await c.match(pinKey()); return r ? await r.json() : []; } catch (_) { return []; } }
+async function trimRecent(c) {
+  const pins = await readPins(c);
+  const unpinned = (await c.keys()).map(r => r.url).filter(u => slugOf(u) && !pins.includes(slugOf(u)));   // oldest first
+  while (unpinned.length > RECENT_MAX) await c.delete(unpinned.shift());
+}
+async function recentFile(req) {
+  const c = await caches.open(RECENT);
+  /* the picker's finger-down prefetch (&pre=1) warms the browser's cache but does not take a place in the recent four: only a
+     province the loader opens does */
+  if (new URL(req.url).searchParams.has('pre')) {
+    const kept = await c.match(req.url.replace(/&pre=1$/, ''));
+    if (kept) return kept;
+    try { return await fetch(req); } catch (_) { return Response.error(); }
+  }
+  const hit = await c.match(req.url);
+  if (hit) { const body = hit.clone(); await c.delete(req.url); await c.put(req.url, body); return hit; }   // now the newest
+  try {
+    const r = await fetch(req);
+    if (r && r.ok) { await c.put(req.url, r.clone()); await trimRecent(c); }
+    return r;
+  } catch (_) { return Response.error(); }
+}
+/* at install: every kept province again at this build's ?v= (an old build's copy is never served to a new page) */
+async function refreshRecent() {
+  const c = await caches.open(RECENT);
+  for (const k of (await c.keys()).map(r => r.url)) {
+    if (!slugOf(k)) continue;
+    const u = new URL(k);
+    if (u.searchParams.get('v') === VERSION) continue;
+    u.searchParams.set('v', VERSION);
+    try { const r = await fetch(u.href, { cache: 'no-cache' }); if (r && r.ok) await c.put(u.href, r); } catch (_) { /* kept nothing: strict */ }
+    await c.delete(k);
+  }
+}
 const PACKS = 'raynet-packs-v1';
 const APP_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : '/';   // the app's own address, e.g. /Metro-Istanbul-General-City-Map/
 /* v2, and the activate handler below drops v1. Tiles are cached by URL, so the CARTO entries
@@ -98,6 +141,7 @@ async function precache() {
     keepShell(shell, base),
     /* the cities' data files at this build's ?v= (V6.0): the page cannot start without its city's file */
     ...BOOT_URLS.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok ? shell.put(u, r) : null))); }),
+    quiet(refreshRecent()),
     ...OFFLINE_PAGES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok && isHtml(r) ? pages.put(u, r) : null))); }),
     /* the app's own files: 'no-cache' asks the server whether the browser's copy is still good, so a new version is never skipped */
     ...APP_FILES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? stat.put(u, r) : null))); }),
@@ -199,7 +243,11 @@ self.addEventListener('message', e => {
       .then(([a, b]) => reply({ type:"tileStats", count:a.length + b.length, cap:TILE_CAP + VEC_CAP }))
       .catch(() => reply({ type:"tileStats", count:0, cap:TILE_CAP }));
   }
-  if (e.data === 'packsChanged') packTiles = null;          // the page stored or removed an offline pack: read the indexes again
+  if (e.data === 'packsChanged') packTiles = null;
+  if (e.data && e.data.type === 'recentPins' && Array.isArray(e.data.slugs)) {   // V6.0 Wave 1a: provinces never dropped from RECENT
+    const work = caches.open(RECENT).then(c => c.put(pinKey(), new Response(JSON.stringify(e.data.slugs.filter(x => typeof x === 'string')), { headers: { 'Content-Type': 'application/json' } })).then(() => trimRecent(c)));
+    if (e.waitUntil) e.waitUntil(work.catch(() => {}));
+  }          // the page stored or removed an offline pack: read the indexes again
   if (e.data === 'clearTiles') {
     Promise.all([caches.delete(TILES), caches.delete(VEC_TILES)])
       .then(() => reply({ type:"tileStats", count:0, cap:TILE_CAP }));
@@ -291,6 +339,7 @@ self.addEventListener('fetch', e => {
   /* V6.0: a city's data file (or the intercity file) the loader asks for. Its address carries the build, so the kept copy is always right:
      cache-first from SHELL by the exact address; on a miss, the network, and the answer is kept. Never another build's copy: with no
      connection and nothing kept, an error, and the loader shows its "try again" message. */
+  if (url.origin === location.origin && isShellFile(url.pathname)) { e.respondWith(recentFile(e.request)); return; }
   if (url.origin === location.origin && BOOT_FILE.test(url.pathname)) {
     e.respondWith((async () => {
       const hit = await caches.match(e.request.url, { cacheName: SHELL });

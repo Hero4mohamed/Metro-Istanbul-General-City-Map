@@ -179,7 +179,9 @@ function mapIsDefault(){
   return currentTab==='active' && !document.querySelector('.msheet.open') && !shown('stn') && !shown('linp');
 }
 function mapButton(){
-  if(mapIsDefault()){ openSheet('modes'); return; }
+  /* V6.0 Wave 1a: pressed again on the plain map, Map opens the Türkiye picker (owner, 11 Dec 2026: option A); the Rail / Bus /
+     Ferry choice that used to open here is at the top of the Layers sheet */
+  if(mapIsDefault()){ openProvincePicker({ reason: 'map' }); return; }
   openSheet(null);
   if(typeof closeAllPanels==='function') closeAllPanels();
   if(currentTab!=='active') setTab('active');
@@ -196,10 +198,9 @@ function setupMobile(){
   // sheets
   /* Four sheets, three buttons (V4.6.2): Map (and behind it the kinds of transport), Layers, Alerts; the planner opens from the button
      beside the search box. Weather and Airports are views in the Layers sheet, with no sheet or button of their own. */
-  mSheets={ planner:mkSheet('planner'), friends:mkSheet('friends'), layers:mkSheet('layers'), alerts:mkSheet('alerts'), modes:mkSheet('modes'), profile:mkSheet('profile') };
-  /* V4.5: the kinds of transport live behind the Map button. Its first press is the default map; pressed again there, it opens this
-     sheet: Metro & rail (the full map), Buses, Boats. Buses used to be one of the views in the Layers sheet. */
-  mSheets.modes.classList.add('modes');
+  mSheets={ planner:mkSheet('planner'), friends:mkSheet('friends'), layers:mkSheet('layers'), alerts:mkSheet('alerts'), profile:mkSheet('profile') };
+  /* V4.5 put the kinds of transport (Metro & rail, Buses, Boats) in a sheet behind a second Map press; V6.0 Wave 1a moved them to the top
+     of the Layers sheet, and a second Map press now opens the Türkiye picker */
   /* V4.7: the profile (account, friends list, Add friend) is a sheet of its own, opened from the button beside the search box; it has
      no bottom-bar button */
   mSheets.profile.appendChild(document.getElementById('profileBody'));
@@ -211,14 +212,13 @@ function setupMobile(){
       b.addEventListener('click',()=>{ if(currentTab!==tab) setTab(tab); if(tab==='active') openSheet(null); });
       seg.appendChild(b); });
     const hint=document.createElement('div'); hint.className='mode-hint'; hint.setAttribute('data-i18n','modeHint'); hint.textContent=t('modeHint');
-    mSheets.modes.appendChild(seg); mSheets.modes.appendChild(hint); }
+    mSheets.layers.insertBefore(seg, mSheets.layers.firstChild.nextSibling); mSheets.layers.insertBefore(hint, seg.nextSibling); }   // V6.0 Wave 1a: top of Layers
   // installing is offered in Settings → App, for phones and desktop alike
   // reparent the desktop cards into their sheets (order preserved)
   const controls=document.querySelector('.controls');
   [...controls.children].forEach(el=>{
     if(el.id==='cardPlanner') mSheets.planner.appendChild(el);
     else if(el.id==='cardFriends') mSheets.friends.appendChild(el);      // V4.6.3: Friends has its own sheet and bottom button
-    else if(el.id==='cardBus' || el.id==='cardBoats') mSheets.modes.appendChild(el);
     else mSheets.layers.appendChild(el);
     el.style.display='';   // sheets control visibility now; setTab still toggles the weather / bus / intercity cards
   });
@@ -402,35 +402,12 @@ if(HAS.disruptions) setInterval(() => { if(!document.hidden) loadLiveDisruptions
 // ?city=… so EVERY derived structure (graph, stations, sim, fares, weather, search) is rebuilt
 // from that city's data — nothing can be left half-switched. ----
 (function(){
-  const btn=document.getElementById('cityBtn'), menu=document.getElementById('cityMenu'),
-        nameEl=document.getElementById('cityName');
-  if(!btn||!menu) return;
+  /* V6.0 Wave 1a: the city name opens the Türkiye picker (24d-province-picker.js); the drop-down list of six cities is gone */
+  const btn=document.getElementById('cityBtn'), nameEl=document.getElementById('cityName');
+  if(!btn) return;
   nameEl.textContent = CITY.name;
   document.title = CITY.name + ' · TURKMAPS — Transit Network Map';
-  const lineCount = id => CITIES[id].lineCount;   // V6.0: worked out at build time (boot/stubs.cjs), so other cities need no data
-  // biggest network first, so the list reads İstanbul → Ankara → İzmir → Bursa → Antalya
-  // which modes a city runs — same glyphs the trip planner uses, deduped in TRIP_MODES order
-  const cityModes = id => {
-    const seen=new Set(CITIES[id].modeKeys||[]);   // V6.0: running lines' modes + bus, from the stub (boot/stubs.cjs)
-    // dedupe on the GLYPH: marmaray/suburban share 🚆, funicular/cable 🚡, bus/metrobüs 🚌,
-    // so filtering on the mode key alone would print the same icon twice for İstanbul
-    return [...new Set(TRIP_MODES.filter(m=>seen.has(m[0])).map(m=>m[1]))];
-  };
-  menu.innerHTML = CITY_IDS.slice().sort((a,b)=> lineCount(b)-lineCount(a) || trCmp(CITIES[a].label,CITIES[b].label)).map(id=>{
-    const c=CITIES[id], n=lineCount(id), icons=cityModes(id);
-    return `<button class="city-item${id===CITY_ID?' on':''}" role="option" aria-selected="${id===CITY_ID}" data-city="${id}">
-      <span class="ci-n">${svgEsc(c.label)}</span>
-      <span class="ci-m" aria-hidden="true">${icons.join('')}</span>
-      <span class="ci-c">${n} ${t('linesShort')}</span></button>`;
-  }).join('');
-  const close=()=>{ menu.classList.remove('show'); btn.setAttribute('aria-expanded','false'); };
-  btn.addEventListener('click', e=>{ e.stopPropagation();
-    const open=!menu.classList.contains('show');
-    menu.classList.toggle('show', open); btn.setAttribute('aria-expanded', open?'true':'false'); });
-  menu.addEventListener('click', e=>{ const b=e.target.closest('button[data-city]'); if(!b) return;
-    close(); switchCity(b.dataset.city); });
-  document.addEventListener('click', e=>{ if(!menu.contains(e.target) && e.target!==btn) close(); });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
+  btn.addEventListener('click', e=>{ e.stopPropagation(); openProvincePicker({ reason: 'pill' }); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && focusRefs) clearRouteFocus(); });
 })();
 // ---- first-visit welcome / guide (reopenable from the ? header button) ----

@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S/HRmsxZwNBlTfkI/o31CGvH71JkkdoV6iU2/3iGSlg=' 'sha256-QmAP87ky50t7c+o5qqBy72U94McQl4QgH0Jz0+zCWNc='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EKVxVLF4LOjWt8yBgkSGV1WfBDNGCY5DMP5/40EI5wU=' 'sha256-0sg94T5Uk05sufg+4doMmO1PcLDq2dWGtxxvlK0wsWs='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2078,6 +2078,84 @@
   body.high-contrast{--muted:#c6cfdd;--dim:#9ca7ba;--stroke:rgba(255,255,255,.22);--stroke-2:rgba(255,255,255,.34);}
   body.high-contrast.light{--muted:#333c4c;--dim:#495264;--stroke:rgba(15,23,42,.3);--stroke-2:rgba(15,23,42,.46);}
   body.reduce-motion *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
+
+/* ---- V6.0 Wave 1a: the Türkiye picker (24d-province-picker.js) ---- */
+.pp{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 90% at 50% 40%,#0d1726 0%,var(--obsidian) 70%);color:#E6EDF7;opacity:0;transition:opacity .2s ease-out;outline:none}
+body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--obsidian) 70%);color:#0F172A}
+.pp.show{opacity:1}
+.pp.leaving{opacity:0;transition:opacity .25s ease-in;pointer-events:none}
+.pp[hidden]{display:none}
+.pp-head{display:flex;align-items:center;gap:10px;min-height:40px}
+.pp-crumb{display:flex;align-items:center;gap:6px;font:600 13px/1.2 inherit;opacity:.85;flex:1;min-width:0}
+.pp-crumb-tr{background:none;border:0;color:inherit;font:inherit;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pp[data-level="country"] .pp-crumb-tr{text-decoration:none;cursor:default}
+.pp[data-level="country"] .pp-crumb-sep{display:none}
+.pp-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pp-x{width:40px;height:40px;border-radius:var(--r-round);border:1px solid var(--stroke);background:var(--panel);color:inherit;font-size:16px;cursor:pointer}
+.pp-search{position:relative}
+.pp-search input{width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:1px solid var(--stroke);background:var(--panel);color:inherit;padding:0 14px;font:16px/1 inherit}
+.pp-hits{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:0;right:0;z-index:2;border-radius:14px;overflow:hidden;background:var(--panel);backdrop-filter:blur(14px)}
+.pp-hits:empty{display:none}
+.pp-hits button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 14px;border:0;background:none;color:inherit;font:15px/1.3 inherit;text-align:start;cursor:pointer}
+.pp-hits button:hover,.pp-hits button:focus{background:rgba(52,211,153,.14)}
+.pp-hit-meta,.pp-plate{opacity:.6;font-size:12px}
+.pp-nohit{padding:12px 14px;opacity:.7}
+.pp-chips,.pp-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:0}
+.pp-chips:empty{display:none}
+.pp-chips-lbl{font-size:12px;opacity:.6;white-space:nowrap}
+.pp-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--panel);color:inherit;font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pp-chip.pp-reg{border-color:var(--rch)}
+.pp-chip.pp-cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pp-tier{width:8px;height:8px;border-radius:var(--r-round)}
+.pp-stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+.pp-svg{width:100%;height:100%;overflow:hidden}
+.pp-world{transform-origin:0 0;will-change:transform}
+.pp-p{fill:var(--rcf);stroke:var(--rcf);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .3s,stroke .3s,opacity .3s}
+.pp-p:hover,.pp-p:focus{fill:var(--rch);outline:none}
+.pp[data-level="region"] .pp-p{stroke:var(--rc)}
+.pp-p.pp-cur{fill:rgba(52,211,153,.45)}
+.pp-ro{fill:none;stroke:var(--rc);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.7;pointer-events:none}
+.pp-dot{opacity:0;transition:opacity .4s;pointer-events:none}
+.pp-pl{opacity:0;transition:opacity .4s;pointer-events:none;fill:currentColor;font:600 calc(11px / var(--pp-s,1))/1 system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(7,10,18,.75);stroke-width:calc(3px / var(--pp-s,1))}
+.pp-rl{pointer-events:none;fill:currentColor;font:700 calc(15px / var(--pp-s,1))/1 system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(7,10,18,.8);stroke-width:calc(4px / var(--pp-s,1));transition:opacity .3s}
+body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
+.pp[data-level="region"] .pp-rl{opacity:0}
+.pp-fail{max-width:30em;text-align:center;opacity:.85}
+@keyframes ppBreathe{from{opacity:.55}to{opacity:.8}}
+/* V6.0 Wave 1a: a shell province's points and note (24e-province-shell.js) */
+.prov-poi{display:flex;align-items:center;justify-content:center;border-radius:var(--r-round);background:rgba(13,17,27,.82);border:1.5px solid rgba(255,255,255,.55);font-size:14px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.light .prov-poi{background:rgba(255,255,255,.92);border-color:rgba(15,23,42,.35)}
+.prov-poi-airport{border-color:#38BDF8}.prov-poi-rail{border-color:#F59E0B}.prov-poi-pier{border-color:#2DD4BF}.prov-poi-terminal{border-color:#A78BFA}
+#provPoiRow[hidden]{display:none}
+.prov-note{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1600;max-width:520px;margin:0 auto;padding-block:12px;padding-inline:14px 40px;border-radius:14px;font-size:14px;line-height:1.45}
+.prov-note p{margin:0 0 4px}.prov-note a{color:var(--accent-ink);font-weight:600}
+.prov-note-x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border:0;border-radius:var(--r-round);background:transparent;color:inherit;cursor:pointer}
+.pp.show[data-level="country"] .pp-ro{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="marmara"] .pp-ro[data-region="marmara"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="ege"] .pp-ro[data-region="ege"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="akdeniz"] .pp-ro[data-region="akdeniz"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="ic_anadolu"] .pp-ro[data-region="ic_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="karadeniz"] .pp-ro[data-region="karadeniz"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="dogu_anadolu"] .pp-ro[data-region="dogu_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="guneydogu_anadolu"] .pp-ro[data-region="guneydogu_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.leaving .pp-ro{animation:none}
+body.reduce-motion .pp-ro{animation:none}
+@media (prefers-reduced-motion: reduce){.pp-ro{animation:none}}
+.pp[data-level="region"][data-region="marmara"] .pp-pl[data-region="marmara"],.pp[data-level="region"][data-region="marmara"] .pp-dot[data-region="marmara"]{opacity:1}
+.pp[data-level="region"][data-region="marmara"] .pp-p:not([data-region="marmara"]),.pp[data-level="region"][data-region="marmara"] .pp-ro:not([data-region="marmara"]){opacity:.22}
+.pp[data-level="region"][data-region="ege"] .pp-pl[data-region="ege"],.pp[data-level="region"][data-region="ege"] .pp-dot[data-region="ege"]{opacity:1}
+.pp[data-level="region"][data-region="ege"] .pp-p:not([data-region="ege"]),.pp[data-level="region"][data-region="ege"] .pp-ro:not([data-region="ege"]){opacity:.22}
+.pp[data-level="region"][data-region="akdeniz"] .pp-pl[data-region="akdeniz"],.pp[data-level="region"][data-region="akdeniz"] .pp-dot[data-region="akdeniz"]{opacity:1}
+.pp[data-level="region"][data-region="akdeniz"] .pp-p:not([data-region="akdeniz"]),.pp[data-level="region"][data-region="akdeniz"] .pp-ro:not([data-region="akdeniz"]){opacity:.22}
+.pp[data-level="region"][data-region="ic_anadolu"] .pp-pl[data-region="ic_anadolu"],.pp[data-level="region"][data-region="ic_anadolu"] .pp-dot[data-region="ic_anadolu"]{opacity:1}
+.pp[data-level="region"][data-region="ic_anadolu"] .pp-p:not([data-region="ic_anadolu"]),.pp[data-level="region"][data-region="ic_anadolu"] .pp-ro:not([data-region="ic_anadolu"]){opacity:.22}
+.pp[data-level="region"][data-region="karadeniz"] .pp-pl[data-region="karadeniz"],.pp[data-level="region"][data-region="karadeniz"] .pp-dot[data-region="karadeniz"]{opacity:1}
+.pp[data-level="region"][data-region="karadeniz"] .pp-p:not([data-region="karadeniz"]),.pp[data-level="region"][data-region="karadeniz"] .pp-ro:not([data-region="karadeniz"]){opacity:.22}
+.pp[data-level="region"][data-region="dogu_anadolu"] .pp-pl[data-region="dogu_anadolu"],.pp[data-level="region"][data-region="dogu_anadolu"] .pp-dot[data-region="dogu_anadolu"]{opacity:1}
+.pp[data-level="region"][data-region="dogu_anadolu"] .pp-p:not([data-region="dogu_anadolu"]),.pp[data-level="region"][data-region="dogu_anadolu"] .pp-ro:not([data-region="dogu_anadolu"]){opacity:.22}
+.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-pl[data-region="guneydogu_anadolu"],.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-dot[data-region="guneydogu_anadolu"]{opacity:1}
+.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-p:not([data-region="guneydogu_anadolu"]),.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-ro:not([data-region="guneydogu_anadolu"]){opacity:.22}
 </style>
 </head>
 <body>
@@ -2118,8 +2196,7 @@
 </div>
 
 <div class="topbar glass">
-  <h1><img class="logo" src="assets/logo-96.png" width="30" height="30" alt="" aria-hidden="true" decoding="async"><button id="cityBtn" class="city-btn" aria-haspopup="listbox" aria-expanded="false"><span id="cityName">İSTANBUL</span><span class="city-caret" aria-hidden="true">▾</span></button><span class="brand-tail">· TURKMAPS</span>
-    <div class="city-menu glass" id="cityMenu" role="listbox" aria-label="City" data-i18n-aria="ariaCity"></div></h1>
+  <h1><img class="logo" src="assets/logo-96.png" width="30" height="30" alt="" aria-hidden="true" decoding="async"><button id="cityBtn" class="city-btn" aria-haspopup="dialog"><span id="cityName">İSTANBUL</span><span class="city-caret" aria-hidden="true">▾</span></button><span class="brand-tail">· TURKMAPS</span></h1>
   <div class="sub"><span data-i18n="liveNet">Rail Network</span> · <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map" target="_blank" rel="noopener" style="color:var(--accent-ink);text-decoration:none;font-weight:700;" data-i18n="source">source ↗</a></div>
   <div class="stats">
     <div class="kv"><b id="sLines">0</b><span data-i18n="lines">Lines</span></div>
@@ -2234,6 +2311,8 @@
         <button class="sw on" id="swTrains" role="switch" aria-checked="true" aria-label="Simulated carriages" data-i18n-aria="liveCarr"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="stationMarkers">Station markers</span>
         <button class="sw on" id="swStations" role="switch" aria-checked="true" aria-label="Station markers" data-i18n-aria="stationMarkers"><span class="sw-k"></span></button></div>
+      <div class="sp-item sp-row" id="provPoiRow" hidden><span data-i18n="provPoiLayer">Stations &amp; terminals</span>
+        <button class="sw on" id="swProvPoi" role="switch" aria-checked="true" aria-label="Stations and terminals" data-i18n-aria="provPoiLayer"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="exploreAttr">✨ Explore attractions</span>
         <button class="sw" id="swExplore" role="switch" aria-checked="false" aria-label="Explore attractions" data-i18n-aria="exploreAttr"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="simSpeed">Simulation speed</span>
@@ -2738,6 +2817,8 @@
   <div class="ann-body" id="annBody"></div>
 </div>
 
+<div class="pp" id="provPicker" role="dialog" aria-modal="true" aria-labelledby="ppTitle" tabindex="-1" hidden></div>
+
 <div class="hint glass" data-i18n-html="hint">Drag to pan · Scroll to zoom · Click a <b>station</b> or a <b>line</b> for details</div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -2755,7 +2836,7 @@
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261211141614";
+const BUILD = "20261211200719";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -2808,7 +2889,7 @@ if (window.top !== window.self) {
 /* V6.0 Wave 0: the page carries only a small stub per city (name, label, feature flags, line count, modes: what the city menu and
    the offline / favourites panels read). The open city's full data and the intercity list come from the pre-start loader
    (boot/loader.js), which fetched them before this script ran. */
-const CITIES = (s => Object.assign(s, { [window.__TM.id]: Object.assign({}, s[window.__TM.id], window.__TM.city) }))({"istanbul":{"name":"İSTANBUL","label":"İstanbul","has":{"bus":true,"ferry":true,"disruptions":true,"openings":true,"access":true,"miStations":true,"lineMeta":true,"lineTiming":true},"lineCount":39,"modeKeys":["subway","marmaray","tram","funicular","metrobus","suburban","ferry","cable","bus"]},"ankara":{"name":"ANKARA","label":"Ankara","has":{"bus":true,"ferry":false,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":6,"modeKeys":["subway","suburban","bus"]},"bursa":{"name":"BURSA","label":"Bursa","has":{"bus":false,"ferry":false,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":6,"modeKeys":["subway","tram","cable"]},"antalya":{"name":"ANTALYA","label":"Antalya","has":{"bus":false,"ferry":false,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":4,"modeKeys":["tram"]},"izmir":{"name":"İZMİR","label":"İzmir","has":{"bus":true,"ferry":true,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":9,"modeKeys":["subway","suburban","tram","ferry","bus"]},"kocaeli":{"name":"KOCAELİ","label":"Kocaeli","has":{"bus":true,"ferry":true,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":11,"modeKeys":["tram","ferry","cable","bus"]}});
+const CITIES = (s => Object.assign(s, { [window.__TM.id]: Object.assign({}, s[window.__TM.id], window.__TM.city) }))({"istanbul":{"name":"İSTANBUL","label":"İstanbul","has":{"bus":true,"ferry":true,"disruptions":true,"openings":true,"access":true,"miStations":true,"lineMeta":true,"lineTiming":true},"lineCount":39,"modeKeys":["subway","marmaray","tram","funicular","metrobus","suburban","ferry","cable","bus"],"tier":1,"region":"marmara","plate":"34"},"ankara":{"name":"ANKARA","label":"Ankara","has":{"bus":true,"ferry":false,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":6,"modeKeys":["subway","suburban","bus"],"tier":1,"region":"ic_anadolu","plate":"06"},"bursa":{"name":"BURSA","label":"Bursa","has":{"bus":false,"ferry":false,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":6,"modeKeys":["subway","tram","cable"],"tier":1,"region":"marmara","plate":"16"},"antalya":{"name":"ANTALYA","label":"Antalya","has":{"bus":false,"ferry":false,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":4,"modeKeys":["tram"],"tier":1,"region":"akdeniz","plate":"07"},"izmir":{"name":"İZMİR","label":"İzmir","has":{"bus":true,"ferry":true,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":9,"modeKeys":["subway","suburban","tram","ferry","bus"],"tier":1,"region":"ege","plate":"35"},"kocaeli":{"name":"KOCAELİ","label":"Kocaeli","has":{"bus":true,"ferry":true,"disruptions":false,"openings":false,"access":false,"miStations":false,"lineMeta":false,"lineTiming":true},"lineCount":11,"modeKeys":["tram","ferry","cable","bus"],"tier":1,"region":"marmara","plate":"41"},"adana":{"name":"ADANA","label":"Adana","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"akdeniz","plate":"01","shell":true},"adiyaman":{"name":"ADIYAMAN","label":"Adıyaman","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"guneydogu_anadolu","plate":"02","shell":true},"afyonkarahisar":{"name":"AFYONKARAHİSAR","label":"Afyonkarahisar","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ege","plate":"03","shell":true},"agri":{"name":"AĞRI","label":"Ağrı","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"04","shell":true},"amasya":{"name":"AMASYA","label":"Amasya","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"05","shell":true},"artvin":{"name":"ARTVİN","label":"Artvin","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"08","shell":true},"aydin":{"name":"AYDIN","label":"Aydın","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"ege","plate":"09","shell":true},"balikesir":{"name":"BALIKESİR","label":"Balıkesir","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"marmara","plate":"10","shell":true},"bilecik":{"name":"BİLECİK","label":"Bilecik","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"marmara","plate":"11","shell":true},"bingol":{"name":"BİNGÖL","label":"Bingöl","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"12","shell":true},"bitlis":{"name":"BİTLİS","label":"Bitlis","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"13","shell":true},"bolu":{"name":"BOLU","label":"Bolu","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"14","shell":true},"burdur":{"name":"BURDUR","label":"Burdur","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"akdeniz","plate":"15","shell":true},"canakkale":{"name":"ÇANAKKALE","label":"Çanakkale","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"marmara","plate":"17","shell":true},"cankiri":{"name":"ÇANKIRI","label":"Çankırı","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"18","shell":true},"corum":{"name":"ÇORUM","label":"Çorum","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"19","shell":true},"denizli":{"name":"DENİZLİ","label":"Denizli","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"ege","plate":"20","shell":true},"diyarbakir":{"name":"DİYARBAKIR","label":"Diyarbakır","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"guneydogu_anadolu","plate":"21","shell":true},"edirne":{"name":"EDİRNE","label":"Edirne","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"marmara","plate":"22","shell":true},"elazig":{"name":"ELÂZIĞ","label":"Elâzığ","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"23","shell":true},"erzincan":{"name":"ERZİNCAN","label":"Erzincan","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"24","shell":true},"erzurum":{"name":"ERZURUM","label":"Erzurum","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"25","shell":true},"eskisehir":{"name":"ESKİŞEHİR","label":"Eskişehir","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"ic_anadolu","plate":"26","shell":true},"gaziantep":{"name":"GAZİANTEP","label":"Gaziantep","has":{},"lineCount":0,"modeKeys":[],"tier":1,"region":"guneydogu_anadolu","plate":"27","shell":true},"giresun":{"name":"GİRESUN","label":"Giresun","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"28","shell":true},"gumushane":{"name":"GÜMÜŞHANE","label":"Gümüşhane","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"29","shell":true},"hakkari":{"name":"HAKKÂRİ","label":"Hakkâri","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"30","shell":true},"hatay":{"name":"HATAY","label":"Hatay","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"akdeniz","plate":"31","shell":true},"isparta":{"name":"ISPARTA","label":"Isparta","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"akdeniz","plate":"32","shell":true},"mersin":{"name":"MERSİN","label":"Mersin","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"akdeniz","plate":"33","shell":true},"kars":{"name":"KARS","label":"Kars","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"dogu_anadolu","plate":"36","shell":true},"kastamonu":{"name":"KASTAMONU","label":"Kastamonu","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"37","shell":true},"kayseri":{"name":"KAYSERİ","label":"Kayseri","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"ic_anadolu","plate":"38","shell":true},"kirklareli":{"name":"KIRKLARELİ","label":"Kırklareli","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"marmara","plate":"39","shell":true},"kirsehir":{"name":"KIRŞEHİR","label":"Kırşehir","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"40","shell":true},"konya":{"name":"KONYA","label":"Konya","has":{},"lineCount":0,"modeKeys":[],"tier":1,"region":"ic_anadolu","plate":"42","shell":true},"kutahya":{"name":"KÜTAHYA","label":"Kütahya","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ege","plate":"43","shell":true},"malatya":{"name":"MALATYA","label":"Malatya","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"dogu_anadolu","plate":"44","shell":true},"manisa":{"name":"MANİSA","label":"Manisa","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"ege","plate":"45","shell":true},"kahramanmaras":{"name":"KAHRAMANMARAŞ","label":"Kahramanmaraş","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"akdeniz","plate":"46","shell":true},"mardin":{"name":"MARDİN","label":"Mardin","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"guneydogu_anadolu","plate":"47","shell":true},"mugla":{"name":"MUĞLA","label":"Muğla","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"ege","plate":"48","shell":true},"mus":{"name":"MUŞ","label":"Muş","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"49","shell":true},"nevsehir":{"name":"NEVŞEHİR","label":"Nevşehir","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"ic_anadolu","plate":"50","shell":true},"nigde":{"name":"NİĞDE","label":"Niğde","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"51","shell":true},"ordu":{"name":"ORDU","label":"Ordu","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"52","shell":true},"rize":{"name":"RİZE","label":"Rize","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"karadeniz","plate":"53","shell":true},"sakarya":{"name":"SAKARYA","label":"Sakarya","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"marmara","plate":"54","shell":true},"samsun":{"name":"SAMSUN","label":"Samsun","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"karadeniz","plate":"55","shell":true},"siirt":{"name":"SİİRT","label":"Siirt","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"guneydogu_anadolu","plate":"56","shell":true},"sinop":{"name":"SİNOP","label":"Sinop","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"57","shell":true},"sivas":{"name":"SİVAS","label":"Sivas","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"ic_anadolu","plate":"58","shell":true},"tekirdag":{"name":"TEKİRDAĞ","label":"Tekirdağ","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"marmara","plate":"59","shell":true},"tokat":{"name":"TOKAT","label":"Tokat","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"60","shell":true},"trabzon":{"name":"TRABZON","label":"Trabzon","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"61","shell":true},"tunceli":{"name":"TUNCELİ","label":"Tunceli","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"62","shell":true},"sanliurfa":{"name":"ŞANLIURFA","label":"Şanlıurfa","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"guneydogu_anadolu","plate":"63","shell":true},"usak":{"name":"UŞAK","label":"Uşak","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ege","plate":"64","shell":true},"van":{"name":"VAN","label":"Van","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"65","shell":true},"yozgat":{"name":"YOZGAT","label":"Yozgat","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"66","shell":true},"zonguldak":{"name":"ZONGULDAK","label":"Zonguldak","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"karadeniz","plate":"67","shell":true},"aksaray":{"name":"AKSARAY","label":"Aksaray","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"68","shell":true},"bayburt":{"name":"BAYBURT","label":"Bayburt","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"69","shell":true},"karaman":{"name":"KARAMAN","label":"Karaman","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"70","shell":true},"kirikkale":{"name":"KIRIKKALE","label":"Kırıkkale","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"ic_anadolu","plate":"71","shell":true},"batman":{"name":"BATMAN","label":"Batman","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"guneydogu_anadolu","plate":"72","shell":true},"sirnak":{"name":"ŞIRNAK","label":"Şırnak","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"guneydogu_anadolu","plate":"73","shell":true},"bartin":{"name":"BARTIN","label":"Bartın","has":{},"lineCount":0,"modeKeys":[],"tier":2,"region":"karadeniz","plate":"74","shell":true},"ardahan":{"name":"ARDAHAN","label":"Ardahan","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"dogu_anadolu","plate":"75","shell":true},"igdir":{"name":"IĞDIR","label":"Iğdır","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"dogu_anadolu","plate":"76","shell":true},"yalova":{"name":"YALOVA","label":"Yalova","has":{},"lineCount":0,"modeKeys":[],"tier":3,"region":"marmara","plate":"77","shell":true},"karabuk":{"name":"KARABÜK","label":"Karabük","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"78","shell":true},"kilis":{"name":"KİLİS","label":"Kilis","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"guneydogu_anadolu","plate":"79","shell":true},"osmaniye":{"name":"OSMANİYE","label":"Osmaniye","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"akdeniz","plate":"80","shell":true},"duzce":{"name":"DÜZCE","label":"Düzce","has":{},"lineCount":0,"modeKeys":[],"tier":4,"region":"karadeniz","plate":"81","shell":true}});
 const INTERCITY_LINES_JSON = window.__TM.intercity;
 const CITY_IDS = Object.keys(CITIES);
 /* is this a city of the app? An own key of CITIES only: CITIES['toString'] is truthy too, and a stored 'toString' once broke every start */
@@ -2829,7 +2910,8 @@ const HAS = CITY.has || {};                       // per-city feature flags (bus
 /* `extra`: more address-bar values for the new page, e.g. { fav: id } to open a favourite there (V4.7) */
 function switchCity(id, extra){
   if(!cityKnown(id) || id===CITY_ID) return;
-  try{ localStorage.setItem('irn_city', id); }catch(e){}
+  /* not remembered here: the loader remembers ?city= once its data has loaded (V6.0 final review: a province that failed offline
+     must not trap every later start) */
   const u = new URL(location.href); u.searchParams.set('city', id);
   if(extra) Object.keys(extra).forEach(k => u.searchParams.set(k, extra[k]));
   location.replace(u.toString());
@@ -2870,7 +2952,8 @@ if(PLAY_APP){ try{ document.documentElement.classList.add('play-app'); }catch(e)
    0. i18n — English / Turkish UI
    =========================================================================== */
 const I18N = {
-  en:{ liveNet:"Rail Network", source:"source ↗", lines:"Lines", stations:"Stations", carriages:"Carriages",
+  en:{ /* V6.0 Wave 1a: the Türkiye picker */ provNoAlerts:"No live alerts for {p}.", provNoAlertsWhy:"TurkMaps has live service notices for İstanbul only.", provNoteOpenData:"Local buses in {p} aren’t in open data yet.", provNoteLater:"{p}’s local lines come in a later update.", provNoteShows:"Shown here: train stations, airports, piers and bus terminals.", provImproveOsm:"Improve on OpenStreetMap", provPoiLayer:"Stations & terminals", poiRail:"Train station", poiAirport:"Airport", poiPier:"Pier", poiTerminal:"Bus terminal", provPickTitle:"Choose a province", provSearch:"Search 81 provinces, e.g. 63 or Urfa", provRecent:"Recent", provHome:"Home", provBack:"Back", provClose:"Close", provNoMatch:"No province matches", provHere:"You are here", provCountry:"Türkiye", provLoadFail:"The map of Türkiye could not be loaded. You can still pick a province from the list.", regionMarmara:"Marmara", regionEge:"Aegean", regionAkdeniz:"Mediterranean", regionIcAnadolu:"Central Anatolia", regionKaradeniz:"Black Sea", regionDoguAnadolu:"Eastern Anatolia", regionGuneydoguAnadolu:"Southeastern Anatolia",
+    liveNet:"Rail Network", source:"source ↗", lines:"Lines", stations:"Stations", carriages:"Carriages",
     tabActive:"● Active", tabVision:"◇ Vision", tabBus:"▤ Buses",
     baseMap:"Base Map", dark:"Dark", streets:"Streets", satellite:"Satellite",
     liveCarr:"Simulated carriages", stationMarkers:"Station markers", simSpeed:"Simulation speed",
@@ -3109,7 +3192,8 @@ const I18N = {
     passportNote:"Complete a journey with ▶ Start to light up its lines. Saved on this device.",
     followLine:"Follow for alerts", following:"Following · alerts on", timeToLeave:"Time to leave",
     reminderSet:"Reminder set for {n} min", remindLeaveLabel:"🔔 Remind me to leave in" },
-  tr:{ liveNet:"Raylı Ağ", source:"kaynak ↗", lines:"Hatlar", stations:"İstasyonlar", carriages:"Vagonlar",
+  tr:{ /* V6.0 Wave 1a: the Türkiye picker */ provNoAlerts:"{p} için canlı duyuru yok.", provNoAlertsWhy:"TurkMaps yalnızca İstanbul için canlı sefer duyuruları gösteriyor.", provNoteOpenData:"{p} şehir içi otobüsleri henüz açık veride yok.", provNoteLater:"{p} şehir içi hatları sonraki bir güncellemeyle gelecek.", provNoteShows:"Burada: tren istasyonları, havalimanları, iskeleler ve otogarlar.", provImproveOsm:"OpenStreetMap’te iyileştirin", provPoiLayer:"İstasyonlar ve terminaller", poiRail:"Tren istasyonu", poiAirport:"Havalimanı", poiPier:"İskele", poiTerminal:"Otogar", provPickTitle:"İl seçin", provSearch:"81 il arasında ara, ör. 63 veya Urfa", provRecent:"Son açılanlar", provHome:"Ev", provBack:"Geri", provClose:"Kapat", provNoMatch:"Eşleşen il yok", provHere:"Buradasınız", provCountry:"Türkiye", provLoadFail:"Türkiye haritası yüklenemedi. Yine de listeden bir il seçebilirsiniz.", regionMarmara:"Marmara", regionEge:"Ege", regionAkdeniz:"Akdeniz", regionIcAnadolu:"İç Anadolu", regionKaradeniz:"Karadeniz", regionDoguAnadolu:"Doğu Anadolu", regionGuneydoguAnadolu:"Güneydoğu Anadolu",
+    liveNet:"Raylı Ağ", source:"kaynak ↗", lines:"Hatlar", stations:"İstasyonlar", carriages:"Vagonlar",
     tabActive:"● Aktif", tabVision:"◇ Vizyon", tabBus:"▤ Otobüsler",
     baseMap:"Harita", dark:"Koyu", streets:"Sokaklar", satellite:"Uydu",
     liveCarr:"Simüle edilen vagonlar", stationMarkers:"Durak işaretleri", simSpeed:"Simülasyon hızı",
@@ -3348,7 +3432,8 @@ const I18N = {
     passportNote:"▶ Başlat ile bir yolculuğu tamamla, hatları aydınlansın. Bu cihazda saklanır.",
     followLine:"Uyarı için takip et", following:"Takip ediliyor · uyarılar açık", timeToLeave:"Yola çıkma vakti",
     reminderSet:"{n} dk için hatırlatıcı kuruldu", remindLeaveLabel:"🔔 Şu kadar sonra hatırlat:" },
-  ar:{ liveNet:"شبكة السكك الحديدية", source:"المصدر ↗", lines:"الخطوط", stations:"المحطات", carriages:"العربات",
+  ar:{ /* V6.0 Wave 1a: the Türkiye picker */ provNoAlerts:"لا توجد تنبيهات مباشرة لـ{p}.", provNoAlertsWhy:"يعرض TurkMaps تنبيهات الخدمة المباشرة لإسطنبول فقط.", provNoteOpenData:"حافلات {p} المحلية غير موجودة في البيانات المفتوحة بعد.", provNoteLater:"خطوط {p} المحلية ستأتي في تحديث لاحق.", provNoteShows:"المعروض هنا: محطات القطار والمطارات وأرصفة العبّارات ومحطات الحافلات.", provImproveOsm:"حسّنها على OpenStreetMap", provPoiLayer:"المحطات والمواقف", poiRail:"محطة قطار", poiAirport:"مطار", poiPier:"رصيف عبّارات", poiTerminal:"محطة حافلات", provPickTitle:"اختر محافظة", provSearch:"ابحث في 81 محافظة، مثل 63 أو أورفة", provRecent:"الأخيرة", provHome:"المنزل", provBack:"رجوع", provClose:"إغلاق", provNoMatch:"لا توجد محافظة مطابقة", provHere:"أنت هنا", provCountry:"تركيا", provLoadFail:"تعذّر تحميل خريطة تركيا. ما زال بإمكانك اختيار محافظة من القائمة.", regionMarmara:"مرمرة", regionEge:"بحر إيجة", regionAkdeniz:"البحر المتوسط", regionIcAnadolu:"وسط الأناضول", regionKaradeniz:"البحر الأسود", regionDoguAnadolu:"شرق الأناضول", regionGuneydoguAnadolu:"جنوب شرق الأناضول",
+    liveNet:"شبكة السكك الحديدية", source:"المصدر ↗", lines:"الخطوط", stations:"المحطات", carriages:"العربات",
     tabActive:"● النشط", tabVision:"◇ الرؤية", tabBus:"▤ الحافلات", tabWeather:"☀ الطقس",
     baseMap:"خريطة الأساس", dark:"داكن", streets:"الشوارع", satellite:"قمر صناعي",
     liveCarr:"عربات محاكاة", stationMarkers:"علامات المحطات", simSpeed:"سرعة المحاكاة",
@@ -3598,7 +3683,8 @@ const I18N = {
     routeDrawn:"تم رسم المسار", needNet:"تعذّر جلب المسار (يتطلّب اتصالًا بالإنترنت).",
     pairedCars:"عربتان متقابلتان متوازنتان",
   },
-  fr:{ liveNet:"Réseau ferroviaire", source:"source ↗", lines:"Lignes", stations:"Stations", carriages:"Rames",
+  fr:{ /* V6.0 Wave 1a: the Türkiye picker */ provNoAlerts:"Aucune alerte en direct pour {p}.", provNoAlertsWhy:"TurkMaps n’affiche des avis de service en direct que pour Istanbul.", provNoteOpenData:"Les bus locaux de {p} ne sont pas encore dans les données ouvertes.", provNoteLater:"Les lignes locales de {p} arriveront dans une prochaine mise à jour.", provNoteShows:"Affichés ici : gares, aéroports, embarcadères et gares routières.", provImproveOsm:"Améliorer sur OpenStreetMap", provPoiLayer:"Gares et terminaux", poiRail:"Gare", poiAirport:"Aéroport", poiPier:"Embarcadère", poiTerminal:"Gare routière", provPickTitle:"Choisir une province", provSearch:"Chercher parmi 81 provinces, ex. 63 ou Urfa", provRecent:"Récentes", provHome:"Domicile", provBack:"Retour", provClose:"Fermer", provNoMatch:"Aucune province ne correspond", provHere:"Vous êtes ici", provCountry:"Turquie", provLoadFail:"La carte de la Turquie n’a pas pu être chargée. Vous pouvez quand même choisir une province dans la liste.", regionMarmara:"Marmara", regionEge:"Égée", regionAkdeniz:"Méditerranée", regionIcAnadolu:"Anatolie centrale", regionKaradeniz:"Mer Noire", regionDoguAnadolu:"Anatolie orientale", regionGuneydoguAnadolu:"Anatolie du Sud-Est",
+    liveNet:"Réseau ferroviaire", source:"source ↗", lines:"Lignes", stations:"Stations", carriages:"Rames",
     tabActive:"● Actif", tabVision:"◇ Vision", tabBus:"▤ Bus", tabWeather:"☀ Météo",
     baseMap:"Fond de carte", dark:"Sombre", streets:"Rues", satellite:"Satellite",
     liveCarr:"Rames simulées", stationMarkers:"Marqueurs de stations", simSpeed:"Vitesse de simulation",
@@ -4383,7 +4469,7 @@ function setStepFree(on, rerun){ stepFreePref=!!on; try{localStorage.setItem('ir
      İzmir    (İzmirim Kart) — base, then transfers FREE inside the 90-min window (xfer:[0]);
                                İZBAN is charged separately and grants no transfer right.
    The generic walker below covers all three: any field a city omits is simply skipped. */
-const FARE = CITY.fare;
+const FARE = CITY.fare || {};   // V6.0 Wave 1a: a shell province has no fare table yet (no lines of its own)
 function bandFare(b,n){
   let i=b.bands.findIndex(x=>n<=x); if(i<0) i=b.bands.length-1;
   return b.min + (b.max-b.min)*(i/(b.bands.length-1));
@@ -5426,7 +5512,7 @@ const ACCESS_RAW = HAS.access ? [{"name":"4.LEVENT","elevators":5,"escalators":2
 /* Where every shipped dataset came from and when, measured at build time. The app uses this
    to say what it knows and how well it knows it, rather than presenting a community-mapped
    route and an operator timetable with the same confidence. */
-const PROVENANCE = {"note":"Where every shipped dataset comes from and how far it can be trusted. build.cjs adds each file's real modification time, so freshness is measured rather than claimed. kind drives how the app words itself: 'operator' data may be stated plainly, 'community' and 'scraped' must be labelled.","kinds":{"operator":"Published by the transport operator. Exact; may be stated without qualification.","official":"Published by a public authority, but not the operator's own timetable.","community":"OpenStreetMap. Real, but coverage is uneven and there are no timetables — must be labelled.","scraped":"Read from a provider's web page with no open-data licence. Accurate when fetched, no guarantee of continuity.","curated":"Compiled by hand for this project from published sources. Subject to human error and to change."},"datasets":{"lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İstanbul rail geometry and stations","covers_tr":"İstanbul raylı sistem geometrisi ve istasyonları","covers_ar":"هندسة شبكة السكك في إسطنبول ومحطاتها","covers_fr":"Géométrie et stations du réseau ferré d’İstanbul","present":true,"updated":"2026-11-24T00:07:37+03:00","updatedFrom":"commit"},"b2-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"B2 suburban line","covers_tr":"B2 banliyö hattı","covers_ar":"خط الضواحي B2","covers_fr":"Ligne de banlieue B2","present":true,"updated":"2026-07-20T16:49:38+03:00","updatedFrom":"commit"},"ferry-lines.json":{"kind":"community","source":"OpenStreetMap + hand-drawn Bosphorus shore lines","licence":"ODbL 1.0","covers":"İstanbul ferries; two shore routes have no OSM geometry and are approximated","covers_tr":"İstanbul vapurları; iki kıyı hattının OSM geometrisi yok, yaklaşık çizildi","covers_ar":"عبّارات إسطنبول؛ خطان ساحليان بلا هندسة في OpenStreetMap ورُسما تقريبيًا","covers_fr":"Ferries d’İstanbul ; deux lignes côtières sans géométrie OSM, tracées approximativement","present":true,"updated":"2026-07-20T22:07:41+03:00","updatedFrom":"commit"},"cable-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"TF1/TF2 aerial cable cars","covers_tr":"TF1/TF2 teleferik hatları","covers_ar":"خطا التلفريك TF1/TF2","covers_fr":"Téléphériques TF1/TF2","present":true,"updated":"2026-07-05T05:29:15+03:00","updatedFrom":"commit"},"planned-lines.json":{"kind":"curated","source":"Generated by process-planned.cjs: OpenStreetMap alignments and stations + Metro İstanbul project pages + planned-registry.json","licence":"ODbL 1.0 (geometry); claims carry their own sources","covers":"Vision tab: projects under construction, planned, on hold or long-term, in all six cities","covers_tr":"Vision sekmesi: altı kentte yapım aşamasındaki, planlanan, askıdaki veya uzun vadeli projeler","covers_ar":"تبويب الرؤية: مشاريع قيد الإنشاء أو مخطَّطة أو متوقفة أو بعيدة المدى في ست مدن","covers_fr":"Onglet Vision : projets en construction, planifiés, suspendus ou à long terme, dans six villes","present":true,"updated":"2026-11-02T13:56:20Z","updatedFrom":"commit"},"ankara-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"EGO metro, Ankaray, Başkentray","covers_tr":"EGO metrosu, Ankaray, Başkentray","covers_ar":"مترو EGO وAnkaray وBaşkentray","covers_fr":"Métro EGO, Ankaray, Başkentray","present":true,"updated":"2026-07-31T04:36:15+03:00","updatedFrom":"commit"},"izmir-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İzmir Metro, İZBAN, trams","covers_tr":"İzmir Metrosu, İZBAN, tramvaylar","covers_ar":"مترو İzmir وİZBAN والترام","covers_fr":"Métro d’İzmir, İZBAN, tramways","present":true,"updated":"2026-11-24T04:54:47+03:00","updatedFrom":"commit"},"bursa-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"BursaRay and trams","covers_tr":"BursaRay ve tramvaylar","covers_ar":"BursaRay والترام","covers_fr":"BursaRay et tramways","present":true,"updated":"2026-07-30T02:25:56+03:00","updatedFrom":"commit"},"antalya-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"AntRay tram lines","covers_tr":"AntRay tramvay hatları","covers_ar":"خطوط ترام AntRay","covers_fr":"Lignes de tramway AntRay","present":true,"updated":"2026-07-29T21:16:25+03:00","updatedFrom":"commit"},"kocaeli-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Akçaray trams and projects","covers_tr":"Akçaray tramvayları ve projeleri","covers_ar":"ترام Akçaray ومشاريعه","covers_fr":"Tramways Akçaray et projets","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"intercity-lines.json":{"kind":"curated","source":"TCDD Taşımacılık published routes","licence":"n/a","covers":"National rail, YHT and main line","covers_tr":"Ulusal demiryolu, YHT ve ana hat","covers_ar":"السكك الوطنية وقطارات YHT السريعة والخط الرئيسي","covers_fr":"Réseau ferré national, YHT et ligne principale","present":true,"updated":"2026-07-22T21:30:59+03:00","updatedFrom":"commit"},"bus-directory.json":{"kind":"operator","source":"İETT line list","licence":"İBB Open Data terms","covers":"İstanbul bus routes; 40 rows are reconstructed from the GTFS graph because the line list omits them","covers_tr":"İstanbul otobüs güzergâhları; hat listesinde yer almayan 40 kayıt GTFS grafiğinden yeniden oluşturuldu","covers_ar":"خطوط حافلات إسطنبول؛ أُعيد بناء 40 سجلًا من رسم GTFS لأن قائمة الخطوط تغفلها","covers_fr":"Itinéraires de bus d’İstanbul ; 40 entrées reconstituées depuis le graphe GTFS, absentes de la liste des lignes","present":true,"updated":"2026-06-23T00:10:50+03:00","updatedFrom":"commit"},"bus-graph.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus stops in order","covers_tr":"İstanbul otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات إسطنبول بالترتيب","covers_fr":"Arrêts de bus d’İstanbul, dans l’ordre","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-schedules.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus first/last/headway per day type — exact","covers_tr":"İstanbul otobüs ilk/son sefer ve sefer sıklığı, gün tipine göre — kesin","covers_ar":"أول وآخر رحلة ووتيرة حافلات إسطنبول حسب نوع اليوم — بيانات دقيقة","covers_fr":"Premier/dernier départ et fréquence des bus d’İstanbul par type de jour — exact","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-geom.json":{"kind":"operator","source":"İETT GTFS shapes","licence":"İBB Open Data terms","covers":"İstanbul bus road geometry","covers_tr":"İstanbul otobüs güzergâh geometrisi","covers_ar":"هندسة مسارات حافلات إسطنبول","covers_fr":"Tracé routier des bus d’İstanbul","present":true,"updated":"2026-08-01T09:35:58+03:00","updatedFrom":"commit"},"kocaeli-bus-directory.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus routes","covers_tr":"Kocaeli otobüs güzergâhları","covers_ar":"خطوط حافلات Kocaeli","covers_fr":"Itinéraires de bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-graph.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus stops in order","covers_tr":"Kocaeli otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Kocaeli بالترتيب","covers_fr":"Arrêts de bus de Kocaeli, dans l’ordre","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-schedules.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus timetables","covers_tr":"Kocaeli otobüs tarifeleri","covers_ar":"جداول مواعيد حافلات Kocaeli","covers_fr":"Horaires des bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"ankara-bus-directory.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"264 EGO routes; coverage may be incomplete and there are NO timetables","covers_tr":"264 EGO güzergâhı; kapsam eksik olabilir ve tarife YOKTUR","covers_ar":"264 خط EGO؛ قد تكون التغطية ناقصة ولا تتوفّر جداول مواعيد إطلاقًا","covers_fr":"264 itinéraires EGO ; couverture possiblement incomplète, AUCUN horaire","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-graph.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Ankara bus stops in order","covers_tr":"Ankara otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Ankara بالترتيب","covers_fr":"Arrêts de bus d’Ankara, dans l’ordre","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-schedules.json":{"kind":"community","source":"none — OSM has no timetables","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"disruptions.json":{"kind":"scraped","source":"metro.istanbul service status","licence":"no open-data licence","covers":"Live faults and closures; refreshed every 30 min","covers_tr":"Anlık arıza ve kapanmalar; 30 dakikada bir yenilenir","covers_ar":"الأعطال والإغلاقات المباشرة؛ تُحدَّث كل 30 دقيقة","covers_fr":"Pannes et fermetures en direct ; actualisé toutes les 30 min","present":true,"updated":"2026-12-08T15:11:53+03:00","updatedFrom":"commit"},"accessibility.json":{"kind":"official","source":"İBB Open Data, enriched with OSM wheelchair tags","licence":"İBB Open Data terms + ODbL","covers":"Lift and escalator counts, step-free flags — İstanbul only","covers_tr":"Asansör ve yürüyen merdiven sayıları, basamaksız erişim işaretleri — yalnızca İstanbul","covers_ar":"أعداد المصاعد والسلالم المتحركة ومؤشرات الوصول بلا درجات — إسطنبول فقط","covers_fr":"Nombre d’ascenseurs et d’escaliers mécaniques, accès sans marches — İstanbul uniquement","present":true,"updated":"2026-07-12T01:58:53+03:00","updatedFrom":"commit"},"mi-stations.json":{"kind":"official","source":"Metro İstanbul station registry","licence":"İBB Open Data terms","covers":"Official station ids used for exact departures","covers_tr":"Kesin sefer saatleri için kullanılan resmî istasyon kimlikleri","covers_ar":"معرّفات المحطات الرسمية المستخدَمة لمواعيد المغادرة الدقيقة","covers_fr":"Identifiants officiels de stations utilisés pour les départs exacts","present":true,"updated":"2026-07-02T01:08:31+03:00","updatedFrom":"commit"},"attractions.json":{"kind":"curated","source":"Compiled for this project","licence":"n/a","covers":"İstanbul landmarks for the Explore layer","covers_tr":"Keşfet katmanı için İstanbul simge yapıları","covers_ar":"معالم إسطنبول لطبقة الاستكشاف","covers_fr":"Lieux remarquables d’İstanbul pour la couche Explorer","present":true,"updated":"2026-07-13T09:31:56+03:00","updatedFrom":"commit"},"openings.json":{"kind":"curated","source":"Derived from planned-registry.json: projects under construction with a stated target","licence":"n/a","covers":"Announced targets, which slip; a quarter or year is shown as the END of that period","covers_tr":"Açıklanan hedef tarihler; değişebilir. Bir çeyrek veya yıl, o dönemin SONU olarak gösterilir","covers_ar":"المواعيد المعلنة، وهي عرضة للتأجيل؛ يُعرض الربع أو العام على أنه نهاية تلك الفترة","covers_fr":"Échéances annoncées, sujettes à report ; un trimestre ou une année est affiché comme la FIN de cette période","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"card-images.json":{"kind":"curated","source":"Wikimedia Commons (public domain / Belbim)","licence":"see Commons per file","covers":"Fare card artwork","covers_tr":"Bilet kartı görselleri","covers_ar":"صور بطاقات الأجرة","covers_fr":"Visuels des cartes de transport","present":true,"updated":"2026-11-04T16:36:56+03:00","updatedFrom":"commit"},"cities.json":{"kind":"curated","source":"Operator tariffs and published figures","licence":"n/a","covers":"Per-city centre, bounds, fares, feature flags","covers_tr":"Şehir bazında merkez, sınırlar, ücretler ve özellik ayarları","covers_ar":"مركز كل مدينة وحدودها وأجورها وخياراتها","covers_fr":"Centre, limites, tarifs et options par ville","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-directory.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"441 ESHOT bus lines with endpoints","covers_tr":"Uç noktalarıyla birlikte 441 ESHOT otobüs hattı","covers_ar":"441 خط حافلات ESHOT مع نقاط بدايتها ونهايتها","covers_fr":"441 lignes de bus ESHOT avec leurs terminus","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-graph.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus stops in order, derived by projecting stops onto each line’s published route geometry","covers_tr":"İzmir otobüs durakları, sırasıyla; duraklar her hattın yayımlanan güzergâh geometrisine izdüşürülerek elde edildi","covers_ar":"مواقف حافلات İzmir بالترتيب، مستنتجة بإسقاط المواقف على هندسة المسار المنشورة لكل خط","covers_fr":"Arrêts de bus d’İzmir, dans l’ordre, obtenus en projetant les arrêts sur le tracé publié de chaque ligne","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-schedules.json":{"kind":"official","source":"none — İzmir publishes no bus timetable","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"izmir-bus-geom.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus road geometry, simplified to 12 m","covers_tr":"İzmir otobüs güzergâh geometrisi, 12 m’ye sadeleştirildi","covers_ar":"هندسة مسارات حافلات İzmir، مبسّطة إلى 12 م","covers_fr":"Tracé routier des bus d’İzmir, simplifié à 12 m","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"planned-registry.json":{"kind":"curated","source":"Compiled for this project from dated public statements, each with its source","licence":"n/a","covers":"Status, opening targets and progress figures for Vision projects, and the rules that match them to OpenStreetMap","covers_tr":"Vision projelerinin durumu, açılış hedefleri ve ilerleme oranları; OpenStreetMap ile eşleştirme kuralları","covers_ar":"حالة مشاريع الرؤية ومواعيد افتتاحها ونسب الإنجاز، وقواعد مطابقتها مع OpenStreetMap","covers_fr":"État, échéances d’ouverture et avancement des projets Vision, et règles de mise en correspondance avec OpenStreetMap","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"planned-facts-mi.json":{"kind":"scraped","source":"metro.istanbul project pages (Proje Halindeki / İnşa Halindeki Hatlar)","licence":"No published open-data licence","covers":"Official length, station list, contractor, capacity and journey time for İstanbul projects","covers_tr":"İstanbul projeleri için resmî uzunluk, istasyon listesi, yüklenici, kapasite ve yolculuk süresi","covers_ar":"الطول الرسمي وقائمة المحطات والمقاول والسعة ومدة الرحلة لمشاريع إسطنبول","covers_fr":"Longueur officielle, liste des stations, entrepreneur, capacité et temps de trajet des projets d’İstanbul","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"t6-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"T6 Sirkeci–Kazlıçeşme tram (operational since 26 Feb 2024)","covers_tr":"T6 Sirkeci–Kazlıçeşme tramvayı (26 Şubat 2024’ten beri hizmette)","covers_ar":"ترام T6 سيركجي–قازليتشيشمه (قيد التشغيل منذ 26 فبراير 2024)","covers_fr":"Tramway T6 Sirkeci–Kazlıçeşme (en service depuis le 26 février 2024)","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"places-istanbul.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İstanbul, for the search","covers_tr":"İstanbul için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إسطنبول للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İstanbul, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-ankara.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Ankara, for the search","covers_tr":"Ankara için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنقرة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Ankara, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-izmir.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İzmir, for the search","covers_tr":"İzmir için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إزمير للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İzmir, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-bursa.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Bursa, for the search","covers_tr":"Bursa için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في بورصة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Bursa, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-antalya.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Antalya, for the search","covers_tr":"Antalya için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنطاليا للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Antalya, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-kocaeli.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Kocaeli, for the search","covers_tr":"Kocaeli için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في قوجه إيلي للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Kocaeli, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"water-mask.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema), water polygons; data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"Where the sea is around İstanbul, the Gulf of İzmit and İzmir bay, used to keep ferry lines on water","covers_tr":"İstanbul çevresi, İzmit Körfezi ve İzmir Körfezi'nde denizin nerede olduğu; vapur hatlarını suda tutmak için","covers_ar":"مواضع البحر حول إسطنبول وخليج إزميت وخليج إزمير، لإبقاء خطوط العبّارات فوق الماء","covers_fr":"Où se trouve la mer autour d'İstanbul, du golfe d'İzmit et de la baie d'İzmir, pour garder les lignes de ferry sur l'eau","present":true,"updated":"2026-11-10T15:42:32+03:00","updatedFrom":"commit"},"packs.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema); data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"The offline base map of each city (streets, water, green areas and names), kept on the device","covers_tr":"Her şehrin cihazda tutulan çevrimdışı altlık haritası (sokaklar, su, yeşil alanlar ve adlar)","covers_ar":"خريطة الأساس دون اتصال لكل مدينة (الشوارع والمياه والمساحات الخضراء والأسماء)، محفوظة على الجهاز","covers_fr":"Le fond de carte hors ligne de chaque ville (rues, eau, espaces verts et noms), gardé sur l'appareil","present":false,"updated":null}}};
+const PROVENANCE = {"note":"Where every shipped dataset comes from and how far it can be trusted. build.cjs adds each file's real modification time, so freshness is measured rather than claimed. kind drives how the app words itself: 'operator' data may be stated plainly, 'community' and 'scraped' must be labelled.","kinds":{"operator":"Published by the transport operator. Exact; may be stated without qualification.","official":"Published by a public authority, but not the operator's own timetable.","community":"OpenStreetMap. Real, but coverage is uneven and there are no timetables — must be labelled.","scraped":"Read from a provider's web page with no open-data licence. Accurate when fetched, no guarantee of continuity.","curated":"Compiled by hand for this project from published sources. Subject to human error and to change."},"datasets":{"lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İstanbul rail geometry and stations","covers_tr":"İstanbul raylı sistem geometrisi ve istasyonları","covers_ar":"هندسة شبكة السكك في إسطنبول ومحطاتها","covers_fr":"Géométrie et stations du réseau ferré d’İstanbul","present":true,"updated":"2026-11-24T00:07:37+03:00","updatedFrom":"commit"},"b2-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"B2 suburban line","covers_tr":"B2 banliyö hattı","covers_ar":"خط الضواحي B2","covers_fr":"Ligne de banlieue B2","present":true,"updated":"2026-07-20T16:49:38+03:00","updatedFrom":"commit"},"ferry-lines.json":{"kind":"community","source":"OpenStreetMap + hand-drawn Bosphorus shore lines","licence":"ODbL 1.0","covers":"İstanbul ferries; two shore routes have no OSM geometry and are approximated","covers_tr":"İstanbul vapurları; iki kıyı hattının OSM geometrisi yok, yaklaşık çizildi","covers_ar":"عبّارات إسطنبول؛ خطان ساحليان بلا هندسة في OpenStreetMap ورُسما تقريبيًا","covers_fr":"Ferries d’İstanbul ; deux lignes côtières sans géométrie OSM, tracées approximativement","present":true,"updated":"2026-07-20T22:07:41+03:00","updatedFrom":"commit"},"cable-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"TF1/TF2 aerial cable cars","covers_tr":"TF1/TF2 teleferik hatları","covers_ar":"خطا التلفريك TF1/TF2","covers_fr":"Téléphériques TF1/TF2","present":true,"updated":"2026-07-05T05:29:15+03:00","updatedFrom":"commit"},"planned-lines.json":{"kind":"curated","source":"Generated by process-planned.cjs: OpenStreetMap alignments and stations + Metro İstanbul project pages + planned-registry.json","licence":"ODbL 1.0 (geometry); claims carry their own sources","covers":"Vision tab: projects under construction, planned, on hold or long-term, in all six cities","covers_tr":"Vision sekmesi: altı kentte yapım aşamasındaki, planlanan, askıdaki veya uzun vadeli projeler","covers_ar":"تبويب الرؤية: مشاريع قيد الإنشاء أو مخطَّطة أو متوقفة أو بعيدة المدى في ست مدن","covers_fr":"Onglet Vision : projets en construction, planifiés, suspendus ou à long terme, dans six villes","present":true,"updated":"2026-11-02T13:56:20Z","updatedFrom":"commit"},"ankara-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"EGO metro, Ankaray, Başkentray","covers_tr":"EGO metrosu, Ankaray, Başkentray","covers_ar":"مترو EGO وAnkaray وBaşkentray","covers_fr":"Métro EGO, Ankaray, Başkentray","present":true,"updated":"2026-07-31T04:36:15+03:00","updatedFrom":"commit"},"izmir-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"İzmir Metro, İZBAN, trams","covers_tr":"İzmir Metrosu, İZBAN, tramvaylar","covers_ar":"مترو İzmir وİZBAN والترام","covers_fr":"Métro d’İzmir, İZBAN, tramways","present":true,"updated":"2026-11-24T04:54:47+03:00","updatedFrom":"commit"},"bursa-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"BursaRay and trams","covers_tr":"BursaRay ve tramvaylar","covers_ar":"BursaRay والترام","covers_fr":"BursaRay et tramways","present":true,"updated":"2026-07-30T02:25:56+03:00","updatedFrom":"commit"},"antalya-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"AntRay tram lines","covers_tr":"AntRay tramvay hatları","covers_ar":"خطوط ترام AntRay","covers_fr":"Lignes de tramway AntRay","present":true,"updated":"2026-07-29T21:16:25+03:00","updatedFrom":"commit"},"kocaeli-lines.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Akçaray trams and projects","covers_tr":"Akçaray tramvayları ve projeleri","covers_ar":"ترام Akçaray ومشاريعه","covers_fr":"Tramways Akçaray et projets","present":true,"updated":"2026-11-19T00:39:33+03:00","updatedFrom":"commit"},"intercity-lines.json":{"kind":"curated","source":"TCDD Taşımacılık published routes","licence":"n/a","covers":"National rail, YHT and main line","covers_tr":"Ulusal demiryolu, YHT ve ana hat","covers_ar":"السكك الوطنية وقطارات YHT السريعة والخط الرئيسي","covers_fr":"Réseau ferré national, YHT et ligne principale","present":true,"updated":"2026-07-22T21:30:59+03:00","updatedFrom":"commit"},"bus-directory.json":{"kind":"operator","source":"İETT line list","licence":"İBB Open Data terms","covers":"İstanbul bus routes; 40 rows are reconstructed from the GTFS graph because the line list omits them","covers_tr":"İstanbul otobüs güzergâhları; hat listesinde yer almayan 40 kayıt GTFS grafiğinden yeniden oluşturuldu","covers_ar":"خطوط حافلات إسطنبول؛ أُعيد بناء 40 سجلًا من رسم GTFS لأن قائمة الخطوط تغفلها","covers_fr":"Itinéraires de bus d’İstanbul ; 40 entrées reconstituées depuis le graphe GTFS, absentes de la liste des lignes","present":true,"updated":"2026-06-23T00:10:50+03:00","updatedFrom":"commit"},"bus-graph.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus stops in order","covers_tr":"İstanbul otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات إسطنبول بالترتيب","covers_fr":"Arrêts de bus d’İstanbul, dans l’ordre","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-schedules.json":{"kind":"operator","source":"İETT GTFS","licence":"İBB Open Data terms","covers":"İstanbul bus first/last/headway per day type — exact","covers_tr":"İstanbul otobüs ilk/son sefer ve sefer sıklığı, gün tipine göre — kesin","covers_ar":"أول وآخر رحلة ووتيرة حافلات إسطنبول حسب نوع اليوم — بيانات دقيقة","covers_fr":"Premier/dernier départ et fréquence des bus d’İstanbul par type de jour — exact","present":true,"updated":"2026-07-12T07:42:46+03:00","updatedFrom":"commit"},"bus-geom.json":{"kind":"operator","source":"İETT GTFS shapes","licence":"İBB Open Data terms","covers":"İstanbul bus road geometry","covers_tr":"İstanbul otobüs güzergâh geometrisi","covers_ar":"هندسة مسارات حافلات إسطنبول","covers_fr":"Tracé routier des bus d’İstanbul","present":true,"updated":"2026-08-01T09:35:58+03:00","updatedFrom":"commit"},"kocaeli-bus-directory.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus routes","covers_tr":"Kocaeli otobüs güzergâhları","covers_ar":"خطوط حافلات Kocaeli","covers_fr":"Itinéraires de bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-graph.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus stops in order","covers_tr":"Kocaeli otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Kocaeli بالترتيب","covers_fr":"Arrêts de bus de Kocaeli, dans l’ordre","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"kocaeli-bus-schedules.json":{"kind":"scraped","source":"Kocaeli BB / UlaşımPark route pages","licence":"no open-data licence","covers":"Kocaeli bus timetables","covers_tr":"Kocaeli otobüs tarifeleri","covers_ar":"جداول مواعيد حافلات Kocaeli","covers_fr":"Horaires des bus de Kocaeli","present":true,"updated":"2026-08-04T20:54:32+03:00","updatedFrom":"commit"},"ankara-bus-directory.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"264 EGO routes; coverage may be incomplete and there are NO timetables","covers_tr":"264 EGO güzergâhı; kapsam eksik olabilir ve tarife YOKTUR","covers_ar":"264 خط EGO؛ قد تكون التغطية ناقصة ولا تتوفّر جداول مواعيد إطلاقًا","covers_fr":"264 itinéraires EGO ; couverture possiblement incomplète, AUCUN horaire","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-graph.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"Ankara bus stops in order","covers_tr":"Ankara otobüs durakları, sırasıyla","covers_ar":"مواقف حافلات Ankara بالترتيب","covers_fr":"Arrêts de bus d’Ankara, dans l’ordre","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"ankara-bus-schedules.json":{"kind":"community","source":"none — OSM has no timetables","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"disruptions.json":{"kind":"scraped","source":"metro.istanbul service status","licence":"no open-data licence","covers":"Live faults and closures; refreshed every 30 min","covers_tr":"Anlık arıza ve kapanmalar; 30 dakikada bir yenilenir","covers_ar":"الأعطال والإغلاقات المباشرة؛ تُحدَّث كل 30 دقيقة","covers_fr":"Pannes et fermetures en direct ; actualisé toutes les 30 min","present":true,"updated":"2026-12-08T15:11:53+03:00","updatedFrom":"commit"},"accessibility.json":{"kind":"official","source":"İBB Open Data, enriched with OSM wheelchair tags","licence":"İBB Open Data terms + ODbL","covers":"Lift and escalator counts, step-free flags — İstanbul only","covers_tr":"Asansör ve yürüyen merdiven sayıları, basamaksız erişim işaretleri — yalnızca İstanbul","covers_ar":"أعداد المصاعد والسلالم المتحركة ومؤشرات الوصول بلا درجات — إسطنبول فقط","covers_fr":"Nombre d’ascenseurs et d’escaliers mécaniques, accès sans marches — İstanbul uniquement","present":true,"updated":"2026-07-12T01:58:53+03:00","updatedFrom":"commit"},"mi-stations.json":{"kind":"official","source":"Metro İstanbul station registry","licence":"İBB Open Data terms","covers":"Official station ids used for exact departures","covers_tr":"Kesin sefer saatleri için kullanılan resmî istasyon kimlikleri","covers_ar":"معرّفات المحطات الرسمية المستخدَمة لمواعيد المغادرة الدقيقة","covers_fr":"Identifiants officiels de stations utilisés pour les départs exacts","present":true,"updated":"2026-07-02T01:08:31+03:00","updatedFrom":"commit"},"attractions.json":{"kind":"curated","source":"Compiled for this project","licence":"n/a","covers":"İstanbul landmarks for the Explore layer","covers_tr":"Keşfet katmanı için İstanbul simge yapıları","covers_ar":"معالم إسطنبول لطبقة الاستكشاف","covers_fr":"Lieux remarquables d’İstanbul pour la couche Explorer","present":true,"updated":"2026-07-13T09:31:56+03:00","updatedFrom":"commit"},"openings.json":{"kind":"curated","source":"Derived from planned-registry.json: projects under construction with a stated target","licence":"n/a","covers":"Announced targets, which slip; a quarter or year is shown as the END of that period","covers_tr":"Açıklanan hedef tarihler; değişebilir. Bir çeyrek veya yıl, o dönemin SONU olarak gösterilir","covers_ar":"المواعيد المعلنة، وهي عرضة للتأجيل؛ يُعرض الربع أو العام على أنه نهاية تلك الفترة","covers_fr":"Échéances annoncées, sujettes à report ; un trimestre ou une année est affiché comme la FIN de cette période","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"card-images.json":{"kind":"curated","source":"Wikimedia Commons (public domain / Belbim)","licence":"see Commons per file","covers":"Fare card artwork","covers_tr":"Bilet kartı görselleri","covers_ar":"صور بطاقات الأجرة","covers_fr":"Visuels des cartes de transport","present":true,"updated":"2026-11-04T16:36:56+03:00","updatedFrom":"commit"},"cities.json":{"kind":"curated","source":"Operator tariffs and published figures","licence":"n/a","covers":"Per-city centre, bounds, fares, feature flags","covers_tr":"Şehir bazında merkez, sınırlar, ücretler ve özellik ayarları","covers_ar":"مركز كل مدينة وحدودها وأجورها وخياراتها","covers_fr":"Centre, limites, tarifs et options par ville","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-directory.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"441 ESHOT bus lines with endpoints","covers_tr":"Uç noktalarıyla birlikte 441 ESHOT otobüs hattı","covers_ar":"441 خط حافلات ESHOT مع نقاط بدايتها ونهايتها","covers_fr":"441 lignes de bus ESHOT avec leurs terminus","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-graph.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus stops in order, derived by projecting stops onto each line’s published route geometry","covers_tr":"İzmir otobüs durakları, sırasıyla; duraklar her hattın yayımlanan güzergâh geometrisine izdüşürülerek elde edildi","covers_ar":"مواقف حافلات İzmir بالترتيب، مستنتجة بإسقاط المواقف على هندسة المسار المنشورة لكل خط","covers_fr":"Arrêts de bus d’İzmir, dans l’ordre, obtenus en projetant les arrêts sur le tracé publié de chaque ligne","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"izmir-bus-schedules.json":{"kind":"official","source":"none — İzmir publishes no bus timetable","licence":"n/a","covers":"Deliberately empty rather than invented","covers_tr":"Uydurmak yerine bilerek boş bırakıldı","covers_ar":"تُرك فارغًا عمدًا بدل اختلاق البيانات","covers_fr":"Volontairement vide plutôt qu’inventé","present":true,"updated":"2026-08-14T23:45:42+03:00","updatedFrom":"commit"},"izmir-bus-geom.json":{"kind":"official","source":"İzmir Büyükşehir open data (ESHOT)","licence":"İzmir açık veri terms","covers":"İzmir bus road geometry, simplified to 12 m","covers_tr":"İzmir otobüs güzergâh geometrisi, 12 m’ye sadeleştirildi","covers_ar":"هندسة مسارات حافلات İzmir، مبسّطة إلى 12 م","covers_fr":"Tracé routier des bus d’İzmir, simplifié à 12 m","present":true,"updated":"2026-08-22T17:47:29+03:00","updatedFrom":"commit"},"planned-registry.json":{"kind":"curated","source":"Compiled for this project from dated public statements, each with its source","licence":"n/a","covers":"Status, opening targets and progress figures for Vision projects, and the rules that match them to OpenStreetMap","covers_tr":"Vision projelerinin durumu, açılış hedefleri ve ilerleme oranları; OpenStreetMap ile eşleştirme kuralları","covers_ar":"حالة مشاريع الرؤية ومواعيد افتتاحها ونسب الإنجاز، وقواعد مطابقتها مع OpenStreetMap","covers_fr":"État, échéances d’ouverture et avancement des projets Vision, et règles de mise en correspondance avec OpenStreetMap","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"planned-facts-mi.json":{"kind":"scraped","source":"metro.istanbul project pages (Proje Halindeki / İnşa Halindeki Hatlar)","licence":"No published open-data licence","covers":"Official length, station list, contractor, capacity and journey time for İstanbul projects","covers_tr":"İstanbul projeleri için resmî uzunluk, istasyon listesi, yüklenici, kapasite ve yolculuk süresi","covers_ar":"الطول الرسمي وقائمة المحطات والمقاول والسعة ومدة الرحلة لمشاريع إسطنبول","covers_fr":"Longueur officielle, liste des stations, entrepreneur, capacité et temps de trajet des projets d’İstanbul","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"t6-line.json":{"kind":"community","source":"OpenStreetMap via Overpass","licence":"ODbL 1.0","covers":"T6 Sirkeci–Kazlıçeşme tram (operational since 26 Feb 2024)","covers_tr":"T6 Sirkeci–Kazlıçeşme tramvayı (26 Şubat 2024’ten beri hizmette)","covers_ar":"ترام T6 سيركجي–قازليتشيشمه (قيد التشغيل منذ 26 فبراير 2024)","covers_fr":"Tramway T6 Sirkeci–Kazlıçeşme (en service depuis le 26 février 2024)","present":true,"updated":"2026-10-02T17:22:10+03:00","updatedFrom":"commit"},"places-istanbul.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İstanbul, for the search","covers_tr":"İstanbul için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إسطنبول للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İstanbul, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-ankara.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Ankara, for the search","covers_tr":"Ankara için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنقرة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Ankara, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-izmir.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in İzmir, for the search","covers_tr":"İzmir için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في إزمير للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de İzmir, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-bursa.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Bursa, for the search","covers_tr":"Bursa için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في بورصة للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Bursa, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-antalya.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Antalya, for the search","covers_tr":"Antalya için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في أنطاليا للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Antalya, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"places-kocaeli.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Streets, areas, landmarks, shops, food, health, schools and worship in Kocaeli, for the search","covers_tr":"Kocaeli için arama: sokaklar, semtler, simge yapılar, mağazalar, yeme-içme, sağlık, okullar ve ibadet yerleri","covers_ar":"الشوارع والأحياء والمعالم والمتاجر والمطاعم والصحة والمدارس ودور العبادة في قوجه إيلي للبحث","covers_fr":"Rues, quartiers, lieux remarquables, commerces, restauration, santé, écoles et lieux de culte de Kocaeli, pour la recherche","present":true,"updated":"2026-10-24T18:00:06+03:00","updatedFrom":"commit"},"water-mask.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema), water polygons; data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"Where the sea is around İstanbul, the Gulf of İzmit and İzmir bay, used to keep ferry lines on water","covers_tr":"İstanbul çevresi, İzmit Körfezi ve İzmir Körfezi'nde denizin nerede olduğu; vapur hatlarını suda tutmak için","covers_ar":"مواضع البحر حول إسطنبول وخليج إزميت وخليج إزمير، لإبقاء خطوط العبّارات فوق الماء","covers_fr":"Où se trouve la mer autour d'İstanbul, du golfe d'İzmit et de la baie d'İzmir, pour garder les lignes de ferry sur l'eau","present":true,"updated":"2026-11-10T15:42:32+03:00","updatedFrom":"commit"},"packs.json":{"kind":"community","source":"OpenFreeMap vector tiles (OpenMapTiles schema); data from OpenStreetMap","licence":"ODbL 1.0 (data), CC BY 4.0 (OpenMapTiles)","covers":"The offline base map of each city (streets, water, green areas and names), kept on the device","covers_tr":"Her şehrin cihazda tutulan çevrimdışı altlık haritası (sokaklar, su, yeşil alanlar ve adlar)","covers_ar":"خريطة الأساس دون اتصال لكل مدينة (الشوارع والمياه والمساحات الخضراء والأسماء)، محفوظة على الجهاز","covers_fr":"Le fond de carte hors ligne de chaque ville (rues, eau, espaces verts et noms), gardé sur l'appareil","present":false,"updated":null},"provinces.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass): province borders, ids, centres and names; Wikidata for names OSM lacks; tiers from TurkMaps’ own count of OSM lines (10 Dec 2026)","licence":"ODbL 1.0 (OpenStreetMap), CC0 (Wikidata)","covers":"The 81 provinces of Türkiye: names in four languages, regions, centres and the Türkiye map","covers_tr":"Türkiye’nin 81 ili: dört dilde adlar, bölgeler, merkezler ve Türkiye haritası","covers_ar":"محافظات تركيا الـ 81: الأسماء بأربع لغات والأقاليم والمراكز وخريطة تركيا","covers_fr":"Les 81 provinces de Turquie : noms en quatre langues, régions, centres et carte de la Turquie","present":true,"updated":"2026-12-11T22:11:31+03:00","updatedFrom":"commit"},"province-pois.json":{"kind":"community","source":"OpenStreetMap contributors (Overpass)","licence":"ODbL 1.0","covers":"Train stations, airports, ferry piers and bus terminals in every province","covers_tr":"Her ildeki tren istasyonları, havalimanları, iskeleler ve otogarlar","covers_ar":"محطات القطار والمطارات وأرصفة العبّارات ومحطات الحافلات في كل محافظة","covers_fr":"Gares, aéroports, embarcadères et gares routières de chaque province","present":true,"updated":"2026-12-11T22:11:31+03:00","updatedFrom":"commit"}}};
 /* V4.6.3: the PUBLIC Firebase web config ({apiKey, projectId}), or null until the project is set up (build.cjs checks it) */
 const FIREBASE = {"apiKey":"AIzaSyBmobXNvkK25eR6PJYFqXFl7L_cSFYfzb8","projectId":"turkmaps"};
 /* --- curated İstanbul landmarks for the "Explore" layer (real places; the app computes the
@@ -7213,7 +7299,8 @@ function gazBuildTypeWords(G) {
 function gazLoad() {
   if (GAZ.promise) return GAZ.promise;
   GAZ.state = 'loading';
-  GAZ.promise = fetch('transit_data/places-' + CITY_ID + '.json')
+  /* V6.0 Wave 1a: a shell province has no places file yet (search still finds its stations and the map's own names) */
+  GAZ.promise = (CITY.shell ? Promise.resolve({ ok: false }) : fetch('transit_data/places-' + CITY_ID + '.json'))
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j || j.v !== 1) { GAZ.state = 'none'; return null; }
@@ -9681,7 +9768,7 @@ function landusePick(list, z, x, y) {
 const LANDUSE = { list: null, bx: null, settled: false, missed: false, promise: null };
 function loadLanduse() {
   if (LANDUSE.promise) return LANDUSE.promise;
-  LANDUSE.promise = fetch('transit_data/landuse-' + CITY_ID + '.json')
+  LANDUSE.promise = (CITY.shell ? Promise.resolve({ ok: false }) : fetch('transit_data/landuse-' + CITY_ID + '.json'))   // V6.0 Wave 1a: none for shells yet
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j) return;
@@ -15819,6 +15906,8 @@ function renderAnnouncements(){
   _annStaleSig = annStaleSig(ages);
   body.classList.toggle('ann-stale', stale.rail);        // greys the rail rows; each ferry row says for itself whether it is old
   const ferryRow = d => annRowHTML(d).replace('class="ann-item"', 'class="ann-item ' + (stale.ferry ? 'ann-old' : 'ann-fresh') + '"');
+  /* V6.0 Wave 1a: TurkMaps reads no live notices for a shell province, so it cannot say the network runs normally: it says it has none */
+  if(CITY.shell){ body.innerHTML = `<div class="ann-none">${svgEsc(t('provNoAlerts').replace('{p}', CITY.label))}</div><div class="ann-note">${t('provNoAlertsWhy')}</div><div class="ann-foot"><a href="#feedback" data-fb-open>🐞 ${t('reportProblem')}</a></div>`; body.querySelectorAll('[data-fb-open]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openFeedback(); })); return; }
   body.innerHTML = (stale.bar ? `<div class="ann-stalebar" role="status">⚠ ${t(stale.bar)}</div>` : '')
     + (nothing ? `<div class="ann-none">${t('annNone')}</div>` : rail.map(annRowHTML).join(''))
     + (ferry.length ? `<div class="ann-sub">⛴ ${t('annFerrySub')} · ${ferry.length}</div>${ferry.map(ferryRow).join('')}` : '')
@@ -16090,7 +16179,9 @@ function mapIsDefault(){
   return currentTab==='active' && !document.querySelector('.msheet.open') && !shown('stn') && !shown('linp');
 }
 function mapButton(){
-  if(mapIsDefault()){ openSheet('modes'); return; }
+  /* V6.0 Wave 1a: pressed again on the plain map, Map opens the Türkiye picker (owner, 11 Dec 2026: option A); the Rail / Bus /
+     Ferry choice that used to open here is at the top of the Layers sheet */
+  if(mapIsDefault()){ openProvincePicker({ reason: 'map' }); return; }
   openSheet(null);
   if(typeof closeAllPanels==='function') closeAllPanels();
   if(currentTab!=='active') setTab('active');
@@ -16107,10 +16198,9 @@ function setupMobile(){
   // sheets
   /* Four sheets, three buttons (V4.6.2): Map (and behind it the kinds of transport), Layers, Alerts; the planner opens from the button
      beside the search box. Weather and Airports are views in the Layers sheet, with no sheet or button of their own. */
-  mSheets={ planner:mkSheet('planner'), friends:mkSheet('friends'), layers:mkSheet('layers'), alerts:mkSheet('alerts'), modes:mkSheet('modes'), profile:mkSheet('profile') };
-  /* V4.5: the kinds of transport live behind the Map button. Its first press is the default map; pressed again there, it opens this
-     sheet: Metro & rail (the full map), Buses, Boats. Buses used to be one of the views in the Layers sheet. */
-  mSheets.modes.classList.add('modes');
+  mSheets={ planner:mkSheet('planner'), friends:mkSheet('friends'), layers:mkSheet('layers'), alerts:mkSheet('alerts'), profile:mkSheet('profile') };
+  /* V4.5 put the kinds of transport (Metro & rail, Buses, Boats) in a sheet behind a second Map press; V6.0 Wave 1a moved them to the top
+     of the Layers sheet, and a second Map press now opens the Türkiye picker */
   /* V4.7: the profile (account, friends list, Add friend) is a sheet of its own, opened from the button beside the search box; it has
      no bottom-bar button */
   mSheets.profile.appendChild(document.getElementById('profileBody'));
@@ -16122,14 +16212,13 @@ function setupMobile(){
       b.addEventListener('click',()=>{ if(currentTab!==tab) setTab(tab); if(tab==='active') openSheet(null); });
       seg.appendChild(b); });
     const hint=document.createElement('div'); hint.className='mode-hint'; hint.setAttribute('data-i18n','modeHint'); hint.textContent=t('modeHint');
-    mSheets.modes.appendChild(seg); mSheets.modes.appendChild(hint); }
+    mSheets.layers.insertBefore(seg, mSheets.layers.firstChild.nextSibling); mSheets.layers.insertBefore(hint, seg.nextSibling); }   // V6.0 Wave 1a: top of Layers
   // installing is offered in Settings → App, for phones and desktop alike
   // reparent the desktop cards into their sheets (order preserved)
   const controls=document.querySelector('.controls');
   [...controls.children].forEach(el=>{
     if(el.id==='cardPlanner') mSheets.planner.appendChild(el);
     else if(el.id==='cardFriends') mSheets.friends.appendChild(el);      // V4.6.3: Friends has its own sheet and bottom button
-    else if(el.id==='cardBus' || el.id==='cardBoats') mSheets.modes.appendChild(el);
     else mSheets.layers.appendChild(el);
     el.style.display='';   // sheets control visibility now; setTab still toggles the weather / bus / intercity cards
   });
@@ -16313,35 +16402,12 @@ if(HAS.disruptions) setInterval(() => { if(!document.hidden) loadLiveDisruptions
 // ?city=… so EVERY derived structure (graph, stations, sim, fares, weather, search) is rebuilt
 // from that city's data — nothing can be left half-switched. ----
 (function(){
-  const btn=document.getElementById('cityBtn'), menu=document.getElementById('cityMenu'),
-        nameEl=document.getElementById('cityName');
-  if(!btn||!menu) return;
+  /* V6.0 Wave 1a: the city name opens the Türkiye picker (24d-province-picker.js); the drop-down list of six cities is gone */
+  const btn=document.getElementById('cityBtn'), nameEl=document.getElementById('cityName');
+  if(!btn) return;
   nameEl.textContent = CITY.name;
   document.title = CITY.name + ' · TURKMAPS — Transit Network Map';
-  const lineCount = id => CITIES[id].lineCount;   // V6.0: worked out at build time (boot/stubs.cjs), so other cities need no data
-  // biggest network first, so the list reads İstanbul → Ankara → İzmir → Bursa → Antalya
-  // which modes a city runs — same glyphs the trip planner uses, deduped in TRIP_MODES order
-  const cityModes = id => {
-    const seen=new Set(CITIES[id].modeKeys||[]);   // V6.0: running lines' modes + bus, from the stub (boot/stubs.cjs)
-    // dedupe on the GLYPH: marmaray/suburban share 🚆, funicular/cable 🚡, bus/metrobüs 🚌,
-    // so filtering on the mode key alone would print the same icon twice for İstanbul
-    return [...new Set(TRIP_MODES.filter(m=>seen.has(m[0])).map(m=>m[1]))];
-  };
-  menu.innerHTML = CITY_IDS.slice().sort((a,b)=> lineCount(b)-lineCount(a) || trCmp(CITIES[a].label,CITIES[b].label)).map(id=>{
-    const c=CITIES[id], n=lineCount(id), icons=cityModes(id);
-    return `<button class="city-item${id===CITY_ID?' on':''}" role="option" aria-selected="${id===CITY_ID}" data-city="${id}">
-      <span class="ci-n">${svgEsc(c.label)}</span>
-      <span class="ci-m" aria-hidden="true">${icons.join('')}</span>
-      <span class="ci-c">${n} ${t('linesShort')}</span></button>`;
-  }).join('');
-  const close=()=>{ menu.classList.remove('show'); btn.setAttribute('aria-expanded','false'); };
-  btn.addEventListener('click', e=>{ e.stopPropagation();
-    const open=!menu.classList.contains('show');
-    menu.classList.toggle('show', open); btn.setAttribute('aria-expanded', open?'true':'false'); });
-  menu.addEventListener('click', e=>{ const b=e.target.closest('button[data-city]'); if(!b) return;
-    close(); switchCity(b.dataset.city); });
-  document.addEventListener('click', e=>{ if(!menu.contains(e.target) && e.target!==btn) close(); });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
+  btn.addEventListener('click', e=>{ e.stopPropagation(); openProvincePicker({ reason: 'pill' }); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && focusRefs) clearRouteFocus(); });
 })();
 // ---- first-visit welcome / guide (reopenable from the ? header button) ----
@@ -17723,7 +17789,7 @@ function feedbackNote(key){ const n = document.getElementById('fbNote'); if(n) n
 async function feedbackSend(copy){
   const ta = document.getElementById('fbText');
   if(!ta || !ta.value.trim()){ feedbackNote('fbEmpty'); if(ta) ta.focus(); return; }
-  const m = feedbackMail({ to: 'transportengist@gmail.com', version: 'V5.2', kind: fbKind, text: ta.value,
+  const m = feedbackMail({ to: 'transportengist@gmail.com', version: 'V6.0', kind: fbKind, text: ta.value,
     tech: document.getElementById('fbTech').checked ? diagReportText() : '' });
   if(copy){
     const txt = 'To: ' + m.to + '\nSubject: ' + m.subject + '\n\n' + m.full;
@@ -17744,7 +17810,7 @@ function openFeedback(){
 /* ---- technical details for feedback: what was recorded on this device, never anything personal ---- */
 function diagReportText(){
   const env = [
-    "app: V5.2 build " + BUILD,
+    "app: V6.0 build " + BUILD,
     "city: " + CITY_ID,
     "lang: " + lang,
     "screen: " + innerWidth + "x" + innerHeight + " dpr" + (devicePixelRatio || 1),
@@ -17920,6 +17986,8 @@ const NAV_LAYERS = [
   { id:'ai',       open:() => document.body.classList.contains('ai-open'), close:() => aiShut() },
   { id:'omni',     open:() => navHas('omni','open'),          close:() => document.body.click() },   // the search list closes on any click outside it
   { id:'welcome',  open:() => navHas('wcOverlay','show'),     close:() => navClick('wcGo') },
+  { id:'picker',   open:() => navHas('provPicker','show'),    close:() => closeProvincePicker() },     // the Türkiye picker (24d-province-picker.js, V6.0)
+  { id:'pickreg',  open:() => navHas('provPicker','pp-region'), close:() => ppShowCountry() },        // …zoomed into a region: Back goes to the whole country first
   { id:'pin',      open:() => typeof pinMarker !== 'undefined' && !!pinMarker, close:() => removePin() },          // a place pin on the map (19-assistant.js): Back takes it away (V4.8.1)
 ];
 function navCloseEntry(e){
@@ -17989,7 +18057,7 @@ window.addEventListener('popstate', e => {
   try{ history.replaceState({ irnNav:true, d:0 }, ''); }catch(err){ return; }
   NAV.ready = true;
   const mo = new MutationObserver(navReconcile);
-  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
+  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel','provPicker'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
   document.querySelectorAll('.msheet').forEach(e => mo.observe(e, { attributes:true, attributeFilter:['class'] }));
   mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
   navReconcile();
@@ -18016,7 +18084,7 @@ function syncLegalLinks(){
 (function(){
   syncLegalLinks();
   const build = document.getElementById('aboutBuild');
-  if(build) build.textContent = 'V5.2' + ' · ' + BUILD;
+  if(build) build.textContent = 'V6.0' + ' · ' + BUILD;
 
   /* ---- the one-time question ---- */
   const box = document.getElementById('privNotice');
@@ -19708,6 +19776,514 @@ syncAria();
   });
 })();
 /* ===========================================================================
+   V6.0 Wave 1a: the Türkiye picker's pure parts (no DOM, so test/wave1a.test.cjs runs this file as it is):
+   - searching the 81 provinces by name in any of the four languages, old name or plate code, with or without
+     Turkish letters ("63", "urfa", "Sanliurfa", "Elâzığ", "igdir");
+   - each region's province list, in Turkish order;
+   - reading province-map.json (the shared-edge topology made by transit_data/province-geo.cjs: keep the two decoders
+     in step; the test checks they agree on every province).
+   =========================================================================== */
+const PROV_REGIONS = ['marmara', 'ege', 'akdeniz', 'ic_anadolu', 'karadeniz', 'dogu_anadolu', 'guneydogu_anadolu'];
+const PROV_REGION_KEY = { marmara: 'regionMarmara', ege: 'regionEge', akdeniz: 'regionAkdeniz', ic_anadolu: 'regionIcAnadolu',
+  karadeniz: 'regionKaradeniz', dogu_anadolu: 'regionDoguAnadolu', guneydogu_anadolu: 'regionGuneydoguAnadolu' };
+
+/* lower case the Turkish way (I → ı, İ → i), then fold the letters a rider may not type: "Şanlıurfa" → "sanliurfa" */
+function normTr(s) {
+  return String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+    .replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
+}
+
+/* rows: [{ slug, plate, names: {tr,en,ar,fr}, alt: [] }] -> up to 8 slugs: plate, then a name that starts with the query,
+   then an old name that does, then any name that contains it */
+function provSearch(q, rows) {
+  const n = normTr(q);
+  if (!n) return [];
+  const rank = r => {
+    if (/^\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;
+    const names = Object.values(r.names || {}).map(normTr), alts = (r.alt || []).map(normTr);
+    if (names.some(x => x.startsWith(n))) return 1;
+    if (alts.some(x => x.startsWith(n))) return 2;
+    if (names.some(x => x.includes(n)) || alts.some(x => x.includes(n))) return 3;
+    return -1;
+  };
+  return rows.map(r => [r, rank(r)]).filter(x => x[1] >= 0)
+    .sort((a, b) => a[1] - b[1] || (a[0].names.tr < b[0].names.tr ? -1 : a[0].names.tr > b[0].names.tr ? 1 : 0))
+    .slice(0, 8).map(x => x[0].slug);
+}
+
+/* the provinces of one region, from the page's city stubs, in Turkish order (cmp: a collator's compare) */
+function regionStrip(stubs, region, cmp) {
+  return Object.keys(stubs).filter(id => stubs[id].region === region).sort((a, b) => cmp(stubs[a].label, stubs[b].label));
+}
+
+/* ---- province-map.json ---- */
+function provDecodeArc(arc) { let x = 0, y = 0; return arc.map(d => { x += d[0]; y += d[1]; return [x / 10, y / 10]; }); }
+function provRings(topo, slug) {
+  return (topo.provinces[slug] || []).map(ring => {
+    const out = [];
+    for (const s of ring) {
+      let pts = provDecodeArc(topo.arcs[s < 0 ? ~s : s]);
+      if (s < 0) pts = pts.slice().reverse();
+      for (const p of (out.length ? pts.slice(1) : pts)) out.push(p);
+    }
+    if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+    return out;
+  });
+}
+function provFmt(v) { return String(+v.toFixed(1)); }
+/* an SVG path: a province (closed rings), or a list of arc indices (open strokes: a region's outline) */
+function provPath(topo, what) {
+  if (typeof what === 'string') return provRings(topo, what).map(r => r.map((p, i) => (i ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('') + 'Z').join('');
+  return what.map(i => provDecodeArc(topo.arcs[i]).map((p, j) => (j ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('')).join('');
+}
+/* the same projection as province-geo.cjs: equirectangular, x scaled by cos 39°, Türkiye's box into a 1000-wide viewBox */
+function provProject(ll) {
+  const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
+  return [(ll[1] - 25.6) * K * S, (42.2 - ll[0]) * S];
+}
+function provInRings(rings, pt) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/* the province a [lat, lng] lies in, or null (the Home chip: which province the saved Home place is in) */
+function provAt(topo, ll) {
+  const pt = provProject(ll);
+  for (const slug of Object.keys(topo.provinces)) if (provInRings(provRings(topo, slug), pt)) return slug;
+  return null;
+}
+/* a province's or region's box in viewBox units: [x0, y0, x1, y1] */
+function provBox(topo, slugs) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of slugs) for (const r of provRings(topo, s)) for (const p of r) {
+    if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1];
+  }
+  return [x0, y0, x1, y1];
+}
+
+/* ---- Task 6: the picker's decisions, kept apart from the page so they can be tested ---- */
+/* Recent after opening `slug`: newest first, at most `max`, never the province open now */
+function provRecentAfter(list, slug, current, max) {
+  return [slug].concat((list || []).filter(s => s !== slug)).filter(s => s !== current).slice(0, max || 4);
+}
+/* the picker opens by itself once, for everyone (owner, 11 Dec 2026: new visitors and everyone after the update), and never over a
+   link someone opened on purpose: a city (?city=), a favourite (?fav=), a shared trip (#go=) or a friend link (#invite=) */
+function provFirstRun(search, hash, seen) {
+  if (seen) return false;
+  let p = null;
+  try { p = new URLSearchParams(search || ''); } catch (e) {}
+  if (p && (p.has('city') || p.has('fav'))) return false;
+  if (/^#(go|invite)=/.test(hash || '')) return false;
+  return true;
+}
+/* how the map moves: a zoom of `ms`, or under reduce-motion a 120 ms cross-fade */
+function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
+/* Back: region -> country -> closed */
+function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends below 0.85,
+   both only at the map's widest zoom. g: { atMin, wheelOuts: [times], pinch: scale } */
+function provPullOpens(g, now) {
+  if (!g || !g.atMin) return false;
+  if (typeof g.pinch === 'number') return g.pinch < 0.85;
+  const w = (g.wheelOuts || []).filter(t => now - t <= 800);
+  return w.length >= 2;
+}
+
+/* ---- Task 7: what a shell province's screen shows (24e-province-shell.js draws it) ---- */
+/* the note: tier 4 has no local lines in open data at all; tiers 1–3 have some that later waves bring in; a full city has none */
+function provNoteFor(city) {
+  if (!city || !city.shell) return null;
+  const osmUrl = 'https://www.openstreetmap.org/#map=12/' + city.center[0] + '/' + city.center[1] + '&layers=T';
+  return { kind: city.tier === 4 ? 'opendata' : 'later', osmUrl };
+}
+/* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
+function provPoiList(city) {
+  if (!city || !city.shell) return [];
+  const P = city.pois || {}, one = (kind, p) => ({ kind, name: p.name, lat: p.lat, lng: p.lng, code: p.code });
+  return [].concat((P.rail || []).map(p => one('rail', p)), (city.airports || []).map(p => one('airport', p)),
+    (P.piers || []).map(p => one('pier', p)), (P.terminals || []).map(p => one('terminal', p)));
+}
+/* ===========================================================================
+   V6.0 Wave 1a: the Türkiye picker. A full-screen layer over the map:
+     country  the seven regions, each glowing gently; a search box; Home and Recent chips; the regions as a list
+     region   one GPU transform zooms into the region (0.5 s, ease-out); province borders, names and coverage dots fade in;
+              the region's provinces as a list under the map (big tap targets for Yalova, Kilis…)
+     province a short zoom-and-fade, then the app reloads on that province (switchCity); the data starts loading on finger-down
+   Drawn as inline SVG from transit_data/province-map.json (fetched once, kept by the worker), so it works offline. The map
+   is always left-to-right, even in Arabic. Pure parts (search, decoding) are in 24c-province-search.js.
+   Ways in, Back and the first-run picker: 24d below (V6.0 Wave 1a Task 6).
+   =========================================================================== */
+const PP_REGION_COLOR = { marmara: '#38BDF8', ege: '#34D399', akdeniz: '#F472B6', ic_anadolu: '#FBBF24', karadeniz: '#2DD4BF',
+  dogu_anadolu: '#A78BFA', guneydogu_anadolu: '#FB923C' };
+const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' };
+/* a region's colour as CSS variables: the line itself, a faint fill (22 %) and a stronger one for hover (40 %); hex + alpha rather than
+   color-mix(), which older Android browsers do not draw */
+const ppColours = r => '--rc:' + PP_REGION_COLOR[r] + ';--rcf:' + PP_REGION_COLOR[r] + '38;--rch:' + PP_REGION_COLOR[r] + '66';
+let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null, ppSwitchTo = null;
+/* Back: the app's own Back system (21-history.js) watches the picker as two layers, the picker and its region level (the class
+   pp-region), so hardware Back steps out level by level and never leaves the app; Escape does the same here */
+const ppReduce = () => document.body.classList.contains('reduce-motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function ppLoad() {
+  if (ppTopo) return Promise.resolve(ppTopo);
+  if (!ppLoading) ppLoading = fetch('transit_data/province-map.json?v=' + BUILD)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => (ppTopo = j))
+    .catch(e => { ppLoading = null; throw e; });
+  return ppLoading;
+}
+/* a province's name in the app's language (the map file has all four; the stub has the Turkish one) */
+function ppName(slug) {
+  const m = ppTopo && ppTopo.meta && ppTopo.meta[slug];
+  return (m && m.names && (m.names[lang] || m.names.tr)) || (CITIES[slug] && CITIES[slug].label) || slug;
+}
+function ppRecent() {
+  try { const a = JSON.parse(localStorage.getItem('irn_recent_prov') || '[]'); return Array.isArray(a) ? a.filter(cityKnown) : []; }
+  catch (e) { return []; }
+}
+function ppHome() {
+  try { return (typeof homePlace !== 'undefined' && homePlace && ppTopo && typeof homePlace.lat === 'number') ? provAt(ppTopo, [homePlace.lat, homePlace.lng]) : null; }
+  catch (e) { return null; }
+}
+const ppEl = id => document.getElementById(id);
+
+function ppBuild(root) {
+  root.innerHTML =
+    '<div class="pp-head">' +
+      '<nav class="pp-crumb"><button type="button" class="pp-crumb-tr" id="ppCrumbTr"></button>' +
+      '<span class="pp-crumb-sep" aria-hidden="true">›</span><span class="pp-crumb-reg" id="ppCrumbReg"></span></nav>' +
+      '<h2 class="pp-title" id="ppTitle"></h2>' +
+      '<button type="button" class="pp-x" id="ppClose">✕</button>' +
+    '</div>' +
+    '<div class="pp-search"><input id="ppQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
+      '<ul id="ppHits" class="pp-hits" role="listbox"></ul></div>' +
+    '<div class="pp-chips" id="ppChips"></div>' +
+    '<div class="pp-stage" id="ppStage"><svg id="ppSvg" class="pp-svg" dir="ltr" preserveAspectRatio="xMidYMid meet" focusable="false">' +
+      '<g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></svg>' +
+      '<p class="pp-fail" id="ppFail" hidden></p></div>' +
+    '<div class="pp-strip" id="ppStrip" role="list"></div>';
+  root.dataset.built = '1';
+  ppEl('ppClose').addEventListener('click', () => closeProvincePicker());
+  ppEl('ppCrumbTr').addEventListener('click', () => { if (ppLevel === 'region') ppBack(); });
+  const q = ppEl('ppQ');
+  q.addEventListener('input', () => ppSearch(q.value));
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = ppEl('ppHits').querySelector('button[data-slug]'); if (first) ppPick(first.dataset.slug); } });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); ppBack(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('pp-p')) { e.preventDefault(); ppActivate(e.target.dataset.slug); }
+  });
+  /* the province's data starts loading on finger-down: the worker keeps it, so the reload finds it warm */
+  root.addEventListener('pointerdown', e => {
+    const t = e.target && e.target.closest && e.target.closest('[data-slug]');
+    if (t && t.dataset.slug !== CITY_ID) fetch('transit_data/city-' + t.dataset.slug + '.json?v=' + BUILD + '&pre=1').catch(() => {});
+  });
+  root.addEventListener('click', e => {
+    const t = e.target && e.target.closest && e.target.closest('[data-slug],[data-region-pick]');
+    if (!t) return;
+    if (t.dataset.regionPick) ppShowRegion(t.dataset.regionPick);
+    else if (t.classList.contains('pp-p')) ppActivate(t.dataset.slug);
+    else ppPick(t.dataset.slug);
+  });
+}
+
+/* the words, in the app's language (again on every open: the language may have changed) */
+function ppWords() {
+  ppEl('ppTitle').textContent = t('provPickTitle');
+  ppEl('ppCrumbTr').textContent = t('provCountry');
+  ppEl('ppClose').setAttribute('aria-label', t('provClose'));
+  ppEl('ppQ').setAttribute('placeholder', t('provSearch'));
+  ppEl('ppQ').setAttribute('aria-label', t('provSearch'));
+}
+
+function ppDraw(topo) {
+  const svg = ppEl('ppSvg');
+  if (svg.dataset.drawn) return;
+  svg.setAttribute('viewBox', topo.viewBox);
+  let prov = '', out = '', dots = '', labels = '';
+  for (const slug of Object.keys(topo.provinces)) {
+    const m = topo.meta[slug] || {}, region = m.region || (CITIES[slug] && CITIES[slug].region);
+    prov += '<path class="pp-p' + (slug === CITY_ID ? ' pp-cur' : '') + '" data-slug="' + slug + '" data-region="' + region + '" role="button" tabindex="-1" ' +
+      'style="' + ppColours(region) + '" d="' + provPath(topo, slug) + '"></path>';
+    if (m.center) {
+      const c = provProject(m.center), tier = (CITIES[slug] && CITIES[slug].tier) || 4;
+      dots += '<circle class="pp-dot" data-region="' + region + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3" fill="' + PP_TIER_COLOR[tier] + '"></circle>';
+      labels += '<text class="pp-pl" data-region="' + region + '" data-for="' + slug + '" x="' + c[0].toFixed(1) + '" y="' + (c[1] - 5).toFixed(1) + '"></text>';
+    }
+  }
+  for (const r of PROV_REGIONS) {
+    out += '<path class="pp-ro" data-region="' + r + '" style="' + ppColours(r) + '" d="' + provPath(topo, topo.regions[r] || []) + '"></path>';
+    const caps = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).region === r && topo.meta[s].center).map(s => provProject(topo.meta[s].center));
+    const cx = caps.reduce((a, p) => a + p[0], 0) / caps.length, cy = caps.reduce((a, p) => a + p[1], 0) / caps.length;
+    labels += '<text class="pp-rl" data-region-label="' + r + '" x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '"></text>';
+  }
+  ppEl('ppProv').innerHTML = prov; ppEl('ppOut').innerHTML = out; ppEl('ppDots').innerHTML = dots; ppEl('ppLabels').innerHTML = labels;
+  const vb = topo.viewBox.split(' ').map(Number);
+  ppExtent = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]];       // Türkiye in map units
+  ppFitView();
+  svg.dataset.drawn = '1';
+}
+function ppLabelWords() {
+  document.querySelectorAll('#ppLabels .pp-pl').forEach(el => { el.textContent = ppName(el.dataset.for); });
+  document.querySelectorAll('#ppLabels .pp-rl').forEach(el => { el.textContent = t(PROV_REGION_KEY[el.dataset.regionLabel]); });
+  document.querySelectorAll('#ppProv .pp-p').forEach(el => {
+    el.setAttribute('aria-label', ppName(el.dataset.slug) + (el.dataset.slug === CITY_ID ? ' · ' + t('provHere') : ''));
+  });
+}
+
+/* the drawing area in map units, the shape of the stage on screen: 1000 wide, as tall as the stage is (so a zoom fills it) */
+function ppFitView() {
+  const svg = ppEl('ppSvg'), b = svg.getBoundingClientRect();
+  const h = b.width > 0 && b.height > 0 ? Math.round(1000 * b.height / b.width) : 427;
+  svg.setAttribute('viewBox', '0 0 1000 ' + h);
+  ppBox = [0, 0, 1000, h];
+}
+/* one transform on the map group: the whole country, or a region's box with a little room around it */
+function ppZoomTo(box, ms) {
+  const world = ppEl('ppWorld');
+  if (!ppBox || !world) return;
+  const W = ppBox[2] - ppBox[0], H = ppBox[3] - ppBox[1];
+  const w = (box[2] - box[0]) * 1.15, h = (box[3] - box[1]) * 1.15;
+  const s = Math.min(W / w, H / h), cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+  const tx = W / 2 - cx * s, ty = H / 2 - cy * s;
+  const to = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+  world.style.setProperty('--pp-s', s.toFixed(4));
+  world.style.transition = ppMotionTransition(ms);
+  if (ppReduce() && ms > 0) {            // a short cross-fade instead of a zoom: fade out, jump, fade in
+    world.style.opacity = '0';
+    requestAnimationFrame(() => { world.style.transform = to; world.style.opacity = '1'; });
+  } else world.style.transform = to;
+}
+/* the transform's transition (Task 6 makes this a short cross-fade under reduce-motion) */
+function ppMotionTransition(ms) { return provTransition(ms, ppReduce()); }
+
+function ppShowCountry() {
+  const root = ppEl('provPicker');
+  ppLevel = 'country'; ppRegion = null;
+  root.dataset.level = 'country';
+  root.classList.remove('pp-region');
+  ppEl('ppCrumbReg').textContent = '';
+  if (ppExtent) ppZoomTo(ppExtent, 500);
+  document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', '-1'));
+  /* the regions as a list too: the keyboard and screen-reader way in, and the way in when the map could not load */
+  ppEl('ppStrip').innerHTML = PROV_REGIONS.map(r => '<button type="button" class="pp-chip pp-reg" role="listitem" data-region-pick="' + r + '" style="' + ppColours(r) + '">' +
+    svgEsc(t(PROV_REGION_KEY[r])) + '</button>').join('');
+  ppChips();
+}
+function ppShowRegion(region) {
+  const root = ppEl('provPicker');
+  ppLevel = 'region'; ppRegion = region;
+  root.dataset.level = 'region'; root.dataset.region = region;
+  root.classList.add('pp-region');
+  ppEl('ppCrumbReg').textContent = t(PROV_REGION_KEY[region]);
+  if (ppTopo) ppZoomTo(provBox(ppTopo, Object.keys(ppTopo.provinces).filter(s => (ppTopo.meta[s] || {}).region === region)), 500);
+  document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', el.dataset.region === region ? '0' : '-1'));
+  const strip = regionStrip(CITIES, region, trCmp);
+  ppEl('ppStrip').innerHTML = strip.map(s => '<button type="button" class="pp-chip pp-prov' + (s === CITY_ID ? ' pp-cur' : '') + '" role="listitem" data-slug="' + s + '">' +
+    '<span class="pp-tier" style="background:' + PP_TIER_COLOR[CITIES[s].tier || 4] + '"></span>' + svgEsc(ppName(s)) + '<span class="pp-plate">' + svgEsc(CITIES[s].plate || '') + '</span></button>').join('');
+}
+/* a tap on the map: at country level a province stands for its region; at region level it opens */
+function ppActivate(slug) {
+  const region = CITIES[slug] && CITIES[slug].region;
+  if (ppLevel === 'country' || region !== ppRegion) { ppShowRegion(region); return; }
+  ppPick(slug);
+}
+function ppBack() {
+  if (provBackStep(ppLevel) === 'country') ppShowCountry(); else closeProvincePicker();
+}
+
+function ppChips() {
+  const chips = [], home = ppHome();
+  if (home) chips.push('<button type="button" class="pp-chip pp-home" data-slug="' + home + '">⌂ ' + svgEsc(t('provHome')) + ' · ' + svgEsc(ppName(home)) + '</button>');
+  const rec = ppRecent().filter(s => s !== CITY_ID && s !== home).slice(0, 4);
+  if (rec.length) chips.push('<span class="pp-chips-lbl">' + svgEsc(t('provRecent')) + '</span>' +
+    rec.map(s => '<button type="button" class="pp-chip" data-slug="' + s + '">' + svgEsc(ppName(s)) + '</button>').join(''));
+  ppEl('ppChips').innerHTML = chips.join('');
+}
+
+function ppSearch(q) {
+  const hits = ppEl('ppHits');
+  if (!String(q).trim()) { hits.innerHTML = ''; return; }
+  const meta = (ppTopo && ppTopo.meta) || {};
+  const rows = Object.keys(CITIES).map(s => ({ slug: s, plate: CITIES[s].plate, names: (meta[s] && meta[s].names) || { tr: CITIES[s].label }, alt: (meta[s] && meta[s].alt) || [] }));
+  const found = provSearch(q, rows);
+  hits.innerHTML = found.length
+    ? found.map(s => '<li role="option"><button type="button" data-slug="' + s + '">' + svgEsc(ppName(s)) +
+        '<span class="pp-hit-meta">' + svgEsc(t(PROV_REGION_KEY[CITIES[s].region]) + ' · ' + (CITIES[s].plate || '')) + '</span></button></li>').join('')
+    : '<li class="pp-nohit">' + svgEsc(t('provNoMatch')) + '</li>';
+}
+
+/* open a province: the one already open just closes the picker; another reloads the app on it */
+function ppPick(slug) {
+  if (!cityKnown(slug)) return;
+  if (slug === CITY_ID) { closeProvincePicker(); return; }
+  ppRemember(slug);
+  const root = ppEl('provPicker');
+  if (ppTopo) ppZoomTo(provBox(ppTopo, [slug]), 250);
+  root.classList.add('leaving');
+  /* the picker's own Back steps (21-history.js) are unwound first, so Back from the new province goes straight to the old one */
+  setTimeout(() => {
+    if (typeof NAV !== 'undefined' && NAV.ready && NAV.depth > 0) {
+      ppSwitchTo = slug; history.go(-NAV.depth);
+      setTimeout(() => { if (ppSwitchTo) { const s = ppSwitchTo; ppSwitchTo = null; switchCity(s); } }, 700);
+    } else switchCity(slug);
+  }, ppLeaveMs());
+}
+function ppLeaveMs() { return ppReduce() ? 120 : 250; }
+/* Recent: the provinces opened from the picker, newest first, at most four, never the one open now (Task 6 pins Home) */
+function ppRemember(slug) {
+  const list = provRecentAfter(ppRecent(), slug, CITY_ID, 4);
+  try { localStorage.setItem('irn_recent_prov', JSON.stringify(list)); } catch (e) {}
+}
+
+/* a page the browser brings back from its back/forward cache must not come back under a leaving (invisible) picker */
+window.addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  const r = ppEl('provPicker'); if (r) r.classList.remove('leaving');
+  ppSwitchTo = null;
+  if (ppLevel !== 'closed') closeProvincePicker();
+});
+function ppShowFail() {
+  const f = ppEl('ppFail');
+  f.textContent = t('provLoadFail'); f.hidden = false;
+  ppEl('ppSvg').style.display = 'none';
+}
+
+function openProvincePicker(opts) {
+  opts = opts || {};
+  const root = ppEl('provPicker');
+  if (!root) return;
+  if (!root.dataset.built) ppBuild(root);
+  if (ppLevel === 'closed') ppOpener = document.activeElement;
+  ppWords();
+  root.hidden = false;
+  root.dataset.reason = opts.reason || 'pill';
+  root.classList.remove('leaving');
+  document.body.classList.add('pp-open');
+  ppEl('ppQ').value = ''; ppEl('ppHits').innerHTML = '';
+  ppShowCountry();
+  root.classList.add('show');
+  try { root.focus({ preventScroll: true }); } catch (e) {}
+  ppLoad().then(topo => {
+    ppEl('ppFail').hidden = true; ppEl('ppSvg').style.display = '';
+    ppDraw(topo); ppLabelWords(); ppChips(); ppPinHome();
+    if (opts.level === 'region' && opts.region) ppShowRegion(opts.region); else ppZoomTo(ppExtent, 0);
+  }).catch(() => ppShowFail());
+}
+function closeProvincePicker() {
+  const root = ppEl('provPicker');
+  if (!root || ppLevel === 'closed') return;
+  ppLevel = 'closed'; ppRegion = null;
+  root.classList.remove('show', 'leaving', 'pp-region');
+  root.hidden = true;
+  document.body.classList.remove('pp-open');
+  if (ppOpener && ppOpener.focus) { try { ppOpener.focus({ preventScroll: true }); } catch (e) {} }
+  ppOpener = null;
+  if (ppSwitchTo) { const s = ppSwitchTo; ppSwitchTo = null; switchCity(s); return; }   // Back has unwound the picker: now open the province
+  /* the first visit ends here: remember the province on screen, so the picker does not come back on every visit */
+  if (ppFirst) { try { if (!localStorage.getItem('irn_city')) localStorage.setItem('irn_city', CITY_ID); } catch (e) {} }
+  if (ppFirst) { ppFirst = false; const wc = document.getElementById('wcOverlay'); try { if (wc && !localStorage.getItem('irn_welcomed')) wc.classList.add('show'); } catch (e) {} }
+}
+
+/* the worker keeps the Home province however many others are opened (raynet-recent-v1) */
+function ppPinHome() {
+  const home = ppHome();
+  try { if (home && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'recentPins', slugs: [home] }); } catch (e) {}
+}
+
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends small */
+(function () {
+  if (typeof map === 'undefined' || !map.getContainer) return;
+  const el = map.getContainer(), outs = [];
+  let pinch0 = 0, pinchAtMin = false, pinchScale = 1;
+  const atMin = () => map.getZoom() <= map.getMinZoom() + 0.01;
+  const open = () => { if (ppLevel === 'closed') openProvincePicker({ reason: 'pull' }); };
+  el.addEventListener('wheel', e => {
+    if (e.deltaY <= 0) return;
+    const now = Date.now(); outs.push(now); while (outs.length > 4) outs.shift();
+    if (provPullOpens({ atMin: atMin(), wheelOuts: outs }, now)) { outs.length = 0; open(); }
+  }, { passive: true });
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch0 = dist(e.touches); pinchAtMin = atMin(); pinchScale = 1; } }, { passive: true });
+  el.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch0) pinchScale = dist(e.touches) / pinch0; }, { passive: true });
+  el.addEventListener('touchend', () => {
+    if (pinch0 && provPullOpens({ atMin: pinchAtMin, pinch: pinchScale })) open();
+    pinch0 = 0;
+  }, { passive: true });
+})();
+
+/* a tap while the map is moving finishes the move at once */
+document.addEventListener('pointerdown', e => {
+  const w = ppEl('ppWorld');
+  if (ppLevel !== 'closed' && w && e.target && e.target.closest && e.target.closest('#ppStage')) { w.style.transition = 'none'; w.style.opacity = '1'; }
+}, true);
+
+/* once, for everyone, after the update (owner, 11 Dec 2026), never over a shared link: the picker first, the welcome after it */
+let ppFirst = false;
+try {
+  if (provFirstRun(location.search, location.hash, localStorage.getItem('irn_provpick'))) {
+    ppFirst = true;
+    localStorage.setItem('irn_provpick', '1');   // shown once, to everyone (owner, 11 Dec 2026)
+    const wc = document.getElementById('wcOverlay'); if (wc) wc.classList.remove('show');
+    openProvincePicker({ reason: 'first' });
+  }
+} catch (e) {}
+/* ===========================================================================
+   V6.0 Wave 1a: the screen of a "shell" province (one of the 75 with no lines of its own yet, CITY.shell).
+   - its train stations, airports, ferry piers and bus terminals as small markers (OpenStreetMap), each naming itself; a switch in
+     Settings ("Show on map") hides them;
+   - a short note, once a visit: what TurkMaps does not have for the province yet, with a way to help (tier 4: no local buses in open
+     data; tiers 1–3: local lines come in a later update);
+   - the Alerts card says "No live alerts" instead of "network running normally" (17-boot.js).
+   The six full cities are not touched. Pure parts (which note, which points) are in 24c-province-search.js.
+   =========================================================================== */
+const PROV_POI_ICON = { rail: '🚆', airport: '✈', pier: '⛴', terminal: '🚌' };
+const PROV_POI_WORD = { rail: 'poiRail', airport: 'poiAirport', pier: 'poiPier', terminal: 'poiTerminal' };
+let provPoiLayer = null;
+
+(function () {
+  if (!CITY.shell) return;
+  const row = document.getElementById('provPoiRow');
+  if (row) row.hidden = false;
+  /* the markers */
+  if (typeof map !== 'undefined' && typeof L !== 'undefined') {
+    provPoiLayer = L.layerGroup();
+    for (const p of provPoiList(CITY)) {
+      const name = p.kind === 'airport' && p.code ? p.name + ' (' + p.code + ')' : p.name;
+      const icon = L.divIcon({ className: 'prov-poi prov-poi-' + p.kind, html: '<span aria-hidden="true">' + PROV_POI_ICON[p.kind] + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      L.marker([p.lat, p.lng], { icon, title: name + ' · ' + t(PROV_POI_WORD[p.kind]), keyboard: true, riseOnHover: true })
+        .bindPopup('<b>' + svgEsc(name) + '</b><br>' + svgEsc(t(PROV_POI_WORD[p.kind])))
+        .addTo(provPoiLayer);
+    }
+    provPoiLayer.addTo(map);
+  }
+  const sw = document.getElementById('swProvPoi');
+  if (sw) sw.addEventListener('click', () => {
+    const on = !(provPoiLayer && map.hasLayer(provPoiLayer));
+    if (provPoiLayer) { if (on) provPoiLayer.addTo(map); else map.removeLayer(provPoiLayer); }
+    if (typeof setSwitch === 'function') setSwitch('swProvPoi', on);
+  });
+  /* the note, once a visit per province */
+  const n = provNoteFor(CITY);
+  let seen = false;
+  try { seen = sessionStorage.getItem('irn_provnote_' + CITY_ID) === '1'; } catch (e) {}
+  if (!n || seen) return;
+  const box = document.createElement('div');
+  box.className = 'prov-note glass'; box.id = 'provNote'; box.setAttribute('role', 'status');
+  const msg = (n.kind === 'opendata' ? t('provNoteOpenData') : t('provNoteLater')).replace('{p}', CITY.label);
+  box.innerHTML = '<p>' + svgEsc(msg) + ' ' + svgEsc(t('provNoteShows')) + '</p>' +
+    (n.kind === 'opendata' ? '<a href="' + n.osmUrl + '" target="_blank" rel="noopener">' + svgEsc(t('provImproveOsm')) + ' ↗</a>' : '') +
+    '<button type="button" class="prov-note-x" aria-label="' + svgEsc(t('provClose')) + '">✕</button>';
+  box.querySelector('.prov-note-x').addEventListener('click', () => {
+    box.remove();
+    try { sessionStorage.setItem('irn_provnote_' + CITY_ID, '1'); } catch (e) {}
+  });
+  document.body.appendChild(box);
+})();
+/* ===========================================================================
    THE MAP'S STATIONS BY KEYBOARD AND SCREEN READER (V4.3)
    Stations are circles painted on a canvas: nothing a keyboard or a screen reader can land on. People reached a station only
    through search, the planner or a line's list. Now, with the map focused:
@@ -19822,8 +20398,8 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
    ========================================================================== */
 (function(){
   'use strict';
-  const BUILD = "20261211141614";
-  const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json"},"intercity":"transit_data/intercity-lines.json"};
+  const BUILD = "20261211200719";
+  const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bilecik":"transit_data/city-bilecik.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","gaziantep":"transit_data/city-gaziantep.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kayseri":"transit_data/city-kayseri.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","konya":"transit_data/city-konya.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","samsun":"transit_data/city-samsun.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json"]};
 
   /* ==TMPICK-PURE-START== */
   /* the city to open: ?city= if it is one of ours, else the stored city if it is, else İstanbul. `known` is a list, so 'toString'
@@ -19858,7 +20434,6 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
   let stored = null;
   try{ stored = localStorage.getItem('irn_city'); }catch(e){}
   const id = tmPickCity(location.search, stored, known);
-  try{ if(new URLSearchParams(location.search).get('city') === id) localStorage.setItem('irn_city', id); }catch(e){}
 
   const url = p => p + '?v=' + BUILD;
   /* a fetch on a stalled connection (a tunnel, a captive portal) can hang for minutes without failing: give up after 15 s, so the
@@ -19897,6 +20472,9 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
     Promise.all([getJSON(FILES.cities[id]), getJSON(FILES.intercity)]).then(function(res){
       if(started) return;
       started = true;
+      /* remembered only now that it has loaded: one that failed (offline, never opened) must not become the city every later start
+         is stuck on (final review, 11 Dec) */
+      try{ if(new URLSearchParams(location.search).get('city') === id) localStorage.setItem('irn_city', id); }catch(e){}
       const f = res[0];
       window.__TM = { id: id, city: f.city, bus: f.bus, card: f.card, intercity: res[1] };
       const s = document.createElement('script');

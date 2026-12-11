@@ -45,7 +45,6 @@
   let stored = null;
   try{ stored = localStorage.getItem('irn_city'); }catch(e){}
   const id = tmPickCity(location.search, stored, known);
-  try{ if(new URLSearchParams(location.search).get('city') === id) localStorage.setItem('irn_city', id); }catch(e){}
 
   const url = p => p + '?v=' + BUILD;
   /* a fetch on a stalled connection (a tunnel, a captive portal) can hang for minutes without failing: give up after 15 s, so the
@@ -84,6 +83,9 @@
     Promise.all([getJSON(FILES.cities[id]), getJSON(FILES.intercity)]).then(function(res){
       if(started) return;
       started = true;
+      /* remembered only now that it has loaded: one that failed (offline, never opened) must not become the city every later start
+         is stuck on (final review, 11 Dec) */
+      try{ if(new URLSearchParams(location.search).get('city') === id) localStorage.setItem('irn_city', id); }catch(e){}
       const f = res[0];
       window.__TM = { id: id, city: f.city, bus: f.bus, card: f.card, intercity: res[1] };
       const s = document.createElement('script');

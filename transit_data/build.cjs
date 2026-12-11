@@ -127,17 +127,40 @@ cities.kocaeli.lines  = liveOnly(kocaeli).concat(plannedFor('kocaeli'));
    index.html. The content is exactly what V5.2 embedded (test/wave0.test.cjs checks it against V5.2's hashes); the page keeps
    only a small stub per city for the city menu. The files are plain JSON.stringify, so a rebuild writes identical bytes. */
 const { cityStub } = require('./boot/stubs.cjs');
+const provinces = JSON.parse(fs.readFileSync(path.join(DIR, 'provinces.json'), 'utf8')).provinces;
+const provPois = JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces;
+const provOf = Object.fromEntries(provinces.map(p => [p.slug, p]));
 const cityStubs = {};
 for (const id of Object.keys(cities)) {
   const file = { city: cities[id], bus: busDirs[id] || [], card: (cardImg.cities || {})[id] || null };
   fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify(file));
-  cityStubs[id] = cityStub(cities[id]);
+  const p = provOf[id];
+  cityStubs[id] = cityStub(cities[id], { tier: p.tier, region: p.region, plate: p.plate });
+}
+/* V6.0 Wave 1a: every other province is a "shell" city: no lines of its own (a city with lines: [] starts cleanly, checked
+   11 Dec 2026), its train stations, airports, piers and bus terminals from OpenStreetMap (fetch-provinces.cjs), weather at its
+   centre. The app opens it exactly like the six; 24e-province-shell.js draws the points and says what is not there yet.
+   Every station is kept, the main one too: the Active map does not draw the intercity lines' stations (final review, 11 Dec). */
+const shellIds = provinces.map(p => p.slug).filter(id => !cities[id]);
+for (const id of shellIds) {
+  const p = provOf[id], k = provPois[id];
+  const city = {
+    name: p.names.tr.toLocaleUpperCase('tr'), label: p.names.tr, names: p.names, center: p.center, zoom: 11, box: p.box,
+    has: {}, lines: [], districts: [], attractions: [],
+    airports: k.airports.map(a => ({ code: a.code, label: p.names.tr + ' (' + a.code + ')', name: a.name, lat: a.lat, lng: a.lng })),
+    pois: { rail: k.rail, piers: k.piers, terminals: k.terminals },
+    shell: true, tier: p.tier, osmId: p.osmId,
+  };
+  fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify({ city, bus: [], card: null }));
+  cityStubs[id] = cityStub(city, { tier: p.tier, region: p.region, plate: p.plate, shell: true });
 }
 /* the files the loader fetches, as paths without the build stamp: the loader adds ?v=<its BUILD> itself, so the stamp sits
-   in one `const BUILD = "…"` that CI's drift check already normalises */
+   in one `const BUILD = "…"` that CI's drift check already normalises. `precache`: what the worker keeps at install (the
+   six cities, intercity, the picker's map); a shell province is kept once it has been opened (Task 4: raynet-recent-v1). */
 const BOOT_FILES = {
-  cities: Object.fromEntries(Object.keys(cities).map(id => [id, 'transit_data/city-' + id + '.json'])),
+  cities: Object.fromEntries(Object.keys(cities).concat(shellIds).map(id => [id, 'transit_data/city-' + id + '.json'])),
   intercity: 'transit_data/intercity-lines.json',
+  precache: Object.keys(cities).map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json'),
 };
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any

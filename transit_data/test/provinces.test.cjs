@@ -52,3 +52,85 @@ test('provinces: names use OSM\'s spelling (Elâzığ) and keep Turkish letters'
   assert.strictEqual(by.istanbul, 'İstanbul');
   assert.strictEqual(by.duzce, 'Düzce');
 });
+
+/* ---------- V6.0 Wave 1a: facts, borders and points of interest from OpenStreetMap (fetch-provinces.cjs) ---------- */
+const G = require('../province-geo.cjs');
+const MAP = () => H.json('province-map.json');
+const POIS = () => H.json('province-pois.json');
+const BY = () => Object.fromEntries(REG().provinces.map(r => [r.slug, r]));
+
+test('provinces: every row has names in four languages, a centre inside its own border, and a box around it', () => {
+  const topo = MAP();
+  for (const r of REG().provinces) {
+    for (const l of ['tr', 'en', 'ar', 'fr']) assert.ok(typeof r.names?.[l] === 'string' && r.names[l].length > 1, r.slug + ': no ' + l + ' name');
+    assert.strictEqual(r.names.tr, r.name, r.slug + ': the Turkish name is the row\'s name');
+    assert.ok(Array.isArray(r.center) && r.center.length === 2, r.slug + ': no centre');
+    assert.strictEqual(G.nearestProvince(topo, r.center, 3), r.slug, r.slug + ': its centre is not in (or within 3 km off the coast of) its own border');
+    const b = r.box;
+    assert.ok(b && b.s < r.center[0] && r.center[0] < b.n && b.w < r.center[1] && r.center[1] < b.e, r.slug + ': the box does not hold the centre');
+    assert.ok(Number.isInteger(r.osmId) && r.osmId > 0, r.slug + ': no OSM id');
+    assert.ok(Array.isArray(r.alt), r.slug + ': no alt list');
+  }
+});
+
+test('provinces: every Arabic name is in Arabic script, without the word for "province"', () => {
+  for (const r of REG().provinces) {
+    assert.match(r.names.ar, /[؀-ۿ]/, r.slug + ': Arabic name is ' + r.names.ar);
+    assert.doesNotMatch(r.names.ar, /^(ولاية|محافظة)\s/, r.slug + ': ' + r.names.ar);
+    assert.doesNotMatch(r.names.fr, /^province d/i, r.slug + ': ' + r.names.fr);
+  }
+  const by = Object.fromEntries(REG().provinces.map(r => [r.slug, r.names.ar]));
+  assert.strictEqual(by.ankara, 'أنقرة');
+  assert.strictEqual(by.adana, 'أضنة', 'an OSM name:ar is kept as it is');
+});
+
+test('provinces: plates match OSM\'s ISO codes', () => {
+  for (const r of REG().provinces) assert.strictEqual(r.osmIso, 'TR-' + r.plate, r.slug);
+});
+
+test('provinces: tiers are 8 / 14 / 18 / 41, and tier 1 is the eight timetable cities', () => {
+  const p = REG().provinces, n = [0, 0, 0, 0, 0];
+  for (const r of p) n[r.tier]++;
+  assert.deepStrictEqual(n.slice(1), [8, 14, 18, 41]);
+  assert.deepStrictEqual(p.filter(r => r.tier === 1).map(r => r.slug).sort(), ['ankara', 'antalya', 'bursa', 'gaziantep', 'istanbul', 'izmir', 'kocaeli', 'konya']);
+});
+
+test('provinces: the six open cities are scheduled / live; every other province is none / none (Konya and Gaziantep until Wave 1b)', () => {
+  const six = ['istanbul', 'ankara', 'izmir', 'bursa', 'antalya', 'kocaeli'];
+  for (const r of REG().provinces) {
+    const open = six.includes(r.slug);
+    assert.strictEqual(r.routingMode, open ? 'scheduled' : 'none', r.slug);
+    assert.strictEqual(r.noticesMode, open ? 'live' : 'none', r.slug);
+  }
+});
+
+test('province map: 81 provinces, 7 regions, at most 200 KB, every province path non-empty', () => {
+  const raw = H.read('transit_data/province-map.json'), topo = JSON.parse(raw);
+  assert.ok(Buffer.byteLength(raw) <= 200 * 1024, 'province-map.json is ' + Math.round(Buffer.byteLength(raw) / 1024) + ' KB');
+  assert.strictEqual(Object.keys(topo.provinces).length, 81);
+  assert.deepStrictEqual(Object.keys(topo.regions).sort(), REGIONS.slice().sort());
+  for (const slug of Object.keys(BY())) assert.match(G.pathOf(topo, slug), /^M[\d.]+ [\d.]+L/, slug + ': empty path');
+  for (const r of REGIONS) assert.ok(topo.regions[r].length > 0, r + ': no outline');
+});
+
+test('province pois: every POI lies in its own province (or within 3 km off its coast); four kinds; airports carry an IATA code', () => {
+  const P = POIS(), topo = MAP();
+  assert.match(P.source, /OpenStreetMap/);
+  assert.deepStrictEqual(Object.keys(P.provinces).sort(), Object.keys(BY()).sort());
+  for (const [slug, k] of Object.entries(P.provinces)) {
+    assert.deepStrictEqual(Object.keys(k).sort(), ['airports', 'piers', 'rail', 'terminals'], slug);
+    for (const kind of Object.keys(k)) for (const p of k[kind]) {
+      assert.ok(p.name && typeof p.lat === 'number' && typeof p.lng === 'number', slug + ' ' + kind + ': bad POI');
+      assert.strictEqual(G.nearestProvince(topo, [p.lat, p.lng], 3), slug, slug + ' ' + kind + ' ' + p.name + ' is not in (or within 3 km off the coast of) its province');
+    }
+    for (const a of k.airports) assert.match(a.code, /^[A-Z]{3}$/, slug + ' ' + a.name);
+  }
+});
+
+test('province pois: spot checks (Bayburt has a bus terminal and no airport; İstanbul has IST and SAW)', () => {
+  const P = POIS().provinces;
+  assert.ok(P.bayburt.terminals.length >= 1, 'Bayburt has no bus terminal');
+  assert.strictEqual(P.bayburt.airports.length, 0, 'Bayburt has no airport');
+  const ist = P.istanbul.airports.map(a => a.code);
+  assert.ok(ist.includes('IST') && ist.includes('SAW'), 'İstanbul airports: ' + ist);
+});

@@ -450,7 +450,7 @@ function landusePick(list, z, x, y) {
 const LANDUSE = { list: null, bx: null, settled: false, missed: false, promise: null };
 function loadLanduse() {
   if (LANDUSE.promise) return LANDUSE.promise;
-  LANDUSE.promise = fetch('transit_data/landuse-' + CITY_ID + '.json')
+  LANDUSE.promise = (CITY.shell ? Promise.resolve({ ok: false }) : fetch('transit_data/landuse-' + CITY_ID + '.json'))   // V6.0 Wave 1a: none for shells yet
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j) return;

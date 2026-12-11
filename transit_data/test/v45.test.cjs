@@ -75,20 +75,22 @@ function phone(opts) {
   const o = Object.assign({ tab: 'active', sheet: null, stn: false, linp: false }, opts), calls = [];
   const ctx = vm.createContext({ currentTab: o.tab, calls,
     document: { querySelector: q => (q === '.msheet.open' && o.sheet ? {} : null), getElementById: id => ({ classList: classList((id === 'stn' && o.stn) || (id === 'linp' && o.linp) ? ['show'] : []) }) },
-    openSheet: n => { calls.push('sheet:' + n); o.sheet = n; }, closeAllPanels: () => { calls.push('panels'); o.stn = o.linp = false; }, setTab: t => { calls.push('tab:' + t); ctx.currentTab = t; } });
+    openSheet: n => { calls.push('sheet:' + n); o.sheet = n; }, openProvincePicker: x => calls.push('picker:' + x.reason), closeAllPanels: () => { calls.push('panels'); o.stn = o.linp = false; }, setTab: t => { calls.push('tab:' + t); ctx.currentTab = t; } });
   vm.runInContext(fnSource(APP, 'mapIsDefault') + '\n' + fnSource(APP, 'mapButton'), ctx);
   return { calls, press: () => vm.runInContext('mapButton()', ctx), ctx };
 }
-test('map button: anywhere else it brings back the default map; pressed again there, it opens the kinds of transport', () => {
+/* V6.0 Wave 1a (owner, 11 Dec 2026: option A): pressed again on the default map, Map opens the Türkiye picker; until V5.2 it opened the
+   kinds of transport, which are now at the top of the Layers sheet */
+test('map button: anywhere else it brings back the default map; pressed again there, it opens the Türkiye picker', () => {
   let p = phone(); p.press();
-  assert.deepStrictEqual(p.calls, ['sheet:modes'], 'on the default map the Map button does not open the kinds of transport');
+  assert.deepStrictEqual(p.calls, ['picker:map'], 'on the default map the Map button does not open the Türkiye picker');
   for (const [o, what] of [[{ tab: 'vision' }, 'the Vision view'], [{ tab: 'boat' }, 'the Boats view'], [{ sheet: 'planner' }, 'an open sheet'], [{ stn: true }, 'an open station'], [{ linp: true }, 'an open line'], [{ tab: 'bus', sheet: 'modes', linp: true }, 'buses with a line open']]) {
     p = phone(o); p.press();
-    assert.ok(!p.calls.includes('sheet:modes'), 'from ' + what + ' the first press opened the kinds of transport instead of the default map');
+    assert.ok(!p.calls.includes('picker:map'), 'from ' + what + ' the first press opened the picker instead of the default map');
     assert.ok(p.calls.includes('sheet:null') && p.calls.includes('panels'), 'from ' + what + ' the Map button left something open');
     assert.strictEqual(p.ctx.currentTab, 'active', 'from ' + what + ' the Map button did not go back to the default view');
     p.calls.length = 0; p.press();
-    assert.deepStrictEqual(p.calls, ['sheet:modes'], 'the second press (now on the default map) does not open the kinds of transport');
+    assert.deepStrictEqual(p.calls, ['picker:map'], 'the second press (now on the default map) does not open the Türkiye picker');
   }
   assert.ok(/body\.mobile #tabs button\[data-tab="bus"\],body\.mobile #tabs button\[data-tab="boat"\]\{display:none;\}/.test(CSS), 'on a phone Buses and Boats are still in the Layers sheet as well');
   assert.ok(/getElementById\('mbackdrop'\)\.classList\.remove\('on'\);/.test(fnSource(APP, 'openSheet')), 'the map is dimmed behind the kinds of transport (or, since V4.6.2, behind any sheet)');

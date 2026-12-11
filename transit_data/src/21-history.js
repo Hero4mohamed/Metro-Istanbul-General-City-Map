@@ -37,6 +37,8 @@ const NAV_LAYERS = [
   { id:'ai',       open:() => document.body.classList.contains('ai-open'), close:() => aiShut() },
   { id:'omni',     open:() => navHas('omni','open'),          close:() => document.body.click() },   // the search list closes on any click outside it
   { id:'welcome',  open:() => navHas('wcOverlay','show'),     close:() => navClick('wcGo') },
+  { id:'picker',   open:() => navHas('provPicker','show'),    close:() => closeProvincePicker() },     // the Türkiye picker (24d-province-picker.js, V6.0)
+  { id:'pickreg',  open:() => navHas('provPicker','pp-region'), close:() => ppShowCountry() },        // …zoomed into a region: Back goes to the whole country first
   { id:'pin',      open:() => typeof pinMarker !== 'undefined' && !!pinMarker, close:() => removePin() },          // a place pin on the map (19-assistant.js): Back takes it away (V4.8.1)
 ];
 function navCloseEntry(e){
@@ -106,7 +108,7 @@ window.addEventListener('popstate', e => {
   try{ history.replaceState({ irnNav:true, d:0 }, ''); }catch(err){ return; }
   NAV.ready = true;
   const mo = new MutationObserver(navReconcile);
-  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
+  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel','provPicker'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
   document.querySelectorAll('.msheet').forEach(e => mo.observe(e, { attributes:true, attributeFilter:['class'] }));
   mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
   navReconcile();

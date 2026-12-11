@@ -1,0 +1,132 @@
+/* ===========================================================================
+   V6.0 Wave 1a: the Türkiye picker's pure parts (no DOM, so test/wave1a.test.cjs runs this file as it is):
+   - searching the 81 provinces by name in any of the four languages, old name or plate code, with or without
+     Turkish letters ("63", "urfa", "Sanliurfa", "Elâzığ", "igdir");
+   - each region's province list, in Turkish order;
+   - reading province-map.json (the shared-edge topology made by transit_data/province-geo.cjs: keep the two decoders
+     in step; the test checks they agree on every province).
+   =========================================================================== */
+const PROV_REGIONS = ['marmara', 'ege', 'akdeniz', 'ic_anadolu', 'karadeniz', 'dogu_anadolu', 'guneydogu_anadolu'];
+const PROV_REGION_KEY = { marmara: 'regionMarmara', ege: 'regionEge', akdeniz: 'regionAkdeniz', ic_anadolu: 'regionIcAnadolu',
+  karadeniz: 'regionKaradeniz', dogu_anadolu: 'regionDoguAnadolu', guneydogu_anadolu: 'regionGuneydoguAnadolu' };
+
+/* lower case the Turkish way (I → ı, İ → i), then fold the letters a rider may not type: "Şanlıurfa" → "sanliurfa" */
+function normTr(s) {
+  return String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+    .replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
+}
+
+/* rows: [{ slug, plate, names: {tr,en,ar,fr}, alt: [] }] -> up to 8 slugs: plate, then a name that starts with the query,
+   then an old name that does, then any name that contains it */
+function provSearch(q, rows) {
+  const n = normTr(q);
+  if (!n) return [];
+  const rank = r => {
+    if (/^\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;
+    const names = Object.values(r.names || {}).map(normTr), alts = (r.alt || []).map(normTr);
+    if (names.some(x => x.startsWith(n))) return 1;
+    if (alts.some(x => x.startsWith(n))) return 2;
+    if (names.some(x => x.includes(n)) || alts.some(x => x.includes(n))) return 3;
+    return -1;
+  };
+  return rows.map(r => [r, rank(r)]).filter(x => x[1] >= 0)
+    .sort((a, b) => a[1] - b[1] || (a[0].names.tr < b[0].names.tr ? -1 : a[0].names.tr > b[0].names.tr ? 1 : 0))
+    .slice(0, 8).map(x => x[0].slug);
+}
+
+/* the provinces of one region, from the page's city stubs, in Turkish order (cmp: a collator's compare) */
+function regionStrip(stubs, region, cmp) {
+  return Object.keys(stubs).filter(id => stubs[id].region === region).sort((a, b) => cmp(stubs[a].label, stubs[b].label));
+}
+
+/* ---- province-map.json ---- */
+function provDecodeArc(arc) { let x = 0, y = 0; return arc.map(d => { x += d[0]; y += d[1]; return [x / 10, y / 10]; }); }
+function provRings(topo, slug) {
+  return (topo.provinces[slug] || []).map(ring => {
+    const out = [];
+    for (const s of ring) {
+      let pts = provDecodeArc(topo.arcs[s < 0 ? ~s : s]);
+      if (s < 0) pts = pts.slice().reverse();
+      for (const p of (out.length ? pts.slice(1) : pts)) out.push(p);
+    }
+    if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+    return out;
+  });
+}
+function provFmt(v) { return String(+v.toFixed(1)); }
+/* an SVG path: a province (closed rings), or a list of arc indices (open strokes: a region's outline) */
+function provPath(topo, what) {
+  if (typeof what === 'string') return provRings(topo, what).map(r => r.map((p, i) => (i ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('') + 'Z').join('');
+  return what.map(i => provDecodeArc(topo.arcs[i]).map((p, j) => (j ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('')).join('');
+}
+/* the same projection as province-geo.cjs: equirectangular, x scaled by cos 39°, Türkiye's box into a 1000-wide viewBox */
+function provProject(ll) {
+  const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
+  return [(ll[1] - 25.6) * K * S, (42.2 - ll[0]) * S];
+}
+function provInRings(rings, pt) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/* the province a [lat, lng] lies in, or null (the Home chip: which province the saved Home place is in) */
+function provAt(topo, ll) {
+  const pt = provProject(ll);
+  for (const slug of Object.keys(topo.provinces)) if (provInRings(provRings(topo, slug), pt)) return slug;
+  return null;
+}
+/* a province's or region's box in viewBox units: [x0, y0, x1, y1] */
+function provBox(topo, slugs) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of slugs) for (const r of provRings(topo, s)) for (const p of r) {
+    if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1];
+  }
+  return [x0, y0, x1, y1];
+}
+
+/* ---- Task 6: the picker's decisions, kept apart from the page so they can be tested ---- */
+/* Recent after opening `slug`: newest first, at most `max`, never the province open now */
+function provRecentAfter(list, slug, current, max) {
+  return [slug].concat((list || []).filter(s => s !== slug)).filter(s => s !== current).slice(0, max || 4);
+}
+/* the picker opens by itself once, for everyone (owner, 11 Dec 2026: new visitors and everyone after the update), and never over a
+   link someone opened on purpose: a city (?city=), a favourite (?fav=), a shared trip (#go=) or a friend link (#invite=) */
+function provFirstRun(search, hash, seen) {
+  if (seen) return false;
+  let p = null;
+  try { p = new URLSearchParams(search || ''); } catch (e) {}
+  if (p && (p.has('city') || p.has('fav'))) return false;
+  if (/^#(go|invite)=/.test(hash || '')) return false;
+  return true;
+}
+/* how the map moves: a zoom of `ms`, or under reduce-motion a 120 ms cross-fade */
+function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
+/* Back: region -> country -> closed */
+function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends below 0.85,
+   both only at the map's widest zoom. g: { atMin, wheelOuts: [times], pinch: scale } */
+function provPullOpens(g, now) {
+  if (!g || !g.atMin) return false;
+  if (typeof g.pinch === 'number') return g.pinch < 0.85;
+  const w = (g.wheelOuts || []).filter(t => now - t <= 800);
+  return w.length >= 2;
+}
+
+/* ---- Task 7: what a shell province's screen shows (24e-province-shell.js draws it) ---- */
+/* the note: tier 4 has no local lines in open data at all; tiers 1–3 have some that later waves bring in; a full city has none */
+function provNoteFor(city) {
+  if (!city || !city.shell) return null;
+  const osmUrl = 'https://www.openstreetmap.org/#map=12/' + city.center[0] + '/' + city.center[1] + '&layers=T';
+  return { kind: city.tier === 4 ? 'opendata' : 'later', osmUrl };
+}
+/* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
+function provPoiList(city) {
+  if (!city || !city.shell) return [];
+  const P = city.pois || {}, one = (kind, p) => ({ kind, name: p.name, lat: p.lat, lng: p.lng, code: p.code });
+  return [].concat((P.rail || []).map(p => one('rail', p)), (city.airports || []).map(p => one('airport', p)),
+    (P.piers || []).map(p => one('pier', p)), (P.terminals || []).map(p => one('terminal', p)));
+}

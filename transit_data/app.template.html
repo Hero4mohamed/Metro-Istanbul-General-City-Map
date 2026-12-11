@@ -2078,6 +2078,84 @@
   body.high-contrast{--muted:#c6cfdd;--dim:#9ca7ba;--stroke:rgba(255,255,255,.22);--stroke-2:rgba(255,255,255,.34);}
   body.high-contrast.light{--muted:#333c4c;--dim:#495264;--stroke:rgba(15,23,42,.3);--stroke-2:rgba(15,23,42,.46);}
   body.reduce-motion *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
+
+/* ---- V6.0 Wave 1a: the Türkiye picker (24d-province-picker.js) ---- */
+.pp{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 90% at 50% 40%,#0d1726 0%,var(--obsidian) 70%);color:#E6EDF7;opacity:0;transition:opacity .2s ease-out;outline:none}
+body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--obsidian) 70%);color:#0F172A}
+.pp.show{opacity:1}
+.pp.leaving{opacity:0;transition:opacity .25s ease-in;pointer-events:none}
+.pp[hidden]{display:none}
+.pp-head{display:flex;align-items:center;gap:10px;min-height:40px}
+.pp-crumb{display:flex;align-items:center;gap:6px;font:600 13px/1.2 inherit;opacity:.85;flex:1;min-width:0}
+.pp-crumb-tr{background:none;border:0;color:inherit;font:inherit;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pp[data-level="country"] .pp-crumb-tr{text-decoration:none;cursor:default}
+.pp[data-level="country"] .pp-crumb-sep{display:none}
+.pp-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pp-x{width:40px;height:40px;border-radius:var(--r-round);border:1px solid var(--stroke);background:var(--panel);color:inherit;font-size:16px;cursor:pointer}
+.pp-search{position:relative}
+.pp-search input{width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:1px solid var(--stroke);background:var(--panel);color:inherit;padding:0 14px;font:16px/1 inherit}
+.pp-hits{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:0;right:0;z-index:2;border-radius:14px;overflow:hidden;background:var(--panel);backdrop-filter:blur(14px)}
+.pp-hits:empty{display:none}
+.pp-hits button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 14px;border:0;background:none;color:inherit;font:15px/1.3 inherit;text-align:start;cursor:pointer}
+.pp-hits button:hover,.pp-hits button:focus{background:rgba(52,211,153,.14)}
+.pp-hit-meta,.pp-plate{opacity:.6;font-size:12px}
+.pp-nohit{padding:12px 14px;opacity:.7}
+.pp-chips,.pp-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:0}
+.pp-chips:empty{display:none}
+.pp-chips-lbl{font-size:12px;opacity:.6;white-space:nowrap}
+.pp-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--panel);color:inherit;font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pp-chip.pp-reg{border-color:var(--rch)}
+.pp-chip.pp-cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pp-tier{width:8px;height:8px;border-radius:var(--r-round)}
+.pp-stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+.pp-svg{width:100%;height:100%;overflow:hidden}
+.pp-world{transform-origin:0 0;will-change:transform}
+.pp-p{fill:var(--rcf);stroke:var(--rcf);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .3s,stroke .3s,opacity .3s}
+.pp-p:hover,.pp-p:focus{fill:var(--rch);outline:none}
+.pp[data-level="region"] .pp-p{stroke:var(--rc)}
+.pp-p.pp-cur{fill:rgba(52,211,153,.45)}
+.pp-ro{fill:none;stroke:var(--rc);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.7;pointer-events:none}
+.pp-dot{opacity:0;transition:opacity .4s;pointer-events:none}
+.pp-pl{opacity:0;transition:opacity .4s;pointer-events:none;fill:currentColor;font:600 calc(11px / var(--pp-s,1))/1 system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(7,10,18,.75);stroke-width:calc(3px / var(--pp-s,1))}
+.pp-rl{pointer-events:none;fill:currentColor;font:700 calc(15px / var(--pp-s,1))/1 system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(7,10,18,.8);stroke-width:calc(4px / var(--pp-s,1));transition:opacity .3s}
+body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
+.pp[data-level="region"] .pp-rl{opacity:0}
+.pp-fail{max-width:30em;text-align:center;opacity:.85}
+@keyframes ppBreathe{from{opacity:.55}to{opacity:.8}}
+/* V6.0 Wave 1a: a shell province's points and note (24e-province-shell.js) */
+.prov-poi{display:flex;align-items:center;justify-content:center;border-radius:var(--r-round);background:rgba(13,17,27,.82);border:1.5px solid rgba(255,255,255,.55);font-size:14px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.light .prov-poi{background:rgba(255,255,255,.92);border-color:rgba(15,23,42,.35)}
+.prov-poi-airport{border-color:#38BDF8}.prov-poi-rail{border-color:#F59E0B}.prov-poi-pier{border-color:#2DD4BF}.prov-poi-terminal{border-color:#A78BFA}
+#provPoiRow[hidden]{display:none}
+.prov-note{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1600;max-width:520px;margin:0 auto;padding-block:12px;padding-inline:14px 40px;border-radius:14px;font-size:14px;line-height:1.45}
+.prov-note p{margin:0 0 4px}.prov-note a{color:var(--accent-ink);font-weight:600}
+.prov-note-x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border:0;border-radius:var(--r-round);background:transparent;color:inherit;cursor:pointer}
+.pp.show[data-level="country"] .pp-ro{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="marmara"] .pp-ro[data-region="marmara"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="ege"] .pp-ro[data-region="ege"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="akdeniz"] .pp-ro[data-region="akdeniz"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="ic_anadolu"] .pp-ro[data-region="ic_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="karadeniz"] .pp-ro[data-region="karadeniz"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="dogu_anadolu"] .pp-ro[data-region="dogu_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="guneydogu_anadolu"] .pp-ro[data-region="guneydogu_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.leaving .pp-ro{animation:none}
+body.reduce-motion .pp-ro{animation:none}
+@media (prefers-reduced-motion: reduce){.pp-ro{animation:none}}
+.pp[data-level="region"][data-region="marmara"] .pp-pl[data-region="marmara"],.pp[data-level="region"][data-region="marmara"] .pp-dot[data-region="marmara"]{opacity:1}
+.pp[data-level="region"][data-region="marmara"] .pp-p:not([data-region="marmara"]),.pp[data-level="region"][data-region="marmara"] .pp-ro:not([data-region="marmara"]){opacity:.22}
+.pp[data-level="region"][data-region="ege"] .pp-pl[data-region="ege"],.pp[data-level="region"][data-region="ege"] .pp-dot[data-region="ege"]{opacity:1}
+.pp[data-level="region"][data-region="ege"] .pp-p:not([data-region="ege"]),.pp[data-level="region"][data-region="ege"] .pp-ro:not([data-region="ege"]){opacity:.22}
+.pp[data-level="region"][data-region="akdeniz"] .pp-pl[data-region="akdeniz"],.pp[data-level="region"][data-region="akdeniz"] .pp-dot[data-region="akdeniz"]{opacity:1}
+.pp[data-level="region"][data-region="akdeniz"] .pp-p:not([data-region="akdeniz"]),.pp[data-level="region"][data-region="akdeniz"] .pp-ro:not([data-region="akdeniz"]){opacity:.22}
+.pp[data-level="region"][data-region="ic_anadolu"] .pp-pl[data-region="ic_anadolu"],.pp[data-level="region"][data-region="ic_anadolu"] .pp-dot[data-region="ic_anadolu"]{opacity:1}
+.pp[data-level="region"][data-region="ic_anadolu"] .pp-p:not([data-region="ic_anadolu"]),.pp[data-level="region"][data-region="ic_anadolu"] .pp-ro:not([data-region="ic_anadolu"]){opacity:.22}
+.pp[data-level="region"][data-region="karadeniz"] .pp-pl[data-region="karadeniz"],.pp[data-level="region"][data-region="karadeniz"] .pp-dot[data-region="karadeniz"]{opacity:1}
+.pp[data-level="region"][data-region="karadeniz"] .pp-p:not([data-region="karadeniz"]),.pp[data-level="region"][data-region="karadeniz"] .pp-ro:not([data-region="karadeniz"]){opacity:.22}
+.pp[data-level="region"][data-region="dogu_anadolu"] .pp-pl[data-region="dogu_anadolu"],.pp[data-level="region"][data-region="dogu_anadolu"] .pp-dot[data-region="dogu_anadolu"]{opacity:1}
+.pp[data-level="region"][data-region="dogu_anadolu"] .pp-p:not([data-region="dogu_anadolu"]),.pp[data-level="region"][data-region="dogu_anadolu"] .pp-ro:not([data-region="dogu_anadolu"]){opacity:.22}
+.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-pl[data-region="guneydogu_anadolu"],.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-dot[data-region="guneydogu_anadolu"]{opacity:1}
+.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-p:not([data-region="guneydogu_anadolu"]),.pp[data-level="region"][data-region="guneydogu_anadolu"] .pp-ro:not([data-region="guneydogu_anadolu"]){opacity:.22}
 </style>
 </head>
 <body>
@@ -2118,8 +2196,7 @@
 </div>
 
 <div class="topbar glass">
-  <h1><img class="logo" src="assets/logo-96.png" width="30" height="30" alt="" aria-hidden="true" decoding="async"><button id="cityBtn" class="city-btn" aria-haspopup="listbox" aria-expanded="false"><span id="cityName">İSTANBUL</span><span class="city-caret" aria-hidden="true">▾</span></button><span class="brand-tail">· TURKMAPS</span>
-    <div class="city-menu glass" id="cityMenu" role="listbox" aria-label="City" data-i18n-aria="ariaCity"></div></h1>
+  <h1><img class="logo" src="assets/logo-96.png" width="30" height="30" alt="" aria-hidden="true" decoding="async"><button id="cityBtn" class="city-btn" aria-haspopup="dialog"><span id="cityName">İSTANBUL</span><span class="city-caret" aria-hidden="true">▾</span></button><span class="brand-tail">· TURKMAPS</span></h1>
   <div class="sub"><span data-i18n="liveNet">Rail Network</span> · <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map" target="_blank" rel="noopener" style="color:var(--accent-ink);text-decoration:none;font-weight:700;" data-i18n="source">source ↗</a></div>
   <div class="stats">
     <div class="kv"><b id="sLines">0</b><span data-i18n="lines">Lines</span></div>
@@ -2234,6 +2311,8 @@
         <button class="sw on" id="swTrains" role="switch" aria-checked="true" aria-label="Simulated carriages" data-i18n-aria="liveCarr"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="stationMarkers">Station markers</span>
         <button class="sw on" id="swStations" role="switch" aria-checked="true" aria-label="Station markers" data-i18n-aria="stationMarkers"><span class="sw-k"></span></button></div>
+      <div class="sp-item sp-row" id="provPoiRow" hidden><span data-i18n="provPoiLayer">Stations &amp; terminals</span>
+        <button class="sw on" id="swProvPoi" role="switch" aria-checked="true" aria-label="Stations and terminals" data-i18n-aria="provPoiLayer"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="exploreAttr">✨ Explore attractions</span>
         <button class="sw" id="swExplore" role="switch" aria-checked="false" aria-label="Explore attractions" data-i18n-aria="exploreAttr"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="simSpeed">Simulation speed</span>
@@ -2737,6 +2816,8 @@
   </div>
   <div class="ann-body" id="annBody"></div>
 </div>
+
+<div class="pp" id="provPicker" role="dialog" aria-modal="true" aria-labelledby="ppTitle" tabindex="-1" hidden></div>
 
 <div class="hint glass" data-i18n-html="hint">Drag to pan · Scroll to zoom · Click a <b>station</b> or a <b>line</b> for details</div>
 
