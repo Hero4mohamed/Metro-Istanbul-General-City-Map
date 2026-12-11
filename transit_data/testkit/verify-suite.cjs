@@ -668,7 +668,8 @@ const MUTATIONS = [
   {
     name: 'hash the bytes on disk instead of the text the parser sees',
     expect: 'the script hash matches the script the parser will see',
-    apply: h => h.replace(/(script-src [^;]*)'sha256-[^']*'/, (m, keep) => keep + "'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='"),
+    // V6.0: script-src carries two hashes (the app, then the loader); break the APP's, the first one
+    apply: h => h.replace(/(script-src 'self' )'sha256-[^']*'/, (m, keep) => keep + "'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='"),
   },
   {
     name: 'bake an API key into the page',
