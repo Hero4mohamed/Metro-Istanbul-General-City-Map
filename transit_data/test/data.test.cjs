@@ -191,10 +191,8 @@ test('no disruption message is a Turkish-English hybrid', () => {
  * the built page is what the question was actually about.
  */
 test('every bus route the planner can use is in the directory the app ships', () => {
-  const html = H.html();
-  const i = html.indexOf('const BUS_ALL = ');
-  assert.ok(i > -1, 'BUS_ALL not found in the built page');
-  const shipped = JSON.parse(html.slice(i + 16, html.indexOf(';', i)));
+  // V6.0: each city's bus directory ships in its data file (transit_data/city-<id>.json), which the loader hands the app as BUS_ALL
+  const shipped = Object.fromEntries(Object.keys(H.cities()).map(id => [id, H.bootData(id).bus]));
 
   const GRAPHS = {
     istanbul: 'bus-graph.json',

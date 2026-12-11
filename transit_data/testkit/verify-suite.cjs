@@ -668,7 +668,8 @@ const MUTATIONS = [
   {
     name: 'hash the bytes on disk instead of the text the parser sees',
     expect: 'the script hash matches the script the parser will see',
-    apply: h => h.replace(/(script-src [^;]*)'sha256-[^']*'/, (m, keep) => keep + "'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='"),
+    // V6.0: script-src carries two hashes (the app, then the loader); break the APP's, the first one
+    apply: h => h.replace(/(script-src 'self' )'sha256-[^']*'/, (m, keep) => keep + "'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='"),
   },
   {
     name: 'bake an API key into the page',
@@ -2112,6 +2113,7 @@ const MUTATIONS = [
   },
   {
     name: 'a line code in the directory keeps its invisible stray character',
+    file: 'transit_data/city-istanbul.json',   // V6.0: the city's data lives in its own file now
     expect: 'every bus route the planner can use is in the directory the app ships',
     apply: h => h.replace('"ref":"29Ş"', '"ref":"29Ş\u009e"'),
   },
@@ -2413,16 +2415,19 @@ const MUTATIONS = [
   /* ---- ferries stay on water and share their lanes (ferry-water.cjs, V4.4.1) ---- */
   {
     name: 'a ferry line cuts across Moda',
+    file: 'transit_data/city-istanbul.json',   // V6.0: the city's data lives in its own file now
     expect: 'ferries: no ferry line crosses land',
     apply: h => h.replace(/("ref":"Kadıköy–Karaköy","kind":"ferry","color":"[^"]*","paths":\[\[\[[\d.]+,[\d.]+\],)/, '$1[40.9870,29.0300],[40.9800,29.0350],'),
   },
   {
     name: 'one ferry line has its own position for a shared pier',
+    file: 'transit_data/city-istanbul.json',   // V6.0: the city's data lives in its own file now
     expect: 'ferries: every line calls at each of its piers',
     apply: h => h.replace(/("ref":"Kadıköy–Karaköy","kind":"ferry"[^]*?"stations":\[\{"name":"Kadıköy","lat":)[\d.]+/, '$140.9945'),
   },
   {
     name: 'two ferry lines between the same piers take different paths',
+    file: 'transit_data/city-istanbul.json',   // V6.0: the city's data lives in its own file now
     expect: 'ferries: two lines between the same two piers use exactly the same path',
     apply: h => h.replace(/("ref":"Adalar \(Bostancı\)","kind":"ferry"[^]*?"paths":\[\[(?:\[[\d.]+,[\d.]+\],){40})/, '$1[40.8900,29.0500],'),
   },
@@ -3299,6 +3304,7 @@ const MUTATIONS = [
   },
   {
     name: "routing-b: T1's Zeytinburnu goes back between Yavuz Selim and Bağcılar",
+    file: 'transit_data/city-istanbul.json',   // V6.0: the city's data lives in its own file now
     expect: "routing-b: T1's stations are in line order, so its rides add up to the line's length",
     apply: h => h.replace('{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},', '')
       .replace('{"name":"Bağcılar","lat":41.03221,"lng":28.86062}', '{"name":"Zeytinburnu","lat":41.00153,"lng":28.89016},{"name":"Bağcılar","lat":41.03221,"lng":28.86062}'),
@@ -3307,21 +3313,25 @@ const MUTATIONS = [
      projects onto that stub (the same failure as the shipped data before the fix: the south on paths project() never reads). */
   {
     name: "routing-b: İZBAN's train path is a stub again (rides 0 min between distant stations)",
+    file: 'transit_data/city-izmir.json',   // V6.0: the city's data lives in its own file now
     expect: 'routing-b: no rail ride between stations more than 300 m apart is 0 min',
     apply: h => izbanStubFirst(h),
   },
   {
     name: "routing-b: İZBAN's train path is a stub again (its rides fall short of its track)",
+    file: 'transit_data/city-izmir.json',   // V6.0: the city's data lives in its own file now
     expect: "routing-b: every rail line's full ride takes its track length at its ride speed, within 15%",
     apply: h => izbanStubFirst(h),
   },
   {
     name: "routing-b: İZBAN's train path is a stub again (stations off paths[0])",
+    file: 'transit_data/city-izmir.json',   // V6.0: the city's data lives in its own file now
     expect: 'routing-b: İZBAN is one train path from Aliağa to Selçuk',
     apply: h => izbanStubFirst(h),
   },
   {
     name: "routing-b: İZBAN's Selçuk goes back between Pancar and Kuşçuburun (the shipped order before task 7c2)",
+    file: 'transit_data/city-izmir.json',   // V6.0: the city's data lives in its own file now
     expect: 'routing-b: every rail line in all six cities rides its stations in order',
     apply: h => h.replace(',{"name":"Selçuk","lat":37.95073,"lng":27.37288}', '')
       .replace('{"name":"Pancar","lat":38.19742,"lng":27.23954},', '{"name":"Pancar","lat":38.19742,"lng":27.23954},{"name":"Selçuk","lat":37.95073,"lng":27.37288},'),
@@ -4073,9 +4083,100 @@ const MUTATIONS = [
     expect: "v5.2: a Now/Depart/Arrive switch after a search times the card on the new choice's day",
     apply: h => h.replace('const when = { mode: planWhen && planWhen.mode, min: planWhen && planWhen.min };', 'const when = planWhen;'),
   },
+  /* ---- V6.0 Wave 0: the pre-start loader, the city files and the worker that keeps them. Run: MUT_ONLY="wave0:" ---- */
+  {
+    name: 'wave0: the loader takes any ?city= ("toString" too)',
+    expect: "loader: tmPickCity follows pickCityId's rules",
+    apply: h => h.replace("const ours = id => typeof id === 'string' && known.indexOf(id) >= 0;", "const ours = id => typeof id === 'string';"),
+  },
+  {
+    name: 'wave0: a failed load leaves the loading screen with no message',
+    expect: 'boot: a failed fetch shows a message with Retry',
+    apply: h => h.replace('    }, showErr);', '    }, function(){});'),
+  },
+  {
+    name: 'wave0: the loader asks for the data files without the build stamp',
+    expect: "boot: the app starts on the loader's data",
+    apply: h => h.replace("const url = p => p + '?v=' + BUILD;", 'const url = p => p;'),
+  },
+  {
+    name: 'wave0: the failure message ignores the chosen language',
+    expect: 'boot: the failure message follows the app language (Turkish, Arabic right-to-left)',
+    apply: h => h.replace("try{ s = localStorage.getItem('irn_lang'); }catch(e){}", ''),
+  },
+  {
+    name: 'wave0: the CSP hashes the app but not the loader',
+    expect: 'page: both inline scripts are allowed by the CSP hash',
+    apply: h => h.replace(/(script-src 'self' 'sha256-[A-Za-z0-9+/=]+') 'sha256-[A-Za-z0-9+/=]+'/, (m, keep) => keep),
+  },
+  {
+    name: 'wave0: the page\'s stub for a city has a wrong line count',
+    expect: "page: the city stubs built into the page match the city files",
+    apply: h => h.replace(/("label":"Antalya","has":\{[^}]*\},"lineCount":)(\d+)/, (m, a, n) => a + (+n + 1)),
+  },
+  {
+    name: 'wave0: the app opens a city other than the one the loader fetched',
+    expect: "fav: a city that does not exist (\"toString\") never becomes the app's city",
+    apply: h => h.replace('  if(window.__TM && cityKnown(window.__TM.id)) return window.__TM.id;', ''),
+  },
+  {
+    name: 'wave0: a city file loses its bus directory',
+    file: 'transit_data/city-ankara.json',
+    expect: "wave0: each city file carries V5.2's data unchanged",
+    apply: h => h.replace(/"bus":\[[^]*\],"card":/, '"bus":[],"card":'),
+  },
+  {
+    name: 'wave0: install no longer keeps the city files',
+    file: 'sw.js',
+    expect: "sw: install pre-caches the six city files and intercity at this build's ?v=",
+    apply: h => h.replace('...BOOT_URLS.map(p =>', '...[].map(p =>'),
+  },
+  {
+    name: 'wave0: the worker sends city files straight to the network',
+    file: 'sw.js',
+    expect: 'sw: a city file is served from the shell cache when offline',
+    apply: h => h.replace('if (url.origin === location.origin && BOOT_FILE.test(url.pathname)) {', 'if (false) {'),
+  },
+  {
+    name: 'wave0: offline, the worker hands out another build\'s copy of a city file',
+    file: 'sw.js',
+    expect: "sw: an old build's city file is not served to a new page",
+    apply: h => h.replace('} catch (_) { return Response.error(); }',
+      "} catch (_) { const c = await caches.open(SHELL), k = (await c.keys()).find(q => q.url.split('?')[0] === e.request.url.split('?')[0]); return k ? c.match(k.url) : Response.error(); }"),
+  },
+  /* the final review's fixes (11 Dec 2026) */
+  {
+    name: 'wave0: a data fetch that hangs never gives up',
+    expect: 'boot: a fetch that never answers (tunnel, captive portal) ends in the message with Retry, not a blank page',
+    apply: h => h.replace("const t = setTimeout(function(){ if(ac) ac.abort(); no(new Error('timeout ' + p)); }, WAIT);", 'const t = 0;'),
+  },
+  {
+    name: 'wave0: install keeps the page from the browser\'s HTTP cache',
+    file: 'sw.js',
+    expect: "sw: install keeps the page only when it is this build's page, asked for past the HTTP cache",
+    apply: h => h.replace('try { r = await fetch(base, { cache: mode }); }', 'try { r = await fetch(base); }'),
+  },
+  {
+    name: 'wave0: install keeps an older build\'s page',
+    file: 'sw.js',
+    expect: "sw: install refuses an older build's page, so the old worker and its caches stay",
+    apply: h => h.replace('if (text.indexOf(want) >= 0) {', 'if (true) {'),
+  },
+  {
+    name: 'wave0: the Vision bot rebuilds the city files but does not commit them',
+    file: '.github/workflows/planned.yml',
+    expect: 'wave0: every bot that rebuilds the site also commits the city files',
+    apply: h => h.replace(' transit_data/city-*.json index.html sw.js"', ' index.html sw.js"'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
+/* V6.0: a row with `file` breaks that data file (e.g. transit_data/city-istanbul.json, where a city's lines and bus directory live
+   since Wave 0) instead of index.html. The broken copy goes to its own temp file and the suite reads it through RAYNET_FILES
+   (testkit/helpers.cjs read()); the page stays the real one. */
+const TMP_DATA = path.join(os.tmpdir(), 'raynet-mutant-' + process.pid + '.json');
+const fileText = {};
+const textOf = f => (fileText[f] ??= fs.readFileSync(path.join(ROOT, f), 'utf8'));
 let caughtCount = 0;
 const problems = [];
 
@@ -4090,14 +4191,24 @@ const ROW_LIMIT_MS = 10 * 60 * 1000;   // one row's whole-suite run; a normal on
    (03:02, 03:44, 07:50, 13:01); each is caught in about 15 s when run awake. A real hang times out again, so it is still reported. */
 const ROW_TRIES = 2;
 rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
-  const mutated = m.apply(original);
-  if (mutated === original) {
+  const before = m.file ? textOf(m.file) : original;
+  const mutated = m.apply(before);
+  if (mutated === before) {
     console.log('  ??  ' + m.name);
-    console.log('      SKIPPED - the anchor no longer exists in index.html; update the mutation.');
+    console.log('      SKIPPED - the anchor no longer exists in ' + (m.file || 'index.html') + '; update the mutation.');
     problems.push(m.name + ' (stale anchor)');
     continue;
   }
-  fs.writeFileSync(TMP, mutated);
+  let rowEnv;
+  if (m.file) {
+    fs.writeFileSync(TMP_DATA, mutated);
+    rowEnv = { ...process.env, RAYNET_FILES: JSON.stringify({ [m.file]: TMP_DATA }) };
+    delete rowEnv.RAYNET_HTML;
+  } else {
+    fs.writeFileSync(TMP, mutated);
+    rowEnv = { ...process.env, RAYNET_HTML: TMP };
+    delete rowEnv.RAYNET_FILES;
+  }
 
   let out = '';
   for (let attempt = 1; attempt <= ROW_TRIES; attempt++) try {
@@ -4113,7 +4224,7 @@ rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
       cwd: ROOT,
       /* the last line of defence: one row may never hold the whole run (a full suite takes well under a minute) */
       timeout: ROW_LIMIT_MS, killSignal: 'SIGKILL',
-      env: { ...process.env, RAYNET_HTML: TMP },
+      env: rowEnv,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       /* execFileSync buffers 1MB by default. A mutation that breaks the whole script fails most
@@ -4163,6 +4274,7 @@ rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
 }
 
 try { fs.unlinkSync(TMP); } catch { /* best effort */ }
+try { fs.unlinkSync(TMP_DATA); } catch { /* best effort */ }
 
 console.log('\n' + caughtCount + '/' + (ONLY ? MUTATIONS.filter(x => x.name.includes(ONLY)).length : MUTATIONS.length) + ' defects caught');
 if (problems.length) {

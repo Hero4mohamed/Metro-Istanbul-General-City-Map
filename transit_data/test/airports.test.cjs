@@ -18,7 +18,7 @@ function fnSource(src, name) {
 const PURE = APP.slice(APP.indexOf('/* ==AIRPORTS-PURE-START== */'), APP.indexOf('/* ==AIRPORTS-PURE-END== */'));
 assert.ok(PURE.length > 400, 'the airports list is not in the built page');
 const A = (() => { const m = { exports: {} }; new Function('module', PURE + '\nmodule.exports = { AIRPORT_BOARDS, AIR_DHMI, airportBoards, airportLinks, airportSite };')(m); return m.exports; })();
-const CITIES = Object.keys(JSON.parse(APP.slice(APP.indexOf('const CITIES = ') + 15, APP.indexOf(';\nconst INTERCITY_LINES_JSON'))));
+const CITIES = Object.keys(H.cities());   // V6.0: the cities the shipped loader knows (their data lives in transit_data/city-<id>.json)
 /* the only sites a button may open: each airport's own, and the State Airports Authority's page for the airports it runs */
 const OFFICIAL = ['istairport.com', 'sabihagokcen.aero', 'izmirairport.com', 'antalya-airport.aero', 'dhmi.gov.tr'];
 

@@ -1,0 +1,581 @@
+{
+ "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1 adds coordinates, names in 4 languages, tier and routingMode.",
+ "regions": [
+  "marmara",
+  "ege",
+  "akdeniz",
+  "ic_anadolu",
+  "karadeniz",
+  "dogu_anadolu",
+  "guneydogu_anadolu"
+ ],
+ "provinces": [
+  {
+   "plate": "01",
+   "slug": "adana",
+   "name": "Adana",
+   "region": "akdeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "02",
+   "slug": "adiyaman",
+   "name": "Adıyaman",
+   "region": "guneydogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "03",
+   "slug": "afyonkarahisar",
+   "name": "Afyonkarahisar",
+   "region": "ege",
+   "metropolitan": false
+  },
+  {
+   "plate": "04",
+   "slug": "agri",
+   "name": "Ağrı",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "05",
+   "slug": "amasya",
+   "name": "Amasya",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "06",
+   "slug": "ankara",
+   "name": "Ankara",
+   "region": "ic_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "07",
+   "slug": "antalya",
+   "name": "Antalya",
+   "region": "akdeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "08",
+   "slug": "artvin",
+   "name": "Artvin",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "09",
+   "slug": "aydin",
+   "name": "Aydın",
+   "region": "ege",
+   "metropolitan": true
+  },
+  {
+   "plate": "10",
+   "slug": "balikesir",
+   "name": "Balıkesir",
+   "region": "marmara",
+   "metropolitan": true
+  },
+  {
+   "plate": "11",
+   "slug": "bilecik",
+   "name": "Bilecik",
+   "region": "marmara",
+   "metropolitan": false
+  },
+  {
+   "plate": "12",
+   "slug": "bingol",
+   "name": "Bingöl",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "13",
+   "slug": "bitlis",
+   "name": "Bitlis",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "14",
+   "slug": "bolu",
+   "name": "Bolu",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "15",
+   "slug": "burdur",
+   "name": "Burdur",
+   "region": "akdeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "16",
+   "slug": "bursa",
+   "name": "Bursa",
+   "region": "marmara",
+   "metropolitan": true
+  },
+  {
+   "plate": "17",
+   "slug": "canakkale",
+   "name": "Çanakkale",
+   "region": "marmara",
+   "metropolitan": false
+  },
+  {
+   "plate": "18",
+   "slug": "cankiri",
+   "name": "Çankırı",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "19",
+   "slug": "corum",
+   "name": "Çorum",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "20",
+   "slug": "denizli",
+   "name": "Denizli",
+   "region": "ege",
+   "metropolitan": true
+  },
+  {
+   "plate": "21",
+   "slug": "diyarbakir",
+   "name": "Diyarbakır",
+   "region": "guneydogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "22",
+   "slug": "edirne",
+   "name": "Edirne",
+   "region": "marmara",
+   "metropolitan": false
+  },
+  {
+   "plate": "23",
+   "slug": "elazig",
+   "name": "Elâzığ",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "24",
+   "slug": "erzincan",
+   "name": "Erzincan",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "25",
+   "slug": "erzurum",
+   "name": "Erzurum",
+   "region": "dogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "26",
+   "slug": "eskisehir",
+   "name": "Eskişehir",
+   "region": "ic_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "27",
+   "slug": "gaziantep",
+   "name": "Gaziantep",
+   "region": "guneydogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "28",
+   "slug": "giresun",
+   "name": "Giresun",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "29",
+   "slug": "gumushane",
+   "name": "Gümüşhane",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "30",
+   "slug": "hakkari",
+   "name": "Hakkâri",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "31",
+   "slug": "hatay",
+   "name": "Hatay",
+   "region": "akdeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "32",
+   "slug": "isparta",
+   "name": "Isparta",
+   "region": "akdeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "33",
+   "slug": "mersin",
+   "name": "Mersin",
+   "region": "akdeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "34",
+   "slug": "istanbul",
+   "name": "İstanbul",
+   "region": "marmara",
+   "metropolitan": true
+  },
+  {
+   "plate": "35",
+   "slug": "izmir",
+   "name": "İzmir",
+   "region": "ege",
+   "metropolitan": true
+  },
+  {
+   "plate": "36",
+   "slug": "kars",
+   "name": "Kars",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "37",
+   "slug": "kastamonu",
+   "name": "Kastamonu",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "38",
+   "slug": "kayseri",
+   "name": "Kayseri",
+   "region": "ic_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "39",
+   "slug": "kirklareli",
+   "name": "Kırklareli",
+   "region": "marmara",
+   "metropolitan": false
+  },
+  {
+   "plate": "40",
+   "slug": "kirsehir",
+   "name": "Kırşehir",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "41",
+   "slug": "kocaeli",
+   "name": "Kocaeli",
+   "region": "marmara",
+   "metropolitan": true
+  },
+  {
+   "plate": "42",
+   "slug": "konya",
+   "name": "Konya",
+   "region": "ic_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "43",
+   "slug": "kutahya",
+   "name": "Kütahya",
+   "region": "ege",
+   "metropolitan": false
+  },
+  {
+   "plate": "44",
+   "slug": "malatya",
+   "name": "Malatya",
+   "region": "dogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "45",
+   "slug": "manisa",
+   "name": "Manisa",
+   "region": "ege",
+   "metropolitan": true
+  },
+  {
+   "plate": "46",
+   "slug": "kahramanmaras",
+   "name": "Kahramanmaraş",
+   "region": "akdeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "47",
+   "slug": "mardin",
+   "name": "Mardin",
+   "region": "guneydogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "48",
+   "slug": "mugla",
+   "name": "Muğla",
+   "region": "ege",
+   "metropolitan": true
+  },
+  {
+   "plate": "49",
+   "slug": "mus",
+   "name": "Muş",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "50",
+   "slug": "nevsehir",
+   "name": "Nevşehir",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "51",
+   "slug": "nigde",
+   "name": "Niğde",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "52",
+   "slug": "ordu",
+   "name": "Ordu",
+   "region": "karadeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "53",
+   "slug": "rize",
+   "name": "Rize",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "54",
+   "slug": "sakarya",
+   "name": "Sakarya",
+   "region": "marmara",
+   "metropolitan": true
+  },
+  {
+   "plate": "55",
+   "slug": "samsun",
+   "name": "Samsun",
+   "region": "karadeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "56",
+   "slug": "siirt",
+   "name": "Siirt",
+   "region": "guneydogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "57",
+   "slug": "sinop",
+   "name": "Sinop",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "58",
+   "slug": "sivas",
+   "name": "Sivas",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "59",
+   "slug": "tekirdag",
+   "name": "Tekirdağ",
+   "region": "marmara",
+   "metropolitan": true
+  },
+  {
+   "plate": "60",
+   "slug": "tokat",
+   "name": "Tokat",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "61",
+   "slug": "trabzon",
+   "name": "Trabzon",
+   "region": "karadeniz",
+   "metropolitan": true
+  },
+  {
+   "plate": "62",
+   "slug": "tunceli",
+   "name": "Tunceli",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "63",
+   "slug": "sanliurfa",
+   "name": "Şanlıurfa",
+   "region": "guneydogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "64",
+   "slug": "usak",
+   "name": "Uşak",
+   "region": "ege",
+   "metropolitan": false
+  },
+  {
+   "plate": "65",
+   "slug": "van",
+   "name": "Van",
+   "region": "dogu_anadolu",
+   "metropolitan": true
+  },
+  {
+   "plate": "66",
+   "slug": "yozgat",
+   "name": "Yozgat",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "67",
+   "slug": "zonguldak",
+   "name": "Zonguldak",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "68",
+   "slug": "aksaray",
+   "name": "Aksaray",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "69",
+   "slug": "bayburt",
+   "name": "Bayburt",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "70",
+   "slug": "karaman",
+   "name": "Karaman",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "71",
+   "slug": "kirikkale",
+   "name": "Kırıkkale",
+   "region": "ic_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "72",
+   "slug": "batman",
+   "name": "Batman",
+   "region": "guneydogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "73",
+   "slug": "sirnak",
+   "name": "Şırnak",
+   "region": "guneydogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "74",
+   "slug": "bartin",
+   "name": "Bartın",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "75",
+   "slug": "ardahan",
+   "name": "Ardahan",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "76",
+   "slug": "igdir",
+   "name": "Iğdır",
+   "region": "dogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "77",
+   "slug": "yalova",
+   "name": "Yalova",
+   "region": "marmara",
+   "metropolitan": false
+  },
+  {
+   "plate": "78",
+   "slug": "karabuk",
+   "name": "Karabük",
+   "region": "karadeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "79",
+   "slug": "kilis",
+   "name": "Kilis",
+   "region": "guneydogu_anadolu",
+   "metropolitan": false
+  },
+  {
+   "plate": "80",
+   "slug": "osmaniye",
+   "name": "Osmaniye",
+   "region": "akdeniz",
+   "metropolitan": false
+  },
+  {
+   "plate": "81",
+   "slug": "duzce",
+   "name": "Düzce",
+   "region": "karadeniz",
+   "metropolitan": false
+  }
+ ]
+}

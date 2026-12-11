@@ -106,7 +106,7 @@ jobs:
         if: steps.fetch.outputs.reached != 'false'
         id: commit
         run: |
-          FILES="transit_data/planned-lines.json transit_data/planned-facts-mi.json transit_data/openings.json index.html sw.js"
+          FILES="transit_data/planned-lines.json transit_data/planned-facts-mi.json transit_data/openings.json transit_data/city-*.json index.html sw.js"
           if git diff --quiet -- $FILES; then
             echo "No change - the Vision data is already current."
             echo "changed=false" >> "$GITHUB_OUTPUT"

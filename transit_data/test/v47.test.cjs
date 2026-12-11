@@ -71,7 +71,9 @@ test('fav: a city that does not exist ("toString") never becomes the app\'s city
   vm.runInContext(ck + fnSrc('switchCity') + '\nswitchCity("toString"); switchCity("__proto__"); switchCity("constructor"); switchCity("izmir", { fav: "f1" });', ctx);
   assert.deepStrictEqual(plain(ctx.replaced), ['http://x.test/?city=izmir&fav=f1'], 'switchCity accepts a name that is not a city');
   const pick = fnSrc('pickCityId');
-  assert.strictEqual((pick.match(/cityKnown\(/g) || []).length, 2, 'a stored or linked "toString" still becomes the city at start-up');
+  // V6.0: three guards, the loader's choice (window.__TM.id), the link and the stored city
+  assert.strictEqual((pick.match(/cityKnown\(/g) || []).length, 3, 'a stored or linked "toString" still becomes the city at start-up');
+  assert.match(pick, /cityKnown\(window\.__TM\.id\)/, 'the loader\'s city is used without the own-key check');
   assert.match(fnSrc('favOpen'), /cityKnown\(f\.city\)/);
   const fav = s.slice(s.indexOf('FAVOURITE PLACES (V4.7)'), s.indexOf('THE PROFILE CORNER (V4.7)'));
   assert.doesNotMatch(fav, /CITIES\[f\.city\] &&/, 'a favourite\'s city is still trusted with CITIES[...]');

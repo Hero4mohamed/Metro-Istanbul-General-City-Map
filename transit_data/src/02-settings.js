@@ -70,7 +70,7 @@ function tripModeList(){                     // only modes this city actually ha
 }
 // official card artwork, keyed city → card. Only products whose exact identity is confirmed
 // appear here; everything else falls back to the drawn face below.
-const CARD_IMG = __CARDIMG_JSON__;
+const CARD_IMG = { cities: { [window.__TM.id]: window.__TM.card } };   // V6.0: the open city's card art, from its data file
 /* A face for the selected product: the operator name, the tier and the published boarding
    fare, coloured by card family. It is an illustration of the product, not a photograph of
    the plastic — enough to confirm at a glance which card the trip is being priced on. */

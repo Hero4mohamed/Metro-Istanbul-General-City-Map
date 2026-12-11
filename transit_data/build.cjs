@@ -123,7 +123,22 @@ cities.kocaeli.lines  = liveOnly(kocaeli).concat(plannedFor('kocaeli'));
     console.log('FERRIES ' + id + ':', rep.lines, 'lines,', rep.piers, 'piers,', rep.lanes, 'shared stretches');
   }
 }
-const data = JSON.stringify(cities);
+/* V6.0 Wave 0: each city's data in its own file, fetched by the pre-start loader (boot/loader.js) instead of riding inside
+   index.html. The content is exactly what V5.2 embedded (test/wave0.test.cjs checks it against V5.2's hashes); the page keeps
+   only a small stub per city for the city menu. The files are plain JSON.stringify, so a rebuild writes identical bytes. */
+const { cityStub } = require('./boot/stubs.cjs');
+const cityStubs = {};
+for (const id of Object.keys(cities)) {
+  const file = { city: cities[id], bus: busDirs[id] || [], card: (cardImg.cities || {})[id] || null };
+  fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify(file));
+  cityStubs[id] = cityStub(cities[id]);
+}
+/* the files the loader fetches, as paths without the build stamp: the loader adds ?v=<its BUILD> itself, so the stamp sits
+   in one `const BUILD = "…"` that CI's drift check already normalises */
+const BOOT_FILES = {
+  cities: Object.fromEntries(Object.keys(cities).map(id => [id, 'transit_data/city-' + id + '.json'])),
+  intercity: 'transit_data/intercity-lines.json',
+};
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any
 // disruption that still contains Turkish (safety net for wording newer than the vocab)
@@ -200,6 +215,12 @@ for (const id of Object.keys(cities)) {
   offlineInfo[id] = { pack: pk ? pk.file : null, packBytes: pk ? pk.bytes : 0, bytes: (pk ? pk.bytes : 0) + dataBytes, v: pk ? pk.built : '', data };
 }
 let html = template.replace('__APP_JS__', () => appJs);
+/* V6.0 Wave 0: the pre-start loader, right after the app (which the template now holds as text/plain). It carries this build's
+   stamp as its own `const BUILD = "…"` (inside its wrapper, so it never meets the app's) and the list of data files. */
+if (!html.includes('__BOOT_JS__')) { console.error('token missing: __BOOT_JS__'); process.exit(1); }
+const bootJs = fs.readFileSync(path.join(DIR, 'boot', 'loader.js'), 'utf8')
+  .replace('__BOOT_BUILD__', () => buildStamp).replace('__BOOT_FILES__', () => JSON.stringify(BOOT_FILES));
+html = html.replace('__BOOT_JS__', () => bootJs);
 
 /* V4.6.3: the PUBLIC Firebase web config (accounts, friends, location sharing), or null until the owner has set the project up.
    Google publishes this kind of key in every web app; it only names the project, and the access rules protect the data.
@@ -218,19 +239,16 @@ let firebaseCfg = null;
   }
 }
 
-for (const t of ['__CITIES_JSON__','__INTERCITY_JSON__','__BUS_JSON__','__DISRUPTIONS_JSON__','__OPENINGS_JSON__','__MISTATIONS_JSON__','__ACCESS_JSON__','__ATTRACTIONS_JSON__','__CARDIMG_JSON__','__TRANSLATOR_JS__','__BUILD__','__PROVENANCE_JSON__','__OFFLINE_JSON__','__FIREBASE_JSON__'])
+for (const t of ['__CITY_STUBS_JSON__','__DISRUPTIONS_JSON__','__OPENINGS_JSON__','__MISTATIONS_JSON__','__ACCESS_JSON__','__ATTRACTIONS_JSON__','__TRANSLATOR_JS__','__BUILD__','__PROVENANCE_JSON__','__OFFLINE_JSON__','__FIREBASE_JSON__'])
   if (!html.includes(t)) { console.error('token missing:', t); process.exit(1); }
 
 html = html.replace('__BUILD__', () => buildStamp)
-                     .replace('__CITIES_JSON__', data)
-                     .replace('__INTERCITY_JSON__', () => JSON.stringify(intercity))
-                     .replace('__BUS_JSON__', () => JSON.stringify(busDirs))
+                     .replace('__CITY_STUBS_JSON__', () => JSON.stringify(cityStubs))
                      .replace('__DISRUPTIONS_JSON__', JSON.stringify(disrupt))
                      .replace('__OPENINGS_JSON__', () => JSON.stringify(openings))
                      .replace('__MISTATIONS_JSON__', JSON.stringify(miStns))
                      .replace('__ACCESS_JSON__', () => JSON.stringify(access))
                      .replace('__ATTRACTIONS_JSON__', () => JSON.stringify(attract))
-                     .replace('__CARDIMG_JSON__', () => JSON.stringify(cardImg))
                      .replace('__TRANSLATOR_JS__', () => translatorJS)
                      .replace('__PROVENANCE_JSON__', () => JSON.stringify(provenance))
                      .replace('__OFFLINE_JSON__', () => JSON.stringify(offlineInfo))
@@ -267,12 +285,14 @@ console.log('İSTANBUL:', cities.istanbul.lines.length, ' ANKARA:', ankara.lengt
 const LF = s => s.split('\r\n').join('\n');
 const sha256 = s => "'sha256-" +
   crypto.createHash('sha256').update(LF(s), 'utf8').digest('base64') + "'";
-const inlineScript = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/.exec(html);
-if (!inlineScript) { console.error('CSP: inline script not found'); process.exit(1); }
+/* V6.0: two inline scripts, the app (held as text/plain; the loader re-inserts the same text, which CSP checks against this hash)
+   and the loader. Hash every one. */
+const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+if (inlineScripts.length !== 2) { console.error('CSP: expected 2 inline scripts (app + loader), found ' + inlineScripts.length); process.exit(1); }
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' " + sha256(inlineScript[1]),
+  "script-src 'self' " + inlineScripts.map(sha256).join(' '),
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   // all three basemaps come from Esri; card art and marker icons are data: URIs
@@ -338,6 +358,6 @@ const swVersion = buildStamp;   // one stamp for the worker and the diagnostics 
    so the app starts with no connection after its first visit. Licence and readme files are not needed to run. */
 const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]);
 const APP_FILES = ['manifest.webmanifest'].concat(walk('vendor'), walk('assets')).filter(f => !/(^|\/)(README\.md|LICEN[SC]E[^/]*)$/i.test(f)).sort();
-fs.writeFileSync(path.join(ROOT, 'sw.js'), swTpl.replace('__SW_VERSION__', () => swVersion).replace('__OFFLINE_PAGES__', () => JSON.stringify(LEGAL_FILES)).replace('__APP_FILES__', () => JSON.stringify(APP_FILES)));
+fs.writeFileSync(path.join(ROOT, 'sw.js'), swTpl.replace('__SW_VERSION__', () => swVersion).replace('__OFFLINE_PAGES__', () => JSON.stringify(LEGAL_FILES)).replace('__APP_FILES__', () => JSON.stringify(APP_FILES)).replace('__BOOT_FILES__', () => JSON.stringify(BOOT_FILES)));
 console.log('APP FILES kept for offline:', APP_FILES.length);
 console.log('WROTE sw.js  version', swVersion);

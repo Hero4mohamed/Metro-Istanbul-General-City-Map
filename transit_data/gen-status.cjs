@@ -38,8 +38,10 @@ function runSuite() {
 /* --- what the built page actually contains --- */
 function coverage() {
   const html = rd('index.html');
-  const m = /const CITIES\s*=\s*(\{[\s\S]*?\});\s*\n/.exec(html);
-  const cities = m ? eval('(' + m[1] + ')') : {};
+  /* V6.0: each city's data lives in transit_data/city-<id>.json (the page keeps only a small stub per city) */
+  const cities = {};
+  for (const name of fs.readdirSync(DATA).filter(n => /^city-[a-z]+\.json$/.test(n)).sort())
+    cities[name.slice(5, -5)] = jd(name).city;
   const rows = [];
   let lines = 0, stations = 0;
 
@@ -81,6 +83,7 @@ function coverage() {
   };
 }
 
+function main() {
 const status = {
   generated: new Date().toISOString(),
   commit: (process.env.GITHUB_SHA || '').slice(0, 7) || null,
@@ -100,3 +103,7 @@ console.log('WROTE status.json — suite ' + s.pass + '/' + s.total +
             ', ' + status.coverage.totals.cities + ' cities, ' +
             status.coverage.totals.lines + ' lines, ' +
             status.coverage.totals.busRoutes + ' bus routes');
+}
+
+if (require.main === module) main();
+module.exports = { coverage };

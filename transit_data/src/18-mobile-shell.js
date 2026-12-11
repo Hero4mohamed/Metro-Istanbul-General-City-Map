@@ -407,13 +407,11 @@ if(HAS.disruptions) setInterval(() => { if(!document.hidden) loadLiveDisruptions
   if(!btn||!menu) return;
   nameEl.textContent = CITY.name;
   document.title = CITY.name + ' · TURKMAPS — Transit Network Map';
-  const lineCount = id => (CITIES[id].lines||[]).filter(l=>!l.partOf && l.scope!=='planned').length;
+  const lineCount = id => CITIES[id].lineCount;   // V6.0: worked out at build time (boot/stubs.cjs), so other cities need no data
   // biggest network first, so the list reads İstanbul → Ankara → İzmir → Bursa → Antalya
   // which modes a city runs — same glyphs the trip planner uses, deduped in TRIP_MODES order
   const cityModes = id => {
-    const c=CITIES[id], seen=new Set();
-    (c.lines||[]).forEach(l=>{ if(l.scope==='active' || !l.scope) seen.add(l.kind); });
-    if(c.has && c.has.bus) seen.add("bus");
+    const seen=new Set(CITIES[id].modeKeys||[]);   // V6.0: running lines' modes + bus, from the stub (boot/stubs.cjs)
     // dedupe on the GLYPH: marmaray/suburban share 🚆, funicular/cable 🚡, bus/metrobüs 🚌,
     // so filtering on the mode key alone would print the same icon twice for İstanbul
     return [...new Set(TRIP_MODES.filter(m=>seen.has(m[0])).map(m=>m[1]))];

@@ -67,7 +67,8 @@ test('the Content-Security-Policy forbids what the app never does, and allows on
   assert.strictEqual(directive('default-src'), "'self'");
   for (const [d, v] of [['frame-src', "'none'"], ['media-src', "'none'"], ['object-src', "'none'"], ['form-action', "'none'"], ['base-uri', "'self'"], ['worker-src', "'self'"], ['manifest-src', "'self'"]])
     assert.strictEqual(directive(d), v, d + ' is ' + directive(d) + ', expected ' + v);
-  const sc = directive('script-src'); assert.ok(/^'self' 'sha256-[A-Za-z0-9+/=]+'$/.test(sc), 'script-src is not "self" plus one hash: ' + sc);
+  // V6.0: two hashes, the app (held as text/plain, run by the loader) and the pre-start loader; nothing else
+  const sc = directive('script-src'); assert.ok(/^'self'( 'sha256-[A-Za-z0-9+/=]+'){2}$/.test(sc), 'script-src is not "self" plus the two hashes: ' + sc);
   for (const d of ['connect-src', 'img-src', 'font-src', 'style-src']) {
     const v = directive(d); assert.ok(v, d + ' is missing');
     assert.ok(!/(^|\s)\*(\s|$)|https?:\/\/\*|\bhttp:/.test(v), d + ' allows a wildcard or plain http: ' + v);
