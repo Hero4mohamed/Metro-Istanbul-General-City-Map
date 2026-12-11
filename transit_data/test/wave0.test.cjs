@@ -250,6 +250,22 @@ test('boot: the failure message follows the app language (Turkish, Arabic right-
   }
 });
 
+/* the public status page (status.html, fed by gen-status.cjs at every deploy) counted the cities out of the page's CITIES literal,
+   which Wave 0 moved into the city files: it would show 0 cities, 0 lines, 0 stations without failing anything */
+test('status page: city coverage is counted from the city files', () => {
+  const { coverage } = require('../gen-status.cjs');
+  const c = coverage();
+  assert.strictEqual(c.totals.cities, 6, 'cities counted: ' + c.totals.cities);
+  let lines = 0, stations = 0;
+  for (const id of SIX) {
+    const ls = cityFile(id).city.lines || [];
+    lines += ls.length; stations += ls.reduce((a, l) => a + (l.stations || []).length, 0);
+  }
+  assert.strictEqual(c.totals.lines, lines);
+  assert.strictEqual(c.totals.stations, stations);
+  assert.ok(c.cities.find(r => r.id === 'istanbul').buses > 0, 'İstanbul\'s bus routes are not counted');
+});
+
 /* ---------- Task 4: the service worker keeps the city files offline ---------- */
 
 const SCOPE = 'https://example.github.io/Metro-Istanbul-General-City-Map/';
