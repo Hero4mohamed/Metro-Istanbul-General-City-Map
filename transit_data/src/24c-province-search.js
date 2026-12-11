@@ -110,3 +110,18 @@ function provPullOpens(g, now) {
   const w = (g.wheelOuts || []).filter(t => now - t <= 800);
   return w.length >= 2;
 }
+
+/* ---- Task 7: what a shell province's screen shows (24e-province-shell.js draws it) ---- */
+/* the note: tier 4 has no local lines in open data at all; tiers 1–3 have some that later waves bring in; a full city has none */
+function provNoteFor(city) {
+  if (!city || !city.shell) return null;
+  const osmUrl = 'https://www.openstreetmap.org/#map=12/' + city.center[0] + '/' + city.center[1] + '&layers=T';
+  return { kind: city.tier === 4 ? 'opendata' : 'later', osmUrl };
+}
+/* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
+function provPoiList(city) {
+  if (!city || !city.shell) return [];
+  const P = city.pois || {}, one = (kind, p) => ({ kind, name: p.name, lat: p.lat, lng: p.lng, code: p.code });
+  return [].concat((P.rail || []).map(p => one('rail', p)), (city.airports || []).map(p => one('airport', p)),
+    (P.piers || []).map(p => one('pier', p)), (P.terminals || []).map(p => one('terminal', p)));
+}

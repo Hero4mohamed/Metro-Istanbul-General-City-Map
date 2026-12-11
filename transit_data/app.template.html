@@ -2123,6 +2123,13 @@ body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
 .pp[data-level="region"] .pp-rl{opacity:0}
 .pp-fail{max-width:30em;text-align:center;opacity:.85}
 @keyframes ppBreathe{from{opacity:.55}to{opacity:.8}}
+/* V6.0 Wave 1a: a shell province's points and note (24e-province-shell.js) */
+.prov-poi{display:flex;align-items:center;justify-content:center;border-radius:var(--r-round);background:rgba(13,17,27,.82);border:1.5px solid rgba(255,255,255,.55);font-size:14px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.light .prov-poi{background:rgba(255,255,255,.92);border-color:rgba(15,23,42,.35)}
+.prov-poi-airport{border-color:#38BDF8}.prov-poi-rail{border-color:#F59E0B}.prov-poi-pier{border-color:#2DD4BF}.prov-poi-terminal{border-color:#A78BFA}
+.prov-note{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1600;max-width:520px;margin:0 auto;padding:12px 40px 12px 14px;border-radius:14px;font-size:14px;line-height:1.45}
+.prov-note p{margin:0 0 4px}.prov-note a{color:var(--accent-ink);font-weight:600}
+.prov-note-x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border:0;border-radius:var(--r-round);background:transparent;color:inherit;cursor:pointer}
 .pp.show[data-level="country"] .pp-ro{animation:ppBreathe 6s ease-in-out infinite alternate}
 .pp.show[data-level="region"][data-region="marmara"] .pp-ro[data-region="marmara"]{animation:ppBreathe 6s ease-in-out infinite alternate}
 .pp.show[data-level="region"][data-region="ege"] .pp-ro[data-region="ege"]{animation:ppBreathe 6s ease-in-out infinite alternate}
@@ -2303,6 +2310,8 @@ body.reduce-motion .pp-ro{animation:none}
         <button class="sw on" id="swTrains" role="switch" aria-checked="true" aria-label="Simulated carriages" data-i18n-aria="liveCarr"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="stationMarkers">Station markers</span>
         <button class="sw on" id="swStations" role="switch" aria-checked="true" aria-label="Station markers" data-i18n-aria="stationMarkers"><span class="sw-k"></span></button></div>
+      <div class="sp-item sp-row" id="provPoiRow" hidden><span data-i18n="provPoiLayer">Stations &amp; terminals</span>
+        <button class="sw on" id="swProvPoi" role="switch" aria-checked="true" aria-label="Stations and terminals" data-i18n-aria="provPoiLayer"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="exploreAttr">✨ Explore attractions</span>
         <button class="sw" id="swExplore" role="switch" aria-checked="false" aria-label="Explore attractions" data-i18n-aria="exploreAttr"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="simSpeed">Simulation speed</span>

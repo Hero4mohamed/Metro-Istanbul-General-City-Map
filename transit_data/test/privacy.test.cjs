@@ -146,7 +146,8 @@ test('everything the app stores is under the irn_ prefix and no other kind of st
   /* session storage: the storage page names exactly two uses, each with a row of its own in STORAGE: the irn_play marker of the
      Android app, and (V4.6.3) a friend link opened before signing in, irn_pending_invite */
   const session = [...raw.matchAll(/sessionStorage\.(?:getItem|setItem|removeItem)\(\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
-  assert.deepStrictEqual([...new Set(session)].sort(), ['irn_pending_invite', 'irn_play'], 'session storage is used for something the storage page does not name: ' + session);
+  /* V6.0 Wave 1a: and irn_provnote_<province>, a province note closed in this visit (24e-province-shell.js) */
+  assert.deepStrictEqual([...new Set(session)].sort(), ['irn_pending_invite', 'irn_play', 'irn_provnote_'], 'session storage is used for something the storage page does not name: ' + session);
   assert.strictEqual((code.match(/\bsessionStorage\b/g) || []).length, session.length, 'session storage is used in a way the check above cannot see');
   for (const bad of ['google-analytics', 'googletagmanager', 'gtag(', 'fbq(', 'connect.facebook', 'hotjar', 'mixpanel', 'segment.com', 'plausible.io', 'matomo', 'clarity.ms', 'sentry', 'doubleclick', 'adsbygoogle', 'sendBeacon'])
     assert.ok(!raw.includes(bad) && !markup().includes(bad), 'the page carries tracking or advertising code: ' + bad);

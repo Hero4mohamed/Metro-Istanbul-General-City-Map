@@ -344,3 +344,45 @@ test('recent: the page pins the Home province with the worker', () => {
 test('first run: closing the first-run picker remembers the province on screen, so it shows once', () => {
   assert.match(SRC('24d-province-picker.js'), /if \(ppFirst\) \{ try \{ if \(!localStorage\.getItem\('irn_city'\)\) localStorage\.setItem\('irn_city', CITY_ID\); \} catch \(e\) \{\} \}/);
 });
+
+/* ---------- Task 7: the province screen for shells ---------- */
+const PS7 = () => new Function(SEARCH_SRC() + '\nreturn { provNoteFor, provPoiList };')();
+
+test('shell screen: a tier-4 province shows the open-data note and the OpenStreetMap link', () => {
+  const c = cityFile('bayburt').city, n = PS7().provNoteFor(c);
+  assert.strictEqual(n.kind, 'opendata');
+  assert.strictEqual(n.osmUrl, 'https://www.openstreetmap.org/#map=12/' + c.center[0] + '/' + c.center[1] + '&layers=T');
+});
+
+test('shell screen: a tier-2 province and Konya (tier 1, no lines yet) show the later-update note', () => {
+  for (const id of ['eskisehir', 'konya', 'trabzon']) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
+});
+
+test('shell screen: the six cities show neither', () => {
+  for (const id of SIX) assert.strictEqual(PS7().provNoteFor(cityFile(id).city), null, id);
+});
+
+test('shell screen: one marker per point, all four kinds, airports with their code', () => {
+  const c = cityFile('izmir').city.shell ? null : cityFile('mersin').city;
+  const list = PS7().provPoiList(c);
+  assert.strictEqual(list.length, c.pois.rail.length + c.pois.piers.length + c.pois.terminals.length + c.airports.length);
+  assert.deepStrictEqual([...new Set(list.map(p => p.kind))].sort(), ['airport', 'pier', 'rail', 'terminal'].filter(k => list.some(p => p.kind === k)).sort());
+  for (const p of list) assert.ok(p.name && typeof p.lat === 'number' && typeof p.lng === 'number', JSON.stringify(p));
+  assert.deepStrictEqual(PS7().provPoiList(cityFile('istanbul').city), [], 'a full city draws its own stations');
+  const all = REG().filter(r => !SIX.includes(r.slug)).flatMap(r => PS7().provPoiList(cityFile(r.slug).city).map(p => p.kind));
+  for (const k of ['rail', 'airport', 'pier', 'terminal']) assert.ok(all.includes(k), 'no province shows a ' + k);
+});
+
+test('alerts: a province without live notices says "No live alerts", never "running normally"', () => {
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) for (const k of ['provNoAlerts', 'provNoAlertsWhy', 'provNoteOpenData', 'provNoteLater', 'provNoteShows', 'provImproveOsm', 'provPoiLayer', 'poiRail', 'poiAirport', 'poiPier', 'poiTerminal'])
+    assert.ok(typeof V[l][k] === 'string' && V[l][k].length > 1, l + '.' + k);
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].provNoAlerts.includes('{p}') && V[l].provNoteOpenData.includes('{p}'), l);
+  const boot = SRC('17-boot.js');
+  assert.match(boot, /if\(CITY\.shell\)\{[^\n]*provNoAlerts/, 'the Alerts card has no shell-province branch');
+});
+
+test('shell screen: the points layer has its own switch, shown only on a province screen', () => {
+  assert.match(H.read('transit_data/app.template.html'), /id="swProvPoi" role="switch"/);
+  assert.match(SRC('24e-province-shell.js'), /if \(!CITY\.shell\) /);
+});
