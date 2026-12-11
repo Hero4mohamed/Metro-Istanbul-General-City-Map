@@ -19,7 +19,36 @@ test('wave0: the V5.2 snapshot covers exactly the six cities', () => {
   assert.deepStrictEqual(Object.keys(FIX.cities).sort(), SIX.slice().sort());
 });
 
-test('wave0: each city file carries V5.2\'s data unchanged', () => {
+/* The V5.2 pin proves the move; once a data bot refreshes an input (Vision, İETT buses…) the files rightly differ, and the pin
+   must step aside instead of failing every bot run. From then on CI's "rebuilt equals committed" step guards the files. */
+const { pinVerdict, inputHashes } = require('../testkit/wave0-snapshot.cjs');
+
+test('wave0: the pin records the data inputs, including the ones bots refresh', () => {
+  assert.ok(FIX.inputs && typeof FIX.inputs === 'object', 'the fixture has no input fingerprints');
+  for (const f of ['planned-lines.json', 'bus-graph.json', 'bus-schedules.json', 'lines.json', 'cities.json', 'card-images.json', 'intercity-lines.json', 'water-mask.json'])
+    assert.ok(FIX.inputs[f], 'input not fingerprinted: ' + f);
+  for (const f of Object.keys(FIX.inputs)) assert.ok(!/^(city-|disruptions)/.test(f) && f !== 'provinces.json', 'not an input: ' + f);
+});
+
+test('wave0: a changed input turns the pin off and names the file; unchanged inputs keep it on', () => {
+  const now = Object.assign({}, FIX.inputs);
+  assert.deepStrictEqual(pinVerdict(FIX, now), { check: true, changed: [] });
+  now['planned-lines.json'] = 'x';
+  delete now['bus-graph.json'];
+  assert.deepStrictEqual(pinVerdict(FIX, now), { check: false, changed: ['bus-graph.json', 'planned-lines.json'] });
+});
+
+test('wave0: every bot that rebuilds the site also commits the city files', () => {
+  for (const wf of ['accessibility', 'bus-gtfs', 'landuse', 'places', 'planned']) {
+    const y = H.read('.github/workflows/' + wf + '.yml');
+    const add = y.split('\n').filter(l => /git add|FILES=/.test(l)).join('\n');
+    assert.match(add, /transit_data\/city-\*\.json/, wf + '.yml rebuilds but does not commit transit_data/city-*.json');
+  }
+});
+
+test('wave0: each city file carries V5.2\'s data unchanged', t => {
+  const v = pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs || {})));
+  if (!v.check) { t.skip('data inputs changed since the pin (' + v.changed.join(', ') + '); CI\'s rebuild check guards the files now'); return; }
   for (const id of SIX) {
     const f = cityFile(id);
     assert.strictEqual(canonHash(f.city), FIX.cities[id].city, id + ': city data differs from V5.2');

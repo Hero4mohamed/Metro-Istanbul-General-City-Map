@@ -50,7 +50,7 @@ jobs:
       - name: Commit if changed
         id: commit
         run: |
-          FILES="transit_data/landuse-istanbul.json transit_data/landuse-ankara.json transit_data/landuse-izmir.json transit_data/landuse-bursa.json transit_data/landuse-antalya.json transit_data/landuse-kocaeli.json index.html sw.js"
+          FILES="transit_data/landuse-istanbul.json transit_data/landuse-ankara.json transit_data/landuse-izmir.json transit_data/landuse-bursa.json transit_data/landuse-antalya.json transit_data/landuse-kocaeli.json transit_data/city-*.json index.html sw.js"
           if git diff --quiet -- $FILES; then
             echo "No change - the land use is already current."
             echo "changed=false" >> "$GITHUB_OUTPUT"

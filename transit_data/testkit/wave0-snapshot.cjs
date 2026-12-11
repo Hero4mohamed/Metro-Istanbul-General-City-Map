@@ -6,6 +6,8 @@
  * to test/fixtures/wave0-data-hashes.json. Wave 0 moves that data into transit_data/city-<id>.json;
  * test/wave0.test.cjs then proves every file holds exactly the bytes V5.2 shipped.
  *
+ * The fixture also fingerprints the data inputs at that commit: the pin holds only while they are unchanged (see pinVerdict).
+ *
  * Run once:  node transit_data/testkit/wave0-snapshot.cjs   (the fixture is committed)
  */
 const crypto = require('crypto');
@@ -56,12 +58,41 @@ function snapshot(html) {
   return out;
 }
 
+/* The data inputs: every transit_data/*.json the build may read, except its own output (city-*.json), files that never reach a
+   city file (the live notices, the province list). Taking too many only turns the pin off sooner; taking too few could let a bot's
+   refresh fail the pin, so the list is "everything but". Hashed with \r removed, so a Windows checkout matches CI's. */
+const NOT_INPUT = f => /^city-[a-z]+\.json$/.test(f) || /^disruptions/.test(f) || f === 'provinces.json';
+const sha = buf => crypto.createHash('sha256').update(buf.toString('utf8').replace(/\r/g, '')).digest('hex');
+
+/** {file: sha} for the inputs at a git commit. */
+function inputsAt(ref) {
+  const names = execFileSync('git', ['ls-tree', '--name-only', ref, 'transit_data/'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').map(s => s.trim().replace(/^transit_data\//, '')).filter(f => /^[^/]+\.json$/.test(f) && !NOT_INPUT(f)).sort();
+  const out = {};
+  for (const f of names) out[f] = sha(execFileSync('git', ['show', ref + ':transit_data/' + f], { cwd: ROOT, maxBuffer: 256 << 20 }));
+  return out;
+}
+
+/** {file: sha} for the named inputs as they are on disk now; a missing file is left out. */
+function inputHashes(names) {
+  const out = {};
+  for (const f of names) { const p = path.join(ROOT, 'transit_data', f); if (fs.existsSync(p)) out[f] = sha(fs.readFileSync(p)); }
+  return out;
+}
+
+/** Whether the pin still applies: only while every input the fixture fingerprinted is unchanged. */
+function pinVerdict(fix, now) {
+  const changed = Object.keys(fix.inputs || {}).filter(f => now[f] !== fix.inputs[f]).sort();
+  return { check: changed.length === 0, changed };
+}
+
 /* After Wave 0, a release that changes a city's data ON PURPOSE re-pins the fixture to the files it ships:
      node transit_data/testkit/wave0-snapshot.cjs --from-files
    (V5.2's page no longer holds the newer data, so the git snapshot can't). Do it only for a deliberate data change. */
 function snapshotFiles() {
   const dir = path.join(ROOT, 'transit_data');
-  const out = { from: 'files', cities: {}, intercity: canonHash(JSON.parse(fs.readFileSync(path.join(dir, 'intercity-lines.json'), 'utf8'))) };
+  const names = fs.readdirSync(dir).filter(f => /\.json$/.test(f) && !NOT_INPUT(f)).sort();
+  const out = { from: 'files', inputs: inputHashes(names), cities: {}, intercity: canonHash(JSON.parse(fs.readFileSync(path.join(dir, 'intercity-lines.json'), 'utf8'))) };
   for (const f of fs.readdirSync(dir).filter(f => /^city-[a-z]+\.json$/.test(f)).sort()) {
     const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out.cities[f.slice(5, -5)] = { city: canonHash(j.city), bus: canonHash(j.bus), card: canonHash(j.card) };
@@ -73,13 +104,14 @@ if (require.main === module && process.argv.includes('--from-files')) {
   fs.writeFileSync(OUT, JSON.stringify(snapshotFiles(), null, 2) + '\n');
   console.log('re-pinned', path.relative(ROOT, OUT), 'to the current city files');
 } else if (require.main === module) {
-  const sha = execFileSync('git', ['rev-parse', FROM], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const commit = execFileSync('git', ['rev-parse', FROM], { cwd: ROOT, encoding: 'utf8' }).trim();
   const html = execFileSync('git', ['show', FROM + ':index.html'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
   const snap = snapshot(html);
-  snap.from = sha;
+  snap.from = commit;
+  snap.inputs = inputsAt(commit);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(snap, null, 2) + '\n');
   console.log('wrote', path.relative(ROOT, OUT), 'cities:', Object.keys(snap.cities).join(','));
 }
 
-module.exports = { canonHash, literalAt, snapshot };
+module.exports = { canonHash, literalAt, snapshot, inputsAt, inputHashes, pinVerdict };

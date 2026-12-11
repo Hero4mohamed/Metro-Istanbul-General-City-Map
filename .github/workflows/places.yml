@@ -69,7 +69,7 @@ jobs:
         if: steps.fetch.outputs.reached != 'false'
         id: commit
         run: |
-          FILES="transit_data/places-istanbul.json transit_data/places-ankara.json transit_data/places-izmir.json transit_data/places-bursa.json transit_data/places-antalya.json transit_data/places-kocaeli.json index.html sw.js"
+          FILES="transit_data/places-istanbul.json transit_data/places-ankara.json transit_data/places-izmir.json transit_data/places-bursa.json transit_data/places-antalya.json transit_data/places-kocaeli.json transit_data/city-*.json index.html sw.js"
           if git diff --quiet -- $FILES; then
             echo "No change - the places are already current."
             echo "changed=false" >> "$GITHUB_OUTPUT"
