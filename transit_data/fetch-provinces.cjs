@@ -193,13 +193,16 @@ for (const row of reg.provinces) {
     noticesMode: OPEN.includes(row.slug) ? 'live' : 'none',
   });
 }
-reg.source = reg.source.replace(/ Wave 1 adds[^.]*\./, '') + ' Wave 1a (fetch-provinces.cjs, ' + new Date().toISOString().slice(0, 10) + '): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table.';
+reg.source = reg.source.replace(/ Wave 1 adds[^.]*\./, '').replace(/ Wave 1a \(fetch-provinces[\s\S]*$/, '') + ' Wave 1a (fetch-provinces.cjs, ' + new Date().toISOString().slice(0, 10) + '): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table.';
 fs.writeFileSync(REG_FILE, JSON.stringify(reg, null, 1) + '\n');
-fs.writeFileSync(path.join(DIR, 'province-map.json'), mapJson);
+/* the picker reads each province's plate, region, names and old names from the map file it fetches anyway, so the page itself
+   stays small */
+topo.meta = Object.fromEntries(reg.provinces.map(r => [r.slug, { plate: r.plate, region: r.region, names: r.names, alt: r.alt, center: r.center }]));
+fs.writeFileSync(path.join(DIR, 'province-map.json'), JSON.stringify(topo));
 fs.writeFileSync(path.join(DIR, 'province-pois.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), source: 'OpenStreetMap contributors (ODbL)', provinces: out }));
 
 const count = k => Object.values(out).reduce((a, x) => a + x[k].length, 0);
 const regions = {}; for (const r of reg.provinces) regions[r.region] = (regions[r.region] || 0) + 1;
-console.log('81 provinces; regions ' + Object.values(regions).join('/') + '; province-map.json ' + Math.round(mapJson.length / 1024) + ' KB, ' + topo.arcs.length + ' arcs');
+console.log('81 provinces; regions ' + Object.values(regions).join('/') + '; province-map.json ' + Math.round(JSON.stringify(topo).length / 1024) + ' KB, ' + topo.arcs.length + ' arcs');
 console.log('POIs: rail ' + count('rail') + ', airports ' + count('airports') + ', piers ' + count('piers') + ', terminals ' + count('terminals') + '; not in any province: ' + unplaced);
 console.log("names still Turkish after OSM + Wikidata: ar " + reg.provinces.filter(r => r.names.ar === r.name).length + ", fr " + reg.provinces.filter(r => r.names.fr === r.name).length + " (French often IS the Turkish name)");

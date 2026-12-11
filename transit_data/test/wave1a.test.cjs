@@ -188,3 +188,86 @@ test('recent: offline, a province never opened fails (the loader then shows Try 
   const r = await b.get(provUrl('hakkari'));
   assert.ok(r && r.status !== 200, 'a province never opened must not come back offline');
 });
+
+/* ---------- Task 5: the picker (search, region strips, drawing data, words) ---------- */
+const fs = require('fs');
+const path = require('path');
+/* 26-province-search.js holds only function declarations (no DOM), so it runs here as it runs in the page */
+const SEARCH_SRC = () => fs.readFileSync(path.join(H.DATA, 'src', '26-province-search.js'), 'utf8');
+const PS = () => new Function(SEARCH_SRC() + '\nreturn { normTr, provSearch, regionStrip, provRings, provPath, provAt, PROV_REGIONS };')();
+const ROWS = () => { const m = H.json('province-map.json').meta; return Object.keys(m).map(slug => Object.assign({ slug }, m[slug])); };
+const find = q => PS().provSearch(q, ROWS());
+
+test('picker data: province-map.json carries every province\'s plate, region, names and old names', () => {
+  const m = H.json('province-map.json').meta, reg = Object.fromEntries(REG().map(r => [r.slug, r]));
+  assert.strictEqual(Object.keys(m).length, 81);
+  for (const [slug, x] of Object.entries(m)) {
+    assert.strictEqual(x.plate, reg[slug].plate, slug);
+    assert.strictEqual(x.region, reg[slug].region, slug);
+    assert.deepStrictEqual(x.names, reg[slug].names, slug);
+    assert.deepStrictEqual(x.alt, reg[slug].alt, slug);
+  }
+});
+
+test('search: 63, urfa, Sanliurfa and şanlıurfa all find Şanlıurfa first', () => {
+  for (const q of ['63', 'urfa', 'Sanliurfa', 'şanlıurfa', 'SANLIURFA']) assert.strictEqual(find(q)[0], 'sanliurfa', q + ' -> ' + find(q));
+});
+
+test('search: elazig, Elazığ and Elâzığ find Elazığ', () => {
+  for (const q of ['elazig', 'Elazığ', 'Elâzığ']) assert.strictEqual(find(q)[0], 'elazig', q + ' -> ' + find(q));
+});
+
+test('search: igdir finds Iğdır, agri finds Ağrı, IZMIR finds İzmir (dotted and dotless I)', () => {
+  assert.strictEqual(find('igdir')[0], 'igdir');
+  assert.strictEqual(find('agri')[0], 'agri');
+  assert.strictEqual(find('IZMIR')[0], 'izmir');
+  assert.strictEqual(PS().normTr('IĞDIR'), 'igdir');
+  assert.strictEqual(PS().normTr('İstanbul'), 'istanbul');
+});
+
+test('search: 6 and 06 give Ankara first', () => {
+  assert.strictEqual(find('6')[0], 'ankara');
+  assert.strictEqual(find('06')[0], 'ankara');
+});
+
+test('search: old names antep, icel, izmit, adapazari find their provinces', () => {
+  for (const [q, want] of [['antep', 'gaziantep'], ['icel', 'mersin'], ['izmit', 'kocaeli'], ['adapazari', 'sakarya'], ['afyon', 'afyonkarahisar']])
+    assert.strictEqual(find(q)[0], want, q + ' -> ' + find(q));
+});
+
+test('search: names in other languages work too (Arabic, English)', () => {
+  assert.strictEqual(find('أنقرة')[0], 'ankara');
+  assert.strictEqual(find('Istanbul')[0], 'istanbul');
+});
+
+test('search: never more than 8 results, nothing for an empty query', () => {
+  assert.ok(find('a').length <= 8 && find('a').length > 0);
+  assert.deepStrictEqual(find(''), []);
+  assert.deepStrictEqual(find('   '), []);
+});
+
+test('picker: every province appears in its region\'s list strip (11/8/8/13/18/14/9), in Turkish order', () => {
+  const stubs = H.cityStubs(), ps = PS(), cmp = new Intl.Collator('tr').compare;
+  const all = [];
+  const n = {};
+  for (const r of ps.PROV_REGIONS) { const s = ps.regionStrip(stubs, r, cmp); n[r] = s.length; all.push(...s);
+    assert.deepStrictEqual(s, s.slice().sort((a, b) => cmp(stubs[a].label, stubs[b].label)), r + ' is not in Turkish order'); }
+  assert.deepStrictEqual(n, { marmara: 11, ege: 8, akdeniz: 8, ic_anadolu: 13, karadeniz: 18, dogu_anadolu: 14, guneydogu_anadolu: 9 });
+  assert.strictEqual(new Set(all).size, 81);
+  for (const tiny of ['yalova', 'kilis', 'bartin', 'duzce']) assert.ok(all.includes(tiny), tiny);
+});
+
+test('picker: the page\'s map decoder matches the generator\'s (same rings, same province at a point)', () => {
+  const G = require('../province-geo.cjs'), topo = H.json('province-map.json'), ps = PS();
+  for (const slug of ['istanbul', 'kilis', 'van', 'yalova']) assert.deepStrictEqual(ps.provRings(topo, slug), G.ringsOf(topo, slug), slug);
+  for (const r of REG()) assert.strictEqual(ps.provAt(topo, r.center), G.provinceAt(topo, r.center), r.slug);
+  assert.strictEqual(ps.provPath(topo, 'kilis'), G.pathOf(topo, 'kilis'));
+});
+
+test('picker: every new word exists in en, tr, ar and fr', () => {
+  const V = H.i18nValues();
+  const keys = ['provPickTitle', 'provSearch', 'provRecent', 'provHome', 'provBack', 'provClose', 'provNoMatch', 'provHere', 'provCountry', 'provLoadFail',
+    'regionMarmara', 'regionEge', 'regionAkdeniz', 'regionIcAnadolu', 'regionKaradeniz', 'regionDoguAnadolu', 'regionGuneydoguAnadolu'];
+  for (const l of ['en', 'tr', 'ar', 'fr']) for (const k of keys) assert.ok(typeof V[l][k] === 'string' && V[l][k].length > 0, l + '.' + k);
+  assert.strictEqual(V.tr.regionGuneydoguAnadolu, 'Güneydoğu Anadolu');
+});
