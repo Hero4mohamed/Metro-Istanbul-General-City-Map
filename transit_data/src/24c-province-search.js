@@ -130,3 +130,17 @@ function provPoiList(city) {
   return [].concat((P.rail || []).map(p => one('rail', p)), (city.airports || []).map(p => one('airport', p)),
     (P.piers || []).map(p => one('pier', p)), (P.terminals || []).map(p => one('terminal', p)));
 }
+
+/* ---- V6.0 Wave 1a.2 (owner, 12 Dec 2026): the rider's own zoom on the Türkiye map, on top of the level's view ----
+   z = { k, x, y }: a map point u is drawn at (x + k·u). k is 1 (the whole view) to 8; the map never leaves the frame (W × H). */
+function provUserPan(z, dx, dy, W, H) {
+  if (z.k <= 1) return { k: 1, x: 0, y: 0 };
+  const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
+  return { k: z.k, x: clamp(z.x + dx, W - W * z.k), y: clamp(z.y + dy, H - H * z.k) };
+}
+/* zoom by factor f around (cx, cy) on the drawing area: that point stays where it is */
+function provUserZoom(z, f, cx, cy, W, H) {
+  const k = Math.min(8, Math.max(1, z.k * f));
+  const ux = (cx - z.x) / z.k, uy = (cy - z.y) / z.k;
+  return provUserPan({ k, x: cx - ux * k, y: cy - uy * k }, 0, 0, W, H);
+}

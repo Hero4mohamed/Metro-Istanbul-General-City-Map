@@ -4240,6 +4240,19 @@ const MUTATIONS = [
     expect: "review fix 8 (owner: once for everyone)",
     apply: h => h.replace("if (/^#(go|invite)=/.test(hash || '')) return false;", ""),
   },
+  /* ---- V6.0 Wave 1a.2: zoom on the Türkiye map. Run: MUT_ONLY="wave1a2:" ---- */
+  {
+    name: "wave1a2: the map zooms without limit",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "zoom: never below the whole country (1) or above 8",
+    apply: h => h.replace("const k = Math.min(8, Math.max(1, z.k * f));", "const k = Math.max(1, z.k * f);"),
+  },
+  {
+    name: "wave1a2: the zoom moves the point under the finger",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "zoom: the point under the finger or the mouse stays where it is",
+    apply: h => h.replace("return provUserPan({ k, x: cx - ux * k, y: cy - uy * k }, 0, 0, W, H);", "return provUserPan({ k, x: z.x, y: z.y }, 0, 0, W, H);"),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

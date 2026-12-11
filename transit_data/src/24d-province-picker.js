@@ -15,6 +15,8 @@ const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' }
    color-mix(), which older Android browsers do not draw */
 const ppColours = r => '--rc:' + PP_REGION_COLOR[r] + ';--rcf:' + PP_REGION_COLOR[r] + '38;--rch:' + PP_REGION_COLOR[r] + '66';
 let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null, ppSwitchTo = null;
+/* V6.0 Wave 1a.2: the rider's own zoom (buttons, wheel, pinch, drag), on top of the level's view; ppDragged stops a drag being a tap */
+let ppZ = { k: 1, x: 0, y: 0 }, ppDragged = false;
 /* Back: the app's own Back system (21-history.js) watches the picker as two layers, the picker and its region level (the class
    pp-region), so hardware Back steps out level by level and never leaves the app; Escape does the same here */
 const ppReduce = () => document.body.classList.contains('reduce-motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -54,7 +56,8 @@ function ppBuild(root) {
       '<ul id="ppHits" class="pp-hits" role="listbox"></ul></div>' +
     '<div class="pp-chips" id="ppChips"></div>' +
     '<div class="pp-stage" id="ppStage"><svg id="ppSvg" class="pp-svg" dir="ltr" preserveAspectRatio="xMidYMid meet" focusable="false">' +
-      '<g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></svg>' +
+      '<g id="ppUser" class="pp-user"><g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></g></svg>' +
+      '<div class="pp-zoom"><button type="button" id="ppZin">+</button><button type="button" id="ppZout">−</button><button type="button" id="ppZreset">⤢</button></div>' +
       '<p class="pp-fail" id="ppFail" hidden></p></div>' +
     '<div class="pp-strip" id="ppStrip" role="list"></div>';
   root.dataset.built = '1';
@@ -62,7 +65,9 @@ function ppBuild(root) {
   ppEl('ppCrumbTr').addEventListener('click', () => { if (ppLevel === 'region') ppBack(); });
   const q = ppEl('ppQ');
   q.addEventListener('input', () => ppSearch(q.value));
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = ppEl('ppHits').querySelector('button[data-slug]'); if (first) ppPick(first.dataset.slug); } });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && q.value) { e.preventDefault(); e.stopPropagation(); q.value = ''; ppSearch(''); return; }   // the search first, the picker after
+    if (e.key === 'Enter') { const first = ppEl('ppHits').querySelector('button[data-slug]'); if (first) ppPick(first.dataset.slug); } });
   root.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); ppBack(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('pp-p')) { e.preventDefault(); ppActivate(e.target.dataset.slug); }
@@ -72,7 +77,9 @@ function ppBuild(root) {
     const t = e.target && e.target.closest && e.target.closest('[data-slug]');
     if (t && t.dataset.slug !== CITY_ID) fetch('transit_data/city-' + t.dataset.slug + '.json?v=' + BUILD + '&pre=1').catch(() => {});
   });
+  ppZoomControls();
   root.addEventListener('click', e => {
+    if (ppDragged) { ppDragged = false; return; }   // the end of a drag, not a tap
     const t = e.target && e.target.closest && e.target.closest('[data-slug],[data-region-pick]');
     if (!t) return;
     if (t.dataset.regionPick) ppShowRegion(t.dataset.regionPick);
@@ -88,6 +95,7 @@ function ppWords() {
   ppEl('ppClose').setAttribute('aria-label', t('provClose'));
   ppEl('ppQ').setAttribute('placeholder', t('provSearch'));
   ppEl('ppQ').setAttribute('aria-label', t('provSearch'));
+  for (const [id, k] of [['ppZin', 'provZoomIn'], ['ppZout', 'provZoomOut'], ['ppZreset', 'provZoomReset']]) { ppEl(id).setAttribute('aria-label', t(k)); ppEl(id).title = t(k); }
 }
 
 function ppDraw(topo) {
@@ -153,6 +161,7 @@ function ppMotionTransition(ms) { return provTransition(ms, ppReduce()); }
 
 function ppShowCountry() {
   const root = ppEl('provPicker');
+  ppUserReset();
   ppLevel = 'country'; ppRegion = null;
   root.dataset.level = 'country';
   root.classList.remove('pp-region');
@@ -166,6 +175,7 @@ function ppShowCountry() {
 }
 function ppShowRegion(region) {
   const root = ppEl('provPicker');
+  ppUserReset();
   ppLevel = 'region'; ppRegion = region;
   root.dataset.level = 'region'; root.dataset.region = region;
   root.classList.add('pp-region');
@@ -237,6 +247,81 @@ window.addEventListener('pageshow', e => {
   ppSwitchTo = null;
   if (ppLevel !== 'closed') closeProvincePicker();
 });
+/* ---- V6.0 Wave 1a.2: zoom in and out to see the regions better (owner, 12 Dec 2026) ---- */
+function ppUserApply(ms) {
+  const g = ppEl('ppUser');
+  if (!g) return;
+  g.style.transition = ms && !ppReduce() ? 'transform ' + ms + 'ms ease-out' : 'none';
+  g.style.transform = 'translate(' + ppZ.x.toFixed(2) + 'px,' + ppZ.y.toFixed(2) + 'px) scale(' + ppZ.k.toFixed(4) + ')';
+  g.style.setProperty('--pp-z', ppZ.k.toFixed(4));
+  const r = ppEl('ppZreset'); if (r) r.disabled = ppZ.k <= 1;
+  const o = ppEl('ppZout'); if (o) o.disabled = ppZ.k <= 1;
+  const i = ppEl('ppZin'); if (i) i.disabled = ppZ.k >= 8;
+}
+function ppUserReset() { ppZ = { k: 1, x: 0, y: 0 }; ppUserApply(0); }
+const ppView = () => (ppBox ? [ppBox[2] - ppBox[0], ppBox[3] - ppBox[1]] : [1000, 427]);
+/* a point on the screen in drawing-area units */
+function ppSvgPoint(clientX, clientY) {
+  const svg = ppEl('ppSvg'), b = svg.getBoundingClientRect(), v = ppView();
+  return [(clientX - b.left) * v[0] / b.width, (clientY - b.top) * v[1] / b.height];
+}
+function ppZoomBy(f, at, ms) {
+  const v = ppView(), c = at || [v[0] / 2, v[1] / 2];
+  ppZ = provUserZoom(ppZ, f, c[0], c[1], v[0], v[1]);
+  ppUserApply(ms === undefined ? 200 : ms);
+}
+function ppZoomControls() {
+  ppEl('ppZin').addEventListener('click', e => { e.stopPropagation(); ppZoomBy(1.6); });
+  ppEl('ppZout').addEventListener('click', e => { e.stopPropagation(); ppZoomBy(1 / 1.6); });
+  ppEl('ppZreset').addEventListener('click', e => { e.stopPropagation(); ppZ = { k: 1, x: 0, y: 0 }; ppUserApply(200); });
+  const stage = ppEl('ppStage'), svg = ppEl('ppSvg');
+  /* the wheel zooms around the pointer */
+  stage.addEventListener('wheel', e => { e.preventDefault(); ppZoomBy(e.deltaY < 0 ? 1.25 : 0.8, ppSvgPoint(e.clientX, e.clientY), 120); }, { passive: false });
+  /* + and - on the keyboard */
+  ppEl('provPicker').addEventListener('keydown', e => {
+    if (e.target && e.target.id === 'ppQ') return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); ppZoomBy(1.6); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); ppZoomBy(1 / 1.6); }
+  });
+  /* one finger (or the mouse) drags a zoomed map; a move of more than 6 px is a drag, not a tap */
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { if (e.isPrimary && ppZ.k > 1) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; });
+  svg.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id || pinch) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true; ppDragged = true;
+    const b = svg.getBoundingClientRect(), v = ppView();
+    ppZ = provUserPan(ppZ, dx * v[0] / b.width, dy * v[1] / b.height, v[0], v[1]);
+    drag.x = e.clientX; drag.y = e.clientY;
+    ppUserApply(0);
+  });
+  const end = () => { drag = null; setTimeout(() => { ppDragged = false; }, 0); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  /* two fingers pinch-zoom around their middle */
+  let pinch = null;
+  const two = t => [t[0].clientX, t[0].clientY, t[1].clientX, t[1].clientY];
+  stage.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) { const p = two(e.touches); pinch = { d: Math.hypot(p[0] - p[2], p[1] - p[3]), mid: ppSvgPoint((p[0] + p[2]) / 2, (p[1] + p[3]) / 2), z: ppZ }; drag = null; }
+  }, { passive: true });
+  stage.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();   // the picker's own zoom, not the page's
+    const p = two(e.touches), v = ppView();
+    ppZ = provUserZoom(pinch.z, Math.hypot(p[0] - p[2], p[1] - p[3]) / pinch.d, pinch.mid[0], pinch.mid[1], v[0], v[1]);
+    ppDragged = true;
+    ppUserApply(0);
+  }, { passive: false });
+  stage.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; }, { passive: true });
+}
+/* turning the phone: fit the drawing area to the new shape and show the level again */
+window.addEventListener('resize', () => {
+  if (ppLevel === 'closed' || !ppTopo || !ppExtent) return;
+  ppFitView(); ppUserReset();
+  if (ppLevel === 'region' && ppRegion) ppZoomTo(provBox(ppTopo, Object.keys(ppTopo.provinces).filter(s => (ppTopo.meta[s] || {}).region === ppRegion)), 0);
+  else ppZoomTo(ppExtent, 0);
+});
+
 function ppShowFail() {
   const f = ppEl('ppFail');
   f.textContent = t('provLoadFail'); f.hidden = false;
@@ -282,7 +367,7 @@ function closeProvincePicker() {
 /* the worker keeps the Home province however many others are opened (raynet-recent-v1) */
 function ppPinHome() {
   const home = ppHome();
-  try { if (home && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'recentPins', slugs: [home] }); } catch (e) {}
+  try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'recentPins', slugs: home ? [home] : [] }); } catch (e) {}
 }
 
 /* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends small */
