@@ -98,6 +98,7 @@ document.addEventListener('keydown', e => {
     { id: 'remPanel',      cls: 'open', modal: true,  first: '#remX' },
     { id: 'inviteDlg',     cls: 'open', modal: true,  first: '#inviteAccept' },
     { id: 'stnFinder',     cls: 'open', modal: true,  first: '#finderList button, #finderX' },     // the first of these that exists
+    { id: 'provPicker',    cls: 'show', modal: true,  first: '#ppClose' },                         // the Türkiye picker (V6.0 Wave 1a.2)
     { id: 'wcOverlay',     cls: 'show', modal: true,  first: '#wcGo', hiddenByDisplay: true },
     { id: 'nearPanel',     cls: 'open', modal: false, first: '#nearX' },
     { id: 'goPanel',       cls: 'open', modal: false, first: '#goExit' },
