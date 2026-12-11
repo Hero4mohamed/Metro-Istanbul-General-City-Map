@@ -62,7 +62,7 @@ function snapshot(html) {
    city file (the live notices, the province list). Taking too many only turns the pin off sooner; taking too few could let a bot's
    refresh fail the pin, so the list is "everything but". Hashed with \r removed, so a Windows checkout matches CI's. */
 /* provenance.json (credits, freshness) and the province files (V6.0 Wave 1a) never reach the six cities' files either */
-const NOT_INPUT = f => /^city-[a-z]+\.json$/.test(f) || /^disruptions/.test(f) || /^province/.test(f) || f === 'provenance.json';
+const NOT_INPUT = f => /^city-[a-z]+\.json$/.test(f) || /^disruptions/.test(f) || /^province/.test(f) || f === 'provenance.json' || f === 'legal-config.json';   // nor the legal pages' config (app version, contact)
 const sha = buf => crypto.createHash('sha256').update(buf.toString('utf8').replace(/\r/g, '')).digest('hex');
 
 /** {file: sha} for the inputs at a git commit. */
