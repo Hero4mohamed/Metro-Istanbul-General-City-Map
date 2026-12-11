@@ -4141,7 +4141,7 @@ const MUTATIONS = [
     name: 'wave0: offline, the worker hands out another build\'s copy of a city file',
     file: 'sw.js',
     expect: "sw: an old build's city file is not served to a new page",
-    apply: h => h.replace('} catch (_) { return Response.error(); }',
+    apply: h => h.replace(/(copied NOW, before the page reads it\s*return r;\s*)\} catch \(_\) \{ return Response\.error\(\); \}/, (m, keep) => keep +
       "} catch (_) { const c = await caches.open(SHELL), k = (await c.keys()).find(q => q.url.split('?')[0] === e.request.url.split('?')[0]); return k ? c.match(k.url) : Response.error(); }"),
   },
   /* the final review's fixes (11 Dec 2026) */
