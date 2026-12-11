@@ -1925,9 +1925,9 @@ const MUTATIONS = [
     apply: h => h.replace('boatLayer.addTo(map); renderBoats(); renderBoatList();', 'renderBoatList();'),
   },
   {
-    name: 'the Map button opens the kinds of transport from anywhere',
+    name: 'the Map button opens the Türkiye picker from anywhere',
     expect: 'map button: anywhere else it brings back the default map',
-    apply: h => h.replace("if(mapIsDefault()){ openSheet('modes'); return; }", "if(true){ openSheet('modes'); return; }"),
+    apply: h => h.replace("if(mapIsDefault()){ openProvincePicker({ reason: 'map' }); return; }", "if(true){ openProvincePicker({ reason: 'map' }); return; }"),
   },
   {
     name: 'an open station counts as the default map',
@@ -4167,6 +4167,54 @@ const MUTATIONS = [
     file: '.github/workflows/planned.yml',
     expect: 'wave0: every bot that rebuilds the site also commits the city files',
     apply: h => h.replace(' transit_data/city-*.json index.html sw.js"', ' index.html sw.js"'),
+  },
+  /* ---- V6.0 Wave 1a: the Türkiye picker and the 81 provinces. Run: MUT_ONLY="wave1a:" ---- */
+  {
+    name: "wave1a: search ignores plate codes",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "search: 6 and 06 give Ankara first",
+    apply: h => h.replace("    if (/^\\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;\n", ""),
+  },
+  {
+    name: "wave1a: search does not fold the dotless ı",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "search: igdir finds Iğdır",
+    apply: h => h.replace(".replace(/ı/g, 'i')", ""),
+  },
+  {
+    name: "wave1a: Back from a region closes the whole picker",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "back: a region steps back to the country",
+    apply: h => h.replace("function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }", "function provBackStep(level) { return 'closed'; }"),
+  },
+  {
+    name: "wave1a: the first visit skips the picker",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "first run: no ?city= and no stored city opens the picker",
+    apply: h => h.replace("  return !hasCity && !stored;", "  return false;"),
+  },
+  {
+    name: "wave1a: Recent grows past four",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "recent: opening a province records it first",
+    apply: h => h.replace(".slice(0, max || 4);", ".slice(0, (max || 4) + 1);"),
+  },
+  {
+    name: "wave1a: reduce-motion still zooms",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "motion: reduce-motion turns the region zoom",
+    apply: h => h.replace("return reduce ? 'opacity 120ms ease-out' :", "return false ? 'opacity 120ms ease-out' :"),
+  },
+  {
+    name: "wave1a: the worker keeps five provinces, not four",
+    file: "sw.js",
+    expect: "recent: a fifth province drops the oldest unpinned one",
+    apply: h => h.replace("while (unpinned.length > RECENT_MAX)", "while (unpinned.length > RECENT_MAX + 1)"),
+  },
+  {
+    name: "wave1a: a province with no fare table stops the app",
+    expect: "shells: the app does not need a fare table",
+    apply: h => h.replace("const FARE = CITY.fare || {};", "const FARE = CITY.fare;"),
   },
 ];
 

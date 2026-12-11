@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5h05vHcWV583uO1VXfQWCjS+QYeLvJiSiabUniXtGjo=' 'sha256-bhiOSi3SFTJ2X1fYtjuXwoCYNwP8kytP2zSo3wGMTSE='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-azXIHCwStrXF4WEwe27IPHUb+K3TRL7gmLfgAkNIUtU=' 'sha256-uBtD3Y49oSql4ndF/P1JOEA1dx+PEv7WwfywQOZvm1Q='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2079,7 +2079,7 @@
   body.high-contrast.light{--muted:#333c4c;--dim:#495264;--stroke:rgba(15,23,42,.3);--stroke-2:rgba(15,23,42,.46);}
   body.reduce-motion *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
 
-/* ---- V6.0 Wave 1a: the Türkiye picker (26a-province-picker.js) ---- */
+/* ---- V6.0 Wave 1a: the Türkiye picker (24d-province-picker.js) ---- */
 .pp{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
   background:radial-gradient(120% 90% at 50% 40%,#0d1726 0%,var(--obsidian) 70%);color:#E6EDF7;opacity:0;transition:opacity .2s ease-out;outline:none}
 body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--obsidian) 70%);color:#0F172A}
@@ -2122,6 +2122,18 @@ body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--o
 body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
 .pp[data-level="region"] .pp-rl{opacity:0}
 .pp-fail{max-width:30em;text-align:center;opacity:.85}
+@keyframes ppBreathe{from{opacity:.55}to{opacity:.8}}
+.pp.show[data-level="country"] .pp-ro{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="marmara"] .pp-ro[data-region="marmara"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="ege"] .pp-ro[data-region="ege"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="akdeniz"] .pp-ro[data-region="akdeniz"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="ic_anadolu"] .pp-ro[data-region="ic_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="karadeniz"] .pp-ro[data-region="karadeniz"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="dogu_anadolu"] .pp-ro[data-region="dogu_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.show[data-level="region"][data-region="guneydogu_anadolu"] .pp-ro[data-region="guneydogu_anadolu"]{animation:ppBreathe 6s ease-in-out infinite alternate}
+.pp.leaving .pp-ro{animation:none}
+body.reduce-motion .pp-ro{animation:none}
+@media (prefers-reduced-motion: reduce){.pp-ro{animation:none}}
 .pp[data-level="region"][data-region="marmara"] .pp-pl[data-region="marmara"],.pp[data-level="region"][data-region="marmara"] .pp-dot[data-region="marmara"]{opacity:1}
 .pp[data-level="region"][data-region="marmara"] .pp-p:not([data-region="marmara"]),.pp[data-level="region"][data-region="marmara"] .pp-ro:not([data-region="marmara"]){opacity:.22}
 .pp[data-level="region"][data-region="ege"] .pp-pl[data-region="ege"],.pp[data-level="region"][data-region="ege"] .pp-dot[data-region="ege"]{opacity:1}
@@ -2176,8 +2188,7 @@ body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
 </div>
 
 <div class="topbar glass">
-  <h1><img class="logo" src="assets/logo-96.png" width="30" height="30" alt="" aria-hidden="true" decoding="async"><button id="cityBtn" class="city-btn" aria-haspopup="listbox" aria-expanded="false"><span id="cityName">İSTANBUL</span><span class="city-caret" aria-hidden="true">▾</span></button><span class="brand-tail">· TURKMAPS</span>
-    <div class="city-menu glass" id="cityMenu" role="listbox" aria-label="City" data-i18n-aria="ariaCity"></div></h1>
+  <h1><img class="logo" src="assets/logo-96.png" width="30" height="30" alt="" aria-hidden="true" decoding="async"><button id="cityBtn" class="city-btn" aria-haspopup="dialog"><span id="cityName">İSTANBUL</span><span class="city-caret" aria-hidden="true">▾</span></button><span class="brand-tail">· TURKMAPS</span></h1>
   <div class="sub"><span data-i18n="liveNet">Rail Network</span> · <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map" target="_blank" rel="noopener" style="color:var(--accent-ink);text-decoration:none;font-weight:700;" data-i18n="source">source ↗</a></div>
   <div class="stats">
     <div class="kv"><b id="sLines">0</b><span data-i18n="lines">Lines</span></div>
@@ -2815,7 +2826,7 @@ body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261211193058";
+const BUILD = "20261211193921";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -16155,7 +16166,9 @@ function mapIsDefault(){
   return currentTab==='active' && !document.querySelector('.msheet.open') && !shown('stn') && !shown('linp');
 }
 function mapButton(){
-  if(mapIsDefault()){ openSheet('modes'); return; }
+  /* V6.0 Wave 1a: pressed again on the plain map, Map opens the Türkiye picker (owner, 11 Dec 2026: option A); the Rail / Bus /
+     Ferry choice that used to open here is at the top of the Layers sheet */
+  if(mapIsDefault()){ openProvincePicker({ reason: 'map' }); return; }
   openSheet(null);
   if(typeof closeAllPanels==='function') closeAllPanels();
   if(currentTab!=='active') setTab('active');
@@ -16172,10 +16185,9 @@ function setupMobile(){
   // sheets
   /* Four sheets, three buttons (V4.6.2): Map (and behind it the kinds of transport), Layers, Alerts; the planner opens from the button
      beside the search box. Weather and Airports are views in the Layers sheet, with no sheet or button of their own. */
-  mSheets={ planner:mkSheet('planner'), friends:mkSheet('friends'), layers:mkSheet('layers'), alerts:mkSheet('alerts'), modes:mkSheet('modes'), profile:mkSheet('profile') };
-  /* V4.5: the kinds of transport live behind the Map button. Its first press is the default map; pressed again there, it opens this
-     sheet: Metro & rail (the full map), Buses, Boats. Buses used to be one of the views in the Layers sheet. */
-  mSheets.modes.classList.add('modes');
+  mSheets={ planner:mkSheet('planner'), friends:mkSheet('friends'), layers:mkSheet('layers'), alerts:mkSheet('alerts'), profile:mkSheet('profile') };
+  /* V4.5 put the kinds of transport (Metro & rail, Buses, Boats) in a sheet behind a second Map press; V6.0 Wave 1a moved them to the top
+     of the Layers sheet, and a second Map press now opens the Türkiye picker */
   /* V4.7: the profile (account, friends list, Add friend) is a sheet of its own, opened from the button beside the search box; it has
      no bottom-bar button */
   mSheets.profile.appendChild(document.getElementById('profileBody'));
@@ -16187,14 +16199,13 @@ function setupMobile(){
       b.addEventListener('click',()=>{ if(currentTab!==tab) setTab(tab); if(tab==='active') openSheet(null); });
       seg.appendChild(b); });
     const hint=document.createElement('div'); hint.className='mode-hint'; hint.setAttribute('data-i18n','modeHint'); hint.textContent=t('modeHint');
-    mSheets.modes.appendChild(seg); mSheets.modes.appendChild(hint); }
+    mSheets.layers.insertBefore(seg, mSheets.layers.firstChild.nextSibling); mSheets.layers.insertBefore(hint, seg.nextSibling); }   // V6.0 Wave 1a: top of Layers
   // installing is offered in Settings → App, for phones and desktop alike
   // reparent the desktop cards into their sheets (order preserved)
   const controls=document.querySelector('.controls');
   [...controls.children].forEach(el=>{
     if(el.id==='cardPlanner') mSheets.planner.appendChild(el);
     else if(el.id==='cardFriends') mSheets.friends.appendChild(el);      // V4.6.3: Friends has its own sheet and bottom button
-    else if(el.id==='cardBus' || el.id==='cardBoats') mSheets.modes.appendChild(el);
     else mSheets.layers.appendChild(el);
     el.style.display='';   // sheets control visibility now; setTab still toggles the weather / bus / intercity cards
   });
@@ -16378,35 +16389,12 @@ if(HAS.disruptions) setInterval(() => { if(!document.hidden) loadLiveDisruptions
 // ?city=… so EVERY derived structure (graph, stations, sim, fares, weather, search) is rebuilt
 // from that city's data — nothing can be left half-switched. ----
 (function(){
-  const btn=document.getElementById('cityBtn'), menu=document.getElementById('cityMenu'),
-        nameEl=document.getElementById('cityName');
-  if(!btn||!menu) return;
+  /* V6.0 Wave 1a: the city name opens the Türkiye picker (24d-province-picker.js); the drop-down list of six cities is gone */
+  const btn=document.getElementById('cityBtn'), nameEl=document.getElementById('cityName');
+  if(!btn) return;
   nameEl.textContent = CITY.name;
   document.title = CITY.name + ' · TURKMAPS — Transit Network Map';
-  const lineCount = id => CITIES[id].lineCount;   // V6.0: worked out at build time (boot/stubs.cjs), so other cities need no data
-  // biggest network first, so the list reads İstanbul → Ankara → İzmir → Bursa → Antalya
-  // which modes a city runs — same glyphs the trip planner uses, deduped in TRIP_MODES order
-  const cityModes = id => {
-    const seen=new Set(CITIES[id].modeKeys||[]);   // V6.0: running lines' modes + bus, from the stub (boot/stubs.cjs)
-    // dedupe on the GLYPH: marmaray/suburban share 🚆, funicular/cable 🚡, bus/metrobüs 🚌,
-    // so filtering on the mode key alone would print the same icon twice for İstanbul
-    return [...new Set(TRIP_MODES.filter(m=>seen.has(m[0])).map(m=>m[1]))];
-  };
-  menu.innerHTML = CITY_IDS.slice().sort((a,b)=> lineCount(b)-lineCount(a) || trCmp(CITIES[a].label,CITIES[b].label)).map(id=>{
-    const c=CITIES[id], n=lineCount(id), icons=cityModes(id);
-    return `<button class="city-item${id===CITY_ID?' on':''}" role="option" aria-selected="${id===CITY_ID}" data-city="${id}">
-      <span class="ci-n">${svgEsc(c.label)}</span>
-      <span class="ci-m" aria-hidden="true">${icons.join('')}</span>
-      <span class="ci-c">${n} ${t('linesShort')}</span></button>`;
-  }).join('');
-  const close=()=>{ menu.classList.remove('show'); btn.setAttribute('aria-expanded','false'); };
-  btn.addEventListener('click', e=>{ e.stopPropagation();
-    const open=!menu.classList.contains('show');
-    menu.classList.toggle('show', open); btn.setAttribute('aria-expanded', open?'true':'false'); });
-  menu.addEventListener('click', e=>{ const b=e.target.closest('button[data-city]'); if(!b) return;
-    close(); switchCity(b.dataset.city); });
-  document.addEventListener('click', e=>{ if(!menu.contains(e.target) && e.target!==btn) close(); });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
+  btn.addEventListener('click', e=>{ e.stopPropagation(); openProvincePicker({ reason: 'pill' }); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && focusRefs) clearRouteFocus(); });
 })();
 // ---- first-visit welcome / guide (reopenable from the ? header button) ----
@@ -17985,6 +17973,8 @@ const NAV_LAYERS = [
   { id:'ai',       open:() => document.body.classList.contains('ai-open'), close:() => aiShut() },
   { id:'omni',     open:() => navHas('omni','open'),          close:() => document.body.click() },   // the search list closes on any click outside it
   { id:'welcome',  open:() => navHas('wcOverlay','show'),     close:() => navClick('wcGo') },
+  { id:'picker',   open:() => navHas('provPicker','show'),    close:() => closeProvincePicker() },     // the Türkiye picker (24d-province-picker.js, V6.0)
+  { id:'pickreg',  open:() => navHas('provPicker','pp-region'), close:() => ppShowCountry() },        // …zoomed into a region: Back goes to the whole country first
   { id:'pin',      open:() => typeof pinMarker !== 'undefined' && !!pinMarker, close:() => removePin() },          // a place pin on the map (19-assistant.js): Back takes it away (V4.8.1)
 ];
 function navCloseEntry(e){
@@ -18054,7 +18044,7 @@ window.addEventListener('popstate', e => {
   try{ history.replaceState({ irnNav:true, d:0 }, ''); }catch(err){ return; }
   NAV.ready = true;
   const mo = new MutationObserver(navReconcile);
-  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
+  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel','provPicker'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
   document.querySelectorAll('.msheet').forEach(e => mo.observe(e, { attributes:true, attributeFilter:['class'] }));
   mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
   navReconcile();
@@ -19773,6 +19763,426 @@ syncAria();
   });
 })();
 /* ===========================================================================
+   V6.0 Wave 1a: the Türkiye picker's pure parts (no DOM, so test/wave1a.test.cjs runs this file as it is):
+   - searching the 81 provinces by name in any of the four languages, old name or plate code, with or without
+     Turkish letters ("63", "urfa", "Sanliurfa", "Elâzığ", "igdir");
+   - each region's province list, in Turkish order;
+   - reading province-map.json (the shared-edge topology made by transit_data/province-geo.cjs: keep the two decoders
+     in step; the test checks they agree on every province).
+   =========================================================================== */
+const PROV_REGIONS = ['marmara', 'ege', 'akdeniz', 'ic_anadolu', 'karadeniz', 'dogu_anadolu', 'guneydogu_anadolu'];
+const PROV_REGION_KEY = { marmara: 'regionMarmara', ege: 'regionEge', akdeniz: 'regionAkdeniz', ic_anadolu: 'regionIcAnadolu',
+  karadeniz: 'regionKaradeniz', dogu_anadolu: 'regionDoguAnadolu', guneydogu_anadolu: 'regionGuneydoguAnadolu' };
+
+/* lower case the Turkish way (I → ı, İ → i), then fold the letters a rider may not type: "Şanlıurfa" → "sanliurfa" */
+function normTr(s) {
+  return String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
+}
+
+/* rows: [{ slug, plate, names: {tr,en,ar,fr}, alt: [] }] -> up to 8 slugs: plate, then a name that starts with the query,
+   then an old name that does, then any name that contains it */
+function provSearch(q, rows) {
+  const n = normTr(q);
+  if (!n) return [];
+  const rank = r => {
+    if (/^\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;
+    const names = Object.values(r.names || {}).map(normTr), alts = (r.alt || []).map(normTr);
+    if (names.some(x => x.startsWith(n))) return 1;
+    if (alts.some(x => x.startsWith(n))) return 2;
+    if (names.some(x => x.includes(n)) || alts.some(x => x.includes(n))) return 3;
+    return -1;
+  };
+  return rows.map(r => [r, rank(r)]).filter(x => x[1] >= 0)
+    .sort((a, b) => a[1] - b[1] || (a[0].names.tr < b[0].names.tr ? -1 : a[0].names.tr > b[0].names.tr ? 1 : 0))
+    .slice(0, 8).map(x => x[0].slug);
+}
+
+/* the provinces of one region, from the page's city stubs, in Turkish order (cmp: a collator's compare) */
+function regionStrip(stubs, region, cmp) {
+  return Object.keys(stubs).filter(id => stubs[id].region === region).sort((a, b) => cmp(stubs[a].label, stubs[b].label));
+}
+
+/* ---- province-map.json ---- */
+function provDecodeArc(arc) { let x = 0, y = 0; return arc.map(d => { x += d[0]; y += d[1]; return [x / 10, y / 10]; }); }
+function provRings(topo, slug) {
+  return (topo.provinces[slug] || []).map(ring => {
+    const out = [];
+    for (const s of ring) {
+      let pts = provDecodeArc(topo.arcs[s < 0 ? ~s : s]);
+      if (s < 0) pts = pts.slice().reverse();
+      for (const p of (out.length ? pts.slice(1) : pts)) out.push(p);
+    }
+    if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+    return out;
+  });
+}
+function provFmt(v) { return String(+v.toFixed(1)); }
+/* an SVG path: a province (closed rings), or a list of arc indices (open strokes: a region's outline) */
+function provPath(topo, what) {
+  if (typeof what === 'string') return provRings(topo, what).map(r => r.map((p, i) => (i ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('') + 'Z').join('');
+  return what.map(i => provDecodeArc(topo.arcs[i]).map((p, j) => (j ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('')).join('');
+}
+/* the same projection as province-geo.cjs: equirectangular, x scaled by cos 39°, Türkiye's box into a 1000-wide viewBox */
+function provProject(ll) {
+  const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
+  return [(ll[1] - 25.6) * K * S, (42.2 - ll[0]) * S];
+}
+function provInRings(rings, pt) {
+  let inside = false;
+  for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/* the province a [lat, lng] lies in, or null (the Home chip: which province the saved Home place is in) */
+function provAt(topo, ll) {
+  const pt = provProject(ll);
+  for (const slug of Object.keys(topo.provinces)) if (provInRings(provRings(topo, slug), pt)) return slug;
+  return null;
+}
+/* a province's or region's box in viewBox units: [x0, y0, x1, y1] */
+function provBox(topo, slugs) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of slugs) for (const r of provRings(topo, s)) for (const p of r) {
+    if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1];
+  }
+  return [x0, y0, x1, y1];
+}
+
+/* ---- Task 6: the picker's decisions, kept apart from the page so they can be tested ---- */
+/* Recent after opening `slug`: newest first, at most `max`, never the province open now */
+function provRecentAfter(list, slug, current, max) {
+  return [slug].concat((list || []).filter(s => s !== slug)).filter(s => s !== current).slice(0, max || 4);
+}
+/* the first visit: no ?city= in the address and no province remembered (the Play app with no city counts) */
+function provFirstRun(search, stored) {
+  let hasCity = false;
+  try { hasCity = new URLSearchParams(search || '').has('city'); } catch (e) {}
+  return !hasCity && !stored;
+}
+/* how the map moves: a zoom of `ms`, or under reduce-motion a 120 ms cross-fade */
+function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
+/* Back: region -> country -> closed */
+function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends below 0.85,
+   both only at the map's widest zoom. g: { atMin, wheelOuts: [times], pinch: scale } */
+function provPullOpens(g, now) {
+  if (!g || !g.atMin) return false;
+  if (typeof g.pinch === 'number') return g.pinch < 0.85;
+  const w = (g.wheelOuts || []).filter(t => now - t <= 800);
+  return w.length >= 2;
+}
+/* ===========================================================================
+   V6.0 Wave 1a: the Türkiye picker. A full-screen layer over the map:
+     country  the seven regions, each glowing gently; a search box; Home and Recent chips; the regions as a list
+     region   one GPU transform zooms into the region (0.5 s, ease-out); province borders, names and coverage dots fade in;
+              the region's provinces as a list under the map (big tap targets for Yalova, Kilis…)
+     province a short zoom-and-fade, then the app reloads on that province (switchCity); the data starts loading on finger-down
+   Drawn as inline SVG from transit_data/province-map.json (fetched once, kept by the worker), so it works offline. The map
+   is always left-to-right, even in Arabic. Pure parts (search, decoding) are in 24c-province-search.js.
+   Ways in, Back and the first-run picker: 24d below (V6.0 Wave 1a Task 6).
+   =========================================================================== */
+const PP_REGION_COLOR = { marmara: '#38BDF8', ege: '#34D399', akdeniz: '#F472B6', ic_anadolu: '#FBBF24', karadeniz: '#2DD4BF',
+  dogu_anadolu: '#A78BFA', guneydogu_anadolu: '#FB923C' };
+const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' };
+/* a region's colour as CSS variables: the line itself, a faint fill (22 %) and a stronger one for hover (40 %); hex + alpha rather than
+   color-mix(), which older Android browsers do not draw */
+const ppColours = r => '--rc:' + PP_REGION_COLOR[r] + ';--rcf:' + PP_REGION_COLOR[r] + '38;--rch:' + PP_REGION_COLOR[r] + '66';
+let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null;
+/* Back: the app's own Back system (21-history.js) watches the picker as two layers, the picker and its region level (the class
+   pp-region), so hardware Back steps out level by level and never leaves the app; Escape does the same here */
+const ppReduce = () => document.body.classList.contains('reduce-motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function ppLoad() {
+  if (ppTopo) return Promise.resolve(ppTopo);
+  if (!ppLoading) ppLoading = fetch('transit_data/province-map.json?v=' + BUILD)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => (ppTopo = j))
+    .catch(e => { ppLoading = null; throw e; });
+  return ppLoading;
+}
+/* a province's name in the app's language (the map file has all four; the stub has the Turkish one) */
+function ppName(slug) {
+  const m = ppTopo && ppTopo.meta && ppTopo.meta[slug];
+  return (m && m.names && (m.names[lang] || m.names.tr)) || (CITIES[slug] && CITIES[slug].label) || slug;
+}
+function ppRecent() {
+  try { const a = JSON.parse(localStorage.getItem('irn_recent_prov') || '[]'); return Array.isArray(a) ? a.filter(cityKnown) : []; }
+  catch (e) { return []; }
+}
+function ppHome() {
+  try { return (typeof homePlace !== 'undefined' && homePlace && ppTopo && typeof homePlace.lat === 'number') ? provAt(ppTopo, [homePlace.lat, homePlace.lng]) : null; }
+  catch (e) { return null; }
+}
+const ppEl = id => document.getElementById(id);
+
+function ppBuild(root) {
+  root.innerHTML =
+    '<div class="pp-head">' +
+      '<nav class="pp-crumb"><button type="button" class="pp-crumb-tr" id="ppCrumbTr"></button>' +
+      '<span class="pp-crumb-sep" aria-hidden="true">›</span><span class="pp-crumb-reg" id="ppCrumbReg"></span></nav>' +
+      '<h2 class="pp-title" id="ppTitle"></h2>' +
+      '<button type="button" class="pp-x" id="ppClose">✕</button>' +
+    '</div>' +
+    '<div class="pp-search"><input id="ppQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
+      '<ul id="ppHits" class="pp-hits" role="listbox"></ul></div>' +
+    '<div class="pp-chips" id="ppChips"></div>' +
+    '<div class="pp-stage" id="ppStage"><svg id="ppSvg" class="pp-svg" dir="ltr" preserveAspectRatio="xMidYMid meet" focusable="false">' +
+      '<g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></svg>' +
+      '<p class="pp-fail" id="ppFail" hidden></p></div>' +
+    '<div class="pp-strip" id="ppStrip" role="list"></div>';
+  root.dataset.built = '1';
+  ppEl('ppClose').addEventListener('click', () => closeProvincePicker());
+  ppEl('ppCrumbTr').addEventListener('click', () => { if (ppLevel === 'region') ppBack(); });
+  const q = ppEl('ppQ');
+  q.addEventListener('input', () => ppSearch(q.value));
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = ppEl('ppHits').querySelector('button[data-slug]'); if (first) ppPick(first.dataset.slug); } });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); ppBack(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('pp-p')) { e.preventDefault(); ppActivate(e.target.dataset.slug); }
+  });
+  /* the province's data starts loading on finger-down: the worker keeps it, so the reload finds it warm */
+  root.addEventListener('pointerdown', e => {
+    const t = e.target && e.target.closest && e.target.closest('[data-slug]');
+    if (t && t.dataset.slug !== CITY_ID) fetch('transit_data/city-' + t.dataset.slug + '.json?v=' + BUILD).catch(() => {});
+  });
+  root.addEventListener('click', e => {
+    const t = e.target && e.target.closest && e.target.closest('[data-slug],[data-region-pick]');
+    if (!t) return;
+    if (t.dataset.regionPick) ppShowRegion(t.dataset.regionPick);
+    else if (t.classList.contains('pp-p')) ppActivate(t.dataset.slug);
+    else ppPick(t.dataset.slug);
+  });
+}
+
+/* the words, in the app's language (again on every open: the language may have changed) */
+function ppWords() {
+  ppEl('ppTitle').textContent = t('provPickTitle');
+  ppEl('ppCrumbTr').textContent = t('provCountry');
+  ppEl('ppClose').setAttribute('aria-label', t('provClose'));
+  ppEl('ppQ').setAttribute('placeholder', t('provSearch'));
+  ppEl('ppQ').setAttribute('aria-label', t('provSearch'));
+}
+
+function ppDraw(topo) {
+  const svg = ppEl('ppSvg');
+  if (svg.dataset.drawn) return;
+  svg.setAttribute('viewBox', topo.viewBox);
+  let prov = '', out = '', dots = '', labels = '';
+  for (const slug of Object.keys(topo.provinces)) {
+    const m = topo.meta[slug] || {}, region = m.region || (CITIES[slug] && CITIES[slug].region);
+    prov += '<path class="pp-p' + (slug === CITY_ID ? ' pp-cur' : '') + '" data-slug="' + slug + '" data-region="' + region + '" role="button" tabindex="-1" ' +
+      'style="' + ppColours(region) + '" d="' + provPath(topo, slug) + '"></path>';
+    if (m.center) {
+      const c = provProject(m.center), tier = (CITIES[slug] && CITIES[slug].tier) || 4;
+      dots += '<circle class="pp-dot" data-region="' + region + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3" fill="' + PP_TIER_COLOR[tier] + '"></circle>';
+      labels += '<text class="pp-pl" data-region="' + region + '" data-for="' + slug + '" x="' + c[0].toFixed(1) + '" y="' + (c[1] - 5).toFixed(1) + '"></text>';
+    }
+  }
+  for (const r of PROV_REGIONS) {
+    out += '<path class="pp-ro" data-region="' + r + '" style="' + ppColours(r) + '" d="' + provPath(topo, topo.regions[r] || []) + '"></path>';
+    const caps = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).region === r && topo.meta[s].center).map(s => provProject(topo.meta[s].center));
+    const cx = caps.reduce((a, p) => a + p[0], 0) / caps.length, cy = caps.reduce((a, p) => a + p[1], 0) / caps.length;
+    labels += '<text class="pp-rl" data-region-label="' + r + '" x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '"></text>';
+  }
+  ppEl('ppProv').innerHTML = prov; ppEl('ppOut').innerHTML = out; ppEl('ppDots').innerHTML = dots; ppEl('ppLabels').innerHTML = labels;
+  const vb = topo.viewBox.split(' ').map(Number);
+  ppExtent = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]];       // Türkiye in map units
+  ppFitView();
+  svg.dataset.drawn = '1';
+}
+function ppLabelWords() {
+  document.querySelectorAll('#ppLabels .pp-pl').forEach(el => { el.textContent = ppName(el.dataset.for); });
+  document.querySelectorAll('#ppLabels .pp-rl').forEach(el => { el.textContent = t(PROV_REGION_KEY[el.dataset.regionLabel]); });
+  document.querySelectorAll('#ppProv .pp-p').forEach(el => {
+    el.setAttribute('aria-label', ppName(el.dataset.slug) + (el.dataset.slug === CITY_ID ? ' · ' + t('provHere') : ''));
+  });
+}
+
+/* the drawing area in map units, the shape of the stage on screen: 1000 wide, as tall as the stage is (so a zoom fills it) */
+function ppFitView() {
+  const svg = ppEl('ppSvg'), b = svg.getBoundingClientRect();
+  const h = b.width > 0 && b.height > 0 ? Math.round(1000 * b.height / b.width) : 427;
+  svg.setAttribute('viewBox', '0 0 1000 ' + h);
+  ppBox = [0, 0, 1000, h];
+}
+/* one transform on the map group: the whole country, or a region's box with a little room around it */
+function ppZoomTo(box, ms) {
+  const world = ppEl('ppWorld');
+  if (!ppBox || !world) return;
+  const W = ppBox[2] - ppBox[0], H = ppBox[3] - ppBox[1];
+  const w = (box[2] - box[0]) * 1.15, h = (box[3] - box[1]) * 1.15;
+  const s = Math.min(W / w, H / h), cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+  const tx = W / 2 - cx * s, ty = H / 2 - cy * s;
+  const to = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+  world.style.setProperty('--pp-s', s.toFixed(4));
+  world.style.transition = ppMotionTransition(ms);
+  if (ppReduce() && ms > 0) {            // a short cross-fade instead of a zoom: fade out, jump, fade in
+    world.style.opacity = '0';
+    requestAnimationFrame(() => { world.style.transform = to; world.style.opacity = '1'; });
+  } else world.style.transform = to;
+}
+/* the transform's transition (Task 6 makes this a short cross-fade under reduce-motion) */
+function ppMotionTransition(ms) { return provTransition(ms, ppReduce()); }
+
+function ppShowCountry() {
+  const root = ppEl('provPicker');
+  ppLevel = 'country'; ppRegion = null;
+  root.dataset.level = 'country';
+  root.classList.remove('pp-region');
+  ppEl('ppCrumbReg').textContent = '';
+  if (ppExtent) ppZoomTo(ppExtent, 500);
+  document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', '-1'));
+  /* the regions as a list too: the keyboard and screen-reader way in, and the way in when the map could not load */
+  ppEl('ppStrip').innerHTML = PROV_REGIONS.map(r => '<button type="button" class="pp-chip pp-reg" role="listitem" data-region-pick="' + r + '" style="' + ppColours(r) + '">' +
+    svgEsc(t(PROV_REGION_KEY[r])) + '</button>').join('');
+  ppChips();
+}
+function ppShowRegion(region) {
+  const root = ppEl('provPicker');
+  ppLevel = 'region'; ppRegion = region;
+  root.dataset.level = 'region'; root.dataset.region = region;
+  root.classList.add('pp-region');
+  ppEl('ppCrumbReg').textContent = t(PROV_REGION_KEY[region]);
+  if (ppTopo) ppZoomTo(provBox(ppTopo, Object.keys(ppTopo.provinces).filter(s => (ppTopo.meta[s] || {}).region === region)), 500);
+  document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', el.dataset.region === region ? '0' : '-1'));
+  const strip = regionStrip(CITIES, region, trCmp);
+  ppEl('ppStrip').innerHTML = strip.map(s => '<button type="button" class="pp-chip pp-prov' + (s === CITY_ID ? ' pp-cur' : '') + '" role="listitem" data-slug="' + s + '">' +
+    '<span class="pp-tier" style="background:' + PP_TIER_COLOR[CITIES[s].tier || 4] + '"></span>' + svgEsc(ppName(s)) + '<span class="pp-plate">' + svgEsc(CITIES[s].plate || '') + '</span></button>').join('');
+}
+/* a tap on the map: at country level a province stands for its region; at region level it opens */
+function ppActivate(slug) {
+  const region = CITIES[slug] && CITIES[slug].region;
+  if (ppLevel === 'country' || region !== ppRegion) { ppShowRegion(region); return; }
+  ppPick(slug);
+}
+function ppBack() {
+  if (provBackStep(ppLevel) === 'country') ppShowCountry(); else closeProvincePicker();
+}
+
+function ppChips() {
+  const chips = [], home = ppHome();
+  if (home) chips.push('<button type="button" class="pp-chip pp-home" data-slug="' + home + '">⌂ ' + svgEsc(t('provHome')) + ' · ' + svgEsc(ppName(home)) + '</button>');
+  const rec = ppRecent().filter(s => s !== CITY_ID && s !== home).slice(0, 4);
+  if (rec.length) chips.push('<span class="pp-chips-lbl">' + svgEsc(t('provRecent')) + '</span>' +
+    rec.map(s => '<button type="button" class="pp-chip" data-slug="' + s + '">' + svgEsc(ppName(s)) + '</button>').join(''));
+  ppEl('ppChips').innerHTML = chips.join('');
+}
+
+function ppSearch(q) {
+  const hits = ppEl('ppHits');
+  if (!String(q).trim()) { hits.innerHTML = ''; return; }
+  const meta = (ppTopo && ppTopo.meta) || {};
+  const rows = Object.keys(CITIES).map(s => ({ slug: s, plate: CITIES[s].plate, names: (meta[s] && meta[s].names) || { tr: CITIES[s].label }, alt: (meta[s] && meta[s].alt) || [] }));
+  const found = provSearch(q, rows);
+  hits.innerHTML = found.length
+    ? found.map(s => '<li role="option"><button type="button" data-slug="' + s + '">' + svgEsc(ppName(s)) +
+        '<span class="pp-hit-meta">' + svgEsc(t(PROV_REGION_KEY[CITIES[s].region]) + ' · ' + (CITIES[s].plate || '')) + '</span></button></li>').join('')
+    : '<li class="pp-nohit">' + svgEsc(t('provNoMatch')) + '</li>';
+}
+
+/* open a province: the one already open just closes the picker; another reloads the app on it */
+function ppPick(slug) {
+  if (!cityKnown(slug)) return;
+  if (slug === CITY_ID) { closeProvincePicker(); return; }
+  ppRemember(slug);
+  const root = ppEl('provPicker');
+  if (ppTopo) ppZoomTo(provBox(ppTopo, [slug]), 250);
+  root.classList.add('leaving');
+  setTimeout(() => switchCity(slug), ppLeaveMs());
+}
+function ppLeaveMs() { return ppReduce() ? 120 : 250; }
+/* Recent: the provinces opened from the picker, newest first, at most four, never the one open now (Task 6 pins Home) */
+function ppRemember(slug) {
+  const list = provRecentAfter(ppRecent(), slug, CITY_ID, 4);
+  try { localStorage.setItem('irn_recent_prov', JSON.stringify(list)); } catch (e) {}
+}
+
+function ppShowFail() {
+  const f = ppEl('ppFail');
+  f.textContent = t('provLoadFail'); f.hidden = false;
+  ppEl('ppSvg').style.display = 'none';
+}
+
+function openProvincePicker(opts) {
+  opts = opts || {};
+  const root = ppEl('provPicker');
+  if (!root) return;
+  if (!root.dataset.built) ppBuild(root);
+  if (ppLevel === 'closed') ppOpener = document.activeElement;
+  ppWords();
+  root.hidden = false;
+  root.dataset.reason = opts.reason || 'pill';
+  root.classList.remove('leaving');
+  document.body.classList.add('pp-open');
+  ppEl('ppQ').value = ''; ppEl('ppHits').innerHTML = '';
+  ppShowCountry();
+  root.classList.add('show');
+  try { root.focus({ preventScroll: true }); } catch (e) {}
+  ppLoad().then(topo => {
+    ppDraw(topo); ppLabelWords(); ppChips(); ppPinHome();
+    if (opts.level === 'region' && opts.region) ppShowRegion(opts.region); else ppZoomTo(ppExtent, 0);
+  }).catch(() => ppShowFail());
+}
+function closeProvincePicker() {
+  const root = ppEl('provPicker');
+  if (!root || ppLevel === 'closed') return;
+  ppLevel = 'closed'; ppRegion = null;
+  root.classList.remove('show', 'leaving', 'pp-region');
+  root.hidden = true;
+  document.body.classList.remove('pp-open');
+  if (ppOpener && ppOpener.focus) { try { ppOpener.focus({ preventScroll: true }); } catch (e) {} }
+  ppOpener = null;
+  /* the first visit ends here: remember the province on screen, so the picker does not come back on every visit */
+  if (ppFirst) { try { if (!localStorage.getItem('irn_city')) localStorage.setItem('irn_city', CITY_ID); } catch (e) {} }
+  if (ppFirst) { ppFirst = false; const wc = document.getElementById('wcOverlay'); try { if (wc && !localStorage.getItem('irn_welcomed')) wc.classList.add('show'); } catch (e) {} }
+}
+
+/* the worker keeps the Home province however many others are opened (raynet-recent-v1) */
+function ppPinHome() {
+  const home = ppHome();
+  try { if (home && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'recentPins', slugs: [home] }); } catch (e) {}
+}
+
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends small */
+(function () {
+  if (typeof map === 'undefined' || !map.getContainer) return;
+  const el = map.getContainer(), outs = [];
+  let pinch0 = 0, pinchAtMin = false, pinchScale = 1;
+  const atMin = () => map.getZoom() <= map.getMinZoom() + 0.01;
+  const open = () => { if (ppLevel === 'closed') openProvincePicker({ reason: 'pull' }); };
+  el.addEventListener('wheel', e => {
+    if (e.deltaY <= 0) return;
+    const now = Date.now(); outs.push(now); while (outs.length > 4) outs.shift();
+    if (provPullOpens({ atMin: atMin(), wheelOuts: outs }, now)) { outs.length = 0; open(); }
+  }, { passive: true });
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch0 = dist(e.touches); pinchAtMin = atMin(); pinchScale = 1; } }, { passive: true });
+  el.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch0) pinchScale = dist(e.touches) / pinch0; }, { passive: true });
+  el.addEventListener('touchend', () => {
+    if (pinch0 && provPullOpens({ atMin: pinchAtMin, pinch: pinchScale })) open();
+    pinch0 = 0;
+  }, { passive: true });
+})();
+
+/* a tap while the map is moving finishes the move at once */
+document.addEventListener('pointerdown', e => {
+  const w = ppEl('ppWorld');
+  if (ppLevel !== 'closed' && w && e.target && e.target.closest && e.target.closest('#ppStage')) { w.style.transition = 'none'; w.style.opacity = '1'; }
+}, true);
+
+/* the first visit: no ?city= and no province remembered -> the picker first, the welcome after it */
+let ppFirst = false;
+try {
+  if (provFirstRun(location.search, localStorage.getItem('irn_city'))) {
+    ppFirst = true;
+    const wc = document.getElementById('wcOverlay'); if (wc) wc.classList.remove('show');
+    openProvincePicker({ reason: 'first' });
+  }
+} catch (e) {}
+/* ===========================================================================
    THE MAP'S STATIONS BY KEYBOARD AND SCREEN READER (V4.3)
    Stations are circles painted on a canvas: nothing a keyboard or a screen reader can land on. People reached a station only
    through search, the planner or a line's list. Now, with the map focused:
@@ -19874,348 +20284,6 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
   document.getElementById('stnFinderBtn').addEventListener('click', openFinder);
   map.on('moveend zoomend', () => { if(snap && snap.key !== viewKey()) snap = null; });
 })();
-/* ===========================================================================
-   V6.0 Wave 1a: the Türkiye picker's pure parts (no DOM, so test/wave1a.test.cjs runs this file as it is):
-   - searching the 81 provinces by name in any of the four languages, old name or plate code, with or without
-     Turkish letters ("63", "urfa", "Sanliurfa", "Elâzığ", "igdir");
-   - each region's province list, in Turkish order;
-   - reading province-map.json (the shared-edge topology made by transit_data/province-geo.cjs: keep the two decoders
-     in step; the test checks they agree on every province).
-   =========================================================================== */
-const PROV_REGIONS = ['marmara', 'ege', 'akdeniz', 'ic_anadolu', 'karadeniz', 'dogu_anadolu', 'guneydogu_anadolu'];
-const PROV_REGION_KEY = { marmara: 'regionMarmara', ege: 'regionEge', akdeniz: 'regionAkdeniz', ic_anadolu: 'regionIcAnadolu',
-  karadeniz: 'regionKaradeniz', dogu_anadolu: 'regionDoguAnadolu', guneydogu_anadolu: 'regionGuneydoguAnadolu' };
-
-/* lower case the Turkish way (I → ı, İ → i), then fold the letters a rider may not type: "Şanlıurfa" → "sanliurfa" */
-function normTr(s) {
-  return String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
-}
-
-/* rows: [{ slug, plate, names: {tr,en,ar,fr}, alt: [] }] -> up to 8 slugs: plate, then a name that starts with the query,
-   then an old name that does, then any name that contains it */
-function provSearch(q, rows) {
-  const n = normTr(q);
-  if (!n) return [];
-  const rank = r => {
-    if (/^\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;
-    const names = Object.values(r.names || {}).map(normTr), alts = (r.alt || []).map(normTr);
-    if (names.some(x => x.startsWith(n))) return 1;
-    if (alts.some(x => x.startsWith(n))) return 2;
-    if (names.some(x => x.includes(n)) || alts.some(x => x.includes(n))) return 3;
-    return -1;
-  };
-  return rows.map(r => [r, rank(r)]).filter(x => x[1] >= 0)
-    .sort((a, b) => a[1] - b[1] || (a[0].names.tr < b[0].names.tr ? -1 : a[0].names.tr > b[0].names.tr ? 1 : 0))
-    .slice(0, 8).map(x => x[0].slug);
-}
-
-/* the provinces of one region, from the page's city stubs, in Turkish order (cmp: a collator's compare) */
-function regionStrip(stubs, region, cmp) {
-  return Object.keys(stubs).filter(id => stubs[id].region === region).sort((a, b) => cmp(stubs[a].label, stubs[b].label));
-}
-
-/* ---- province-map.json ---- */
-function provDecodeArc(arc) { let x = 0, y = 0; return arc.map(d => { x += d[0]; y += d[1]; return [x / 10, y / 10]; }); }
-function provRings(topo, slug) {
-  return (topo.provinces[slug] || []).map(ring => {
-    const out = [];
-    for (const s of ring) {
-      let pts = provDecodeArc(topo.arcs[s < 0 ? ~s : s]);
-      if (s < 0) pts = pts.slice().reverse();
-      for (const p of (out.length ? pts.slice(1) : pts)) out.push(p);
-    }
-    if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
-    return out;
-  });
-}
-function provFmt(v) { return String(+v.toFixed(1)); }
-/* an SVG path: a province (closed rings), or a list of arc indices (open strokes: a region's outline) */
-function provPath(topo, what) {
-  if (typeof what === 'string') return provRings(topo, what).map(r => r.map((p, i) => (i ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('') + 'Z').join('');
-  return what.map(i => provDecodeArc(topo.arcs[i]).map((p, j) => (j ? 'L' : 'M') + provFmt(p[0]) + ' ' + provFmt(p[1])).join('')).join('');
-}
-/* the same projection as province-geo.cjs: equirectangular, x scaled by cos 39°, Türkiye's box into a 1000-wide viewBox */
-function provProject(ll) {
-  const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
-  return [(ll[1] - 25.6) * K * S, (42.2 - ll[0]) * S];
-}
-function provInRings(rings, pt) {
-  let inside = false;
-  for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
-    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-/* the province a [lat, lng] lies in, or null (the Home chip: which province the saved Home place is in) */
-function provAt(topo, ll) {
-  const pt = provProject(ll);
-  for (const slug of Object.keys(topo.provinces)) if (provInRings(provRings(topo, slug), pt)) return slug;
-  return null;
-}
-/* a province's or region's box in viewBox units: [x0, y0, x1, y1] */
-function provBox(topo, slugs) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const s of slugs) for (const r of provRings(topo, s)) for (const p of r) {
-    if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1];
-  }
-  return [x0, y0, x1, y1];
-}
-/* ===========================================================================
-   V6.0 Wave 1a: the Türkiye picker. A full-screen layer over the map:
-     country  the seven regions, each glowing gently; a search box; Home and Recent chips; the regions as a list
-     region   one GPU transform zooms into the region (0.5 s, ease-out); province borders, names and coverage dots fade in;
-              the region's provinces as a list under the map (big tap targets for Yalova, Kilis…)
-     province a short zoom-and-fade, then the app reloads on that province (switchCity); the data starts loading on finger-down
-   Drawn as inline SVG from transit_data/province-map.json (fetched once, kept by the worker), so it works offline. The map
-   is always left-to-right, even in Arabic. Pure parts (search, decoding) are in 26-province-search.js.
-   Ways in, Back and the first-run picker: 26a below (V6.0 Wave 1a Task 6).
-   =========================================================================== */
-const PP_REGION_COLOR = { marmara: '#38BDF8', ege: '#34D399', akdeniz: '#F472B6', ic_anadolu: '#FBBF24', karadeniz: '#2DD4BF',
-  dogu_anadolu: '#A78BFA', guneydogu_anadolu: '#FB923C' };
-const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' };
-/* a region's colour as CSS variables: the line itself, a faint fill (22 %) and a stronger one for hover (40 %); hex + alpha rather than
-   color-mix(), which older Android browsers do not draw */
-const ppColours = r => '--rc:' + PP_REGION_COLOR[r] + ';--rcf:' + PP_REGION_COLOR[r] + '38;--rch:' + PP_REGION_COLOR[r] + '66';
-let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null;
-
-function ppLoad() {
-  if (ppTopo) return Promise.resolve(ppTopo);
-  if (!ppLoading) ppLoading = fetch('transit_data/province-map.json?v=' + BUILD)
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(j => (ppTopo = j))
-    .catch(e => { ppLoading = null; throw e; });
-  return ppLoading;
-}
-/* a province's name in the app's language (the map file has all four; the stub has the Turkish one) */
-function ppName(slug) {
-  const m = ppTopo && ppTopo.meta && ppTopo.meta[slug];
-  return (m && m.names && (m.names[lang] || m.names.tr)) || (CITIES[slug] && CITIES[slug].label) || slug;
-}
-function ppRecent() {
-  try { const a = JSON.parse(localStorage.getItem('irn_recent_prov') || '[]'); return Array.isArray(a) ? a.filter(cityKnown) : []; }
-  catch (e) { return []; }
-}
-function ppHome() {
-  try { return (typeof homePlace !== 'undefined' && homePlace && ppTopo && typeof homePlace.lat === 'number') ? provAt(ppTopo, [homePlace.lat, homePlace.lng]) : null; }
-  catch (e) { return null; }
-}
-const ppEl = id => document.getElementById(id);
-
-function ppBuild(root) {
-  root.innerHTML =
-    '<div class="pp-head">' +
-      '<nav class="pp-crumb"><button type="button" class="pp-crumb-tr" id="ppCrumbTr"></button>' +
-      '<span class="pp-crumb-sep" aria-hidden="true">›</span><span class="pp-crumb-reg" id="ppCrumbReg"></span></nav>' +
-      '<h2 class="pp-title" id="ppTitle"></h2>' +
-      '<button type="button" class="pp-x" id="ppClose">✕</button>' +
-    '</div>' +
-    '<div class="pp-search"><input id="ppQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
-      '<ul id="ppHits" class="pp-hits" role="listbox"></ul></div>' +
-    '<div class="pp-chips" id="ppChips"></div>' +
-    '<div class="pp-stage" id="ppStage"><svg id="ppSvg" class="pp-svg" dir="ltr" preserveAspectRatio="xMidYMid meet" focusable="false">' +
-      '<g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></svg>' +
-      '<p class="pp-fail" id="ppFail" hidden></p></div>' +
-    '<div class="pp-strip" id="ppStrip" role="list"></div>';
-  root.dataset.built = '1';
-  ppEl('ppClose').addEventListener('click', () => closeProvincePicker());
-  ppEl('ppCrumbTr').addEventListener('click', () => ppShowCountry());
-  const q = ppEl('ppQ');
-  q.addEventListener('input', () => ppSearch(q.value));
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = ppEl('ppHits').querySelector('button[data-slug]'); if (first) ppPick(first.dataset.slug); } });
-  root.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); ppBack(); }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('pp-p')) { e.preventDefault(); ppActivate(e.target.dataset.slug); }
-  });
-  /* the province's data starts loading on finger-down: the worker keeps it, so the reload finds it warm */
-  root.addEventListener('pointerdown', e => {
-    const t = e.target && e.target.closest && e.target.closest('[data-slug]');
-    if (t && t.dataset.slug !== CITY_ID) fetch('transit_data/city-' + t.dataset.slug + '.json?v=' + BUILD).catch(() => {});
-  });
-  root.addEventListener('click', e => {
-    const t = e.target && e.target.closest && e.target.closest('[data-slug],[data-region-pick]');
-    if (!t) return;
-    if (t.dataset.regionPick) ppShowRegion(t.dataset.regionPick);
-    else if (t.classList.contains('pp-p')) ppActivate(t.dataset.slug);
-    else ppPick(t.dataset.slug);
-  });
-}
-
-/* the words, in the app's language (again on every open: the language may have changed) */
-function ppWords() {
-  ppEl('ppTitle').textContent = t('provPickTitle');
-  ppEl('ppCrumbTr').textContent = t('provCountry');
-  ppEl('ppClose').setAttribute('aria-label', t('provClose'));
-  ppEl('ppQ').setAttribute('placeholder', t('provSearch'));
-  ppEl('ppQ').setAttribute('aria-label', t('provSearch'));
-}
-
-function ppDraw(topo) {
-  const svg = ppEl('ppSvg');
-  if (svg.dataset.drawn) return;
-  svg.setAttribute('viewBox', topo.viewBox);
-  let prov = '', out = '', dots = '', labels = '';
-  for (const slug of Object.keys(topo.provinces)) {
-    const m = topo.meta[slug] || {}, region = m.region || (CITIES[slug] && CITIES[slug].region);
-    prov += '<path class="pp-p' + (slug === CITY_ID ? ' pp-cur' : '') + '" data-slug="' + slug + '" data-region="' + region + '" role="button" tabindex="-1" ' +
-      'style="' + ppColours(region) + '" d="' + provPath(topo, slug) + '"></path>';
-    if (m.center) {
-      const c = provProject(m.center), tier = (CITIES[slug] && CITIES[slug].tier) || 4;
-      dots += '<circle class="pp-dot" data-region="' + region + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3" fill="' + PP_TIER_COLOR[tier] + '"></circle>';
-      labels += '<text class="pp-pl" data-region="' + region + '" data-for="' + slug + '" x="' + c[0].toFixed(1) + '" y="' + (c[1] - 5).toFixed(1) + '"></text>';
-    }
-  }
-  for (const r of PROV_REGIONS) {
-    out += '<path class="pp-ro" data-region="' + r + '" style="' + ppColours(r) + '" d="' + provPath(topo, topo.regions[r] || []) + '"></path>';
-    const caps = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).region === r && topo.meta[s].center).map(s => provProject(topo.meta[s].center));
-    const cx = caps.reduce((a, p) => a + p[0], 0) / caps.length, cy = caps.reduce((a, p) => a + p[1], 0) / caps.length;
-    labels += '<text class="pp-rl" data-region-label="' + r + '" x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '"></text>';
-  }
-  ppEl('ppProv').innerHTML = prov; ppEl('ppOut').innerHTML = out; ppEl('ppDots').innerHTML = dots; ppEl('ppLabels').innerHTML = labels;
-  const vb = topo.viewBox.split(' ').map(Number);
-  ppExtent = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]];       // Türkiye in map units
-  ppFitView();
-  svg.dataset.drawn = '1';
-}
-function ppLabelWords() {
-  document.querySelectorAll('#ppLabels .pp-pl').forEach(el => { el.textContent = ppName(el.dataset.for); });
-  document.querySelectorAll('#ppLabels .pp-rl').forEach(el => { el.textContent = t(PROV_REGION_KEY[el.dataset.regionLabel]); });
-  document.querySelectorAll('#ppProv .pp-p').forEach(el => {
-    el.setAttribute('aria-label', ppName(el.dataset.slug) + (el.dataset.slug === CITY_ID ? ' · ' + t('provHere') : ''));
-  });
-}
-
-/* the drawing area in map units, the shape of the stage on screen: 1000 wide, as tall as the stage is (so a zoom fills it) */
-function ppFitView() {
-  const svg = ppEl('ppSvg'), b = svg.getBoundingClientRect();
-  const h = b.width > 0 && b.height > 0 ? Math.round(1000 * b.height / b.width) : 427;
-  svg.setAttribute('viewBox', '0 0 1000 ' + h);
-  ppBox = [0, 0, 1000, h];
-}
-/* one transform on the map group: the whole country, or a region's box with a little room around it */
-function ppZoomTo(box, ms) {
-  const world = ppEl('ppWorld');
-  if (!ppBox || !world) return;
-  const W = ppBox[2] - ppBox[0], H = ppBox[3] - ppBox[1];
-  const w = (box[2] - box[0]) * 1.15, h = (box[3] - box[1]) * 1.15;
-  const s = Math.min(W / w, H / h), cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
-  const tx = W / 2 - cx * s, ty = H / 2 - cy * s;
-  world.style.transition = ppMotionTransition(ms);
-  world.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
-  world.style.setProperty('--pp-s', s.toFixed(4));
-}
-/* the transform's transition (Task 6 makes this a short cross-fade under reduce-motion) */
-function ppMotionTransition(ms) { return 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
-
-function ppShowCountry() {
-  const root = ppEl('provPicker');
-  ppLevel = 'country'; ppRegion = null;
-  root.dataset.level = 'country';
-  ppEl('ppCrumbReg').textContent = '';
-  if (ppExtent) ppZoomTo(ppExtent, 500);
-  document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', '-1'));
-  /* the regions as a list too: the keyboard and screen-reader way in, and the way in when the map could not load */
-  ppEl('ppStrip').innerHTML = PROV_REGIONS.map(r => '<button type="button" class="pp-chip pp-reg" role="listitem" data-region-pick="' + r + '" style="' + ppColours(r) + '">' +
-    svgEsc(t(PROV_REGION_KEY[r])) + '</button>').join('');
-  ppChips();
-}
-function ppShowRegion(region) {
-  const root = ppEl('provPicker');
-  ppLevel = 'region'; ppRegion = region;
-  root.dataset.level = 'region'; root.dataset.region = region;
-  ppEl('ppCrumbReg').textContent = t(PROV_REGION_KEY[region]);
-  if (ppTopo) ppZoomTo(provBox(ppTopo, Object.keys(ppTopo.provinces).filter(s => (ppTopo.meta[s] || {}).region === region)), 500);
-  document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', el.dataset.region === region ? '0' : '-1'));
-  const strip = regionStrip(CITIES, region, trCmp);
-  ppEl('ppStrip').innerHTML = strip.map(s => '<button type="button" class="pp-chip pp-prov' + (s === CITY_ID ? ' pp-cur' : '') + '" role="listitem" data-slug="' + s + '">' +
-    '<span class="pp-tier" style="background:' + PP_TIER_COLOR[CITIES[s].tier || 4] + '"></span>' + svgEsc(ppName(s)) + '<span class="pp-plate">' + svgEsc(CITIES[s].plate || '') + '</span></button>').join('');
-}
-/* a tap on the map: at country level a province stands for its region; at region level it opens */
-function ppActivate(slug) {
-  const region = CITIES[slug] && CITIES[slug].region;
-  if (ppLevel === 'country' || region !== ppRegion) { ppShowRegion(region); return; }
-  ppPick(slug);
-}
-function ppBack() {
-  if (ppLevel === 'region') ppShowCountry();
-  else closeProvincePicker();
-}
-
-function ppChips() {
-  const chips = [], home = ppHome();
-  if (home) chips.push('<button type="button" class="pp-chip pp-home" data-slug="' + home + '">⌂ ' + svgEsc(t('provHome')) + ' · ' + svgEsc(ppName(home)) + '</button>');
-  const rec = ppRecent().filter(s => s !== CITY_ID && s !== home).slice(0, 4);
-  if (rec.length) chips.push('<span class="pp-chips-lbl">' + svgEsc(t('provRecent')) + '</span>' +
-    rec.map(s => '<button type="button" class="pp-chip" data-slug="' + s + '">' + svgEsc(ppName(s)) + '</button>').join(''));
-  ppEl('ppChips').innerHTML = chips.join('');
-}
-
-function ppSearch(q) {
-  const hits = ppEl('ppHits');
-  if (!String(q).trim()) { hits.innerHTML = ''; return; }
-  const meta = (ppTopo && ppTopo.meta) || {};
-  const rows = Object.keys(CITIES).map(s => ({ slug: s, plate: CITIES[s].plate, names: (meta[s] && meta[s].names) || { tr: CITIES[s].label }, alt: (meta[s] && meta[s].alt) || [] }));
-  const found = provSearch(q, rows);
-  hits.innerHTML = found.length
-    ? found.map(s => '<li role="option"><button type="button" data-slug="' + s + '">' + svgEsc(ppName(s)) +
-        '<span class="pp-hit-meta">' + svgEsc(t(PROV_REGION_KEY[CITIES[s].region]) + ' · ' + (CITIES[s].plate || '')) + '</span></button></li>').join('')
-    : '<li class="pp-nohit">' + svgEsc(t('provNoMatch')) + '</li>';
-}
-
-/* open a province: the one already open just closes the picker; another reloads the app on it */
-function ppPick(slug) {
-  if (!cityKnown(slug)) return;
-  if (slug === CITY_ID) { closeProvincePicker(); return; }
-  ppRemember(slug);
-  const root = ppEl('provPicker');
-  if (ppTopo) ppZoomTo(provBox(ppTopo, [slug]), 250);
-  root.classList.add('leaving');
-  setTimeout(() => switchCity(slug), ppLeaveMs());
-}
-function ppLeaveMs() { return 250; }
-/* Recent: the provinces opened from the picker, newest first, at most four, never the one open now (Task 6 pins Home) */
-function ppRemember(slug) {
-  const list = [slug].concat(ppRecent().filter(s => s !== slug)).filter(s => s !== CITY_ID).slice(0, 4);
-  try { localStorage.setItem('irn_recent_prov', JSON.stringify(list)); } catch (e) {}
-}
-
-function ppShowFail() {
-  const f = ppEl('ppFail');
-  f.textContent = t('provLoadFail'); f.hidden = false;
-  ppEl('ppSvg').style.display = 'none';
-}
-
-function openProvincePicker(opts) {
-  opts = opts || {};
-  const root = ppEl('provPicker');
-  if (!root) return;
-  if (!root.dataset.built) ppBuild(root);
-  if (ppLevel === 'closed') ppOpener = document.activeElement;
-  ppWords();
-  root.hidden = false;
-  root.dataset.reason = opts.reason || 'pill';
-  root.classList.remove('leaving');
-  document.body.classList.add('pp-open');
-  ppEl('ppQ').value = ''; ppEl('ppHits').innerHTML = '';
-  ppShowCountry();
-  requestAnimationFrame(() => root.classList.add('show'));
-  try { root.focus({ preventScroll: true }); } catch (e) {}
-  ppLoad().then(topo => {
-    ppDraw(topo); ppLabelWords(); ppChips();
-    if (opts.level === 'region' && opts.region) ppShowRegion(opts.region); else ppZoomTo(ppExtent, 0);
-  }).catch(() => ppShowFail());
-}
-function closeProvincePicker() {
-  const root = ppEl('provPicker');
-  if (!root || ppLevel === 'closed') return;
-  ppLevel = 'closed'; ppRegion = null;
-  root.classList.remove('show', 'leaving');
-  root.hidden = true;
-  document.body.classList.remove('pp-open');
-  if (ppOpener && ppOpener.focus) { try { ppOpener.focus({ preventScroll: true }); } catch (e) {} }
-  ppOpener = null;
-}
 </script>
 <script>
 /* ==========================================================================
@@ -20229,7 +20297,7 @@ function closeProvincePicker() {
    ========================================================================== */
 (function(){
   'use strict';
-  const BUILD = "20261211193058";
+  const BUILD = "20261211193921";
   const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bilecik":"transit_data/city-bilecik.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","gaziantep":"transit_data/city-gaziantep.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kayseri":"transit_data/city-kayseri.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","konya":"transit_data/city-konya.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","samsun":"transit_data/city-samsun.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json"]};
 
   /* ==TMPICK-PURE-START== */

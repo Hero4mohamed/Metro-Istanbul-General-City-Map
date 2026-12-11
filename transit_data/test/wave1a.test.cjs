@@ -192,8 +192,8 @@ test('recent: offline, a province never opened fails (the loader then shows Try 
 /* ---------- Task 5: the picker (search, region strips, drawing data, words) ---------- */
 const fs = require('fs');
 const path = require('path');
-/* 26-province-search.js holds only function declarations (no DOM), so it runs here as it runs in the page */
-const SEARCH_SRC = () => fs.readFileSync(path.join(H.DATA, 'src', '26-province-search.js'), 'utf8');
+/* 24c-province-search.js holds only function declarations (no DOM), so it runs here as it runs in the page */
+const SEARCH_SRC = () => H.read('transit_data/src/24c-province-search.js');
 const PS = () => new Function(SEARCH_SRC() + '\nreturn { normTr, provSearch, regionStrip, provRings, provPath, provAt, PROV_REGIONS };')();
 const ROWS = () => { const m = H.json('province-map.json').meta; return Object.keys(m).map(slug => Object.assign({ slug }, m[slug])); };
 const find = q => PS().provSearch(q, ROWS());
@@ -270,4 +270,77 @@ test('picker: every new word exists in en, tr, ar and fr', () => {
     'regionMarmara', 'regionEge', 'regionAkdeniz', 'regionIcAnadolu', 'regionKaradeniz', 'regionDoguAnadolu', 'regionGuneydoguAnadolu'];
   for (const l of ['en', 'tr', 'ar', 'fr']) for (const k of keys) assert.ok(typeof V[l][k] === 'string' && V[l][k].length > 0, l + '.' + k);
   assert.strictEqual(V.tr.regionGuneydoguAnadolu, 'Güneydoğu Anadolu');
+});
+
+/* ---------- Task 6: ways in, Back, first run, motion ---------- */
+const PS6 = () => new Function(SEARCH_SRC() + '\nreturn { provRecentAfter, provFirstRun, provTransition, provBackStep, provPullOpens };')();
+const SRC = f => H.read('transit_data/src/' + f);
+
+test('ways in: the city button opens the picker, and the old #cityMenu list is gone', () => {
+  assert.ok(!/id="cityMenu"/.test(H.read('transit_data/app.template.html')), 'the old city list is still in the page');
+  assert.match(SRC('18-mobile-shell.js'), /btn\.addEventListener\('click',[^\n]*openProvincePicker\(\{ reason: 'pill' \}\)/);
+});
+
+test('ways in: a Map tap on the plain map opens the picker; Rail / Bus / Ferry moved to the Layers sheet', () => {
+  const s = SRC('18-mobile-shell.js');
+  assert.match(s, /if\(mapIsDefault\(\)\)\{ openProvincePicker\(\{ reason: 'map' \}\); return; \}/);
+  assert.ok(!s.includes("openSheet('modes')"), 'something still opens the old modes sheet');
+  assert.match(s, /mSheets\.layers\.insertBefore\(seg,/, 'the Rail / Bus / Ferry choice is not at the top of the Layers sheet');
+});
+
+test('ways in: zooming out past the whole country (two wheel notches in 0.8 s, or a pinch below 0.85) opens the picker', () => {
+  const { provPullOpens } = PS6();
+  assert.strictEqual(provPullOpens({ atMin: true, wheelOuts: [1000, 1500] }, 1500), true);
+  assert.strictEqual(provPullOpens({ atMin: true, wheelOuts: [1000, 1900] }, 1900), false, 'too slow');
+  assert.strictEqual(provPullOpens({ atMin: false, wheelOuts: [1000, 1100] }, 1100), false, 'not at the widest zoom');
+  assert.strictEqual(provPullOpens({ atMin: true, pinch: 0.8 }), true);
+  assert.strictEqual(provPullOpens({ atMin: true, pinch: 0.9 }), false);
+  assert.match(SRC('24d-province-picker.js'), /openProvincePicker\(\{ reason: 'pull' \}\)/);
+});
+
+test('back: a region steps back to the country, the country closes the picker, closed stays closed', () => {
+  const { provBackStep } = PS6();
+  assert.strictEqual(provBackStep('region'), 'country');
+  assert.strictEqual(provBackStep('country'), 'closed');
+  assert.strictEqual(provBackStep('closed'), 'closed');
+  const h = SRC('21-history.js');
+  assert.match(h, /\{ id:'picker',\s+open:\(\) => navHas\('provPicker','show'\),\s+close:\(\) => closeProvincePicker\(\) \}/, 'Back does not know the picker');
+  assert.match(h, /\{ id:'pickreg',\s+open:\(\) => navHas\('provPicker','pp-region'\), close:\(\) => ppShowCountry\(\) \}/, 'Back does not step from a region to the country');
+  assert.ok(h.indexOf("id:'picker'") < h.indexOf("id:'pickreg'"), 'the region level must sit above the picker');
+  assert.match(h, /'profilePanel','provPicker'\]\.forEach/, 'the Back system does not watch the picker');
+});
+
+test('first run: no ?city= and no stored city opens the picker; either one does not', () => {
+  const { provFirstRun } = PS6();
+  assert.strictEqual(provFirstRun('', null), true);
+  assert.strictEqual(provFirstRun('?city=bursa', null), false);
+  assert.strictEqual(provFirstRun('', 'izmir'), false);
+  assert.strictEqual(provFirstRun('?src=play', null), true, 'the Play app with no city is a first run too');
+  assert.match(SRC('24d-province-picker.js'), /openProvincePicker\(\{ reason: 'first' \}\)/);
+});
+
+test('recent: opening a province records it first, keeps 4, never the one open now', () => {
+  const { provRecentAfter } = PS6();
+  assert.deepStrictEqual(provRecentAfter(['van', 'mus'], 'rize', 'istanbul'), ['rize', 'van', 'mus']);
+  assert.deepStrictEqual(provRecentAfter(['a', 'b', 'c', 'd'], 'e', 'x'), ['e', 'a', 'b', 'c']);
+  assert.deepStrictEqual(provRecentAfter(['van', 'rize'], 'rize', 'x'), ['rize', 'van']);
+  assert.deepStrictEqual(provRecentAfter(['van', 'istanbul'], 'rize', 'istanbul'), ['rize', 'van']);
+});
+
+test('motion: reduce-motion turns the region zoom into a 120 ms cross-fade', () => {
+  const { provTransition } = PS6();
+  assert.strictEqual(provTransition(500, false), 'transform 500ms cubic-bezier(.2,.7,.2,1)');
+  assert.strictEqual(provTransition(500, true), 'opacity 120ms ease-out');
+  const css = H.read('transit_data/app.template.html');
+  assert.match(css, /@keyframes ppBreathe/);
+  assert.match(css, /body\.reduce-motion \.pp-ro\{animation:none\}/, 'the glow must stop under the app\'s own reduce-motion');
+  assert.match(css, /@media \(prefers-reduced-motion: ?reduce\)\{[^}]*\.pp-ro\{animation:none\}/, 'the glow must stop under the device\'s reduce-motion');
+});
+
+test('recent: the page pins the Home province with the worker', () => {
+  assert.match(SRC('24d-province-picker.js'), /postMessage\(\{ type: 'recentPins', slugs:/);
+});
+
+test('first run: closing the first-run picker remembers the province on screen, so it shows once', () => {
+  assert.match(SRC('24d-province-picker.js'), /if \(ppFirst\) \{ try \{ if \(!localStorage\.getItem\('irn_city'\)\) localStorage\.setItem\('irn_city', CITY_ID\); \} catch \(e\) \{\} \}/);
 });

@@ -86,3 +86,27 @@ function provBox(topo, slugs) {
   }
   return [x0, y0, x1, y1];
 }
+
+/* ---- Task 6: the picker's decisions, kept apart from the page so they can be tested ---- */
+/* Recent after opening `slug`: newest first, at most `max`, never the province open now */
+function provRecentAfter(list, slug, current, max) {
+  return [slug].concat((list || []).filter(s => s !== slug)).filter(s => s !== current).slice(0, max || 4);
+}
+/* the first visit: no ?city= in the address and no province remembered (the Play app with no city counts) */
+function provFirstRun(search, stored) {
+  let hasCity = false;
+  try { hasCity = new URLSearchParams(search || '').has('city'); } catch (e) {}
+  return !hasCity && !stored;
+}
+/* how the map moves: a zoom of `ms`, or under reduce-motion a 120 ms cross-fade */
+function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
+/* Back: region -> country -> closed */
+function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends below 0.85,
+   both only at the map's widest zoom. g: { atMin, wheelOuts: [times], pinch: scale } */
+function provPullOpens(g, now) {
+  if (!g || !g.atMin) return false;
+  if (typeof g.pinch === 'number') return g.pinch < 0.85;
+  const w = (g.wheelOuts || []).filter(t => now - t <= 800);
+  return w.length >= 2;
+}

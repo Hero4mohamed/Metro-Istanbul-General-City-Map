@@ -5,8 +5,8 @@
               the region's provinces as a list under the map (big tap targets for Yalova, Kilis…)
      province a short zoom-and-fade, then the app reloads on that province (switchCity); the data starts loading on finger-down
    Drawn as inline SVG from transit_data/province-map.json (fetched once, kept by the worker), so it works offline. The map
-   is always left-to-right, even in Arabic. Pure parts (search, decoding) are in 26-province-search.js.
-   Ways in, Back and the first-run picker: 26a below (V6.0 Wave 1a Task 6).
+   is always left-to-right, even in Arabic. Pure parts (search, decoding) are in 24c-province-search.js.
+   Ways in, Back and the first-run picker: 24d below (V6.0 Wave 1a Task 6).
    =========================================================================== */
 const PP_REGION_COLOR = { marmara: '#38BDF8', ege: '#34D399', akdeniz: '#F472B6', ic_anadolu: '#FBBF24', karadeniz: '#2DD4BF',
   dogu_anadolu: '#A78BFA', guneydogu_anadolu: '#FB923C' };
@@ -15,6 +15,9 @@ const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' }
    color-mix(), which older Android browsers do not draw */
 const ppColours = r => '--rc:' + PP_REGION_COLOR[r] + ';--rcf:' + PP_REGION_COLOR[r] + '38;--rch:' + PP_REGION_COLOR[r] + '66';
 let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null;
+/* Back: the app's own Back system (21-history.js) watches the picker as two layers, the picker and its region level (the class
+   pp-region), so hardware Back steps out level by level and never leaves the app; Escape does the same here */
+const ppReduce = () => document.body.classList.contains('reduce-motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 function ppLoad() {
   if (ppTopo) return Promise.resolve(ppTopo);
@@ -56,7 +59,7 @@ function ppBuild(root) {
     '<div class="pp-strip" id="ppStrip" role="list"></div>';
   root.dataset.built = '1';
   ppEl('ppClose').addEventListener('click', () => closeProvincePicker());
-  ppEl('ppCrumbTr').addEventListener('click', () => ppShowCountry());
+  ppEl('ppCrumbTr').addEventListener('click', () => { if (ppLevel === 'region') ppBack(); });
   const q = ppEl('ppQ');
   q.addEventListener('input', () => ppSearch(q.value));
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = ppEl('ppHits').querySelector('button[data-slug]'); if (first) ppPick(first.dataset.slug); } });
@@ -137,17 +140,22 @@ function ppZoomTo(box, ms) {
   const w = (box[2] - box[0]) * 1.15, h = (box[3] - box[1]) * 1.15;
   const s = Math.min(W / w, H / h), cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
   const tx = W / 2 - cx * s, ty = H / 2 - cy * s;
-  world.style.transition = ppMotionTransition(ms);
-  world.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+  const to = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
   world.style.setProperty('--pp-s', s.toFixed(4));
+  world.style.transition = ppMotionTransition(ms);
+  if (ppReduce() && ms > 0) {            // a short cross-fade instead of a zoom: fade out, jump, fade in
+    world.style.opacity = '0';
+    requestAnimationFrame(() => { world.style.transform = to; world.style.opacity = '1'; });
+  } else world.style.transform = to;
 }
 /* the transform's transition (Task 6 makes this a short cross-fade under reduce-motion) */
-function ppMotionTransition(ms) { return 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
+function ppMotionTransition(ms) { return provTransition(ms, ppReduce()); }
 
 function ppShowCountry() {
   const root = ppEl('provPicker');
   ppLevel = 'country'; ppRegion = null;
   root.dataset.level = 'country';
+  root.classList.remove('pp-region');
   ppEl('ppCrumbReg').textContent = '';
   if (ppExtent) ppZoomTo(ppExtent, 500);
   document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', '-1'));
@@ -160,6 +168,7 @@ function ppShowRegion(region) {
   const root = ppEl('provPicker');
   ppLevel = 'region'; ppRegion = region;
   root.dataset.level = 'region'; root.dataset.region = region;
+  root.classList.add('pp-region');
   ppEl('ppCrumbReg').textContent = t(PROV_REGION_KEY[region]);
   if (ppTopo) ppZoomTo(provBox(ppTopo, Object.keys(ppTopo.provinces).filter(s => (ppTopo.meta[s] || {}).region === region)), 500);
   document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', el.dataset.region === region ? '0' : '-1'));
@@ -174,8 +183,7 @@ function ppActivate(slug) {
   ppPick(slug);
 }
 function ppBack() {
-  if (ppLevel === 'region') ppShowCountry();
-  else closeProvincePicker();
+  if (provBackStep(ppLevel) === 'country') ppShowCountry(); else closeProvincePicker();
 }
 
 function ppChips() {
@@ -209,10 +217,10 @@ function ppPick(slug) {
   root.classList.add('leaving');
   setTimeout(() => switchCity(slug), ppLeaveMs());
 }
-function ppLeaveMs() { return 250; }
+function ppLeaveMs() { return ppReduce() ? 120 : 250; }
 /* Recent: the provinces opened from the picker, newest first, at most four, never the one open now (Task 6 pins Home) */
 function ppRemember(slug) {
-  const list = [slug].concat(ppRecent().filter(s => s !== slug)).filter(s => s !== CITY_ID).slice(0, 4);
+  const list = provRecentAfter(ppRecent(), slug, CITY_ID, 4);
   try { localStorage.setItem('irn_recent_prov', JSON.stringify(list)); } catch (e) {}
 }
 
@@ -235,10 +243,10 @@ function openProvincePicker(opts) {
   document.body.classList.add('pp-open');
   ppEl('ppQ').value = ''; ppEl('ppHits').innerHTML = '';
   ppShowCountry();
-  requestAnimationFrame(() => root.classList.add('show'));
+  root.classList.add('show');
   try { root.focus({ preventScroll: true }); } catch (e) {}
   ppLoad().then(topo => {
-    ppDraw(topo); ppLabelWords(); ppChips();
+    ppDraw(topo); ppLabelWords(); ppChips(); ppPinHome();
     if (opts.level === 'region' && opts.region) ppShowRegion(opts.region); else ppZoomTo(ppExtent, 0);
   }).catch(() => ppShowFail());
 }
@@ -246,9 +254,55 @@ function closeProvincePicker() {
   const root = ppEl('provPicker');
   if (!root || ppLevel === 'closed') return;
   ppLevel = 'closed'; ppRegion = null;
-  root.classList.remove('show', 'leaving');
+  root.classList.remove('show', 'leaving', 'pp-region');
   root.hidden = true;
   document.body.classList.remove('pp-open');
   if (ppOpener && ppOpener.focus) { try { ppOpener.focus({ preventScroll: true }); } catch (e) {} }
   ppOpener = null;
+  /* the first visit ends here: remember the province on screen, so the picker does not come back on every visit */
+  if (ppFirst) { try { if (!localStorage.getItem('irn_city')) localStorage.setItem('irn_city', CITY_ID); } catch (e) {} }
+  if (ppFirst) { ppFirst = false; const wc = document.getElementById('wcOverlay'); try { if (wc && !localStorage.getItem('irn_welcomed')) wc.classList.add('show'); } catch (e) {} }
 }
+
+/* the worker keeps the Home province however many others are opened (raynet-recent-v1) */
+function ppPinHome() {
+  const home = ppHome();
+  try { if (home && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'recentPins', slugs: [home] }); } catch (e) {}
+}
+
+/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends small */
+(function () {
+  if (typeof map === 'undefined' || !map.getContainer) return;
+  const el = map.getContainer(), outs = [];
+  let pinch0 = 0, pinchAtMin = false, pinchScale = 1;
+  const atMin = () => map.getZoom() <= map.getMinZoom() + 0.01;
+  const open = () => { if (ppLevel === 'closed') openProvincePicker({ reason: 'pull' }); };
+  el.addEventListener('wheel', e => {
+    if (e.deltaY <= 0) return;
+    const now = Date.now(); outs.push(now); while (outs.length > 4) outs.shift();
+    if (provPullOpens({ atMin: atMin(), wheelOuts: outs }, now)) { outs.length = 0; open(); }
+  }, { passive: true });
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch0 = dist(e.touches); pinchAtMin = atMin(); pinchScale = 1; } }, { passive: true });
+  el.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch0) pinchScale = dist(e.touches) / pinch0; }, { passive: true });
+  el.addEventListener('touchend', () => {
+    if (pinch0 && provPullOpens({ atMin: pinchAtMin, pinch: pinchScale })) open();
+    pinch0 = 0;
+  }, { passive: true });
+})();
+
+/* a tap while the map is moving finishes the move at once */
+document.addEventListener('pointerdown', e => {
+  const w = ppEl('ppWorld');
+  if (ppLevel !== 'closed' && w && e.target && e.target.closest && e.target.closest('#ppStage')) { w.style.transition = 'none'; w.style.opacity = '1'; }
+}, true);
+
+/* the first visit: no ?city= and no province remembered -> the picker first, the welcome after it */
+let ppFirst = false;
+try {
+  if (provFirstRun(location.search, localStorage.getItem('irn_city'))) {
+    ppFirst = true;
+    const wc = document.getElementById('wcOverlay'); if (wc) wc.classList.remove('show');
+    openProvincePicker({ reason: 'first' });
+  }
+} catch (e) {}
