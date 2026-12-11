@@ -4144,6 +4144,30 @@ const MUTATIONS = [
     apply: h => h.replace('} catch (_) { return Response.error(); }',
       "} catch (_) { const c = await caches.open(SHELL), k = (await c.keys()).find(q => q.url.split('?')[0] === e.request.url.split('?')[0]); return k ? c.match(k.url) : Response.error(); }"),
   },
+  /* the final review's fixes (11 Dec 2026) */
+  {
+    name: 'wave0: a data fetch that hangs never gives up',
+    expect: 'boot: a fetch that never answers (tunnel, captive portal) ends in the message with Retry, not a blank page',
+    apply: h => h.replace("const t = setTimeout(function(){ if(ac) ac.abort(); no(new Error('timeout ' + p)); }, WAIT);", 'const t = 0;'),
+  },
+  {
+    name: 'wave0: install keeps the page from the browser\'s HTTP cache',
+    file: 'sw.js',
+    expect: "sw: install keeps the page only when it is this build's page, asked for past the HTTP cache",
+    apply: h => h.replace('try { r = await fetch(base, { cache: mode }); }', 'try { r = await fetch(base); }'),
+  },
+  {
+    name: 'wave0: install keeps an older build\'s page',
+    file: 'sw.js',
+    expect: "sw: install refuses an older build's page, so the old worker and its caches stay",
+    apply: h => h.replace('if (text.indexOf(want) >= 0) {', 'if (true) {'),
+  },
+  {
+    name: 'wave0: the Vision bot rebuilds the city files but does not commit them',
+    file: '.github/workflows/planned.yml',
+    expect: 'wave0: every bot that rebuilds the site also commits the city files',
+    apply: h => h.replace(' transit_data/city-*.json index.html sw.js"', ' index.html sw.js"'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

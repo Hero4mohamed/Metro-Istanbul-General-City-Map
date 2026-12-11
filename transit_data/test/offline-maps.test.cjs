@@ -72,7 +72,7 @@ function boot(src, opts) {
 }
 const APP_FILES = JSON.parse(/const APP_FILES = (\[[^\]]*\]);/.exec(SW)[1]);
 function serve(b) {
-  b.net.routes.set(BASE, () => new Response('<!doctype html><title>APP</title>', { status: 200, headers: { 'content-type': 'text/html' } }));
+  b.net.routes.set(BASE, () => new Response('<!doctype html><title>APP</title><script>const BUILD = "' + /const VERSION = '(\d+)'/.exec(SW)[1] + '";</script>', { status: 200, headers: { 'content-type': 'text/html' } }));
   for (const f of APP_FILES) b.net.routes.set(BASE + f, () => new Response('FILE:' + f, { status: 200 }));
   b.net.routes.set(INDEX, () => new Response(JSON.stringify({ tilejson: '3.0.0', tiles: [TILES + '{z}/{x}/{y}.pbf'] }), { status: 200, headers: { 'content-type': 'application/json' } }));
 }

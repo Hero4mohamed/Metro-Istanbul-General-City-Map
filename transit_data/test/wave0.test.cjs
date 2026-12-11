@@ -257,7 +257,7 @@ const BASE = '/Metro-Istanbul-General-City-Map/';
 /* a fake browser around the built sw.js (the same shape as offline-maps.test.cjs uses) */
 function swBoot() {
   const src = H.read('sw.js');
-  const net = { online: true, routes: new Map(), log: [] }, stores = new Map();
+  const net = { online: true, routes: new Map(), log: [], opts: [] }, stores = new Map();
   const cacheOf = name => {
     if (!stores.has(name)) stores.set(name, new Map());
     const m = stores.get(name);
@@ -272,9 +272,9 @@ function swBoot() {
     match: async (k, q) => { for (const n of stores.keys()) { if (q && q.cacheName && q.cacheName !== n) continue; const r = await cacheOf(n).match(k); if (r) return r; } return undefined; },
     keys: async () => [...stores.keys()], delete: async n => stores.delete(n),
   };
-  const fetchFn = async req => {
+  const fetchFn = async (req, opts) => {
     const url = typeof req === 'string' ? req : req.url;
-    net.log.push(url);
+    net.log.push(url); net.opts.push([url, opts]);
     if (!net.online) throw new TypeError('Failed to fetch');
     const route = net.routes.get(url) || net.routes.get(new URL(url).pathname + new URL(url).search) || net.routes.get(new URL(url).pathname);
     return route ? route() : new Response('not found', { status: 404 });
@@ -306,6 +306,32 @@ test('sw: install pre-caches the six city files and intercity at this build\'s ?
   const want = bootUrls(SWV()).map(u => SCOPE + u);
   assert.strictEqual(want.length, 7);
   for (const u of want) assert.ok(shell.has(u), 'not kept at install: ' + u);
+});
+
+/* the page the worker keeps must be the page of its own build: a page from the browser's 10-minute HTTP cache, kept next to
+   the new build's city files, would ask for ?v= files nobody keeps once the old caches go, and fail its next offline start */
+const pageOf = v => () => new Response('<script>const BUILD = "' + v + '";</script>', { status: 200, headers: { 'content-type': 'text/html' } });
+
+test('sw: install keeps the page only when it is this build\'s page, asked for past the HTTP cache', async () => {
+  const b = swBoot(); serveData(b);
+  b.net.routes.set(BASE, pageOf(SWV()));
+  await b.install();
+  const shell = b.stores.get('raynet-shell-' + SWV());
+  assert.ok(shell.has('shell'), 'this build\'s page was not kept');
+  const asked = b.net.opts.filter(([u]) => u === SCOPE);
+  assert.ok(asked.length && asked.every(([, o]) => o && (o.cache === 'no-cache' || o.cache === 'reload')), 'the page was fetched through the HTTP cache');
+});
+
+test('sw: install refuses an older build\'s page, so the old worker and its caches stay', async () => {
+  const b = swBoot(); serveData(b);
+  b.net.routes.set(BASE, pageOf('19990101000000'));
+  await assert.rejects(b.install(), 'an install that kept a stale page must fail');
+  assert.ok(!b.stores.has('raynet-shell-' + SWV()), 'the new build\'s half-filled shell cache was left behind');
+});
+
+test('sw: install with no page to fetch still installs (as before)', async () => {
+  const b = swBoot(); serveData(b);
+  await b.install();
 });
 
 test('sw: a city file is served from the shell cache when offline', async () => {

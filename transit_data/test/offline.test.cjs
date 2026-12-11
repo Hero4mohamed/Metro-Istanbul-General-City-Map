@@ -27,6 +27,9 @@ const BASE = '/Metro-Istanbul-General-City-Map/';
 const LEGAL_DIR = path.join(__dirname, '..', '..', 'legal');
 const LEGAL_FILES = fs.readdirSync(LEGAL_DIR).filter(f => f.endsWith('.html')).sort();
 
+/* the app page as a deploy serves it: it carries the build stamp the worker checks before keeping it (V6.0) */
+const SW_VER = /const VERSION = '(\d+)'/.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8'))[1];
+const appPage = () => () => new Response('<!doctype html><title>APP-PAGE</title><p>APP-PAGE</p><script>const BUILD = "' + SW_VER + '";</script>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
 const htmlResponse = title => () => new Response('<!doctype html><title>' + title + '</title><p>' + title + '</p>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
 const textOf = async r => (r && typeof r.text === 'function') ? r.text() : '';
 
@@ -76,8 +79,8 @@ function boot(src) {
 
 /* the site as a deploy serves it */
 function serve(b) {
-  b.net.routes.set(BASE, htmlResponse('APP-PAGE'));
-  b.net.routes.set(BASE + 'index.html', htmlResponse('APP-PAGE'));
+  b.net.routes.set(BASE, appPage());
+  b.net.routes.set(BASE + 'index.html', appPage());
   for (const f of LEGAL_FILES) b.net.routes.set(BASE + 'legal/' + f, htmlResponse('LEGAL-' + f));
   b.net.routes.set(BASE + 'assets/icon-192.png', () => new Response('png', { status: 200, headers: { 'content-type': 'image/png' } }));
 }
@@ -226,7 +229,7 @@ const MUTANTS = [
   { name: 'any address ending in /index.html is the app again', scenario: 'a legal page is never stored as the offline app',
     edit: s => s.replace(/url\.pathname === APP_PATH \+ 'index\.html'/, "url.pathname.endsWith('/index.html')") },
   { name: 'nothing is fetched at install', scenario: 'the app opens offline right after it was installed',
-    edit: s => s.replace(/e\.waitUntil\(precache\(\)\.catch\(\(\) => \{\}\)\);/, '') },
+    edit: s => s.replace(/e\.waitUntil\(precache\(\)\.catch\(/, '(precache().catch(') },
   { name: 'the legal pages are not fetched at install', scenario: 'every legal page opens offline without ever having been opened',
     edit: s => s.replace(/const OFFLINE_PAGES = \[[^\]]*\]/, 'const OFFLINE_PAGES = []') },
   { name: 'a page that cannot be loaded is an error again', scenario: 'a page that cannot be loaded is a 200 page, never an error',
@@ -240,7 +243,7 @@ const MUTANTS = [
   { name: 'files get the fallback page too', scenario: 'only pages get the fallback page',
     edit: s => s.replace(/e\.request\.mode === 'navigate' && url\.origin === location\.origin/, 'url.origin === location.origin') },
   { name: 'a failed fetch at install fails the install', scenario: 'the install survives a page that cannot be fetched',
-    edit: s => s.replace('const quiet = p => p.catch(() => {});', 'const quiet = p => p;').replace('e.waitUntil(precache().catch(() => {}));', 'e.waitUntil(precache());') },
+    edit: s => s.replace('const quiet = p => p.catch(() => {});', 'const quiet = p => p;').replace(/e\.waitUntil\(precache\(\)\.catch\([\s\S]*?\}\)\);/, 'e.waitUntil(precache());') },
   { name: 'old stored pages are kept', scenario: 'a new version removes the old stored pages and nothing else',
     edit: s => s.replace(/k\.startsWith\('raynet-pages-'\) && k !== PAGES\) \|\|/, "false) ||") },
   { name: 'the fallback page carries a script', scenario: 'the fallback page is plain and safe',

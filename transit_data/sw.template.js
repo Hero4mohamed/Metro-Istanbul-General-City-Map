@@ -75,11 +75,27 @@ const OFFLINE_TILE = new Response(
 
 const quiet = p => p.catch(() => {});                  // one page that cannot be fetched must not fail the install
 const isHtml = r => { try { return /text\/html/i.test(r.headers.get('content-type') || ''); } catch (_) { return false; } };
+/* The page kept for offline starts must be THIS build's page. A plain fetch can answer from the browser's HTTP cache (GitHub Pages
+   sends max-age=600), and an older page kept next to this build's ?v= city files would ask, offline, for files nobody keeps once the
+   old caches are dropped. So the page is asked for past the HTTP cache, and checked for this build's stamp; an older page fails the
+   install (the old worker and its caches stay, and the browser tries again on a later visit). No network at all: as before. */
+const STALE = 'stale page';
+async function keepShell(shell, base) {
+  const want = 'const BUILD = "' + VERSION + '"';
+  for (const mode of ['no-cache', 'reload']) {
+    let r;
+    try { r = await fetch(base, { cache: mode }); } catch (_) { return; }
+    if (!r.ok) return;
+    const text = await r.text();
+    if (text.indexOf(want) >= 0) { await shell.put('shell', new Response(text, { status: r.status, headers: r.headers })); return; }
+  }
+  throw new Error(STALE);
+}
 async function precache() {
   const base = self.registration.scope;
   const shell = await caches.open(SHELL), pages = await caches.open(PAGES), stat = await caches.open(STATIC), vec = await caches.open(VEC_TILES);
   await Promise.all([
-    quiet(fetch(base).then(r => (r.ok ? shell.put('shell', r) : null))),
+    keepShell(shell, base),
     /* the cities' data files at this build's ?v= (V6.0): the page cannot start without its city's file */
     ...BOOT_URLS.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok ? shell.put(u, r) : null))); }),
     ...OFFLINE_PAGES.map(p => { const u = new URL(p, base).href; return quiet(fetch(u).then(r => (r.ok && isHtml(r) ? pages.put(u, r) : null))); }),
@@ -127,7 +143,9 @@ function packIndex() {
 }
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(precache().catch(() => {}));
+  e.waitUntil(precache().catch(async err => {
+    if (err && err.message === STALE) { await caches.delete(SHELL); throw err; }   // leave nothing half-filled behind
+  }));
 });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
