@@ -180,4 +180,32 @@ function provinceAt(topo, ll) {
   return null;
 }
 
-module.exports = { TR_BOX, project, buildTopology, decodeArc, ringsOf, pathOf, inRings, provinceAt, simplify };
+/* kilometres per viewBox unit, north–south (1° of latitude ≈ 111.2 km) */
+const KM_PER_UNIT = 111.2 / SCALE;
+
+/** shortest distance from [x,y] to the rings' edges, in viewBox units */
+function distanceToRings(rings, pt) {
+  let best = Infinity;
+  for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [ax, ay] = r[j], [bx, by] = r[i], dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    const t = len2 ? Math.max(0, Math.min(1, ((pt[0] - ax) * dx + (pt[1] - ay) * dy) / len2)) : 0;
+    best = Math.min(best, Math.hypot(pt[0] - ax - t * dx, pt[1] - ay - t * dy));
+  }
+  return best;
+}
+
+/** the province a point is in; else, for a point in no province (a pier or a centre just off the simplified coast),
+    the nearest one within maxKm; else null */
+function nearestProvince(topo, ll, maxKm) {
+  const inside = provinceAt(topo, ll);
+  if (inside) return inside;
+  const pt = project(ll);
+  let best = null, bestD = maxKm / KM_PER_UNIT;
+  for (const slug of Object.keys(topo.provinces)) {
+    const d = distanceToRings(topo._rings[slug] || (topo._rings[slug] = ringsOf(topo, slug)), pt);
+    if (d <= bestD) { bestD = d; best = slug; }
+  }
+  return best;
+}
+
+module.exports = { TR_BOX, KM_PER_UNIT, project, buildTopology, decodeArc, ringsOf, pathOf, inRings, provinceAt, nearestProvince, distanceToRings, simplify };

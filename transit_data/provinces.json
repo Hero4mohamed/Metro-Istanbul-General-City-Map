@@ -1,5 +1,5 @@
 {
- "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1 adds coordinates, names in 4 languages, tier and routingMode.",
+ "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1a (fetch-provinces.cjs, 2026-12-11): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table.",
  "regions": [
   "marmara",
   "ege",
@@ -15,567 +15,2367 @@
    "slug": "adana",
    "name": "Adana",
    "region": "akdeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 167216,
+   "osmIso": "TR-01",
+   "names": {
+    "tr": "Adana",
+    "en": "Adana",
+    "ar": "أضنة",
+    "fr": "Adana"
+   },
+   "alt": [],
+   "center": [
+    36.98636,
+    35.32529
+   ],
+   "box": {
+    "s": 36.263041,
+    "n": 38.404602,
+    "w": 34.739297,
+    "e": 36.409578
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "02",
    "slug": "adiyaman",
    "name": "Adıyaman",
    "region": "guneydogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223141,
+   "osmIso": "TR-02",
+   "names": {
+    "tr": "Adıyaman",
+    "en": "Adıyaman",
+    "ar": "أديامان",
+    "fr": "Adıyaman"
+   },
+   "alt": [],
+   "center": [
+    37.7603,
+    38.2773
+   ],
+   "box": {
+    "s": 37.409695,
+    "n": 38.210063,
+    "w": 37.433026,
+    "e": 39.263267
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "03",
    "slug": "afyonkarahisar",
    "name": "Afyonkarahisar",
    "region": "ege",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223171,
+   "osmIso": "TR-03",
+   "names": {
+    "tr": "Afyonkarahisar",
+    "en": "Afyonkarahisar",
+    "ar": "أفيون قره حصار",
+    "fr": "Afyonkarahisar"
+   },
+   "alt": [
+    "afyon"
+   ],
+   "center": [
+    38.75686,
+    30.5387
+   ],
+   "box": {
+    "s": 37.777488,
+    "n": 39.270854,
+    "w": 29.65889,
+    "e": 31.731986
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "04",
    "slug": "agri",
    "name": "Ağrı",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 186433,
+   "osmIso": "TR-04",
+   "names": {
+    "tr": "Ağrı",
+    "en": "Ağrı",
+    "ar": "أغري",
+    "fr": "Agri"
+   },
+   "alt": [],
+   "center": [
+    39.71913,
+    43.05049
+   ],
+   "box": {
+    "s": 38.929974,
+    "n": 40.002301,
+    "w": 42.278992,
+    "e": 44.487114
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "05",
    "slug": "amasya",
    "name": "Amasya",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223452,
+   "osmIso": "TR-05",
+   "names": {
+    "tr": "Amasya",
+    "en": "Amasya",
+    "ar": "أماصيا",
+    "fr": "Amasya"
+   },
+   "alt": [],
+   "center": [
+    40.65032,
+    35.83291
+   ],
+   "box": {
+    "s": 40.233008,
+    "n": 41.077598,
+    "w": 34.978845,
+    "e": 36.512246
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "06",
    "slug": "ankara",
    "name": "Ankara",
    "region": "ic_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223422,
+   "osmIso": "TR-06",
+   "names": {
+    "tr": "Ankara",
+    "en": "Ankara",
+    "ar": "أنقرة",
+    "fr": "Ankara"
+   },
+   "alt": [],
+   "center": [
+    39.92078,
+    32.85405
+   ],
+   "box": {
+    "s": 38.672859,
+    "n": 40.756283,
+    "w": 30.834383,
+    "e": 33.873246
+   },
+   "tier": 1,
+   "routingMode": "scheduled",
+   "noticesMode": "live"
   },
   {
    "plate": "07",
    "slug": "antalya",
    "name": "Antalya",
    "region": "akdeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223132,
+   "osmIso": "TR-07",
+   "names": {
+    "tr": "Antalya",
+    "en": "Antalya",
+    "ar": "أنطاليا",
+    "fr": "Antalya"
+   },
+   "alt": [],
+   "center": [
+    36.88657,
+    30.70302
+   ],
+   "box": {
+    "s": 35.922959,
+    "n": 37.457286,
+    "w": 29.191661,
+    "e": 32.626283
+   },
+   "tier": 1,
+   "routingMode": "scheduled",
+   "noticesMode": "live"
   },
   {
    "plate": "08",
    "slug": "artvin",
    "name": "Artvin",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223448,
+   "osmIso": "TR-08",
+   "names": {
+    "tr": "Artvin",
+    "en": "Artvin",
+    "ar": "أرتوين",
+    "fr": "Artvin"
+   },
+   "alt": [],
+   "center": [
+    41.18308,
+    41.82874
+   ],
+   "box": {
+    "s": 40.557223,
+    "n": 41.612,
+    "w": 41.036307,
+    "e": 42.592106
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "09",
    "slug": "aydin",
    "name": "Aydın",
    "region": "ege",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223166,
+   "osmIso": "TR-09",
+   "names": {
+    "tr": "Aydın",
+    "en": "Aydın",
+    "ar": "أيدن",
+    "fr": "Aydın"
+   },
+   "alt": [],
+   "center": [
+    37.84838,
+    27.84359
+   ],
+   "box": {
+    "s": 37.254087,
+    "n": 38.129295,
+    "w": 26.94205,
+    "e": 28.87821
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "10",
    "slug": "balikesir",
    "name": "Balıkesir",
    "region": "marmara",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223464,
+   "osmIso": "TR-10",
+   "names": {
+    "tr": "Balıkesir",
+    "en": "Balıkesir",
+    "ar": "بالي قصر",
+    "fr": "Balıkesir"
+   },
+   "alt": [],
+   "center": [
+    39.64739,
+    27.88798
+   ],
+   "box": {
+    "s": 39.071974,
+    "n": 40.796932,
+    "w": 26.471876,
+    "e": 28.999527
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "11",
    "slug": "bilecik",
    "name": "Bilecik",
    "region": "marmara",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223420,
+   "osmIso": "TR-11",
+   "names": {
+    "tr": "Bilecik",
+    "en": "Bilecik",
+    "ar": "بيلجيك",
+    "fr": "Bilecik"
+   },
+   "alt": [],
+   "center": [
+    40.14351,
+    29.97529
+   ],
+   "box": {
+    "s": 39.659867,
+    "n": 40.551366,
+    "w": 29.720592,
+    "e": 30.6637
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "12",
    "slug": "bingol",
    "name": "Bingöl",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223444,
+   "osmIso": "TR-12",
+   "names": {
+    "tr": "Bingöl",
+    "en": "Bingöl",
+    "ar": "بنكل",
+    "fr": "Bingöl"
+   },
+   "alt": [],
+   "center": [
+    38.88613,
+    40.49723
+   ],
+   "box": {
+    "s": 38.476701,
+    "n": 39.565021,
+    "w": 39.923544,
+    "e": 41.265987
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "13",
    "slug": "bitlis",
    "name": "Bitlis",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223441,
+   "osmIso": "TR-13",
+   "names": {
+    "tr": "Bitlis",
+    "en": "Bitlis",
+    "ar": "بدليس",
+    "fr": "Bitlis"
+   },
+   "alt": [],
+   "center": [
+    38.40205,
+    42.10846
+   ],
+   "box": {
+    "s": 37.969238,
+    "n": 39.024065,
+    "w": 41.48718,
+    "e": 43.200996
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "14",
    "slug": "bolu",
    "name": "Bolu",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223461,
+   "osmIso": "TR-14",
+   "names": {
+    "tr": "Bolu",
+    "en": "Bolu",
+    "ar": "بولو",
+    "fr": "Bolu"
+   },
+   "alt": [],
+   "center": [
+    40.7333,
+    31.61105
+   ],
+   "box": {
+    "s": 40.134397,
+    "n": 41.098079,
+    "w": 30.562442,
+    "e": 32.582145
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "15",
    "slug": "burdur",
    "name": "Burdur",
    "region": "akdeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 2319368,
+   "osmIso": "TR-15",
+   "names": {
+    "tr": "Burdur",
+    "en": "Burdur",
+    "ar": "بردور",
+    "fr": "Burdur"
+   },
+   "alt": [],
+   "center": [
+    37.72484,
+    30.28873
+   ],
+   "box": {
+    "s": 36.798172,
+    "n": 37.832659,
+    "w": 29.325591,
+    "e": 30.988904
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "16",
    "slug": "bursa",
    "name": "Bursa",
    "region": "marmara",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223463,
+   "osmIso": "TR-16",
+   "names": {
+    "tr": "Bursa",
+    "en": "Bursa",
+    "ar": "بورصة",
+    "fr": "Bursa"
+   },
+   "alt": [],
+   "center": [
+    40.18257,
+    29.0675
+   ],
+   "box": {
+    "s": 39.593514,
+    "n": 40.75773,
+    "w": 28.087684,
+    "e": 29.910043
+   },
+   "tier": 1,
+   "routingMode": "scheduled",
+   "noticesMode": "live"
   },
   {
    "plate": "17",
    "slug": "canakkale",
    "name": "Çanakkale",
    "region": "marmara",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223471,
+   "osmIso": "TR-17",
+   "names": {
+    "tr": "Çanakkale",
+    "en": "Canakkale",
+    "ar": "جناق قلعة",
+    "fr": "Çanakkale"
+   },
+   "alt": [],
+   "center": [
+    40.14627,
+    26.40289
+   ],
+   "box": {
+    "s": 39.387697,
+    "n": 40.75714,
+    "w": 25.565631,
+    "e": 27.548697
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "18",
    "slug": "cankiri",
    "name": "Çankırı",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223454,
+   "osmIso": "TR-18",
+   "names": {
+    "tr": "Çankırı",
+    "en": "Çankırı",
+    "ar": "جنقرة",
+    "fr": "Çankırı"
+   },
+   "alt": [],
+   "center": [
+    40.59719,
+    33.62127
+   ],
+   "box": {
+    "s": 40.24933,
+    "n": 41.097131,
+    "w": 32.568219,
+    "e": 34.165687
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "19",
    "slug": "corum",
    "name": "Çorum",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223453,
+   "osmIso": "TR-19",
+   "names": {
+    "tr": "Çorum",
+    "en": "Çorum",
+    "ar": "جوروم",
+    "fr": "Çorum"
+   },
+   "alt": [],
+   "center": [
+    40.54991,
+    34.95373
+   ],
+   "box": {
+    "s": 39.939436,
+    "n": 41.347531,
+    "w": 33.958912,
+    "e": 35.530935
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "20",
    "slug": "denizli",
    "name": "Denizli",
    "region": "ege",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223169,
+   "osmIso": "TR-20",
+   "names": {
+    "tr": "Denizli",
+    "en": "Denizli",
+    "ar": "دنزلة",
+    "fr": "Denizli"
+   },
+   "alt": [],
+   "center": [
+    37.78279,
+    29.09665
+   ],
+   "box": {
+    "s": 36.8466,
+    "n": 38.474086,
+    "w": 28.569047,
+    "e": 30.083185
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "21",
    "slug": "diyarbakir",
    "name": "Diyarbakır",
    "region": "guneydogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223435,
+   "osmIso": "TR-21",
+   "names": {
+    "tr": "Diyarbakır",
+    "en": "Diyarbakır",
+    "ar": "ديار بكر",
+    "fr": "Diyarbakır"
+   },
+   "alt": [],
+   "center": [
+    37.91622,
+    40.23635
+   ],
+   "box": {
+    "s": 37.51283,
+    "n": 38.714584,
+    "w": 39.10654,
+    "e": 41.366581
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "22",
    "slug": "edirne",
    "name": "Edirne",
    "region": "marmara",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223465,
+   "osmIso": "TR-22",
+   "names": {
+    "tr": "Edirne",
+    "en": "Edirne",
+    "ar": "أدرنة",
+    "fr": "Edirne"
+   },
+   "alt": [],
+   "center": [
+    41.67593,
+    26.55872
+   ],
+   "box": {
+    "s": 40.51368,
+    "n": 42.002802,
+    "w": 25.949758,
+    "e": 27.013215
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "23",
    "slug": "elazig",
    "name": "Elâzığ",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223443,
+   "osmIso": "TR-23",
+   "names": {
+    "tr": "Elâzığ",
+    "en": "Elazığ",
+    "ar": "العزيز",
+    "fr": "Elâzığ"
+   },
+   "alt": [
+    "elazığ"
+   ],
+   "center": [
+    38.67472,
+    39.22271
+   ],
+   "box": {
+    "s": 38.240067,
+    "n": 39.191403,
+    "w": 38.357392,
+    "e": 40.351581
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "24",
    "slug": "erzincan",
    "name": "Erzincan",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223445,
+   "osmIso": "TR-24",
+   "names": {
+    "tr": "Erzincan",
+    "en": "Erzincan",
+    "ar": "أرزنجان",
+    "fr": "Erzincan"
+   },
+   "alt": [],
+   "center": [
+    39.74676,
+    39.49103
+   ],
+   "box": {
+    "s": 39.0092,
+    "n": 40.083093,
+    "w": 38.281431,
+    "e": 40.775416
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "25",
    "slug": "erzurum",
    "name": "Erzurum",
    "region": "dogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 186432,
+   "osmIso": "TR-25",
+   "names": {
+    "tr": "Erzurum",
+    "en": "Erzurum",
+    "ar": "أرضروم",
+    "fr": "Erzurum"
+   },
+   "alt": [],
+   "center": [
+    39.90632,
+    41.27277
+   ],
+   "box": {
+    "s": 39.152103,
+    "n": 40.975998,
+    "w": 40.246042,
+    "e": 42.620187
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "26",
    "slug": "eskisehir",
    "name": "Eskişehir",
    "region": "ic_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223421,
+   "osmIso": "TR-26",
+   "names": {
+    "tr": "Eskişehir",
+    "en": "Eskişehir",
+    "ar": "إسكي شهر",
+    "fr": "Eskişehir"
+   },
+   "alt": [],
+   "center": [
+    39.77439,
+    30.51912
+   ],
+   "box": {
+    "s": 39.03492,
+    "n": 40.187259,
+    "w": 29.988367,
+    "e": 32.011542
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "27",
    "slug": "gaziantep",
    "name": "Gaziantep",
    "region": "guneydogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223139,
+   "osmIso": "TR-27",
+   "names": {
+    "tr": "Gaziantep",
+    "en": "Gaziantep",
+    "ar": "عنتاب",
+    "fr": "Gaziantep"
+   },
+   "alt": [
+    "antep"
+   ],
+   "center": [
+    37.06283,
+    37.37926
+   ],
+   "box": {
+    "s": 36.703915,
+    "n": 37.537338,
+    "w": 36.443414,
+    "e": 38.085051
+   },
+   "tier": 1,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "28",
    "slug": "giresun",
    "name": "Giresun",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223449,
+   "osmIso": "TR-28",
+   "names": {
+    "tr": "Giresun",
+    "en": "Giresun",
+    "ar": "غيرسون",
+    "fr": "Giresun"
+   },
+   "alt": [],
+   "center": [
+    40.91763,
+    38.38415
+   ],
+   "box": {
+    "s": 40.045764,
+    "n": 41.279,
+    "w": 37.959666,
+    "e": 39.182498
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "29",
    "slug": "gumushane",
    "name": "Gümüşhane",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223541,
+   "osmIso": "TR-29",
+   "names": {
+    "tr": "Gümüşhane",
+    "en": "Gümüşhane",
+    "ar": "كوموش خانة",
+    "fr": "Gümüşhane"
+   },
+   "alt": [],
+   "center": [
+    40.46178,
+    39.47573
+   ],
+   "box": {
+    "s": 39.836194,
+    "n": 40.837321,
+    "w": 38.750523,
+    "e": 40.103326
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "30",
    "slug": "hakkari",
    "name": "Hakkâri",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 174742,
+   "osmIso": "TR-30",
+   "names": {
+    "tr": "Hakkâri",
+    "en": "Hakkâri",
+    "ar": "هكاري",
+    "fr": "Hakkari"
+   },
+   "alt": [],
+   "center": [
+    37.5767,
+    43.73779
+   ],
+   "box": {
+    "s": 36.962896,
+    "n": 37.810584,
+    "w": 43.306487,
+    "e": 44.815191
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "31",
    "slug": "hatay",
    "name": "Hatay",
    "region": "akdeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223122,
+   "osmIso": "TR-31",
+   "names": {
+    "tr": "Hatay",
+    "en": "Hatay",
+    "ar": "خطاي",
+    "fr": "Hatay"
+   },
+   "alt": [
+    "antakya"
+   ],
+   "center": [
+    36.20255,
+    36.16029
+   ],
+   "box": {
+    "s": 35.805897,
+    "n": 37.034008,
+    "w": 35.402576,
+    "e": 36.704883
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "32",
    "slug": "isparta",
    "name": "Isparta",
    "region": "akdeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223134,
+   "osmIso": "TR-32",
+   "names": {
+    "tr": "Isparta",
+    "en": "Isparta",
+    "ar": "إسبرطة",
+    "fr": "Isparta"
+   },
+   "alt": [],
+   "center": [
+    37.76367,
+    30.55506
+   ],
+   "box": {
+    "s": 37.343042,
+    "n": 38.505298,
+    "w": 30.121619,
+    "e": 31.539715
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "33",
    "slug": "mersin",
    "name": "Mersin",
    "region": "akdeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223131,
+   "osmIso": "TR-33",
+   "names": {
+    "tr": "Mersin",
+    "en": "Mersin",
+    "ar": "مرسين",
+    "fr": "Mersin"
+   },
+   "alt": [
+    "içel"
+   ],
+   "center": [
+    36.79784,
+    34.62984
+   ],
+   "box": {
+    "s": 35.817,
+    "n": 37.428347,
+    "w": 32.3951,
+    "e": 35.151649
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "34",
    "slug": "istanbul",
    "name": "İstanbul",
    "region": "marmara",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223474,
+   "osmIso": "TR-34",
+   "names": {
+    "tr": "İstanbul",
+    "en": "Istanbul",
+    "ar": "إسطنبول",
+    "fr": "Istanbul"
+   },
+   "alt": [],
+   "center": [
+    41.00638,
+    28.97587
+   ],
+   "box": {
+    "s": 40.737674,
+    "n": 41.671,
+    "w": 27.970848,
+    "e": 29.958805
+   },
+   "tier": 1,
+   "routingMode": "scheduled",
+   "noticesMode": "live"
   },
   {
    "plate": "35",
    "slug": "izmir",
    "name": "İzmir",
    "region": "ege",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223167,
+   "osmIso": "TR-35",
+   "names": {
+    "tr": "İzmir",
+    "en": "Izmir",
+    "ar": "إزمير",
+    "fr": "Izmir"
+   },
+   "alt": [],
+   "center": [
+    38.41925,
+    27.12847
+   ],
+   "box": {
+    "s": 37.815231,
+    "n": 39.385487,
+    "w": 26.170791,
+    "e": 28.493075
+   },
+   "tier": 1,
+   "routingMode": "scheduled",
+   "noticesMode": "live"
   },
   {
    "plate": "36",
    "slug": "kars",
    "name": "Kars",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 186431,
+   "osmIso": "TR-36",
+   "names": {
+    "tr": "Kars",
+    "en": "Kars",
+    "ar": "قارص",
+    "fr": "Kars"
+   },
+   "alt": [],
+   "center": [
+    40.60708,
+    43.09475
+   ],
+   "box": {
+    "s": 39.934636,
+    "n": 41.09648,
+    "w": 42.100662,
+    "e": 43.749954
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "37",
    "slug": "kastamonu",
    "name": "Kastamonu",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223456,
+   "osmIso": "TR-37",
+   "names": {
+    "tr": "Kastamonu",
+    "en": "Kastamonu",
+    "ar": "قسطموني",
+    "fr": "Kastamonu"
+   },
+   "alt": [],
+   "center": [
+    41.37654,
+    33.77701
+   ],
+   "box": {
+    "s": 40.813336,
+    "n": 42.219,
+    "w": 32.656543,
+    "e": 34.60676
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "38",
    "slug": "kayseri",
    "name": "Kayseri",
    "region": "ic_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 154451,
+   "osmIso": "TR-38",
+   "names": {
+    "tr": "Kayseri",
+    "en": "Kayseri",
+    "ar": "قيصرية",
+    "fr": "Kayseri"
+   },
+   "alt": [],
+   "center": [
+    38.7219,
+    35.48732
+   ],
+   "box": {
+    "s": 37.691441,
+    "n": 39.322326,
+    "w": 34.846926,
+    "e": 36.95977
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "39",
    "slug": "kirklareli",
    "name": "Kırklareli",
    "region": "marmara",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223469,
+   "osmIso": "TR-39",
+   "names": {
+    "tr": "Kırklareli",
+    "en": "Kırklareli",
+    "ar": "قرقلريلة",
+    "fr": "Kırklareli"
+   },
+   "alt": [],
+   "center": [
+    41.73702,
+    27.22355
+   ],
+   "box": {
+    "s": 41.219986,
+    "n": 42.104801,
+    "w": 26.86868,
+    "e": 28.415163
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "40",
    "slug": "kirsehir",
    "name": "Kırşehir",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 154452,
+   "osmIso": "TR-40",
+   "names": {
+    "tr": "Kırşehir",
+    "en": "Kırşehir",
+    "ar": "قرشهر",
+    "fr": "Kırşehir"
+   },
+   "alt": [],
+   "center": [
+    39.14611,
+    34.16056
+   ],
+   "box": {
+    "s": 38.819934,
+    "n": 39.798763,
+    "w": 33.420647,
+    "e": 34.704841
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "41",
    "slug": "kocaeli",
    "name": "Kocaeli",
    "region": "marmara",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223473,
+   "osmIso": "TR-41",
+   "names": {
+    "tr": "Kocaeli",
+    "en": "Kocaeli",
+    "ar": "قوجه إيلي",
+    "fr": "Kocaeli"
+   },
+   "alt": [
+    "izmit"
+   ],
+   "center": [
+    40.76539,
+    29.94074
+   ],
+   "box": {
+    "s": 40.52354,
+    "n": 41.417,
+    "w": 29.315727,
+    "e": 30.511727
+   },
+   "tier": 1,
+   "routingMode": "scheduled",
+   "noticesMode": "live"
   },
   {
    "plate": "42",
    "slug": "konya",
    "name": "Konya",
    "region": "ic_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223133,
+   "osmIso": "TR-42",
+   "names": {
+    "tr": "Konya",
+    "en": "Konya",
+    "ar": "قونية",
+    "fr": "Konya"
+   },
+   "alt": [],
+   "center": [
+    37.87273,
+    32.49244
+   ],
+   "box": {
+    "s": 36.733382,
+    "n": 39.30736,
+    "w": 31.237699,
+    "e": 34.462011
+   },
+   "tier": 1,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "43",
    "slug": "kutahya",
    "name": "Kütahya",
    "region": "ege",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223172,
+   "osmIso": "TR-43",
+   "names": {
+    "tr": "Kütahya",
+    "en": "Kütahya",
+    "ar": "كوتاهية",
+    "fr": "Kütahya"
+   },
+   "alt": [],
+   "center": [
+    39.41991,
+    29.98579
+   ],
+   "box": {
+    "s": 38.790478,
+    "n": 39.878857,
+    "w": 28.607712,
+    "e": 30.464573
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "44",
    "slug": "malatya",
    "name": "Malatya",
    "region": "dogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223426,
+   "osmIso": "TR-44",
+   "names": {
+    "tr": "Malatya",
+    "en": "Malatya",
+    "ar": "ملطية",
+    "fr": "Malatya"
+   },
+   "alt": [],
+   "center": [
+    38.34868,
+    38.31913
+   ],
+   "box": {
+    "s": 37.886509,
+    "n": 39.142942,
+    "w": 37.260625,
+    "e": 39.166389
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "45",
    "slug": "manisa",
    "name": "Manisa",
    "region": "ege",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223168,
+   "osmIso": "TR-45",
+   "names": {
+    "tr": "Manisa",
+    "en": "Manisa",
+    "ar": "مانيسا",
+    "fr": "Manisa"
+   },
+   "alt": [],
+   "center": [
+    38.61258,
+    27.4334
+   ],
+   "box": {
+    "s": 38.083504,
+    "n": 39.407116,
+    "w": 27.112412,
+    "e": 29.118632
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "46",
    "slug": "kahramanmaras",
    "name": "Kahramanmaraş",
    "region": "akdeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223138,
+   "osmIso": "TR-46",
+   "names": {
+    "tr": "Kahramanmaraş",
+    "en": "Kahramanmaraş",
+    "ar": "مرعش",
+    "fr": "Kahramanmaraş"
+   },
+   "alt": [
+    "maraş"
+   ],
+   "center": [
+    37.58127,
+    36.92751
+   ],
+   "box": {
+    "s": 37.194938,
+    "n": 38.609091,
+    "w": 36.201303,
+    "e": 37.751684
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "47",
    "slug": "mardin",
    "name": "Mardin",
    "region": "guneydogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223436,
+   "osmIso": "TR-47",
+   "names": {
+    "tr": "Mardin",
+    "en": "Mardin",
+    "ar": "ماردين",
+    "fr": "Mardin"
+   },
+   "alt": [],
+   "center": [
+    37.31326,
+    40.73544
+   ],
+   "box": {
+    "s": 36.91126,
+    "n": 37.73865,
+    "w": 39.884105,
+    "e": 41.897402
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "48",
    "slug": "mugla",
    "name": "Muğla",
    "region": "ege",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223136,
+   "osmIso": "TR-48",
+   "names": {
+    "tr": "Muğla",
+    "en": "Muğla",
+    "ar": "مغلة",
+    "fr": "Muğla"
+   },
+   "alt": [],
+   "center": [
+    37.21518,
+    28.36373
+   ],
+   "box": {
+    "s": 36.235046,
+    "n": 37.601755,
+    "w": 27.118267,
+    "e": 29.793205
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "49",
    "slug": "mus",
    "name": "Muş",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223440,
+   "osmIso": "TR-49",
+   "names": {
+    "tr": "Muş",
+    "en": "Muş",
+    "ar": "موش",
+    "fr": "Muş"
+   },
+   "alt": [],
+   "center": [
+    38.73222,
+    41.48989
+   ],
+   "box": {
+    "s": 38.482985,
+    "n": 39.538248,
+    "w": 41.104497,
+    "e": 42.712606
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "50",
    "slug": "nevsehir",
    "name": "Nevşehir",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 154449,
+   "osmIso": "TR-50",
+   "names": {
+    "tr": "Nevşehir",
+    "en": "Nevşehir",
+    "ar": "نوشهر",
+    "fr": "Nevşehir"
+   },
+   "alt": [],
+   "center": [
+    38.62504,
+    34.71507
+   ],
+   "box": {
+    "s": 38.29025,
+    "n": 39.383646,
+    "w": 34.238805,
+    "e": 35.166401
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "51",
    "slug": "nigde",
    "name": "Niğde",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 154456,
+   "osmIso": "TR-51",
+   "names": {
+    "tr": "Niğde",
+    "en": "Niğde",
+    "ar": "نيدة",
+    "fr": "Niğde"
+   },
+   "alt": [],
+   "center": [
+    37.96985,
+    34.67645
+   ],
+   "box": {
+    "s": 37.366568,
+    "n": 38.390247,
+    "w": 33.975541,
+    "e": 35.311108
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "52",
    "slug": "ordu",
    "name": "Ordu",
    "region": "karadeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223450,
+   "osmIso": "TR-52",
+   "names": {
+    "tr": "Ordu",
+    "en": "Ordu",
+    "ar": "أردو",
+    "fr": "Ordu"
+   },
+   "alt": [],
+   "center": [
+    40.98523,
+    37.87977
+   ],
+   "box": {
+    "s": 40.330574,
+    "n": 41.346,
+    "w": 36.681012,
+    "e": 38.16794
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "53",
    "slug": "rize",
    "name": "Rize",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223542,
+   "osmIso": "TR-53",
+   "names": {
+    "tr": "Rize",
+    "en": "Rize",
+    "ar": "ريزة",
+    "fr": "Rize"
+   },
+   "alt": [],
+   "center": [
+    41.02482,
+    40.51991
+   ],
+   "box": {
+    "s": 40.516417,
+    "n": 41.462,
+    "w": 40.151646,
+    "e": 41.429603
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "54",
    "slug": "sakarya",
    "name": "Sakarya",
    "region": "marmara",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223462,
+   "osmIso": "TR-54",
+   "names": {
+    "tr": "Sakarya",
+    "en": "Sakarya",
+    "ar": "سقارية",
+    "fr": "Sakarya"
+   },
+   "alt": [
+    "adapazarı"
+   ],
+   "center": [
+    40.77263,
+    30.40386
+   ],
+   "box": {
+    "s": 40.29441,
+    "n": 41.351,
+    "w": 29.966982,
+    "e": 31.012666
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "55",
    "slug": "samsun",
    "name": "Samsun",
    "region": "karadeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223451,
+   "osmIso": "TR-55",
+   "names": {
+    "tr": "Samsun",
+    "en": "Samsun",
+    "ar": "سمسون",
+    "fr": "Samsun"
+   },
+   "alt": [],
+   "center": [
+    41.29461,
+    36.33206
+   ],
+   "box": {
+    "s": 40.82195,
+    "n": 41.935,
+    "w": 34.878665,
+    "e": 37.263375
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "56",
    "slug": "siirt",
    "name": "Siirt",
    "region": "guneydogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223543,
+   "osmIso": "TR-56",
+   "names": {
+    "tr": "Siirt",
+    "en": "Siirt",
+    "ar": "سعرد",
+    "fr": "Siirt"
+   },
+   "alt": [],
+   "center": [
+    37.92736,
+    41.94218
+   ],
+   "box": {
+    "s": 37.589251,
+    "n": 38.26214,
+    "w": 41.35733,
+    "e": 42.884522
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "57",
    "slug": "sinop",
    "name": "Sinop",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223457,
+   "osmIso": "TR-57",
+   "names": {
+    "tr": "Sinop",
+    "en": "Sinop",
+    "ar": "سينوب",
+    "fr": "Sinop"
+   },
+   "alt": [],
+   "center": [
+    42.02658,
+    35.15115
+   ],
+   "box": {
+    "s": 41.210805,
+    "n": 42.297,
+    "w": 34.223714,
+    "e": 35.586612
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "58",
    "slug": "sivas",
    "name": "Sivas",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223425,
+   "osmIso": "TR-58",
+   "names": {
+    "tr": "Sivas",
+    "en": "Sivas",
+    "ar": "سيفاس",
+    "fr": "Sivas"
+   },
+   "alt": [],
+   "center": [
+    39.75036,
+    37.01452
+   ],
+   "box": {
+    "s": 38.537085,
+    "n": 40.526929,
+    "w": 35.839291,
+    "e": 38.772358
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "59",
    "slug": "tekirdag",
    "name": "Tekirdağ",
    "region": "marmara",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223470,
+   "osmIso": "TR-59",
+   "names": {
+    "tr": "Tekirdağ",
+    "en": "Tekirdağ",
+    "ar": "تكيرداغ",
+    "fr": "Tekirdağ"
+   },
+   "alt": [],
+   "center": [
+    40.97812,
+    27.51078
+   ],
+   "box": {
+    "s": 40.519098,
+    "n": 41.616325,
+    "w": 26.693333,
+    "e": 28.320349
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "60",
    "slug": "tokat",
    "name": "Tokat",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223424,
+   "osmIso": "TR-60",
+   "names": {
+    "tr": "Tokat",
+    "en": "Tokat",
+    "ar": "توقاد",
+    "fr": "Tokat"
+   },
+   "alt": [],
+   "center": [
+    40.32335,
+    36.55216
+   ],
+   "box": {
+    "s": 39.86212,
+    "n": 40.910309,
+    "w": 35.439577,
+    "e": 37.622458
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "61",
    "slug": "trabzon",
    "name": "Trabzon",
    "region": "karadeniz",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223447,
+   "osmIso": "TR-61",
+   "names": {
+    "tr": "Trabzon",
+    "en": "Trabzon",
+    "ar": "طربزون",
+    "fr": "Trabzon"
+   },
+   "alt": [],
+   "center": [
+    41.00546,
+    39.73015
+   ],
+   "box": {
+    "s": 40.513538,
+    "n": 41.306,
+    "w": 39.123325,
+    "e": 40.507766
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "62",
    "slug": "tunceli",
    "name": "Tunceli",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223537,
+   "osmIso": "TR-62",
+   "names": {
+    "tr": "Tunceli",
+    "en": "Tunceli",
+    "ar": "تونجلي",
+    "fr": "Tunceli"
+   },
+   "alt": [],
+   "center": [
+    39.10606,
+    39.54827
+   ],
+   "box": {
+    "s": 38.763168,
+    "n": 39.614999,
+    "w": 38.731923,
+    "e": 40.403829
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "63",
    "slug": "sanliurfa",
    "name": "Şanlıurfa",
    "region": "guneydogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223434,
+   "osmIso": "TR-63",
+   "names": {
+    "tr": "Şanlıurfa",
+    "en": "Şanlıurfa",
+    "ar": "شانلي أورفة",
+    "fr": "Şanlıurfa"
+   },
+   "alt": [
+    "urfa"
+   ],
+   "center": [
+    37.15962,
+    38.79193
+   ],
+   "box": {
+    "s": 36.66887,
+    "n": 38.020517,
+    "w": 37.835276,
+    "e": 40.238471
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "64",
    "slug": "usak",
    "name": "Uşak",
    "region": "ege",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223170,
+   "osmIso": "TR-64",
+   "names": {
+    "tr": "Uşak",
+    "en": "Uşak",
+    "ar": "عشاق",
+    "fr": "Uşak"
+   },
+   "alt": [],
+   "center": [
+    38.67404,
+    29.40584
+   ],
+   "box": {
+    "s": 38.165858,
+    "n": 38.948465,
+    "w": 28.744631,
+    "e": 30.023832
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "65",
    "slug": "van",
    "name": "Van",
    "region": "dogu_anadolu",
-   "metropolitan": true
+   "metropolitan": true,
+   "osmId": 223442,
+   "osmIso": "TR-65",
+   "names": {
+    "tr": "Van",
+    "en": "Van",
+    "ar": "وان",
+    "fr": "Van"
+   },
+   "alt": [],
+   "center": [
+    38.50088,
+    43.39461
+   ],
+   "box": {
+    "s": 37.720091,
+    "n": 39.370968,
+    "w": 42.662201,
+    "e": 44.512547
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "66",
    "slug": "yozgat",
    "name": "Yozgat",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 154450,
+   "osmIso": "TR-66",
+   "names": {
+    "tr": "Yozgat",
+    "en": "Yozgat",
+    "ar": "يوزغات",
+    "fr": "Yozgat"
+   },
+   "alt": [],
+   "center": [
+    39.8222,
+    34.8081
+   ],
+   "box": {
+    "s": 38.986025,
+    "n": 40.255079,
+    "w": 34.060655,
+    "e": 36.163559
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "67",
    "slug": "zonguldak",
    "name": "Zonguldak",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223459,
+   "osmIso": "TR-67",
+   "names": {
+    "tr": "Zonguldak",
+    "en": "Zonguldak",
+    "ar": "زنغلداق",
+    "fr": "Zonguldak"
+   },
+   "alt": [],
+   "center": [
+    41.45268,
+    31.7876
+   ],
+   "box": {
+    "s": 41.003804,
+    "n": 41.845,
+    "w": 31.126733,
+    "e": 32.294704
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "68",
    "slug": "aksaray",
    "name": "Aksaray",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 154454,
+   "osmIso": "TR-68",
+   "names": {
+    "tr": "Aksaray",
+    "en": "Aksaray",
+    "ar": "أقسراي",
+    "fr": "Aksaray"
+   },
+   "alt": [],
+   "center": [
+    38.37054,
+    34.02691
+   ],
+   "box": {
+    "s": 37.976987,
+    "n": 39.050927,
+    "w": 33.171056,
+    "e": 34.494435
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "69",
    "slug": "bayburt",
    "name": "Bayburt",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223446,
+   "osmIso": "TR-69",
+   "names": {
+    "tr": "Bayburt",
+    "en": "Bayburt",
+    "ar": "بابرت",
+    "fr": "Bayburt"
+   },
+   "alt": [],
+   "center": [
+    40.25516,
+    40.2205
+   ],
+   "box": {
+    "s": 39.927154,
+    "n": 40.568355,
+    "w": 39.647083,
+    "e": 40.707841
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "70",
    "slug": "karaman",
    "name": "Karaman",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223137,
+   "osmIso": "TR-70",
+   "names": {
+    "tr": "Karaman",
+    "en": "Karaman",
+    "ar": "قرمان",
+    "fr": "Karaman"
+   },
+   "alt": [],
+   "center": [
+    37.18085,
+    33.21946
+   ],
+   "box": {
+    "s": 36.435837,
+    "n": 37.56573,
+    "w": 32.46357,
+    "e": 34.260636
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "71",
    "slug": "kirikkale",
    "name": "Kırıkkale",
    "region": "ic_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223423,
+   "osmIso": "TR-71",
+   "names": {
+    "tr": "Kırıkkale",
+    "en": "Kırıkkale",
+    "ar": "قرق قلعة",
+    "fr": "Kırıkkale"
+   },
+   "alt": [],
+   "center": [
+    39.84105,
+    33.50585
+   ],
+   "box": {
+    "s": 39.396739,
+    "n": 40.342423,
+    "w": 33.186093,
+    "e": 34.207804
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "72",
    "slug": "batman",
    "name": "Batman",
    "region": "guneydogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223437,
+   "osmIso": "TR-72",
+   "names": {
+    "tr": "Batman",
+    "en": "Batman",
+    "ar": "بطمان",
+    "fr": "Batman"
+   },
+   "alt": [],
+   "center": [
+    37.88357,
+    41.12776
+   ],
+   "box": {
+    "s": 37.495164,
+    "n": 38.54212,
+    "w": 40.986445,
+    "e": 41.821916
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "73",
    "slug": "sirnak",
    "name": "Şırnak",
    "region": "guneydogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223438,
+   "osmIso": "TR-73",
+   "names": {
+    "tr": "Şırnak",
+    "en": "Şırnak",
+    "ar": "شرناق",
+    "fr": "Şırnak"
+   },
+   "alt": [],
+   "center": [
+    37.52196,
+    42.45703
+   ],
+   "box": {
+    "s": 37.10696,
+    "n": 37.769842,
+    "w": 41.545487,
+    "e": 43.499191
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "74",
    "slug": "bartin",
    "name": "Bartın",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223458,
+   "osmIso": "TR-74",
+   "names": {
+    "tr": "Bartın",
+    "en": "Bartın",
+    "ar": "برتين",
+    "fr": "Bartın"
+   },
+   "alt": [],
+   "center": [
+    41.63505,
+    32.33662
+   ],
+   "box": {
+    "s": 41.302943,
+    "n": 42.043,
+    "w": 32.058525,
+    "e": 32.938981
+   },
+   "tier": 2,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "75",
    "slug": "ardahan",
    "name": "Ardahan",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 1251450,
+   "osmIso": "TR-75",
+   "names": {
+    "tr": "Ardahan",
+    "en": "Ardahan",
+    "ar": "أردهان",
+    "fr": "Ardahan"
+   },
+   "alt": [],
+   "center": [
+    41.1103,
+    42.70356
+   ],
+   "box": {
+    "s": 40.629167,
+    "n": 41.600269,
+    "w": 42.315922,
+    "e": 43.474145
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "76",
    "slug": "igdir",
    "name": "Iğdır",
    "region": "dogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 186434,
+   "osmIso": "TR-76",
+   "names": {
+    "tr": "Iğdır",
+    "en": "Iğdır",
+    "ar": "اغدير",
+    "fr": "Iğdır"
+   },
+   "alt": [],
+   "center": [
+    39.92188,
+    44.0468
+   ],
+   "box": {
+    "s": 39.627336,
+    "n": 40.131578,
+    "w": 43.284272,
+    "e": 44.817664
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "77",
    "slug": "yalova",
    "name": "Yalova",
    "region": "marmara",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223472,
+   "osmIso": "TR-77",
+   "names": {
+    "tr": "Yalova",
+    "en": "Yalova",
+    "ar": "يالوفا",
+    "fr": "Yalova"
+   },
+   "alt": [],
+   "center": [
+    40.65825,
+    29.26999
+   ],
+   "box": {
+    "s": 40.418229,
+    "n": 40.767911,
+    "w": 28.657997,
+    "e": 29.558304
+   },
+   "tier": 3,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "78",
    "slug": "karabuk",
    "name": "Karabük",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223455,
+   "osmIso": "TR-78",
+   "names": {
+    "tr": "Karabük",
+    "en": "Karabük",
+    "ar": "كارابوك",
+    "fr": "Karabük"
+   },
+   "alt": [],
+   "center": [
+    41.19554,
+    32.62312
+   ],
+   "box": {
+    "s": 40.797502,
+    "n": 41.587859,
+    "w": 32.089687,
+    "e": 33.155622
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "79",
    "slug": "kilis",
    "name": "Kilis",
    "region": "guneydogu_anadolu",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223140,
+   "osmIso": "TR-79",
+   "names": {
+    "tr": "Kilis",
+    "en": "Kilis",
+    "ar": "كلس",
+    "fr": "Kilis"
+   },
+   "alt": [],
+   "center": [
+    36.71656,
+    37.11461
+   ],
+   "box": {
+    "s": 36.632059,
+    "n": 37.038368,
+    "w": 36.714141,
+    "e": 37.568585
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "80",
    "slug": "osmaniye",
    "name": "Osmaniye",
    "region": "akdeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 167232,
+   "osmIso": "TR-80",
+   "names": {
+    "tr": "Osmaniye",
+    "en": "Osmaniye",
+    "ar": "عثمانية",
+    "fr": "Osmaniye"
+   },
+   "alt": [],
+   "center": [
+    37.07336,
+    36.25077
+   ],
+   "box": {
+    "s": 36.929727,
+    "n": 37.749924,
+    "w": 35.876455,
+    "e": 36.72398
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   },
   {
    "plate": "81",
    "slug": "duzce",
    "name": "Düzce",
    "region": "karadeniz",
-   "metropolitan": false
+   "metropolitan": false,
+   "osmId": 223460,
+   "osmIso": "TR-81",
+   "names": {
+    "tr": "Düzce",
+    "en": "Düzce",
+    "ar": "دوزجة",
+    "fr": "Düzce"
+   },
+   "alt": [],
+   "center": [
+    40.83915,
+    31.15954
+   ],
+   "box": {
+    "s": 40.621751,
+    "n": 41.297,
+    "w": 30.778177,
+    "e": 31.849856
+   },
+   "tier": 4,
+   "routingMode": "none",
+   "noticesMode": "none"
   }
  ]
 }

@@ -66,3 +66,11 @@ test('geo: delta-encoded arcs decode to the original rounded points', () => {
   assert.ok(near, 'A\'s south-west corner survives encoding');
   assert.match(G.pathOf(t, 'A'), /^M[\d.]+ [\d.]+(L[\d.]+ [\d.]+)+Z$/);
 });
+
+test('geo: nearestProvince puts a point just off the coast in the province it touches, and refuses one far out', () => {
+  const t = topo();
+  assert.strictEqual(G.nearestProvince(t, [39.2, 35.2], 3), 'A', 'inside is inside');
+  assert.strictEqual(G.nearestProvince(t, [39.2, 34.99], 3), 'A', '~1 km west of A');
+  assert.strictEqual(G.nearestProvince(t, [39.2, 34.5], 3), null, '~43 km out');
+  assert.ok(G.KM_PER_UNIT > 1.5 && G.KM_PER_UNIT < 1.8, 'one viewBox unit is about 1.67 km: ' + G.KM_PER_UNIT);
+});

@@ -76,3 +76,6 @@ relay/feeder.env
 
 # V4.6.3: the two test accounts for firebase/rules-check.cjs (passwords) - never committed
 firebase/.test-accounts.json
+
+# raw Overpass answers for fetch-provinces.cjs (re-fetchable; --cached re-derives from them)
+transit_data/raw/
