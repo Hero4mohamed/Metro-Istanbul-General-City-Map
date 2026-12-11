@@ -113,3 +113,78 @@ test('shells: the app does not need a fare table (a shell province has none)', (
   /* 02-settings.js read CITY.fare.cards at start-up: every shell province threw there (found by the Edge check, 11 Dec) */
   assert.match(H.appScript(), /const FARE = CITY\.fare \|\| \{\};/);
 });
+
+/* ---------- Task 4: the worker keeps recently opened provinces (raynet-recent-v1) ---------- */
+const { SCOPE, BASE, swBoot, SWV, serveData } = require('../testkit/boot-harness.cjs');
+const provUrl = (slug, v) => SCOPE + 'transit_data/city-' + slug + '.json?v=' + (v || SWV());
+/* every province file answers with its own slug, so a test can tell which one came back */
+function serveProvinces(b) { for (const r of REG()) b.net.routes.set(BASE + 'transit_data/city-' + r.slug + '.json', () => new Response('PROV:' + r.slug, { status: 200 })); }
+const settle = () => new Promise(r => setTimeout(r, 30));
+const recentKeys = b => [...(b.stores.get('raynet-recent-v1') || new Map()).keys()].filter(k => /city-/.test(k));
+
+test('recent: a shell province opened online answers offline', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  await b.install();
+  const r = await b.get(provUrl('bayburt'));
+  assert.strictEqual(await r.text(), 'PROV:bayburt');
+  await settle();
+  b.net.online = false;
+  const again = await b.get(provUrl('bayburt'));
+  assert.ok(again && again.status === 200, 'Bayburt did not open offline');
+  assert.strictEqual(await again.text(), 'PROV:bayburt');
+  assert.ok(!b.stores.get('raynet-shell-' + SWV()).has(provUrl('bayburt')), 'a shell province is not kept with the six cities');
+});
+
+test('recent: a fifth province drops the oldest unpinned one', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  await b.install();
+  for (const s of ['bayburt', 'erzurum', 'van', 'mardin', 'sinop']) { await b.get(provUrl(s)); await settle(); }
+  const kept = recentKeys(b).map(k => /city-([a-z]+)/.exec(k)[1]);
+  assert.deepStrictEqual(kept.sort(), ['erzurum', 'mardin', 'sinop', 'van']);
+});
+
+test('recent: opening a kept province again makes it the newest', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  await b.install();
+  for (const s of ['bayburt', 'erzurum', 'van', 'mardin', 'bayburt', 'sinop']) { await b.get(provUrl(s)); await settle(); }
+  const kept = recentKeys(b).map(k => /city-([a-z]+)/.exec(k)[1]);
+  assert.ok(kept.includes('bayburt') && !kept.includes('erzurum'), 'kept: ' + kept);
+});
+
+test('recent: a pinned province is never dropped', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  await b.install();
+  await b.message({ type: 'recentPins', slugs: ['bayburt'] });
+  for (const s of ['bayburt', 'erzurum', 'van', 'mardin', 'sinop', 'rize']) { await b.get(provUrl(s)); await settle(); }
+  const kept = recentKeys(b).map(k => /city-([a-z]+)/.exec(k)[1]);
+  assert.ok(kept.includes('bayburt'), 'the pinned province was dropped: ' + kept);
+  assert.strictEqual(kept.length, 5, 'four unpinned plus the pinned one: ' + kept);
+});
+
+test('recent: install moves kept provinces to the new ?v=', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  const old = provUrl('bayburt', '19990101000000');
+  await b.cacheOf('raynet-recent-v1').put(old, new Response('OLD', { status: 200 }));
+  await b.install();
+  const keys = recentKeys(b);
+  assert.ok(keys.includes(provUrl('bayburt')), 'not fetched at the new ?v=: ' + keys);
+  assert.ok(!keys.includes(old), 'the old build\'s copy was kept');
+  b.net.online = false;
+  assert.strictEqual(await (await b.get(provUrl('bayburt'))).text(), 'PROV:bayburt');
+});
+
+test('recent: the province map answers offline after install', async () => {
+  const b = swBoot(); serveData(b);
+  await b.install();
+  b.net.online = false;
+  const r = await b.get(SCOPE + 'transit_data/province-map.json?v=' + SWV());
+  assert.ok(r && r.status === 200, 'the picker\'s map is not kept at install');
+});
+
+test('recent: offline, a province never opened fails (the loader then shows Try again)', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  await b.install();
+  b.net.online = false;
+  const r = await b.get(provUrl('hakkari'));
+  assert.ok(r && r.status !== 200, 'a province never opened must not come back offline');
+});
