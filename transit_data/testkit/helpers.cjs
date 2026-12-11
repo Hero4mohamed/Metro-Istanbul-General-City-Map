@@ -10,8 +10,11 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'transit_data');
 
-const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const readData = f => fs.readFileSync(path.join(DATA, f), 'utf8');
+/* RAYNET_FILES (V6.0): the mutation check's way to break a DATA file rather than the page, now that the cities' data lives in
+   transit_data/city-<id>.json. A JSON map { "<repo-relative path>": "<path of the broken copy>" }; read() hands out the copy. */
+const OVERRIDE = (() => { try { return process.env.RAYNET_FILES ? JSON.parse(process.env.RAYNET_FILES) : {}; } catch (e) { return {}; } })();
+const read = p => fs.readFileSync(OVERRIDE[p.split(path.sep).join('/')] || path.join(ROOT, p), 'utf8');
+const readData = f => read('transit_data/' + f);
 const json = f => JSON.parse(readData(f));
 const exists = p => fs.existsSync(path.join(ROOT, p));
 

@@ -285,3 +285,19 @@ test('sw: an old build\'s city file is not served to a new page', async () => {
   assert.ok(r, 'the worker did not handle the city file');
   assert.ok(r.status !== 200, 'a missing new-build file must fail (the loader shows its message), not come back as another build\'s data');
 });
+
+/* ---------- Task 6: the page's own copy of the stubs ---------- */
+
+test('page: the city stubs built into the page match the city files', () => {
+  const A = H.appScript(), at = A.indexOf('}))(');
+  assert.ok(at > 0 && A.lastIndexOf('const CITIES = (s =>', at) > 0, 'the CITIES stub line is not in the page');
+  let i = at + 4, depth = 0, inStr = false; const start = i;
+  for (; i < A.length; i++) {
+    const c = A[i];
+    if (inStr) { if (c === '\\') i++; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) break; }
+  }
+  const stubs = JSON.parse(A.slice(start, i + 1));
+  assert.deepStrictEqual(Object.keys(stubs), Object.keys(H.bootFiles().cities), 'stub order differs from the loader\'s city list');
+  for (const id of Object.keys(stubs)) assert.deepStrictEqual(stubs[id], cityStub(cityFile(id).city), id + ': the page\'s stub is not the city file\'s');
+});

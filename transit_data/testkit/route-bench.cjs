@@ -444,4 +444,6 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('route-bench failed: ' + (e && e.stack || e)); process.exit(1); });
-module.exports = { parseArgs, pageUrl, adbMissingMessage, openNewTab, closeDeviceTab, deviceSession, clockShiftScript, dateDayType, edgeReady, closeEdge, leftoverProcesses };
+module.exports = { parseArgs, pageUrl, adbMissingMessage, openNewTab, closeDeviceTab, deviceSession, clockShiftScript, dateDayType, edgeReady, closeEdge, leftoverProcesses,
+  /* V6.0: the CDP plumbing, reused by cold-start.cjs (not copied) */
+  CDP, spawnEdge, waitFor, getJson, sleep, med, ADB, ROOT, PAGE_RE };
