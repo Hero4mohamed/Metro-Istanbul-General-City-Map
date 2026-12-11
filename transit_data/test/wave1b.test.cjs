@@ -96,3 +96,50 @@ test('gtfs: the bus files have exactly the İzmir / Kocaeli shapes the app reads
   assert.strictEqual(B.schedules['Alpha 7'][0].wd.hw, 20);
   assert.deepStrictEqual(B.geom['Alpha 7'], [[[37.2, 37], [37.2, 37.02]]]);
 });
+
+/* ---------- Task 3: fares from the operators' own pages (owner, 12 Dec 2026: "research fares now") ---------- */
+const FARES = () => H.json('feed-fares.json');
+
+test('fares: Konya and Gaziantep have a base fare, an official source and the day it was checked', () => {
+  const F = FARES();
+  assert.strictEqual(F.konya.base, 35);
+  assert.match(F.konya.source, /^https:\/\/konyakart\.konya\.bel\.tr\//);
+  assert.strictEqual(F.gaziantep.base, 45);
+  assert.match(F.gaziantep.source, /^https:\/\/gaziulas\.com\.tr\//);
+  assert.match(F.gaziantep.transferSource, /^https:\/\/gaziulas\.com\.tr\/gaziantepkart\/ucretsiz-aktarma-sistemi/);
+  for (const c of ['konya', 'gaziantep']) assert.match(F[c].checkedAt, /^\d{4}-\d{2}-\d{2}$/, c);
+});
+
+test('fares: the numbers are the published ones (KONYAKART 35 / 15, abonman 2,170 / 565; Gaziantep Kart 45 / 42 / 22.50)', () => {
+  const k = FARES().konya.cards, g = FARES().gaziantep.cards;
+  assert.deepStrictEqual([k.tam.base, k.indirimli.base, k.abonman.monthly, k.abonmanInd.monthly], [35, 15, 2170, 565]);
+  assert.deepStrictEqual([g.tam.base, g.indirimli.base, g.ogrenci.base], [45, 42, 22.5]);
+});
+
+test('fares: transfers follow the published rules (Gaziantep: 2nd ride free; Konya: 2nd ride 40% off)', () => {
+  const k = FARES().konya.cards, g = FARES().gaziantep.cards;
+  assert.deepStrictEqual(g.tam.xfer, [0, 45]);
+  assert.deepStrictEqual(k.tam.xfer, [21]);
+  assert.deepStrictEqual(k.indirimli.xfer, [9]);
+});
+
+test('fares: Başpınar (S06, S07) and Nizip (N01–N05) lines keep their own prices, and those lines exist', () => {
+  const L = FARES().gaziantep.lineFares, dir = new Set(H.json('gaziantep-bus-directory.json').map(d => d.ref));
+  for (const r of ['S06', 'S07']) assert.deepStrictEqual(L[r], { tam: 59, indirimli: 53, ogrenci: 22.5 }, r);
+  for (const r of ['N01', 'N02', 'N03', 'N04', 'N05']) assert.deepStrictEqual(L[r], { tam: 43, indirimli: 34, ogrenci: 21.5 }, r);
+  for (const r of Object.keys(L)) assert.ok(dir.has(r), r + ' is not a Gaziantep line');
+});
+
+test('fares: every card works in the fare code (a base and a transfer list, or an unlimited pass)', () => {
+  for (const [city, f] of Object.entries(FARES()).filter(([, v]) => v && v.cards)) for (const [id, c] of Object.entries(f.cards)) {
+    assert.ok(typeof c.label === 'string' && c.label.length > 3, city + '.' + id);
+    if (c.unlimited) assert.ok(c.monthly > 0, city + '.' + id);
+    else { assert.strictEqual(typeof c.base, 'number', city + '.' + id); assert.ok(Array.isArray(c.xfer), city + '.' + id); }
+  }
+});
+
+test('fares: the fare notes exist in four languages and name their source', () => {
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) for (const k of ['fareNoteKon', 'fareNoteGaz']) assert.ok(V[l][k] && V[l][k].length > 40, l + '.' + k);
+  assert.match(V.en.fareNoteKon, /Konya/); assert.match(V.en.fareNoteGaz, /Gaziulaş/);
+});
