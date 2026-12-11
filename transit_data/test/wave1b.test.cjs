@@ -33,3 +33,66 @@ test('gtfs fetch: only the two known portals are asked', () => {
   assert.deepStrictEqual(Object.keys(F.SOURCES).sort(), ['gaziantep', 'konya']);
   for (const s of Object.values(F.SOURCES)) assert.match(s.host, /^acikveri\.(konya|gaziantep)\.bel\.tr$/);
 });
+
+/* ---------- Task 2: a GTFS feed in the app's own shapes ---------- */
+const path = require('path');
+const G = require('../gtfs-city.cjs');
+const MINI = path.join(H.DATA, 'test', 'fixtures', 'gtfs-mini');
+let _mini = null;
+const mini = async () => (_mini ||= await G.parseGtfs(MINI));
+
+test('gtfs: two tram lines, one drawn from its shape and one from its stops (no shape)', async () => {
+  const L = G.railLines(await mini(), 'testcity');
+  assert.deepStrictEqual(L.map(l => l.ref), ['T1', 'T2']);
+  const [t1, t2] = L;
+  assert.deepStrictEqual(Object.keys(t1), ['ref', 'kind', 'color', 'paths', 'stations', 'scope', 'official', 'city'], 'the lines.json shape');
+  assert.strictEqual(t1.kind, 'tram');
+  assert.deepStrictEqual(t1.paths, [[[37, 37], [37.001, 37.005], [37, 37.01], [37, 37.02]]]);
+  assert.deepStrictEqual(t2.paths, [[[37.1, 37], [37.1, 37.02]]], 'no shape: the stops in order');
+  assert.deepStrictEqual(t1.stations.map(s => s.name), ['Gar', 'Orta', 'Adliye'], 'the stray combining dot is gone');
+  assert.deepStrictEqual(t1.stations[0], { name: 'Gar', lat: 37, lng: 37 });
+  assert.strictEqual(t1.scope, 'active'); assert.strictEqual(t1.official, true); assert.strictEqual(t1.city, 'testcity');
+});
+
+test('gtfs: a route colour that is not a colour falls back to the tram colour', async () => {
+  const L = G.railLines(await mini(), 'x');
+  assert.strictEqual(L[0].color, '#FF0000');
+  assert.strictEqual(L[1].color, G.KIND_COLOR.tram);
+});
+
+test('gtfs: 25:10 counts as 01:10, and T2 runs 05:30 – 01:10', async () => {
+  assert.strictEqual(G.secs('25:10:00'), 25 * 3600 + 600);
+  assert.strictEqual(G.hhmm(25 * 3600 + 600), '01:10');
+  assert.strictEqual(G.lineTiming(await mini()).T2.hours, '05:30 – 01:10');
+});
+
+test('gtfs: peak and off-peak headways come from the weekday service; speed from the trip time', async () => {
+  const t = G.lineTiming(await mini()).T1;
+  assert.strictEqual(t.peak, 10);
+  assert.strictEqual(t.off, 30);
+  assert.strictEqual(t.hours, '07:00 – 10:30');
+  assert.ok(t.spd > 10 && t.spd < 40, 'about 1.9 km in 8 min, so ~14 km/h: ' + t.spd);
+});
+
+test('gtfs: bus line 7 of two operators stays two lines, both named with their operator', async () => {
+  const B = G.busData(await mini());
+  assert.deepStrictEqual(B.directory.map(d => d.ref).sort(), ['Alpha 7', 'Beta 7']);
+  assert.deepStrictEqual(B.directory.map(d => d.op).sort(), ['Alpha Bus', 'Beta Halk, Ltd']);
+});
+
+test('gtfs: the bus files have exactly the İzmir / Kocaeli shapes the app reads', async () => {
+  const B = G.busData(await mini());
+  const d = B.directory.find(x => x.ref === 'Alpha 7');
+  assert.deepStrictEqual(Object.keys(d), ['ref', 'from', 'to', 'id', 'op', 'desc']);
+  assert.deepStrictEqual([d.from, d.to], ['Otogar', 'Çarşı']);
+  const g = B.graph.find(x => x.ref === 'Alpha 7');
+  assert.deepStrictEqual(Object.keys(g), ['ref', 'dir', 'head', 'stops']);
+  assert.deepStrictEqual(g.stops, [[37.2, 37, 'Otogar'], [37.2, 37.02, 'Çarşı']]);
+  const s = B.schedules['Beta 7'][0];
+  assert.deepStrictEqual(Object.keys(s), ['dir', 'head', 'wd', 'sat', 'sun']);
+  assert.deepStrictEqual(s.wd, { first: '08:00', last: '08:00', hw: null, n: 1 });
+  assert.deepStrictEqual(s.sat, { first: '09:00', last: '09:00', hw: null, n: 1 });
+  assert.strictEqual(s.sun, null, 'no Sunday service is null, as İstanbul\'s file has it');
+  assert.strictEqual(B.schedules['Alpha 7'][0].wd.hw, 20);
+  assert.deepStrictEqual(B.geom['Alpha 7'], [[[37.2, 37], [37.2, 37.02]]]);
+});

@@ -1,0 +1,5 @@
+﻿route_id,agency_id,route_short_name,route_long_name,route_type,route_color
+rT1,1,T1,Gar - Adli̇ye,0,FF0000
+rT2,1,T2,Merkez - Kampüs,0,zzz
+rB7a,1,7,Otogar - Çarşı,3,00AA00
+rB7b,2,7,Sanayi - Çarşı,3,0000AA

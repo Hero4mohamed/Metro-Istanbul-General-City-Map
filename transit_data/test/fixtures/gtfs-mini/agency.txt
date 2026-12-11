@@ -1,0 +1,3 @@
+﻿agency_id,agency_name,agency_url,agency_timezone
+1,Alpha Bus,https://a.example,Europe/Istanbul
+2,"Beta Halk, Ltd",https://b.example,Europe/Istanbul

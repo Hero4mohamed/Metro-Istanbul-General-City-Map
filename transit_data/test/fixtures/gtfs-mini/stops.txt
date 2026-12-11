@@ -1,0 +1,9 @@
+﻿stop_id,stop_name,stop_lat,stop_lon
+S1,Gar,37.00,37.00
+S2,Orta,37.00,37.01
+S3,Adli̇ye,37.00,37.02
+S4,Merkez,37.10,37.00
+S5,Kampüs,37.10,37.02
+S6,Otogar,37.20,37.00
+S7,Çarşı,37.20,37.02
+S8,Sanayi,37.30,37.00
