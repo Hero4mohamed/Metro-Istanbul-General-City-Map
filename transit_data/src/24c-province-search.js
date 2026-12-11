@@ -12,7 +12,8 @@ const PROV_REGION_KEY = { marmara: 'regionMarmara', ege: 'regionEge', akdeniz: '
 
 /* lower case the Turkish way (I → ı, İ → i), then fold the letters a rider may not type: "Şanlıurfa" → "sanliurfa" */
 function normTr(s) {
-  return String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+    .replace(/ى/g, 'ي').replace(/ة/g, 'ه')
     .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
 }
 
@@ -92,11 +93,15 @@ function provBox(topo, slugs) {
 function provRecentAfter(list, slug, current, max) {
   return [slug].concat((list || []).filter(s => s !== slug)).filter(s => s !== current).slice(0, max || 4);
 }
-/* the first visit: no ?city= in the address and no province remembered (the Play app with no city counts) */
-function provFirstRun(search, stored) {
-  let hasCity = false;
-  try { hasCity = new URLSearchParams(search || '').has('city'); } catch (e) {}
-  return !hasCity && !stored;
+/* the picker opens by itself once, for everyone (owner, 11 Dec 2026: new visitors and everyone after the update), and never over a
+   link someone opened on purpose: a city (?city=), a favourite (?fav=), a shared trip (#go=) or a friend link (#invite=) */
+function provFirstRun(search, hash, seen) {
+  if (seen) return false;
+  let p = null;
+  try { p = new URLSearchParams(search || ''); } catch (e) {}
+  if (p && (p.has('city') || p.has('fav'))) return false;
+  if (/^#(go|invite)=/.test(hash || '')) return false;
+  return true;
 }
 /* how the map moves: a zoom of `ms`, or under reduce-motion a 120 ms cross-fade */
 function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }

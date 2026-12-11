@@ -139,10 +139,8 @@ for (const id of Object.keys(cities)) {
 }
 /* V6.0 Wave 1a: every other province is a "shell" city: no lines of its own (a city with lines: [] starts cleanly, checked
    11 Dec 2026), its train stations, airports, piers and bus terminals from OpenStreetMap (fetch-provinces.cjs), weather at its
-   centre. The app opens it exactly like the six; 26b-province-shell.js draws the points and says what is not there yet.
-   A rail station within 300 m of an intercity station is left out: the intercity line already draws it. */
-const icStations = intercity.flatMap(l => (l.stations || []).filter(s => typeof s.lat === 'number').map(s => [s.lat, s.lng]));
-const nearIc = p => icStations.some(s => Math.hypot(s[0] - p.lat, (s[1] - p.lng) * 0.78) < 0.0027);
+   centre. The app opens it exactly like the six; 24e-province-shell.js draws the points and says what is not there yet.
+   Every station is kept, the main one too: the Active map does not draw the intercity lines' stations (final review, 11 Dec). */
 const shellIds = provinces.map(p => p.slug).filter(id => !cities[id]);
 for (const id of shellIds) {
   const p = provOf[id], k = provPois[id];
@@ -150,7 +148,7 @@ for (const id of shellIds) {
     name: p.names.tr.toLocaleUpperCase('tr'), label: p.names.tr, names: p.names, center: p.center, zoom: 11, box: p.box,
     has: {}, lines: [], districts: [], attractions: [],
     airports: k.airports.map(a => ({ code: a.code, label: p.names.tr + ' (' + a.code + ')', name: a.name, lat: a.lat, lng: a.lng })),
-    pois: { rail: k.rail.filter(x => !nearIc(x)), piers: k.piers, terminals: k.terminals },
+    pois: { rail: k.rail, piers: k.piers, terminals: k.terminals },
     shell: true, tier: p.tier, osmId: p.osmId,
   };
   fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify({ city, bus: [], card: null }));

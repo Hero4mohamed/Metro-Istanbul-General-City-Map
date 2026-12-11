@@ -4173,7 +4173,7 @@ const MUTATIONS = [
     name: "wave1a: search ignores plate codes",
     file: "transit_data/src/24c-province-search.js",
     expect: "search: 6 and 06 give Ankara first",
-    apply: h => h.replace("    if (/^\\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;\n", ""),
+    apply: h => h.replace("if (/^\\d{1,2}$/.test(n) && r.plate === n.padStart(2, '0')) return 0;", ""),
   },
   {
     name: "wave1a: search does not fold the dotless ı",
@@ -4191,7 +4191,7 @@ const MUTATIONS = [
     name: "wave1a: the first visit skips the picker",
     file: "transit_data/src/24c-province-search.js",
     expect: "first run: no ?city= and no stored city opens the picker",
-    apply: h => h.replace("  return !hasCity && !stored;", "  return false;"),
+    apply: h => h.replace("  if (seen) return false;", "  return false;"),
   },
   {
     name: "wave1a: Recent grows past four",
@@ -4215,6 +4215,30 @@ const MUTATIONS = [
     name: "wave1a: a province with no fare table stops the app",
     expect: "shells: the app does not need a fare table",
     apply: h => h.replace("const FARE = CITY.fare || {};", "const FARE = CITY.fare;"),
+  },
+  /* the final review fixes (11 Dec 2026) */
+  {
+    name: "wave1a: the loader remembers a province before it has loaded",
+    expect: "review fix 2: a province that fails to load is not remembered",
+    apply: h => h.replace("  const url = p => p + '?v=' + BUILD;", "  try{ localStorage.setItem('irn_city', id); }catch(e){}\n  const url = p => p + '?v=' + BUILD;"),
+  },
+  {
+    name: "wave1a: a finger-down prefetch takes a place in the recent four",
+    file: "sw.js",
+    expect: "review fix 3: a finger-down prefetch is answered but does not take",
+    apply: h => h.replace("if (new URL(req.url).searchParams.has('pre')) {", "if (false) {"),
+  },
+  {
+    name: "wave1a: Arabic search needs the hamza",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "review fix 5: Arabic search works without hamza",
+    apply: h => h.replace("\\u064b-\\u065f\\u0670", ""),
+  },
+  {
+    name: "wave1a: the picker opens over a shared trip",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "review fix 8 (owner: once for everyone)",
+    apply: h => h.replace("if (/^#(go|invite)=/.test(hash || '')) return false;", ""),
   },
 ];
 

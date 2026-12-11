@@ -83,7 +83,8 @@ const HAS = CITY.has || {};                       // per-city feature flags (bus
 /* `extra`: more address-bar values for the new page, e.g. { fav: id } to open a favourite there (V4.7) */
 function switchCity(id, extra){
   if(!cityKnown(id) || id===CITY_ID) return;
-  try{ localStorage.setItem('irn_city', id); }catch(e){}
+  /* not remembered here: the loader remembers ?city= once its data has loaded (V6.0 final review: a province that failed offline
+     must not trap every later start) */
   const u = new URL(location.href); u.searchParams.set('city', id);
   if(extra) Object.keys(extra).forEach(k => u.searchParams.set(k, extra[k]));
   location.replace(u.toString());

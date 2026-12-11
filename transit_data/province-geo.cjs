@@ -6,7 +6,7 @@
  * and gaps between neighbours. Here every border two provinces share is ONE arc, simplified once and used by both (one of
  * them walks it reversed), so neighbours always meet exactly. Region outlines come for free: the arcs on a region's edge.
  *
- * THE FORMAT (province-map.json; 26a-province-picker.js decodes it in the browser, so keep the two in step)
+ * THE FORMAT (province-map.json; 24c-province-search.js decodes it in the browser, so keep the two in step)
  *   viewBox    "0 0 1000 <h>": project() maps lat/lng into it (equirectangular, x scaled by cos 39°, Türkiye's box)
  *   arcs       [[x0,y0],[dx,dy],…] per arc: integers in tenths of a viewBox unit, the first point absolute, then deltas
  *   provinces  {slug: [[signed arc index…] per ring]}: ~i (= -i-1) means arc i walked backwards; rings are closed

@@ -50,15 +50,11 @@ test('shells: airports come only from OSM airports with a code', () => {
   }
 });
 
-test('shells: a rail station already drawn by an intercity line is not repeated as a point', () => {
-  const ic = JSON.parse(H.read('transit_data/intercity-lines.json'));
-  const stns = ic.flatMap(l => (l.stations || []).map(s => [s.lat ?? s[1], s.lng ?? s[2]])).filter(p => typeof p[0] === 'number');
-  for (const r of REG().filter(x => !SIX.includes(x.slug))) {
-    for (const p of cityFile(r.slug).city.pois.rail) {
-      const near = stns.some(s => Math.hypot(s[0] - p.lat, (s[1] - p.lng) * 0.78) < 0.0027);
-      assert.ok(!near, r.slug + ': ' + p.name + ' is within 300 m of an intercity station');
-    }
-  }
+/* final review, Important 1: the Active map does not draw intercity stations, so a shell keeps every OSM station, the province's
+   main one too (a filter that dropped stations near intercity ones left Eskişehir, Sivas, Kayseri… without theirs) */
+test('shells: the province\'s main train stations are on its map', () => {
+  for (const [id, re] of [['eskisehir', /Eskişehir/], ['sivas', /Sivas/], ['kayseri', /Kayseri/], ['malatya', /Malatya/]])
+    assert.ok(cityFile(id).city.pois.rail.some(p => re.test(p.name)), id + ': ' + cityFile(id).city.pois.rail.map(p => p.name).join(', '));
 });
 
 test('stubs: all 81 provinces, with shell, tier, region and plate; the six keep their line counts', () => {
@@ -311,11 +307,11 @@ test('back: a region steps back to the country, the country closes the picker, c
 });
 
 test('first run: no ?city= and no stored city opens the picker; either one does not', () => {
+  /* final review fix 8: the owner chose 'once for everyone', so a stored city no longer matters: see 'review fix 8' below */
   const { provFirstRun } = PS6();
-  assert.strictEqual(provFirstRun('', null), true);
-  assert.strictEqual(provFirstRun('?city=bursa', null), false);
-  assert.strictEqual(provFirstRun('', 'izmir'), false);
-  assert.strictEqual(provFirstRun('?src=play', null), true, 'the Play app with no city is a first run too');
+  assert.strictEqual(provFirstRun('', '', null), true);
+  assert.strictEqual(provFirstRun('?city=bursa', '', null), false);
+  assert.strictEqual(provFirstRun('?src=play', '', null), true, 'the Play app with no city is a first run too');
   assert.match(SRC('24d-province-picker.js'), /openProvincePicker\(\{ reason: 'first' \}\)/);
 });
 
@@ -385,4 +381,66 @@ test('alerts: a province without live notices says "No live alerts", never "runn
 test('shell screen: the points layer has its own switch, shown only on a province screen', () => {
   assert.match(H.read('transit_data/app.template.html'), /id="swProvPoi" role="switch"/);
   assert.match(SRC('24e-province-shell.js'), /if \(!CITY\.shell\) /);
+});
+
+
+/* ---------- final review fixes (11 Dec 2026) ---------- */
+test('review fix 2: a province that fails to load is not remembered (offline, never opened), so the next start is not stuck', async () => {
+  const ctx = bootCtx({ search: '?city=bayburt', stored: { irn_city: 'izmir' }, fetchImpl: () => Promise.reject(new TypeError('offline')) });
+  vm.runInContext(H.loaderScript(), ctx);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.ok(ctx.document.getElementById('tm-boot-err'), 'no Try again');
+  assert.strictEqual(ctx.store.irn_city, 'izmir', 'the city that last worked was replaced by one that never loaded');
+  const ok = bootCtx({ search: '?city=bayburt', fetchImpl: okFetch });
+  vm.runInContext(H.loaderScript(), ok);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.strictEqual(ok.store.irn_city, 'bayburt', 'a province that loaded is remembered');
+  assert.ok(!/function switchCity[\s\S]{0,200}localStorage\.setItem\('irn_city'/.test(SRC('00-diagnostics.js')), 'switchCity still remembers the city before it has loaded');
+});
+
+test('review fix 3: a finger-down prefetch is answered but does not take a place in the recent four', async () => {
+  const b = swBoot(); serveData(b); serveProvinces(b);
+  await b.install();
+  const r = await b.get(provUrl('van') + '&pre=1');
+  assert.strictEqual(await r.text(), 'PROV:van');
+  await settle();
+  assert.deepStrictEqual(recentKeys(b), [], 'a prefetch was kept as if the province had been opened');
+  assert.match(SRC('24d-province-picker.js'), /\.json\?v=' \+ BUILD \+ '&pre=1'/);
+});
+
+test('review fix 4: the Stations & terminals switch stays hidden on the six full cities', () => {
+  assert.match(H.read('transit_data/app.template.html'), /#provPoiRow\[hidden\]\{display:none\}/);
+});
+
+test('review fix 5: Arabic search works without hamza (انقرة, اسطنبول, ازمير)', () => {
+  assert.strictEqual(find('انقرة')[0], 'ankara');
+  assert.strictEqual(find('اسطنبول')[0], 'istanbul');
+  assert.strictEqual(find('ازمير')[0], 'izmir');
+  assert.strictEqual(find('أنقرة')[0], 'ankara', 'the hamza spelling still works');
+});
+
+test('review fix 6: the storage page names the recent-provinces cache, in both languages', () => {
+  const c = H.read('transit_data/legal-content.cjs');
+  assert.ok((c.match(/raynet-recent-v1/g) || []).length >= 2, 'raynet-recent-v1 is not on the storage page in both languages');
+  assert.match(c, /in seven caches/); assert.match(c, /yedi önbellekte/);
+});
+
+test('review fix 7: picking a province unwinds the picker\'s Back steps first, and a page restored from the back/forward cache is never left covered', () => {
+  const s = SRC('24d-province-picker.js');
+  assert.match(s, /history\.go\(-NAV\.depth\)/, 'the picker\'s history entries are left behind the new province');
+  assert.match(s, /addEventListener\('pageshow'/, 'a page restored from the back/forward cache keeps the leaving picker over it');
+  assert.match(H.read('transit_data/app.template.html'), /\.pp\.leaving\{[^}]*pointer-events:none/);
+});
+
+test('review fix 8 (owner: once for everyone): the picker shows once after the update, never over a shared link', () => {
+  const { provFirstRun } = PS6();
+  assert.strictEqual(provFirstRun('', '', null), true, 'a first visit');
+  assert.strictEqual(provFirstRun('', '', null), true, 'an existing user who never saw the picker (irn_city has nothing to do with it)');
+  assert.strictEqual(provFirstRun('', '', '1'), false, 'shown once already');
+  assert.strictEqual(provFirstRun('?city=bursa', '', null), false, 'a city link');
+  assert.strictEqual(provFirstRun('?fav=abc', '', null), false, 'a favourite link');
+  assert.strictEqual(provFirstRun('', '#go=x', null), false, 'a shared trip');
+  assert.strictEqual(provFirstRun('', '#invite=x', null), false, 'a friend link');
+  assert.strictEqual(provFirstRun('?src=play', '', null), true, 'the Play app with no city');
+  assert.match(SRC('24d-province-picker.js'), /localStorage\.setItem\('irn_provpick', '1'\)/);
 });

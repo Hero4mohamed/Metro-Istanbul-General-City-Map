@@ -14,7 +14,7 @@ const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' }
 /* a region's colour as CSS variables: the line itself, a faint fill (22 %) and a stronger one for hover (40 %); hex + alpha rather than
    color-mix(), which older Android browsers do not draw */
 const ppColours = r => '--rc:' + PP_REGION_COLOR[r] + ';--rcf:' + PP_REGION_COLOR[r] + '38;--rch:' + PP_REGION_COLOR[r] + '66';
-let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null;
+let ppTopo = null, ppLoading = null, ppLevel = 'closed', ppRegion = null, ppOpener = null, ppBox = null, ppExtent = null, ppSwitchTo = null;
 /* Back: the app's own Back system (21-history.js) watches the picker as two layers, the picker and its region level (the class
    pp-region), so hardware Back steps out level by level and never leaves the app; Escape does the same here */
 const ppReduce = () => document.body.classList.contains('reduce-motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -70,7 +70,7 @@ function ppBuild(root) {
   /* the province's data starts loading on finger-down: the worker keeps it, so the reload finds it warm */
   root.addEventListener('pointerdown', e => {
     const t = e.target && e.target.closest && e.target.closest('[data-slug]');
-    if (t && t.dataset.slug !== CITY_ID) fetch('transit_data/city-' + t.dataset.slug + '.json?v=' + BUILD).catch(() => {});
+    if (t && t.dataset.slug !== CITY_ID) fetch('transit_data/city-' + t.dataset.slug + '.json?v=' + BUILD + '&pre=1').catch(() => {});
   });
   root.addEventListener('click', e => {
     const t = e.target && e.target.closest && e.target.closest('[data-slug],[data-region-pick]');
@@ -215,7 +215,13 @@ function ppPick(slug) {
   const root = ppEl('provPicker');
   if (ppTopo) ppZoomTo(provBox(ppTopo, [slug]), 250);
   root.classList.add('leaving');
-  setTimeout(() => switchCity(slug), ppLeaveMs());
+  /* the picker's own Back steps (21-history.js) are unwound first, so Back from the new province goes straight to the old one */
+  setTimeout(() => {
+    if (typeof NAV !== 'undefined' && NAV.ready && NAV.depth > 0) {
+      ppSwitchTo = slug; history.go(-NAV.depth);
+      setTimeout(() => { if (ppSwitchTo) { const s = ppSwitchTo; ppSwitchTo = null; switchCity(s); } }, 700);
+    } else switchCity(slug);
+  }, ppLeaveMs());
 }
 function ppLeaveMs() { return ppReduce() ? 120 : 250; }
 /* Recent: the provinces opened from the picker, newest first, at most four, never the one open now (Task 6 pins Home) */
@@ -224,6 +230,13 @@ function ppRemember(slug) {
   try { localStorage.setItem('irn_recent_prov', JSON.stringify(list)); } catch (e) {}
 }
 
+/* a page the browser brings back from its back/forward cache must not come back under a leaving (invisible) picker */
+window.addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  const r = ppEl('provPicker'); if (r) r.classList.remove('leaving');
+  ppSwitchTo = null;
+  if (ppLevel !== 'closed') closeProvincePicker();
+});
 function ppShowFail() {
   const f = ppEl('ppFail');
   f.textContent = t('provLoadFail'); f.hidden = false;
@@ -246,6 +259,7 @@ function openProvincePicker(opts) {
   root.classList.add('show');
   try { root.focus({ preventScroll: true }); } catch (e) {}
   ppLoad().then(topo => {
+    ppEl('ppFail').hidden = true; ppEl('ppSvg').style.display = '';
     ppDraw(topo); ppLabelWords(); ppChips(); ppPinHome();
     if (opts.level === 'region' && opts.region) ppShowRegion(opts.region); else ppZoomTo(ppExtent, 0);
   }).catch(() => ppShowFail());
@@ -259,6 +273,7 @@ function closeProvincePicker() {
   document.body.classList.remove('pp-open');
   if (ppOpener && ppOpener.focus) { try { ppOpener.focus({ preventScroll: true }); } catch (e) {} }
   ppOpener = null;
+  if (ppSwitchTo) { const s = ppSwitchTo; ppSwitchTo = null; switchCity(s); return; }   // Back has unwound the picker: now open the province
   /* the first visit ends here: remember the province on screen, so the picker does not come back on every visit */
   if (ppFirst) { try { if (!localStorage.getItem('irn_city')) localStorage.setItem('irn_city', CITY_ID); } catch (e) {} }
   if (ppFirst) { ppFirst = false; const wc = document.getElementById('wcOverlay'); try { if (wc && !localStorage.getItem('irn_welcomed')) wc.classList.add('show'); } catch (e) {} }
@@ -297,11 +312,12 @@ document.addEventListener('pointerdown', e => {
   if (ppLevel !== 'closed' && w && e.target && e.target.closest && e.target.closest('#ppStage')) { w.style.transition = 'none'; w.style.opacity = '1'; }
 }, true);
 
-/* the first visit: no ?city= and no province remembered -> the picker first, the welcome after it */
+/* once, for everyone, after the update (owner, 11 Dec 2026), never over a shared link: the picker first, the welcome after it */
 let ppFirst = false;
 try {
-  if (provFirstRun(location.search, localStorage.getItem('irn_city'))) {
+  if (provFirstRun(location.search, location.hash, localStorage.getItem('irn_provpick'))) {
     ppFirst = true;
+    localStorage.setItem('irn_provpick', '1');   // shown once, to everyone (owner, 11 Dec 2026)
     const wc = document.getElementById('wcOverlay'); if (wc) wc.classList.remove('show');
     openProvincePicker({ reason: 'first' });
   }

@@ -2084,7 +2084,7 @@
   background:radial-gradient(120% 90% at 50% 40%,#0d1726 0%,var(--obsidian) 70%);color:#E6EDF7;opacity:0;transition:opacity .2s ease-out;outline:none}
 body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--obsidian) 70%);color:#0F172A}
 .pp.show{opacity:1}
-.pp.leaving{opacity:0;transition:opacity .25s ease-in}
+.pp.leaving{opacity:0;transition:opacity .25s ease-in;pointer-events:none}
 .pp[hidden]{display:none}
 .pp-head{display:flex;align-items:center;gap:10px;min-height:40px}
 .pp-crumb{display:flex;align-items:center;gap:6px;font:600 13px/1.2 inherit;opacity:.85;flex:1;min-width:0}
@@ -2127,7 +2127,8 @@ body.light .pp-pl,body.light .pp-rl{stroke:rgba(255,255,255,.85)}
 .prov-poi{display:flex;align-items:center;justify-content:center;border-radius:var(--r-round);background:rgba(13,17,27,.82);border:1.5px solid rgba(255,255,255,.55);font-size:14px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 body.light .prov-poi{background:rgba(255,255,255,.92);border-color:rgba(15,23,42,.35)}
 .prov-poi-airport{border-color:#38BDF8}.prov-poi-rail{border-color:#F59E0B}.prov-poi-pier{border-color:#2DD4BF}.prov-poi-terminal{border-color:#A78BFA}
-.prov-note{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1600;max-width:520px;margin:0 auto;padding:12px 40px 12px 14px;border-radius:14px;font-size:14px;line-height:1.45}
+#provPoiRow[hidden]{display:none}
+.prov-note{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1600;max-width:520px;margin:0 auto;padding-block:12px;padding-inline:14px 40px;border-radius:14px;font-size:14px;line-height:1.45}
 .prov-note p{margin:0 0 4px}.prov-note a{color:var(--accent-ink);font-weight:600}
 .prov-note-x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border:0;border-radius:var(--r-round);background:transparent;color:inherit;cursor:pointer}
 .pp.show[data-level="country"] .pp-ro{animation:ppBreathe 6s ease-in-out infinite alternate}

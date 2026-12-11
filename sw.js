@@ -2,7 +2,7 @@
    so every deploy activates immediately and the installed app self-updates.
    Strategy: NETWORK-FIRST for the page (updates always win; cached copy only when offline),
    stale-while-revalidate for static assets/CDNs, and NO caching for live data APIs. */
-const VERSION = '20261211194925';
+const VERSION = '20261211200719';
 const SHELL  = 'raynet-shell-' + VERSION;
 const STATIC = 'raynet-static-v1';
 const STATIC_HOSTS = [];     // the page loads no CDN files any more (V4.3): Leaflet and the fonts are shipped with it
@@ -45,6 +45,13 @@ async function trimRecent(c) {
 }
 async function recentFile(req) {
   const c = await caches.open(RECENT);
+  /* the picker's finger-down prefetch (&pre=1) warms the browser's cache but does not take a place in the recent four: only a
+     province the loader opens does */
+  if (new URL(req.url).searchParams.has('pre')) {
+    const kept = await c.match(req.url.replace(/&pre=1$/, ''));
+    if (kept) return kept;
+    try { return await fetch(req); } catch (_) { return Response.error(); }
+  }
   const hit = await c.match(req.url);
   if (hit) { const body = hit.clone(); await c.delete(req.url); await c.put(req.url, body); return hit; }   // now the newest
   try {
