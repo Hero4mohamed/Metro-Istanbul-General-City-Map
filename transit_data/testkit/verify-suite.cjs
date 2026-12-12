@@ -4253,6 +4253,55 @@ const MUTATIONS = [
     expect: "zoom: the point under the finger or the mouse stays where it is",
     apply: h => h.replace("return provUserPan({ k, x: cx - ux * k, y: cy - uy * k }, 0, 0, W, H);", "return provUserPan({ k, x: z.x, y: z.y }, 0, 0, W, H);"),
   },
+  /* ---- V6.0 Wave 1b: five provinces become full cities. Run: MUT_ONLY="wave1b:" ---- */
+  {
+    name: "wave1b: Konya's note forgets whose data it is",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "labels: Konya says",
+    apply: h => h.replace("if (city.dataSource) return { kind: 'source', asOf: city.dataSource.asOf, source: city.dataSource.label };", ""),
+  },
+  {
+    name: "wave1b: a city without buses does not say so",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "labels: Kayseri says its times are estimates",
+    apply: h => h.replace("noBus: !(city.has && city.has.bus)", "noBus: false"),
+  },
+  {
+    name: "wave1b: a city with no fare prices trips anyway",
+    file: "transit_data/src/02-settings.js",
+    expect: "fares: a city with no published fare",
+    apply: h => h.replace("if(typeof FARE.base!=='number' && !FARE.cards) return { taps:0, tl:0, charged:0, refund:0, legs:[], noFare:true };", ""),
+  },
+  {
+    name: "wave1b: the new cities say the network is running normally",
+    file: "transit_data/src/17-boot.js",
+    expect: "feeds: a city from a feed asks for no land-use or places file",
+    apply: h => h.replace("if(CITY.shell || CITY.fromFeed){ body.innerHTML", "if(CITY.shell){ body.innerHTML"),
+  },
+  {
+    name: "wave1b: Bozüyük's missing fare goes unexplained",
+    file: "transit_data/city-bilecik.json",
+    expect: "every city can price a journey",
+    apply: h => h.replace(/"noFare":"[^"]*",?/, ''),
+  },
+  {
+    name: "wave1b: a Konya tram lists a station twice",
+    file: "transit_data/konya-lines.json",
+    expect: "gtfs: Konya's trams list each station once",
+    apply: h => { const L = JSON.parse(h); L[0].stations.push(L[0].stations[0]); return JSON.stringify(L); },
+  },
+  {
+    name: "wave1b: the refresh job calls curl.exe on Linux",
+    file: "transit_data/fetch-city-gtfs.cjs",
+    expect: "refresh: the fetcher runs curl by the name the machine has",
+    apply: h => h.replace("process.platform === 'win32' ? 'curl.exe' : 'curl'", "'curl.exe'"),
+  },
+  {
+    name: "wave1b: a portal out of reach fails the monthly job",
+    file: ".github/workflows/city-gtfs.yml",
+    expect: "refresh: the monthly job fetches and processes both cities",
+    apply: h => h.replace('if [ "$code" -eq 2 ]; then', 'if false; then'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

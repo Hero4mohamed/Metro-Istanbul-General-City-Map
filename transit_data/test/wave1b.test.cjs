@@ -304,3 +304,13 @@ test('refresh: the fetcher runs curl by the name the machine has (curl.exe only 
   const src = H.read('transit_data/fetch-city-gtfs.cjs');
   assert.match(src, /process\.platform === 'win32' \? 'curl\.exe' : 'curl'/);
 });
+
+/* Bozüyük publishes no fare: a trip there is priced at nothing (no "NaN ₺"), and says so */
+test('fares: a city with no published fare prices a trip at nothing and says so', () => {
+  const src = H.read('transit_data/src/02-settings.js'), at = src.indexOf('function estimateFare(it){');
+  let i = src.indexOf('{', at), depth = 0;
+  for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; }
+  const estimateFare = new Function('FARE', src.slice(at, i + 1) + '\nreturn estimateFare;')({});
+  const f = estimateFare({ steps: [{ type: 'walk' }, { type: 'ride', ref: 'Boztram' }] });
+  assert.deepStrictEqual([f.tl, f.taps, f.noFare], [0, 0, true]);
+});
