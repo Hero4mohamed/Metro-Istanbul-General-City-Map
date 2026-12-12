@@ -135,3 +135,13 @@ test('map: an OpenStreetMap province keeps its stations and terminals; its bus l
   assert.match(SRC('16-intercity.js'), /CITY\.osm \? 'busOsmNoteProv' : 'busOsmNote'/);
   assert.ok(!/no official open feed/i.test(EN().busOsmNoteProv), 'the province note must not claim no feed exists: not every portal was reachable');
 });
+
+/* ---- Task 4: the weekly refresh ---- */
+test('refresh: the weekly job fetches every province, never processes a partial run, tests, and commits the OSM files and city files', () => {
+  const y = H.read('.github/workflows/osm-transit.yml');
+  assert.match(y, /cron:/);
+  assert.match(y, /fetch-osm-transit\.cjs/); assert.match(y, /process-osm-transit\.cjs/); assert.match(y, /npm test/);
+  assert.match(y, /"\$code" -eq 2/);
+  assert.match(y, /transit_data\/osm /);
+  assert.match(H.read('transit_data/fetch-osm-transit.cjs'), /process\.platform === 'win32' \? 'curl\.exe' : 'curl'/);
+});

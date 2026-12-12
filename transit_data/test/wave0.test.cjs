@@ -39,7 +39,7 @@ test('wave0: a changed input turns the pin off and names the file; unchanged inp
 });
 
 test('wave0: every bot that rebuilds the site also commits the city files', () => {
-  for (const wf of ['accessibility', 'bus-gtfs', 'city-gtfs', 'landuse', 'places', 'planned']) {
+  for (const wf of ['accessibility', 'bus-gtfs', 'city-gtfs', 'landuse', 'osm-transit', 'places', 'planned']) {
     const y = H.read('.github/workflows/' + wf + '.yml');
     const add = y.split('\n').filter(l => /git add|FILES=/.test(l)).join('\n');
     assert.match(add, /transit_data\/city-\*\.json/, wf + '.yml rebuilds but does not commit transit_data/city-*.json');
