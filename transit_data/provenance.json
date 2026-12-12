@@ -589,6 +589,24 @@
       "covers_tr": "Konya, Gaziantep, Kayseri, Samsun ve Bozüyük: şehir ayarları",
       "covers_ar": "إعدادات مدن قونية وغازي عنتاب وقيصري وسامسون وبوزويوك",
       "covers_fr": "Réglages des villes de Konya, Gaziantep, Kayseri, Samsun et Bozüyük"
+    },
+    "province-districts.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass): district (admin_level=6) centres",
+      "licence": "ODbL 1.0",
+      "covers": "District list for weather in the provinces with OpenStreetMap lines",
+      "covers_tr": "OpenStreetMap hatları olan illerde hava durumu için ilçe listesi",
+      "covers_ar": "قائمة الأقضية لحالة الطقس في المحافظات ذات خطوط OpenStreetMap",
+      "covers_fr": "Liste des districts pour la météo dans les provinces aux lignes OpenStreetMap"
+    },
+    "osm-summary.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass), weekly: bus, trolleybus and domestic passenger-ferry routes of the provinces with no operator feed (transit_data/osm/<province>.json)",
+      "licence": "ODbL 1.0",
+      "covers": "Buses, trolleybuses and ferries outside the eleven cities",
+      "covers_tr": "On bir şehir dışındaki otobüs, troleybüs ve vapur hatları",
+      "covers_ar": "الحافلات والترولي باص والعبّارات خارج المدن الإحدى عشرة",
+      "covers_fr": "Bus, trolleybus et ferries hors des onze villes"
     }
   }
 }

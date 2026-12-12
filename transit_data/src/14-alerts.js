@@ -184,7 +184,7 @@ function buildPrintSheet(mode){
         '<div class="ps-kpis">'+kpis.map(k=>'<div class="ps-kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div>'+
         '<div class="ps-sec">'+t('stepByStep')+'</div>'+body+
         (fareKnown() ? '<div class="ps-tot"><span>'+t('totalFare')+' · '+fare.taps+' '+t('fareTaps')+'</span><span>'+fare.tl+' ₺</span></div>' : '')+
-        '<div class="ps-note">'+(fareKnown() ? t(FARE.noteKey||'fareNote') : svgEsc(t('fareNone')))+'<br>'+t('printSrc')+'</div>'+
+        '<div class="ps-note">'+(fareKnown() ? t(FARE.noteKey||'fareNote') : svgEsc(fareNoneText()))+'<br>'+t('printSrc')+'</div>'+
       '</div>'+
     '</div>';
   return true;
@@ -465,6 +465,11 @@ async function resolveGeocodeEndpoints(oTxt, dTxt){
 }
 function runRoute(){
   openPlannerCard();                         // the answer renders inside the card
+  if(CITY.routingMode === 'map_only'){         // V6.0 Wave 2: lines drawn, too few stops mapped to plan on: say so, plan nothing
+    document.getElementById('rout').classList.add('show');
+    document.getElementById('rSteps').innerHTML=`<div class="none">${svgEsc(t('provMapOnly'))}</div>`;
+    return;
+  }
   const o=resolveTyped('O'), d=resolveTyped('D');
   // a field holding TYPED text that matched no local stop/landmark → look it up as a real
   // place/address, then re-run. So "just type where you're going" works without pinning.

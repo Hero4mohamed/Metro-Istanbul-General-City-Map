@@ -155,7 +155,7 @@ function renderBusList(q){
     /* Ankara and İzmir routes are community-mapped in OpenStreetMap, not an operator feed.
        Say so, rather than let a partial directory read as the whole network. */
     (CITY.busSource === 'osm'
-      ? '<div class="sp-note" style="margin-top:5px">' + svgEsc(t('busOsmNote')) + '</div>' : '');
+      ? '<div class="sp-note" style="margin-top:5px">' + svgEsc(t(CITY.osm ? 'busOsmNoteProv' : 'busOsmNote')) + '</div>' : '');
   // each line's notices, for the coloured pill on its row (12b-line-notices.js)
   const noticesBy = {};
   activeDisruptions().forEach(x => { if(x.mode === 'bus') (noticesBy[x.ref] = noticesBy[x.ref] || []).push(x); });

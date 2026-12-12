@@ -47,6 +47,12 @@ const opt = f => (f && fs.existsSync(path.join(DIR, f))) ? rd(f) : {};
 const busSets = {};
 for (const [city, f] of Object.entries(BUS_CITIES))
   busSets[city] = { dir: rd(f.dir), graph: rd(f.graph), sched: rd(f.sched), geom: opt(f.geom) };
+/* V6.0 Wave 2: the provinces whose lines come from OpenStreetMap (process-osm-transit.cjs → osm/<slug>.json). Their buses join
+   the bus sets like Ankara's OSM buses: directory, graph and road shapes, and no timetable (OSM has none; times are estimates). */
+const OSM_DIR = path.join(DIR, 'osm');
+const osmProv = Object.fromEntries((fs.existsSync(OSM_DIR) ? fs.readdirSync(OSM_DIR) : []).filter(f => /^[a-z]+\.json$/.test(f)).sort()
+  .map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(OSM_DIR, f), 'utf8'))]));
+for (const [id, o] of Object.entries(osmProv)) if (o.bus.dir.length) busSets[id] = { dir: o.bus.dir, graph: o.bus.graph, sched: {}, geom: o.bus.geom };
 /* İETT's timetable feed writes the Ş of ten line codes as "Ş" followed by a stray, invisible control character (U+009E): the code
    reads "29Ş" on screen and is really four characters. Nothing else spells it that way (İETT's own line list, its notices, its
    live-position service), so those ten lines never matched: found when the live-bus relay refused them (V4.5.1). Cleaned here, in
@@ -172,8 +178,30 @@ for (const id of Object.keys(cities)) {
    centre. The app opens it exactly like the six; 24e-province-shell.js draws the points and says what is not there yet.
    Every station is kept, the main one too: the Active map does not draw the intercity lines' stations (final review, 11 Dec). */
 const shellIds = provinces.map(p => p.slug).filter(id => !cities[id]);
+const provDistricts = JSON.parse(fs.readFileSync(path.join(DIR, 'province-districts.json'), 'utf8')).provinces;
 for (const id of shellIds) {
   const p = provOf[id], k = provPois[id];
+  /* V6.0 Wave 2: a province with OpenStreetMap lines is a full city: its buses and ferries, planned with estimated times (or, with
+     fewer than two routable lines, drawn only: routingMode map_only), its stations and terminals still marked, no fare (not checked
+     yet), weather for each district, and "Data as of <fetch date> · OpenStreetMap" (24c provNoteFor kind osm) */
+  const o = osmProv[id];
+  if (o) {
+    const busOps = {}; for (const d of o.bus.dir) if (d.op) busOps[d.op] = (busOps[d.op] || 0) + 1;
+    const op = Object.keys(busOps).sort((a, b) => busOps[b] - busOps[a])[0] || 'OpenStreetMap';
+    const city = {
+      name: p.names.tr.toLocaleUpperCase('tr'), label: p.names.tr, names: p.names, center: p.center, zoom: 11, box: p.box, operator: op,
+      has: { bus: o.bus.dir.length > 0, ferry: o.lines.length > 0, disruptions: false, openings: false, access: false, miStations: false, lineMeta: false, lineTiming: false },
+      lines: o.lines, districts: provDistricts[id] || [], attractions: [],
+      airports: k.airports.map(a => ({ code: a.code, label: p.names.tr + ' (' + a.code + ')', name: a.name, lat: a.lat, lng: a.lng })),
+      pois: { rail: k.rail, piers: k.piers, terminals: k.terminals },
+      tier: p.tier, osmId: p.osmId, fromFeed: true, osm: true, routingMode: o.routingMode, osmCounts: o.counts, noFare: 'unchecked',
+      dataSource: { asOf: o.fetchedAt, label: 'OpenStreetMap (ODbL)' },
+    };
+    if (o.bus.dir.length) city.busSource = 'osm';
+    fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify({ city, bus: busDirs[id] || [], card: null }));
+    cityStubs[id] = cityStub(city, { tier: p.tier, region: p.region, plate: p.plate });
+    continue;
+  }
   const city = {
     name: p.names.tr.toLocaleUpperCase('tr'), label: p.names.tr, names: p.names, center: p.center, zoom: 11, box: p.box,
     has: {}, lines: [], districts: [], attractions: [],

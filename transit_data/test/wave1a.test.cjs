@@ -383,7 +383,8 @@ test('alerts: a province without live notices says "No live alerts", never "runn
 
 test('shell screen: the points layer has its own switch, shown only on a province screen', () => {
   assert.match(H.read('transit_data/app.template.html'), /id="swProvPoi" role="switch"/);
-  assert.match(SRC('24e-province-shell.js'), /if \(!CITY\.shell\) /);
+  /* Wave 2: an OpenStreetMap province keeps its points too */
+  assert.match(SRC('24e-province-shell.js'), /if \(!\(CITY\.shell \|\| CITY\.osm\)\) return;/);
 });
 
 

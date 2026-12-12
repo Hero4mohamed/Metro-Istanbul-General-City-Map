@@ -101,3 +101,37 @@ test('osm: a first way drawn backwards is turned round, not left as a jump', () 
   assert.deepStrictEqual(stitch([[B, A], [C, B]]), [[C, B, A]], 'the second way leads into the first: one path');
   assert.deepStrictEqual(stitch([[A, B], [B, C], [D, C]]), [[A, B, C, D]], 'a later way drawn backwards is reversed');
 });
+
+/* ---- Task 3: what the screen says in a province whose lines come from OpenStreetMap ---- */
+const SRC = f => H.read('transit_data/src/' + f);
+const NOTE = () => new Function(SRC('24c-province-search.js') + '\nreturn { provNoteFor, provNoteLine };')();
+const EN = () => H.i18nValues().en;
+const osmCity = (counts, mode) => ({ label: 'Malatya', osm: true, routingMode: mode, osmCounts: counts, has: { bus: counts.bus + counts.trolleybus > 0 },
+  dataSource: { asOf: '2026-12-12', label: 'OpenStreetMap (ODbL)' } });
+const CNT = (bus, trolleybus, ferry, routable) => ({ bus, trolleybus, ferry, drawable: bus + trolleybus + ferry, routable, dolmus: 0, cable: 0, railUnchecked: 0 });
+test('labels: an OpenStreetMap province says how old the data is, whose it is, what exists and that times are estimates', () => {
+  const N = NOTE(), n = N.provNoteFor(osmCity(CNT(3, 1, 0, 4), 'estimated'));
+  assert.strictEqual(n.kind, 'osm');
+  assert.strictEqual(N.provNoteLine(n, 'Malatya', EN(), 'en'),
+    'Data as of 12 Dec 2026 · OpenStreetMap (ODbL). 3 bus lines · 1 trolleybus line. Mapped by the OpenStreetMap community; times are estimates.');
+  assert.strictEqual(N.provNoteLine(N.provNoteFor(osmCity(CNT(0, 0, 1, 1), 'map_only')), 'Çanakkale', EN(), 'en'),
+    'Data as of 12 Dec 2026 · OpenStreetMap (ODbL). 1 ferry line · No buses mapped. Trip planning is unavailable: stops are not yet mapped in OpenStreetMap.');
+});
+test('fares: a province whose fares were not checked says that, not that the operator publishes none', () => {
+  const s = SRC('02-settings.js');
+  assert.match(s, /function fareNoneText\(\)/);
+  for (const f of ['14-alerts.js', '19-assistant.js']) assert.ok(!/t\(["']fareNone["']\)/.test(SRC(f)), f + ' still says fareNone directly');
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].fareUnchecked && V[l].fareUnchecked.includes('{p}'), l);
+});
+test('planner: in a map-only province a trip search says why it cannot plan, and plans nothing', () => {
+  const s = SRC('14-alerts.js'), at = s.indexOf('function runRoute(){');
+  assert.ok(at > 0);
+  assert.match(s.slice(at, at + 300), /CITY\.routingMode === 'map_only'/);
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].provMapOnly, l);
+});
+test('map: an OpenStreetMap province keeps its stations and terminals; its bus list says the routes are community-mapped', () => {
+  assert.match(SRC('24e-province-shell.js'), /if \(!\(CITY\.shell \|\| CITY\.osm\)\) return;/);
+  assert.match(SRC('16-intercity.js'), /CITY\.osm \? 'busOsmNoteProv' : 'busOsmNote'/);
+  assert.ok(!/no official open feed/i.test(EN().busOsmNoteProv), 'the province note must not claim no feed exists: not every portal was reachable');
+});

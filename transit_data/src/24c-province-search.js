@@ -123,6 +123,8 @@ function provNoteFor(city) {
   /* V6.0 Wave 1b: a full city from a timetable feed says how old it is and whose it is; one with no timetable says its times are
      estimates (and, without buses, that none are mapped). The six cities of V5.2 say nothing here, as before. */
   if (!city.shell) {
+    /* V6.0 Wave 2: a province whose lines come from OpenStreetMap: its date and source, what it has, and how far it can be planned */
+    if (city.osm && city.dataSource) return { kind: 'osm', asOf: city.dataSource.asOf, source: city.dataSource.label, counts: city.osmCounts || {}, mode: city.routingMode };
     if (city.dataSource) return { kind: 'source', asOf: city.dataSource.asOf, source: city.dataSource.label };
     if (city.routingMode === 'estimated') return { kind: 'estimated', noBus: !(city.has && city.has.bus) };
     return null;
@@ -132,10 +134,15 @@ function provNoteFor(city) {
 }
 /* the note's text, in words W (one language's dictionary) and language code lang (for the date) */
 function provNoteLine(n, place, W, lang) {
-  if (n.kind === 'source') {
-    const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-      .format(new Date(n.asOf + 'T12:00:00Z'));
-    return W.provDataAsOf.replace('{d}', day) + ' · ' + n.source;
+  const asOf = () => W.provDataAsOf.replace('{d}', new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(n.asOf + 'T12:00:00Z'))) + ' · ' + n.source;
+  if (n.kind === 'source') return asOf();
+  if (n.kind === 'osm') {
+    const c = n.counts, parts = [];
+    for (const [k, one, many] of [['bus', 'provOsmBus1', 'provOsmBusN'], ['trolleybus', 'provOsmTrolley1', 'provOsmTrolleyN'], ['ferry', 'provOsmFerry1', 'provOsmFerryN']])
+      if (c[k]) parts.push(c[k] === 1 ? W[one] : W[many].replace('{n}', c[k]));
+    if (!c.bus && !c.trolleybus) parts.push(W.provOsmNoBus);
+    return asOf() + '. ' + parts.join(' · ') + '. ' + (n.mode === 'map_only' ? W.provMapOnly : W.provOsmEstimated);
   }
   if (n.kind === 'estimated') return W.provNoteEstimated.replace('{p}', place) + (n.noBus ? ' ' + W.provNoBusMapped : '');
   return (n.kind === 'opendata' ? W.provNoteOpenData : W.provNoteLater).replace('{p}', place);
