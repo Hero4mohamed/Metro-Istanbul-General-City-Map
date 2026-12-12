@@ -4407,19 +4407,31 @@ const MUTATIONS = [
     name: "wave3: the stale-data link opens an empty box",
     file: "transit_data/src/19-assistant.js",
     expect: "stale data: the feedback box opens with the province already named",
-    apply: h => h.replace("if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()) ta.value = prefill;", ""),
+    apply: h => h.replace("if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()){ ta.value = prefill; fbPrefill = prefill; }", ""),
   },
   {
     name: "wave3: the stale-data link replaces what the rider typed",
     file: "transit_data/src/19-assistant.js",
     expect: "stale data: the feedback box opens with the province already named",
-    apply: h => h.replace("&& prefill && !ta.value.trim()) ta.value = prefill;", "&& prefill) ta.value = prefill;"),
+    apply: h => h.replace("&& prefill && !ta.value.trim()){ ta.value = prefill;", "&& prefill){ ta.value = prefill;"),
   },
   {
     name: "wave3: the province note loses its stale-data link",
     file: "transit_data/src/24e-province-shell.js",
     expect: "stale data: every province note carries the link",
     apply: h => h.replace("openFeedback(t('staleDataPrefill').replace('{p}', CITY.label))", "openFeedback()"),
+  },
+  {
+    name: "wave3: a report that is only the filled-in start is sent",
+    file: "transit_data/src/19-assistant.js",
+    expect: "stale data: a report that is still only the filled-in start",
+    apply: h => h.replace("if(fbPrefill && ta.value.trim() === fbPrefill.trim()){", "if(false){"),
+  },
+  {
+    name: "wave3: the note wires a stale-data link it never built",
+    file: "transit_data/src/24e-province-shell.js",
+    expect: "stale data: the note builds the link it wires",
+    apply: h => h.replace("'<a href=\"#feedback\" class=\"prov-stale\">' + svgEsc(t('staleData')) + '</a>' +", ""),
   },
 ];
 

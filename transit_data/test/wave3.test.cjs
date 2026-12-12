@@ -29,3 +29,16 @@ test('stale data: every province note carries the link, in four languages', () =
   const V = H.i18nValues();
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].staleData && V[l].staleDataPrefill && V[l].staleDataPrefill.includes('{p}'), l);
 });
+
+/* ---- the Wave 3 review ---- */
+test('stale data: the note builds the link it wires (without it the handler would throw and the note vanish in every province)', () => {
+  const s = SRC('24e-province-shell.js');
+  assert.match(s, /'<a href="#feedback" class="prov-stale">' \+ svgEsc\(t\('staleData'\)\) \+ '<\/a>'/);
+  assert.match(s, /box\.querySelector\('\.prov-stale'\)\.addEventListener/);
+});
+test('stale data: a report that is still only the filled-in start is refused like an empty one; the start carries no bracketed hint', () => {
+  const s = SRC('19-assistant.js');
+  assert.match(s, /if\(fbPrefill && ta\.value\.trim\(\) === fbPrefill\.trim\(\)\)\{ feedbackNote\('fbEmpty'\);/);
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(!/[()]/.test(V[l].staleDataPrefill), l);
+});

@@ -1226,11 +1226,13 @@ function feedbackMail(o){
 }
 /* ==FEEDBACK-PURE-END== */
 let fbKind = 'problem';
+let fbPrefill = '';   // V6.0 Wave 3: what openFeedback filled in (a report that is still only that is refused like an empty one)
 function feedbackNote(key){ const n = document.getElementById('fbNote'); if(n) n.textContent = key ? t(key).replace('{to}', '__CONTACT_EMAIL__') : ''; }
 /* Send by email (or, with copy, put the whole message on the clipboard for people with no email app) */
 async function feedbackSend(copy){
   const ta = document.getElementById('fbText');
   if(!ta || !ta.value.trim()){ feedbackNote('fbEmpty'); if(ta) ta.focus(); return; }
+  if(fbPrefill && ta.value.trim() === fbPrefill.trim()){ feedbackNote('fbEmpty'); ta.focus(); return; }
   const m = feedbackMail({ to: '__CONTACT_EMAIL__', version: '__APP_VERSION__', kind: fbKind, text: ta.value,
     tech: document.getElementById('fbTech').checked ? diagReportText() : '' });
   if(copy){
@@ -1248,7 +1250,7 @@ function openFeedback(prefill){
   openSettings();
   const sec = document.querySelector('.sp-sec[data-sec="app"]'); if(sec) sec.open = true;
   const ta = document.getElementById('fbText');
-  if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()) ta.value = prefill;
+  if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()){ ta.value = prefill; fbPrefill = prefill; }
   if(ta) setTimeout(() => { try{ ta.scrollIntoView({ block: 'center' }); ta.focus(); }catch(e){} }, 250);
 }
 
