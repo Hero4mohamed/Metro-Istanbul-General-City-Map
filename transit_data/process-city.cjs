@@ -99,8 +99,49 @@ function cleanName(raw) {
    ("Kuruçeşme" → "KuruÃ§eÅme"). Invoke-WebRequest -OutFile writes the raw bytes. */
 const CITY_SRC = { ankara:'city-geom.json', izmir:'city-geom.json',
                    bursa:'city2-geom.json', antalya:'city2-geom.json',
-                   kocaeli:'kocaeli-geom.json' };
+                   kocaeli:'kocaeli-geom.json',
+                   /* V6.0 Wave 1b: fetched by fetch-city-rail.cjs (Overpass, out geom + the stop nodes), git-ignored like the others */
+                   adana:'raw/rail-geom-wave1b.json', eskisehir:'raw/rail-geom-wave1b.json', kayseri:'raw/rail-geom-wave1b.json',
+                   samsun:'raw/rail-geom-wave1b.json', bilecik:'raw/rail-geom-wave1b.json' };
 const CITY_LINES = {
+  /* ---- V6.0 Wave 1b (12 Dec 2026): one direction of each line; each checked against the operator's own page (see verifiedBy) ----
+     Kayseri, kayseri.bel.tr/rayli-sistem-sube-mudurlugu: T1 Organize–İldem 43 stations, T2 Cumhuriyet Meydanı–Talas 18,
+     T3 Kumsmall–İldem 49, T4 Cumhuriyet Meydanı–Anayurt 17. Colours: OSM carries one grey for all four, so the four are told
+     apart by the colours below (cosmetic). */
+  kayseri: [
+    { rel:11641755, ref:'T1', kind:'tram', color:'#D62828', official:'Kayseray T1 · Organize Sanayi – İldem', verifiedBy:'https://www.kayseri.bel.tr/rayli-sistem-sube-mudurlugu' },
+    /* T2 Cumhuriyet Meydanı – Talas is left out: both OSM directions (11644048, 11636816) carry 17 named stops, the operator
+       says 18, and its page lists no names to fix it from (12 Dec 2026). */
+    { rel:15568057, ref:'T3', kind:'tram', color:'#2A9D8F', official:'Kayseray T3 · İldem – Kumsmall', verifiedBy:'https://www.kayseri.bel.tr/rayli-sistem-sube-mudurlugu' },
+    { rel:16623971, ref:'T4', kind:'tram', color:'#E9A23B', official:'Kayseray T4 · Cumhuriyet Meydanı – Anayurt', verifiedBy:'https://www.kayseri.bel.tr/rayli-sistem-sube-mudurlugu' }
+  ],
+  /* Bozüyük (Bilecik), bozuyuk.bel.tr/proje/boztram: Adliye – Eczacıbaşı Fabrikası, 20 stations, 12 km */
+  bilecik: [
+    { rel:19044154, ref:'Boztram', kind:'tram', color:'#C1121F', official:'Boztram · Adliye – Eczacıbaşı (Bozüyük)', district:'bozuyuk', verifiedBy:'https://www.bozuyuk.bel.tr/proje/boztram' }
+  ],
+  /* Samsun, samulas.com.tr/tramvay: 43 stations in three stages (21 + 15 + 7), Yurtlar – Tekkeköy; the operator names no line numbers */
+  samsun: [
+    { rel:15378703, ref:'1', kind:'tram', color:'#2E7D32', official:'SAMULAŞ 1 · Gar – OMÜ Rektörlük', verifiedBy:'https://www.samulas.com.tr/tramvay' },
+    { rel:15351429, ref:'2', kind:'tram', color:'#C62828', official:'SAMULAŞ 2 · Gar – Stadyum', verifiedBy:'https://www.samulas.com.tr/tramvay' },
+    { rel:15360948, ref:'3', kind:'tram', color:'#EF6C00', official:'SAMULAŞ 3 · OMÜ Rektörlük – Yurtlar', verifiedBy:'https://www.samulas.com.tr/tramvay' }
+  ],
+  /* Eskişehir, estram.com.tr: "9 hatta" (Tarihçe); the per-line scheme is an image only. NOT SHIPPED in Wave 1b: in OSM, T1 and
+     T3 carry 1 stop and T8 and T9 none (12 Dec 2026), and no line can be checked against the operator in text. */
+  eskisehir: [
+    { rel:16464065, ref:'T1',  kind:'tram', color:'#E63946', official:'EsTram T1 · SSK – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:16464070, ref:'T3',  kind:'tram', color:'#F4A261', official:'EsTram T3 · SSK – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800375,  ref:'T4',  kind:'tram', color:'#00B4D8', official:'EsTram T4 · OGÜ – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6799070,  ref:'7',   kind:'tram', color:'#FB8500', official:'EsTram 7 · Çankaya – OGÜ (ring)', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:15354959, ref:'T8',  kind:'tram', color:'#6A4C93', official:'EsTram T8 · SSK – Batıkent', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:15354960, ref:'T9',  kind:'tram', color:'#8AC926', official:'EsTram T9 · SSK – Çamlıca', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800876,  ref:'T10', kind:'tram', color:'#FFCA3A', official:'EsTram T10 · Şehir Hastanesi – Kumlubel', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800648,  ref:'12',  kind:'tram', color:'#1982C4', official:'EsTram 12 · Osmangazi – 75. Yıl', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:19766622, ref:'36',  kind:'tram', color:'#9B5DE5', official:'EsTram 36 · Otogar – Opera – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=10' }
+  ],
+  /* Adana: the operator's metro page answers 404 (12 Dec 2026); M1 is built here but not shipped until it can be checked */
+  adana: [
+    { rel:7838816, ref:'M1', kind:'subway', color:'#F28C28', official:'Adana Metro M1 · Akıncılar – Hastane', verifiedBy:null }
+  ],
   // Bursa — BursaRay light metro (B1/B2) + city trams. Burulaş's T2 (Kent Meydanı–Terminal)
   // is omitted: its OSM relation carries no station nodes, and a line you can see but cannot
   // route on would be worse than leaving it out.
@@ -163,7 +204,8 @@ function loadSrc(file){
   return (SRC_CACHE[file] = { relById, nodeById });
 }
 
-for (const city of Object.keys(CITY_LINES)) {
+const ONLY = require.main === module ? process.argv.slice(2) : ['--required: build nothing'];
+for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.includes(c))) {
   const { relById, nodeById } = loadSrc(CITY_SRC[city] || 'city-geom.json');
   const out = [];
   for (const cfg of CITY_LINES[city]) {
@@ -205,7 +247,8 @@ for (const city of Object.keys(CITY_LINES)) {
     }
     out.push({ ref: cfg.ref, kind: cfg.kind, color: cfg.color, paths, stations,
                scope: cfg.scope || 'active', official: cfg.official, city,
-               status: cfg.status || undefined, launch: cfg.launch || undefined });
+               status: cfg.status || undefined, launch: cfg.launch || undefined,
+               district: cfg.district || undefined, verifiedBy: cfg.verifiedBy || undefined });
   }
   const file = path.join(DIR, city + '-lines.json');
   fs.writeFileSync(file, JSON.stringify(out));
@@ -217,3 +260,5 @@ for (const city of Object.keys(CITY_LINES)) {
     console.log('   ', l.ref.padEnd(6), (l.scope==='active'?'    ':'plan'), String(l.stations.length).padStart(2), 'stops  ',
                 (l.stations[0] ? l.stations[0].name : '?'), '→', (l.stations.length ? l.stations[l.stations.length - 1].name : '?'));
 }
+
+module.exports = { CITY_LINES, CITY_SRC };
