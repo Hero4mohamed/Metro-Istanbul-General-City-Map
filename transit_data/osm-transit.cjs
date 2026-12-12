@@ -251,9 +251,9 @@ function buildProvince(records, id) {
   return { lines, bus: { dir, graph, geom }, counts };
 }
 
-/* urban rail (design section 6) counts the rail OSM maps even while it waits for the operator check (Eskişehir, Adana): the
-   province has a tram or metro, it just is not drawn yet */
-const tierFor = (c, hasFeed) => (hasFeed ? 1 : c.drawable >= 10 || c.urbanRail || c.railUnchecked ? 2 : c.drawable >= 1 ? 3 : 4);
+/* V6.0.1 (Neon's audit): the tier, and so the picker's coverage dot, counts SHIPPED lines only; rail OSM maps but nobody has checked
+   against its operator (Eskişehir) does not lift it */
+const tierFor = (c, hasFeed) => (hasFeed ? 1 : c.drawable >= 10 || c.urbanRail ? 2 : c.drawable >= 1 ? 3 : 4);
 const modeFor = c => (c.routable >= 2 ? 'estimated' : c.drawable >= 1 ? 'map_only' : 'none');
 
 module.exports = { readFerryWays, piersAtEnds, readRelations, buildProvince, tierFor, modeFor, stitch, simplify, meters, INTERCITY_KM };

@@ -347,7 +347,9 @@ test('shell screen: a tier-4 province shows the open-data note and the OpenStree
 });
 
 test('shell screen: a tier-2 or tier-3 province with no lines yet shows the later-update note', () => {
-  for (const id of ['eskisehir'].concat(REG().filter(r => !FULL.includes(r.slug) && (r.tier === 2 || r.tier === 3)).map(r => r.slug))) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
+  /* V6.0.1: tiers count shipped lines only, so a tier 2–3 shell may not exist; the rule is checked on a stand-in shell too */
+  assert.strictEqual(PS7().provNoteFor({ shell: true, tier: 3, center: [39, 35] }).kind, 'later');
+  for (const id of REG().filter(r => !FULL.includes(r.slug) && (r.tier === 2 || r.tier === 3)).map(r => r.slug)) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
 });
 
 test('shell screen: the six cities show neither', () => {

@@ -4280,10 +4280,10 @@ const MUTATIONS = [
     apply: h => h.replace("if(CITY.shell || CITY.fromFeed){ body.innerHTML", "if(CITY.shell){ body.innerHTML"),
   },
   {
-    name: "wave1b: Bozüyük's missing fare goes unexplained",
+    name: "wave1b: Bozüyük's published fare goes missing",   // V6.0.1: Bozüyük publishes one (bozuyuk.bel.tr/profil/ucret-tarifesi)
     file: "transit_data/city-bilecik.json",
     expect: "every city can price a journey",
-    apply: h => h.replace(/"noFare":"[^"]*",?/, ''),
+    apply: h => h.replace('"fare":{', '"farex":{'),
   },
   {
     name: "wave1b: a Konya tram lists a station twice",

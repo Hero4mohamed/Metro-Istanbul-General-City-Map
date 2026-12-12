@@ -217,3 +217,46 @@ test('v601: the Boats tab is hidden where a city has no ferry line; the tab row 
   assert.match(css, /#icModeSeg button\{white-space:nowrap/);
   assert.match(css, /#cardFriends \.sh-signin\{display:flex/);
 });
+
+/* ---- Task 7: honesty and data ---- */
+test('v601: Bozüyük publishes a fare (bozuyuk.bel.tr/profil/ucret-tarifesi, no date given): Tam 7.50, Öğrenci 3.50; no more "publishes no fare"', () => {
+  const c = cityFile('bilecik').city;
+  assert.strictEqual(c.noFare, undefined);
+  assert.strictEqual(c.fare.base, 7.5);
+  assert.strictEqual(c.fare.cards.ogrenci.base, 3.5);
+  assert.match(c.fare.source, /bozuyuk\.bel\.tr\/profil\/ucret-tarifesi/);
+  assert.strictEqual(c.fare.undated, true);
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].fareNoteBoz, l);
+});
+function fareFn(FARE, fareCard) {
+  const s = SRC('02-settings.js');
+  const ctx = { FARE, fareCard, lineByRef: {}, cardDef: () => (FARE.cards && FARE.cards[fareCard]) || FARE, cardScale: () => 1, fareKnown: () => true };
+  vm.createContext(ctx);
+  vm.runInContext(['bandFare', 'tierFare', 'estimateFare'].filter(n => s.includes('function ' + n + '(')).map(n => fnOf('02-settings.js', n)).join('\n'), ctx);
+  return ctx.estimateFare;
+}
+const ride = (ref, n) => ({ type: 'ride', ref, stops: Array.from({ length: n + 1 }, () => ({})) });
+test('v601: Samsun — 30 ₺ up to 24 stations, 39 ₺ beyond; a transfer within the hour pays only the difference to a dearer ride', () => {
+  const F = cityFile('samsun').city.fare, est = fareFn(F, 'tam');
+  assert.strictEqual(est({ steps: [ride('1', 10)] }).tl, 30);
+  assert.strictEqual(est({ steps: [ride('1', 30)] }).tl, 39);
+  assert.strictEqual(est({ steps: [ride('1', 10), ride('2', 30)] }).tl, 39, '30 + the 9 ₺ difference');
+  assert.strictEqual(est({ steps: [ride('1', 30), ride('2', 10)] }).tl, 39, 'to a cheaper ride: free');
+  assert.strictEqual(fareFn(F, 'egitim')({ steps: [ride('1', 30)] }).tl, 23);
+  assert.ok(F.xferDiff === true);
+});
+test('v601: the trip strip says "estimated: no published timetable" where a city has none, "from published frequencies" only where it has them', () => {
+  assert.match(SRC('13-planner.js'), /: t\(HAS\.lineTiming \? 'ttEst' : 'ttEstNone'\);/);
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].ttEstNone, l);
+});
+test('v601: a coverage dot reflects shipped lines only (unchecked OSM rail no longer lifts the tier): Eskişehir is grey', () => {
+  const O = require('../osm-transit.cjs');
+  assert.strictEqual(O.tierFor({ drawable: 0, routable: 0, railUnchecked: 3 }), 4);
+  assert.strictEqual(H.json('provinces.json').provinces.find(p => p.slug === 'eskisehir').tier, 4);
+});
+test('v601: Konya\'s bus list has no route without trips (no empty from/to rows)', () => {
+  const dir = H.json('konya-bus-directory.json'), graph = H.json('konya-bus-graph.json');
+  const withTrips = new Set(graph.map(g => g.ref));
+  assert.deepStrictEqual(dir.filter(d => !withTrips.has(d.ref)).map(d => d.ref), []);
+  assert.deepStrictEqual(dir.filter(d => !d.from && !d.to).map(d => d.ref), []);
+});

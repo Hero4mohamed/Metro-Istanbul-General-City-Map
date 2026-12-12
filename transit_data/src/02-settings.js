@@ -493,6 +493,8 @@ function setFareCard(v, rerun){ fareCard=v;
 function fareKnown(){ return !(typeof FARE.base!=='number' && !FARE.cards); }
 /* V6.0 Wave 2: why there is no price: the operator publishes none (Bozüyük), or TurkMaps has not checked the fares yet (OpenStreetMap provinces) */
 function fareNoneText(){ return CITY.noFare === 'unchecked' ? t('fareUnchecked').replace('{p}', CITY.label) : t('fareNone'); }
+/* V6.0.1: a fare set by the stations ridden (SAMULAŞ: [[24, 30], [42, 39]] = up to 24 stations 30 ₺, up to 42 stations 39 ₺) */
+function tierFare(tiers, n){ for(const t of tiers) if(n <= t[0]) return t[1]; return tiers[tiers.length - 1][1]; }
 function estimateFare(it){
   const rides=(it.steps||[]).filter(s=>s.type==='ride');
   if(!rides.length) return { taps:0, tl:0, charged:0, refund:0, legs:[] };
@@ -501,7 +503,7 @@ function estimateFare(it){
   const card=cardDef(), scale=cardScale();
   const refundModes=(FARE.refund&&FARE.refund.modes)||[];
   const legs=[];                           // per-boarding: what is taken, and what comes back
-  let chain=0;
+  let chain=0, chainMax=0;
   for(const r of rides){
     const line=lineByRef[r.ref];
     const kind=r.bus?'bus':(line?line.kind:'subway');
@@ -544,6 +546,10 @@ function estimateFare(it){
       push(actual, actual+refundable, refundable, 'band');
       chain++; continue;
     }
+    /* V6.0.1: by the stations ridden, and a transfer pays only the difference to a dearer ride (SAMULAŞ) */
+    const tiers = card.tiers || FARE.tiers;
+    if(tiers){ const f = tierFare(tiers, n), amt = (chain===0 || !FARE.xferDiff) ? f : Math.max(0, f - chainMax);
+      chainMax = Math.max(chainMax, f); push(amt, amt, 0, chain===0?'first':'xfer'); chain++; continue; }
     { const x=card.xfer, noX=card.noXfer||!x||!x.length;
       const amt=(chain===0||noX) ? card.base : x[Math.min(chain-1, x.length-1)];
       push(amt, amt, 0, chain===0?'first':'xfer'); }
