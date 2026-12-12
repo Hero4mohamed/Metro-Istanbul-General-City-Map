@@ -4449,13 +4449,17 @@ console.log('Mutation check - each row must FAIL the named test.\n');
 
 /* MUT_ONLY=<text>: run only the rows whose name contains it (a quick look at new rows; the full run takes over an hour). */
 const ONLY = process.env.MUT_ONLY || '';
+/* MUT_SHARD=i/n (V6.0.1): run only rows i, i+n, i+2n, … of the whole list, so CI can run n parts side by side; together they are
+   every row exactly once. With no MUT_SHARD, all rows. */
+const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.MUT_SHARD || '');
+const inShard = idx => !SHARD || idx % +SHARD[2] === +SHARD[1];
 const ROW_LIMIT_MS = 10 * 60 * 1000;   // one row's whole-suite run; a normal one takes 5-20 s
 /* A row that times out is run ONCE more before it is reported. The limit is wall-clock time, and a laptop that goes to sleep
    (Modern Standby) mid-row freezes the suite with it: on waking the frozen row is past the limit at once. V5.2's full run
    (7-8 Dec 2026, 17 hours across a night's standby) reported four V4.9 notice rows "timed out" for exactly that, one per wake-up
    (03:02, 03:44, 07:50, 13:01); each is caught in about 15 s when run awake. A real hang times out again, so it is still reported. */
 const ROW_TRIES = 2;
-rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
+rows: for (const m of MUTATIONS.filter((x, idx) => (!ONLY || x.name.includes(ONLY)) && inShard(idx))) {
   const before = m.file ? textOf(m.file) : original;
   const mutated = m.apply(before);
   if (mutated === before) {

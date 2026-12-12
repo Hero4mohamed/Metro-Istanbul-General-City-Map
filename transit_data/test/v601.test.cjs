@@ -260,3 +260,18 @@ test('v601: Konya\'s bus list has no route without trips (no empty from/to rows)
   assert.deepStrictEqual(dir.filter(d => !withTrips.has(d.ref)).map(d => d.ref), []);
   assert.deepStrictEqual(dir.filter(d => !d.from && !d.to).map(d => d.ref), []);
 });
+
+/* ---- Task 9: the break-check in 8 parallel parts on CI (about 40 min instead of 5 h) ---- */
+test('v601: the break-check splits into shards that cover every row exactly once, and CI runs 8 of them', () => {
+  const v = H.read('transit_data/testkit/verify-suite.cjs');
+  assert.match(v, /const SHARD = \/\^\(\\d\+\)\\\/\(\\d\+\)\$\/\.exec\(process\.env\.MUT_SHARD \|\| ''\);/);
+  assert.match(v, /MUTATIONS\.filter\(\(x, idx\) => \(!ONLY \|\| x\.name\.includes\(ONLY\)\) && inShard\(idx\)\)/);
+  const inShard = (n, i) => idx => idx % n === i;
+  const rows = Array.from({ length: 823 }, (_, k) => k), seen = new Map();
+  for (let i = 0; i < 8; i++) for (const r of rows.filter(inShard(8, i))) seen.set(r, (seen.get(r) || 0) + 1);
+  assert.ok(rows.every(r => seen.get(r) === 1));
+  const y = H.read('.github/workflows/test.yml');
+  assert.match(y, /shard: \[0, 1, 2, 3, 4, 5, 6, 7\]/);
+  assert.match(y, /MUT_SHARD: \$\{\{ matrix\.shard \}\}\/8/);
+  assert.match(y, /needs: test/);
+});
