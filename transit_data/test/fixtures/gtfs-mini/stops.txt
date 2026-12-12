@@ -7,3 +7,4 @@ S5,Kampüs,37.10,37.02
 S6,Otogar,37.20,37.00
 S7,Çarşı,37.20,37.02
 S8,Sanayi,37.30,37.00
+S9,Bilinmeyen,,

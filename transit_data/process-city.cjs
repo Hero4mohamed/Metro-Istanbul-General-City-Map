@@ -125,23 +125,6 @@ const CITY_LINES = {
     { rel:15351429, ref:'2', kind:'tram', color:'#C62828', official:'SAMULAŞ 2 · Gar – Stadyum', verifiedBy:'https://www.samulas.com.tr/tramvay' },
     { rel:15360948, ref:'3', kind:'tram', color:'#EF6C00', official:'SAMULAŞ 3 · OMÜ Rektörlük – Yurtlar', verifiedBy:'https://www.samulas.com.tr/tramvay' }
   ],
-  /* Eskişehir, estram.com.tr: "9 hatta" (Tarihçe); the per-line scheme is an image only. NOT SHIPPED in Wave 1b: in OSM, T1 and
-     T3 carry 1 stop and T8 and T9 none (12 Dec 2026), and no line can be checked against the operator in text. */
-  eskisehir: [
-    { rel:16464065, ref:'T1',  kind:'tram', color:'#E63946', official:'EsTram T1 · SSK – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:16464070, ref:'T3',  kind:'tram', color:'#F4A261', official:'EsTram T3 · SSK – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6800375,  ref:'T4',  kind:'tram', color:'#00B4D8', official:'EsTram T4 · OGÜ – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6799070,  ref:'7',   kind:'tram', color:'#FB8500', official:'EsTram 7 · Çankaya – OGÜ (ring)', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:15354959, ref:'T8',  kind:'tram', color:'#6A4C93', official:'EsTram T8 · SSK – Batıkent', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:15354960, ref:'T9',  kind:'tram', color:'#8AC926', official:'EsTram T9 · SSK – Çamlıca', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6800876,  ref:'T10', kind:'tram', color:'#FFCA3A', official:'EsTram T10 · Şehir Hastanesi – Kumlubel', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6800648,  ref:'12',  kind:'tram', color:'#1982C4', official:'EsTram 12 · Osmangazi – 75. Yıl', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:19766622, ref:'36',  kind:'tram', color:'#9B5DE5', official:'EsTram 36 · Otogar – Opera – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=10' }
-  ],
-  /* Adana: the operator's metro page answers 404 (12 Dec 2026); M1 is built here but not shipped until it can be checked */
-  adana: [
-    { rel:7838816, ref:'M1', kind:'subway', color:'#F28C28', official:'Adana Metro M1 · Akıncılar – Hastane', verifiedBy:null }
-  ],
   // Bursa — BursaRay light metro (B1/B2) + city trams. Burulaş's T2 (Kent Meydanı–Terminal)
   // is omitted: its OSM relation carries no station nodes, and a line you can see but cannot
   // route on would be worse than leaving it out.
@@ -261,4 +244,24 @@ for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.incl
                 (l.stations[0] ? l.stations[0].name : '?'), '→', (l.stations.length ? l.stations[l.stations.length - 1].name : '?'));
 }
 
-module.exports = { CITY_LINES, CITY_SRC };
+/* V6.0 Wave 1b: written down for the later operator check, never built (CITY_LINES is what process-city.cjs builds) */
+const NOT_SHIPPED = {
+  /* Eskişehir, estram.com.tr: "9 hatta" (Tarihçe); the per-line scheme is an image only. NOT SHIPPED in Wave 1b: in OSM, T1 and
+     T3 carry 1 stop and T8 and T9 none (12 Dec 2026), and no line can be checked against the operator in text. */
+  eskisehir: [
+    { rel:16464065, ref:'T1',  kind:'tram', color:'#E63946', official:'EsTram T1 · SSK – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:16464070, ref:'T3',  kind:'tram', color:'#F4A261', official:'EsTram T3 · SSK – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800375,  ref:'T4',  kind:'tram', color:'#00B4D8', official:'EsTram T4 · OGÜ – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6799070,  ref:'7',   kind:'tram', color:'#FB8500', official:'EsTram 7 · Çankaya – OGÜ (ring)', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:15354959, ref:'T8',  kind:'tram', color:'#6A4C93', official:'EsTram T8 · SSK – Batıkent', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:15354960, ref:'T9',  kind:'tram', color:'#8AC926', official:'EsTram T9 · SSK – Çamlıca', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800876,  ref:'T10', kind:'tram', color:'#FFCA3A', official:'EsTram T10 · Şehir Hastanesi – Kumlubel', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800648,  ref:'12',  kind:'tram', color:'#1982C4', official:'EsTram 12 · Osmangazi – 75. Yıl', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:19766622, ref:'36',  kind:'tram', color:'#9B5DE5', official:'EsTram 36 · Otogar – Opera – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=10' }
+  ],
+  /* Adana: the operator's metro page answers 404 (12 Dec 2026); M1 is built here but not shipped until it can be checked */
+  adana: [
+    { rel:7838816, ref:'M1', kind:'subway', color:'#F28C28', official:'Adana Metro M1 · Akıncılar – Hastane', verifiedBy:null }
+  ],
+};
+module.exports = { CITY_LINES, CITY_SRC, NOT_SHIPPED };
