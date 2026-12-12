@@ -435,6 +435,21 @@ async function selectBus(id, row){
          detail.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
     return;
   }
+  /* V6.0 Wave 2: a route OpenStreetMap maps with no stops (its directory row says lineOnly): its saved road shape, said plainly */
+  await ensureBusGeom();
+  const baked = ref && BUS_GEOM && BUS_GEOM[ref];
+  if(baked && baked.length){
+    let pts = [];
+    for(const seg of baked){
+      L.polyline(seg, { color:'#E8A33D', weight:9, opacity:0.18, lineCap:'round' }).addTo(busLayer);
+      L.polyline(seg, { color:'#E8A33D', weight:3.5, opacity:0.95, lineCap:'round', dashArray:'6 6' }).addTo(busLayer);
+      pts = pts.concat(seg);
+    }
+    if(pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.2));
+    countEl.textContent = ref+' · '+t('routeLineOnly');
+    detail.innerHTML = '<div class="sp-note">'+svgEsc(t('routeLineOnly'))+'</div>';
+    return;
+  }
   detail.innerHTML='';                          // fallback: OSM road geometry for lines not in the GTFS feed
   countEl.textContent = t('loadingGeom');
   try{

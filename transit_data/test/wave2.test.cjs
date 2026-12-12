@@ -49,6 +49,8 @@ const REPLY = () => {
     rel({ route: 'tram', ref: 'T1' }, [stop(...A, 'Gar'), stop(...B, 'Orta'), stop(...C, 'Kampüs'), way([A, C])]),
     /* 14: a bus with no ref: cannot be listed */
     rel({ route: 'bus', name: 'Servis', operator: 'Fabrika' }, [stop(...A, 'Gar'), stop(...B, 'Orta'), stop(...C, 'Kampüs'), way([A, C])]),
+    /* 15: a bus with a road shape but no stops mapped: a route line only (drawn, never planned on) */
+    rel({ route: 'bus', ref: '33', from: 'Gar', to: 'Tepe', operator: 'Malatya BB' }, [way([A, B, D])]),
   ];
   return { elements: els.concat(nodes) };
 };
@@ -72,7 +74,11 @@ test('osm: ways joined end to end make one path; a gap makes two, never a jump',
 
 test('osm: a province\'s buses become the directory, graph and road shapes the app reads; ferries become lines', () => {
   const p = O().buildProvince(O().readRelations(REPLY()), 'malatya');
-  assert.deepStrictEqual(p.bus.dir.map(d => d.ref), ['7', '9', '12', '80']);
+  assert.deepStrictEqual(p.bus.dir.map(d => d.ref), ['7', '9', '12', '33', '80']);
+  const d33 = p.bus.dir.find(d => d.ref === '33');
+  assert.deepStrictEqual([d33.lineOnly, d33.from, d33.to], [true, 'Gar', 'Tepe'], 'a route with no stops is a line only');
+  assert.ok(!p.bus.graph.some(g => g.ref === '33'), 'and is never in the planner graph');
+  assert.ok(p.bus.geom['33'].length, 'but its road shape is kept');
   const d12 = p.bus.dir.find(d => d.ref === '12');
   assert.deepStrictEqual([d12.from, d12.to, d12.op], ['Gar', 'Kampüs', 'Malatya BB']);
   assert.deepStrictEqual(p.bus.graph.filter(g => g.ref === '12').map(g => [g.dir, g.head, g.stops.length]), [[0, 'Kampüs', 3], [1, 'Gar', 3]]);
@@ -85,7 +91,7 @@ test('osm: a province\'s buses become the directory, graph and road shapes the a
 
 test('osm: counts per mode, drawable and routable (directions of one ref count once)', () => {
   const p = O().buildProvince(O().readRelations(REPLY()), 'malatya');
-  assert.deepStrictEqual(p.counts, { bus: 3, trolleybus: 1, ferry: 1, drawable: 5, routable: 4, dolmus: 1, cable: 1, railUnchecked: 1 });
+  assert.deepStrictEqual(p.counts, { bus: 4, trolleybus: 1, ferry: 1, drawable: 6, routable: 4, dolmus: 1, cable: 1, railUnchecked: 1 });
 });
 
 test('osm: tier and routing mode follow the design table', () => {
@@ -144,4 +150,11 @@ test('refresh: the weekly job fetches every province, never processes a partial 
   assert.match(y, /"\$code" -eq 2/);
   assert.match(y, /transit_data\/osm /);
   assert.match(H.read('transit_data/fetch-osm-transit.cjs'), /process\.platform === 'win32' \? 'curl\.exe' : 'curl'/);
+});
+
+test('bus panel: a route line only draws its saved road shape and says its stops are not mapped (no Overpass look-up)', () => {
+  const s = SRC('16-intercity.js');
+  assert.match(s, /const baked = ref && BUS_GEOM && BUS_GEOM\[ref\];/);
+  assert.ok(s.indexOf('const baked = ref && BUS_GEOM') < s.indexOf('relation(${id});out geom;'), 'before the Overpass fallback');
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].routeLineOnly, l);
 });

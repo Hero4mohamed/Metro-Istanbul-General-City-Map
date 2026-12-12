@@ -101,7 +101,8 @@ function readRelations(reply) {
     else if (mode !== 'ferry' && !rec.ref) rec.drop = 'no ref';
     else if (mode !== 'ferry' && rec.km > INTERCITY_KM) rec.drop = 'intercity';
     else if (!paths.length) rec.drop = 'no path';
-    else if (stops.length < 2) rec.drop = 'no stops';
+    else if (stops.length < 2 && mode === 'ferry') rec.drop = 'no stops';
+    else if (stops.length < 2) { rec.keep = true; rec.lineOnly = true; }   // a bus whose stops are not mapped: drawn, never planned on
     else rec.keep = true;
     out.push(rec);
   }
@@ -151,8 +152,10 @@ function buildProvince(records, id) {
   for (const [k, rs] of groups) {
     const ref = name.get(k), first = rs[0];
     const named = first.stops.filter(s => s[2]);
-    dir.push({ ref, from: first.from || (named[0] || [])[2] || '', to: first.to || (named[named.length - 1] || [])[2] || '', id: 0, op: first.operator, desc: first.name });
-    rs.forEach((r, d) => {
+    const row = { ref, from: first.from || (named[0] || [])[2] || '', to: first.to || (named[named.length - 1] || [])[2] || '', id: 0, op: first.operator, desc: first.name };
+    if (rs.every(r => r.lineOnly)) row.lineOnly = true;   // "Route line only · Stops not mapped" (16-intercity.js)
+    dir.push(row);
+    rs.filter(r => !r.lineOnly).forEach((r, d) => {
       const nm = r.stops.filter(s => s[2]);
       graph.push({ ref, dir: d, head: r.to || (nm[nm.length - 1] || [])[2] || '', stops: r.stops });
     });
