@@ -107,15 +107,6 @@ function provFirstRun(search, hash, seen) {
 function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
 /* Back: region -> country -> closed */
 function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
-/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends below 0.85,
-   both only at the map's widest zoom. g: { atMin, wheelOuts: [times], pinch: scale } */
-function provPullOpens(g, now) {
-  if (!g || !g.atMin) return false;
-  if (typeof g.pinch === 'number') return g.pinch < 0.85;
-  const w = (g.wheelOuts || []).filter(t => now - t <= 800);
-  return w.length >= 2;
-}
-
 /* ---- Task 7: what a shell province's screen shows (24e-province-shell.js draws it) ---- */
 /* the note: tier 4 has no local lines in open data at all; tiers 1–3 have some that later waves bring in; a full city has none */
 function provNoteFor(city) {

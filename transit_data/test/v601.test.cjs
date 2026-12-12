@@ -60,3 +60,13 @@ test('v601: in the Intercity tab the other lines are faint, the province\'s mark
   assert.match(f, /0\.25/);
   assert.match(fnOf('16-intercity.js', 'fitIntercity'), /intercityOrder\(intercityLines, CITY\.box\)\.here/);
 });
+
+/* ---- Task 2: zooming out never jumps to the Türkiye map (owner, 12 Dec 2026) ---- */
+test('v601: no zoom gesture opens the Türkiye picker; the city name and the second Map tap still do', () => {
+  const pick = SRC('24d-province-picker.js');
+  assert.ok(!/reason: 'pull'/.test(pick), 'a zoom-out gesture still opens the picker');
+  assert.ok(!/map\.getContainer\(\)/.test(pick), 'the picker still listens to the city map\'s wheel or pinch');   // its own map's zoom (Wave 1a.2) stays
+  assert.ok(!/function provPullOpens/.test(SRC('24c-province-search.js')));
+  assert.match(SRC('18-mobile-shell.js'), /if\(mapIsDefault\(\)\)\{ openProvincePicker\(\{ reason: 'map' \}\); return; \}/);
+  assert.match(H.appScript(), /openProvincePicker\(\{ reason: 'pill' \}\)|openProvincePicker\(\{ reason: 'city' \}\)/);
+});

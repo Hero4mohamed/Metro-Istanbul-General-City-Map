@@ -370,26 +370,7 @@ function ppPinHome() {
   try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'recentPins', slugs: home ? [home] : [] }); } catch (e) {}
 }
 
-/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends small */
-(function () {
-  if (typeof map === 'undefined' || !map.getContainer) return;
-  const el = map.getContainer(), outs = [];
-  let pinch0 = 0, pinchAtMin = false, pinchScale = 1;
-  const atMin = () => map.getZoom() <= map.getMinZoom() + 0.01;
-  const open = () => { if (ppLevel === 'closed') openProvincePicker({ reason: 'pull' }); };
-  el.addEventListener('wheel', e => {
-    if (e.deltaY <= 0) return;
-    const now = Date.now(); outs.push(now); while (outs.length > 4) outs.shift();
-    if (provPullOpens({ atMin: atMin(), wheelOuts: outs }, now)) { outs.length = 0; open(); }
-  }, { passive: true });
-  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  el.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch0 = dist(e.touches); pinchAtMin = atMin(); pinchScale = 1; } }, { passive: true });
-  el.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch0) pinchScale = dist(e.touches) / pinch0; }, { passive: true });
-  el.addEventListener('touchend', () => {
-    if (pinch0 && provPullOpens({ atMin: pinchAtMin, pinch: pinchScale })) open();
-    pinch0 = 0;
-  }, { passive: true });
-})();
+/* V6.0.1 (owner, 12 Dec 2026): zooming out no longer opens the picker; the city name and the second Map tap do */
 
 /* a tap while the map is moving finishes the move at once */
 document.addEventListener('pointerdown', e => {

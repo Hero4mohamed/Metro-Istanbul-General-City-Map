@@ -273,7 +273,7 @@ test('picker: every new word exists in en, tr, ar and fr', () => {
 });
 
 /* ---------- Task 6: ways in, Back, first run, motion ---------- */
-const PS6 = () => new Function(SEARCH_SRC() + '\nreturn { provRecentAfter, provFirstRun, provTransition, provBackStep, provPullOpens };')();
+const PS6 = () => new Function(SEARCH_SRC() + '\nreturn { provRecentAfter, provFirstRun, provTransition, provBackStep };')();
 const SRC = f => H.read('transit_data/src/' + f);
 
 test('ways in: the city button opens the picker, and the old #cityMenu list is gone', () => {
@@ -288,15 +288,7 @@ test('ways in: a Map tap on the plain map opens the picker; Rail / Bus / Ferry m
   assert.match(s, /mSheets\.layers\.insertBefore\(seg,/, 'the Rail / Bus / Ferry choice is not at the top of the Layers sheet');
 });
 
-test('ways in: zooming out past the whole country (two wheel notches in 0.8 s, or a pinch below 0.85) opens the picker', () => {
-  const { provPullOpens } = PS6();
-  assert.strictEqual(provPullOpens({ atMin: true, wheelOuts: [1000, 1500] }, 1500), true);
-  assert.strictEqual(provPullOpens({ atMin: true, wheelOuts: [1000, 1900] }, 1900), false, 'too slow');
-  assert.strictEqual(provPullOpens({ atMin: false, wheelOuts: [1000, 1100] }, 1100), false, 'not at the widest zoom');
-  assert.strictEqual(provPullOpens({ atMin: true, pinch: 0.8 }), true);
-  assert.strictEqual(provPullOpens({ atMin: true, pinch: 0.9 }), false);
-  assert.match(SRC('24d-province-picker.js'), /openProvincePicker\(\{ reason: 'pull' \}\)/);
-});
+/* the zoom-out way in was removed in V6.0.1 (owner, 12 Dec 2026): v601.test.cjs checks it stays out */
 
 test('back: a region steps back to the country, the country closes the picker, closed stays closed', () => {
   const { provBackStep } = PS6();
