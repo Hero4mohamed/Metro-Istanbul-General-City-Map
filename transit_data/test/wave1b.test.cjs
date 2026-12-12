@@ -251,3 +251,33 @@ test('gtfs: Konya\'s trams list each station once', () => {
     assert.strictEqual(new Set(n).size, n.length, l.ref + ' repeats ' + n.filter((x, i) => n.indexOf(x) !== i).join(', '));
   }
 });
+
+/* ---- Task 6: what the screen says about where the times and lines come from ---- */
+const NOTE = () => new Function(H.read('transit_data/src/24c-province-search.js') + '\nreturn { provNoteFor, provNoteLine };')();
+const EN = () => H.i18nValues().en;
+test('labels: Kayseri says its times are estimates and that no buses are mapped', () => {
+  const N = NOTE(), n = N.provNoteFor(cityFile('kayseri').city);
+  assert.deepStrictEqual(n && { kind: n.kind, noBus: n.noBus }, { kind: 'estimated', noBus: true });
+  assert.strictEqual(N.provNoteLine(n, 'Kayseri', EN(), 'en'), 'Times in Kayseri are estimates: the operator publishes no timetable. No buses mapped.');
+});
+test('labels: Konya says "Data as of 18 Nov 2026 · Konya Büyükşehir GTFS (CC BY 4.0)"', () => {
+  const N = NOTE(), n = N.provNoteFor(cityFile('konya').city);
+  assert.strictEqual(n && n.kind, 'source');
+  assert.strictEqual(N.provNoteLine(n, 'Konya', EN(), 'en'), 'Data as of 18 Nov 2026 · Konya Büyükşehir GTFS (CC BY 4.0)');
+  assert.strictEqual(N.provNoteLine(N.provNoteFor(cityFile('gaziantep').city), 'Gaziantep', EN(), 'en'), 'Data as of 20 Aug 2026 · Gaziantep Büyükşehir GTFS (Gaziantep Açık Veri Lisansı)');
+});
+test('labels: the six cities and the shells keep what they showed', () => {
+  const N = NOTE();
+  for (const id of ['istanbul', 'antalya', 'bursa']) assert.strictEqual(N.provNoteFor(cityFile(id).city), null, id);
+  assert.strictEqual(N.provNoteFor(cityFile('trabzon').city).kind, 'later');
+});
+
+/* the cities from feeds have no land-use or places file yet (a later update): the page must not ask for one (a 404 per visit) */
+test('feeds: a city from a feed asks for no land-use or places file it does not have', () => {
+  for (const id of ['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik']) {
+    assert.strictEqual(cityFile(id).city.fromFeed, true, id);
+    for (const pre of ['landuse-', 'places-']) assert.ok(!require('fs').existsSync(require('path').join(__dirname, '..', pre + id + '.json')), pre + id + ' exists: drop the gate');
+  }
+  /* and its Alerts card says "No live alerts" (no notices are read for it), not "network running normally" */
+  for (const f of ['08-basemap.js', '06b-gazetteer.js', '17-boot.js']) assert.match(H.read('transit_data/src/' + f), /CITY\.shell \|\| CITY\.fromFeed/, f);
+});

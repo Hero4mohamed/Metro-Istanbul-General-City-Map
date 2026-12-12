@@ -179,7 +179,8 @@
     ]
    ],
    "attractions": [],
-   "feed": "gtfs"
+   "feed": "gtfs",
+   "sourceLabel": "Konya Büyükşehir GTFS (CC BY 4.0)"
   },
   "gaziantep": {
    "name": "GAZİANTEP",
@@ -249,7 +250,8 @@
     ]
    ],
    "attractions": [],
-   "feed": "gtfs"
+   "feed": "gtfs",
+   "sourceLabel": "Gaziantep Büyükşehir GTFS (Gaziantep Açık Veri Lisansı)"
   },
   "kayseri": {
    "name": "KAYSERİ",

@@ -377,7 +377,8 @@ test('alerts: a province without live notices says "No live alerts", never "runn
     assert.ok(typeof V[l][k] === 'string' && V[l][k].length > 1, l + '.' + k);
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].provNoAlerts.includes('{p}') && V[l].provNoteOpenData.includes('{p}'), l);
   const boot = SRC('17-boot.js');
-  assert.match(boot, /if\(CITY\.shell\)\{[^\n]*provNoAlerts/, 'the Alerts card has no shell-province branch');
+  /* Wave 1b: the cities from feeds share the branch (no live notices for them either) */
+  assert.match(boot, /if\(CITY\.shell \|\| CITY\.fromFeed\)\{[^\n]*provNoAlerts/, 'the Alerts card has no shell-province branch');
 });
 
 test('shell screen: the points layer has its own switch, shown only on a province screen', () => {

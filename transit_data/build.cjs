@@ -126,9 +126,14 @@ const PRECACHE_CITIES = Object.keys(cities);
   const fares = JSON.parse(fs.readFileSync(path.join(DIR, 'feed-fares.json'), 'utf8'));
   const prov = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(DIR, 'provinces.json'), 'utf8')).provinces.map(p => [p.slug, p]));
   const pois = JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces;
+  const datasets = JSON.parse(fs.readFileSync(path.join(DIR, 'provenance.json'), 'utf8')).datasets;
   for (const [id, e] of Object.entries(feeds)) {
     const c = Object.assign({}, e);
-    delete c.feed;
+    delete c.feed; delete c.sourceLabel;
+    c.fromFeed = true;   // no land-use or places file of its own yet (08-basemap, 06b-gazetteer)
+    /* what the screen says about the data (24c provNoteFor): the feed's own date and name, or that the times are estimates */
+    c.routingMode = prov[id].routingMode;
+    if (e.sourceLabel) c.dataSource = { asOf: datasets[`${id}-lines.json`].publishedAt, label: e.sourceLabel };
     c.box = prov[id].box;
     c.lines = liveOnly(feedFile(`${id}-lines.json`)).concat(plannedFor(id));
     if (e.has.lineTiming) c.timing = feedFile(`${id}-timing.json`);
