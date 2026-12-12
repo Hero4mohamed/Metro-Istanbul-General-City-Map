@@ -51,6 +51,7 @@
   @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500 700;font-display:swap;src:url(vendor/fonts/SpaceGrotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
   @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500 700;font-display:swap;src:url(vendor/fonts/SpaceGrotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
   :root{
+    --bd-mask:#000; --bd-line:#FBBF24;   /* V6.0.1: the borders overlay (24g) */
     --obsidian:#070A12; --panel:rgba(13,17,27,0.74); --stroke:rgba(255,255,255,0.08);
     --stroke-2:rgba(255,255,255,0.15); --text:#EEF2F8; --muted:#9AA4B8; --dim:#8591A8;
     --accent:#34D399; --accent-2:#2DD4BF; --gold:#FBBF24; --btn-ink:#03130A;
@@ -109,6 +110,7 @@
     --svg-hole:#0b0f17;   /* "paper" behind SVG diagram dots — flips with theme */
   }
   body.light{
+    --bd-mask:#5B6577; --bd-line:#B45309;
     --obsidian:#E9EEF5; --panel:rgba(255,255,255,0.84); --stroke:rgba(15,23,42,0.10);
     --stroke-2:rgba(15,23,42,0.16); --text:#141C2B; --muted:#4E5868; --dim:#5C6779;
     --surface:rgba(15,23,42,.04); --surface-2:rgba(15,23,42,.07); --track:rgba(15,23,42,.06);
@@ -543,6 +545,10 @@
   .tabs button[data-tab="intercity"].active{background:rgba(var(--crimson-rgb),.16);color:var(--crimson-ink);box-shadow:inset 0 0 0 1px rgba(var(--crimson-rgb),.5),0 2px 12px -5px #C8102E;}
   /* intercity (TCDD) service list */
   .ic-list{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow-y:auto;margin-top:8px;}
+  .tm-mask{fill:var(--bd-mask)} .tm-prov,.tm-prov-glow{stroke:var(--bd-line)}   /* V6.0.1: borders overlay (24g-borders.js) */
+  .bd-name{display:none;white-space:nowrap;font:600 11px var(--font-ui,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-shadow:0 0 3px var(--obsidian),0 0 6px var(--obsidian)}
+  .bd-name span{display:inline-block;transform:translate(-50%,-50%)}
+  body.bd-names .bd-name{display:block}
   .ic-sep{font:700 10.5px var(--font-ui,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:10px 2px 4px}   /* V6.0.1: "Through <province>" / "Other lines" */
   .ic-row{padding:9px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--stroke);cursor:pointer;transition:all .15s var(--ease);}
   .ic-row:hover{background:var(--surface-2);transform:translateX(2px);}

@@ -65,6 +65,44 @@ function provProject(ll) {
   const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
   return [(ll[1] - 25.6) * K * S, (42.2 - ll[0]) * S];
 }
+/* V6.0.1: the way back, viewBox units to [lat, lng] (the borders overlay draws the picker's polygons on the real map) */
+function provUnproject(xy) {
+  const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
+  return [42.2 - xy[1] / S, xy[0] / (K * S) + 25.6];
+}
+/* the provinces that share an edge with `slug` (the polygons are administrative: an edge out at sea counts) */
+function provNeighbours(topo, slug) {
+  const arcs = s => new Set((topo.provinces[s] || []).flat().map(a => (a < 0 ? ~a : a)));
+  const mine = arcs(slug);
+  return Object.keys(topo.provinces).filter(s => s !== slug && [...arcs(s)].some(a => mine.has(a)));
+}
+/* how dark the world outside Türkiye is drawn at a zoom: clear at country scale, gone by street scale (the polygons are
+   simplified to about a kilometre, so they step aside where that would show) */
+function provMaskOpacity(z) {
+  if (z >= 12) return 0;
+  if (z <= 6) return 0.42;
+  return Math.round(0.42 * (12 - z) / 6 * 100) / 100;
+}
+/* where a neighbour's name goes: inside the neighbour, a few km from the middle of the longest shared edge, as [lat, lng] */
+function provNeighbourLabelAt(topo, slug, nb) {
+  const mineArcs = new Set((topo.provinces[slug] || []).flat().map(a => (a < 0 ? ~a : a)));
+  let best = null;
+  for (const a of new Set((topo.provinces[nb] || []).flat().map(x => (x < 0 ? ~x : x)))) {
+    if (!mineArcs.has(a)) continue;
+    const pts = provDecodeArc(topo.arcs[a]);
+    if (!best || pts.length > best.length) best = pts;
+  }
+  if (!best) return null;
+  const mid = best[best.length >> 1], meta = topo.meta && topo.meta[nb];
+  const rings = provRings(topo, nb);
+  const toward = meta && meta.center ? provProject(meta.center) : mid;
+  const dx = toward[0] - mid[0], dy = toward[1] - mid[1], d = Math.hypot(dx, dy) || 1;
+  for (const f of [5 / d, 0.15, 0.3, 0.5, 0.75, 1]) {
+    const k = Math.min(1, f), p = [mid[0] + dx * k, mid[1] + dy * k];
+    if (provInRings(rings, p)) return provUnproject(p);
+  }
+  return meta && meta.center ? meta.center.slice() : provUnproject(mid);
+}
 function provInRings(rings, pt) {
   let inside = false;
   for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {

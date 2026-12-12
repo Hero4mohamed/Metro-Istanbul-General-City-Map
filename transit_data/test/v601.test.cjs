@@ -70,3 +70,42 @@ test('v601: no zoom gesture opens the Türkiye picker; the city name and the sec
   assert.match(SRC('18-mobile-shell.js'), /if\(mapIsDefault\(\)\)\{ openProvincePicker\(\{ reason: 'map' \}\); return; \}/);
   assert.match(H.appScript(), /openProvincePicker\(\{ reason: 'pill' \}\)|openProvincePicker\(\{ reason: 'city' \}\)/);
 });
+
+/* ---- Task 3: borders (the picker's simplified polygons, owner's note 12 Dec 2026) ---- */
+const PSRC = () => new Function(SRC('24c-province-search.js') + '\nreturn { provProject, provUnproject, provNeighbours, provMaskOpacity, provNeighbourLabelAt };')();
+test('v601: borders — unproject undoes project; neighbours share an edge; the mask fades out by zoom 12', () => {
+  const P = PSRC(), topo = H.json('province-map.json');
+  for (const ll of [[41.01, 28.98], [36.2, 36.16], [39.92, 44.03]]) {
+    const back = P.provUnproject(P.provProject(ll));
+    assert.ok(Math.abs(back[0] - ll[0]) < 1e-6 && Math.abs(back[1] - ll[1]) < 1e-6, String(ll));
+  }
+  const n = P.provNeighbours(topo, 'istanbul');
+  /* the polygons are administrative and run out to sea, so İstanbul also meets Yalova and Bursa in the Sea of Marmara */
+  assert.deepStrictEqual(n.slice().sort(), ['bursa', 'kirklareli', 'kocaeli', 'tekirdag', 'yalova']);
+  const op = [4, 6, 8, 10, 11, 12, 14, 17].map(z => P.provMaskOpacity(z));
+  for (let i = 1; i < op.length; i++) assert.ok(op[i] <= op[i - 1], 'never darker as you zoom in');
+  assert.ok(op[0] > 0.3 && op[5] === 0 && op[7] === 0);
+  /* a neighbour's name sits inside the neighbour, near the shared edge */
+  const at = P.provNeighbourLabelAt(topo, 'istanbul', 'kocaeli');
+  const rings = new Function(SRC('24c-province-search.js') + '\nreturn provRings;')()(topo, 'kocaeli');
+  const inR = new Function(SRC('24c-province-search.js') + '\nreturn provInRings;')();
+  assert.ok(inR(rings, P.provProject(at)), 'the Kocaeli label lies in Kocaeli');
+});
+test('v601: borders — the overlay is drawn from province-map.json with themeable classes, fades on zoom, and steps aside for the 3D Environment', () => {
+  const b = SRC('24g-borders.js');
+  assert.match(b, /ppLoad\(\)\.then\(/);   // the picker's own fetch and cache of province-map.json (works offline)
+  assert.match(b, /className: 'tm-mask'/); assert.match(b, /className: 'tm-prov'/);
+  assert.match(b, /fillRule: 'evenodd'/);
+  assert.match(b, /map\.on\('zoomend', bordersZoom\)/);
+  assert.match(fnOf('15-ui-wiring.js', 'setTab'), /bordersShow\(t !== 'env'\)/);
+  assert.match(H.appStyle(), /\.tm-mask\{[^}]*fill:var\(--bd-mask\)/);
+  assert.match(H.appStyle(), /--bd-mask:/);
+});
+test('v601: borders — the base map draws country borders as a clear solid line, and province borders more clearly', () => {
+  const v = SRC('08-basemap-vector.js');
+  assert.match(v, /id: 'boundary-country'[^]*?\['==', \['get', 'admin_level'\], 2\]/);
+  assert.match(v, /id: 'boundary'[^]*?\['==', \['get', 'admin_level'\], 4\]/);
+});
+test('v601: borders — setTab may call bordersShow while the page starts, before 24g runs: its state is var, not let (no TDZ crash)', () => {
+  assert.match(SRC('24g-borders.js'), /^var bordersGroup = null, bordersMask = null, bordersWanted = true;/m);
+});

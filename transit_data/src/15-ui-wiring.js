@@ -28,7 +28,8 @@ function setTab(t){
   busLayer.clearLayers(); map.removeLayer(weatherLayer); map.removeLayer(boatLayer);
   if(typeof liveBusStop === 'function') liveBusStop();        // live buses belong to the open bus line only
   map.removeLayer(disruptionLayer);                          // hazard overlays belong to Active only
-  if(prevTab==='env' && t!=='env' && typeof envClose==='function') envClose();   // V4.9: leaving the 3D view frees it and brings the basemap back
+  if(prevTab==='env' && t!=='env' && typeof envClose==='function') envClose();
+  if(typeof bordersShow === 'function') bordersShow(t !== 'env');   // V6.0.1: the borders overlay is a flat-map thing (24g)   // V4.9: leaving the 3D view frees it and brings the basemap back
   const hideCore = (t==='bus' || t==='boat' || t==='weather' || t==='intercity' || t==='airport' || t==='env');
   const ce = document.getElementById('cardEnv'); if(ce) ce.style.display = (t==='env') ? '' : 'none';
   document.getElementById('cardLines').style.display   = hideCore ? 'none' : '';

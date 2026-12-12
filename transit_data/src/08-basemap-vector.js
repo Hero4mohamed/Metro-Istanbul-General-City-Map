@@ -59,7 +59,7 @@ function vecColours(tone) {
     path: day ? [205, 196, 180] : [58, 64, 80],
     building: day ? [222, 214, 199] : [36, 40, 54], buildingEdge: day ? [204, 195, 178] : [24, 28, 38],
     runway: day ? [198, 200, 208] : [84, 94, 122],
-    boundary: day ? [186, 178, 163] : [62, 68, 86],
+    boundary: day ? [150, 140, 122] : [92, 100, 124], country: day ? [120, 96, 70] : [196, 170, 120],   // V6.0.1: clearer borders
     ink: day ? [27, 36, 51] : [232, 236, 244], ink2: day ? [78, 88, 104] : [174, 182, 199],
     inkWater: day ? [40, 92, 150] : [128, 158, 206], inkPark: day ? [46, 108, 70] : [134, 192, 158],
     halo: day ? [250, 246, 238] : [12, 15, 23], haloA: day ? .92 : .9
@@ -200,9 +200,14 @@ function vecStyle(tone, lang, glyphs, part) {
   L.push({ id: 'aeroway-line', type: 'line', source: VEC_SOURCE, 'source-layer': 'aeroway', minzoom: vecZ(11),
            filter: ['all', ['==', ['geometry-type'], 'LineString'], ['in', ['get', 'class'], ['literal', ['runway', 'taxiway']]]],
            paint: { 'line-color': rgb(V.runway), 'line-width': vecRamp([[11, 1.2], [14, 4], [17, 14]], 1.4) } });
-  L.push({ id: 'boundary', type: 'line', source: VEC_SOURCE, 'source-layer': 'boundary', minzoom: vecZ(6), maxzoom: vecZ(13),
-           filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
-           paint: { 'line-color': rgb(V.boundary), 'line-width': .8, 'line-dasharray': [4, 3], 'line-opacity': .8 } });
+  /* V6.0.1 (owner: where do Türkiye, Iran, Iraq start and end?): the country border is a clear solid line at every zoom, the
+     province border (admin_level 4) a clearer dashed one; sea boundaries stay out */
+  L.push({ id: 'boundary', type: 'line', source: VEC_SOURCE, 'source-layer': 'boundary', minzoom: vecZ(6), maxzoom: vecZ(16),
+           filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
+           paint: { 'line-color': rgb(V.boundary), 'line-width': vecRamp([[6, .9], [10, 1.4], [14, 2]], 1), 'line-dasharray': [4, 3], 'line-opacity': .95 } });
+  L.push({ id: 'boundary-country', type: 'line', source: VEC_SOURCE, 'source-layer': 'boundary', minzoom: vecZ(2),
+           filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
+           paint: { 'line-color': rgb(V.country), 'line-width': vecRamp([[3, 1.4], [8, 2.4], [14, 3.4]], 1), 'line-opacity': .95 } });
 
   /* ---- names ---- */
   const text = function (size, color, font, extra) {
