@@ -87,7 +87,8 @@ test('v4.8.2: Send feedback sits in Settings › App & data, with its kinds, the
 test('v4.8.2: "Report a problem" under the notices opens the feedback form', () => {
   const ann = fnSrc('renderAnnouncements');
   assert.ok(/<a href="#feedback" data-fb-open>/.test(ann), 'the link is the feedback form now');
-  assert.ok(/querySelectorAll\('\[data-fb-open\]'\)\.forEach\(el => el\.addEventListener\('click', e => \{ e\.preventDefault\(\); openFeedback\(\); \}\)\)/.test(ann), 'and a tap opens it');
+  /* twice since V6.0 Wave 1a: the provinces' "No live alerts" card has the link too, so one match could be that card's alone */
+  assert.strictEqual((ann.match(/querySelectorAll\('\[data-fb-open\]'\)\.forEach\(el => el\.addEventListener\('click', e => \{ e\.preventDefault\(\); openFeedback\(\); \}\)\)/g) || []).length, 2, 'and a tap opens it, on both cards');
   const o = fnSrc('openFeedback');
   assert.ok(/openSettings\(\)/.test(o) && /data-sec="app"/.test(o) && /fbText/.test(o), 'it opens Settings at the form');
 });

@@ -3131,7 +3131,8 @@ const MUTATIONS = [
   {
     name: "Report a problem under the notices does nothing when tapped",
     expect: "v4.8.2: \"Report a problem\" under the notices",
-    apply: h => h.replace("e.preventDefault(); openFeedback();", "e.preventDefault();"),
+    /* V6.0 Wave 1a added the same handler to the provinces' "No live alerts" card, earlier in 17-boot.js: break the ordinary one (the last) */
+    apply: h => { const x = "e.preventDefault(); openFeedback();", i = h.lastIndexOf(x); return i < 0 ? h : h.slice(0, i) + "e.preventDefault();" + h.slice(i + x.length); },
   },
   {
     name: "the feedback form is opened with its section still closed",
