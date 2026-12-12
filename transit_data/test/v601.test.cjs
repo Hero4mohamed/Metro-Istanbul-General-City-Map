@@ -58,7 +58,7 @@ test('v601: in the Intercity tab the other lines are faint, the province\'s mark
   assert.match(tab, /icFocusProvince\(false\)/);
   const f = fnOf('16-intercity.js', 'icFocusProvince');
   assert.match(f, /provPoiLayer/);
-  assert.match(f, /0\.25/);
+  assert.match(f, /pl\._baseOp = faint\(l\.ref\) \? pl\._icFull \* 0\.25 : pl\._icFull;/);   // the lines themselves fade, not only the dots
   assert.match(fnOf('16-intercity.js', 'fitIntercity'), /intercityOrder\(intercityLines, CITY\.box\)\.here/);
 });
 
@@ -266,7 +266,9 @@ test('v601: the break-check splits into shards that cover every row exactly once
   const v = H.read('transit_data/testkit/verify-suite.cjs');
   assert.match(v, /const SHARD = \/\^\(\\d\+\)\\\/\(\\d\+\)\$\/\.exec\(process\.env\.MUT_SHARD \|\| ''\);/);
   assert.match(v, /MUTATIONS\.filter\(\(x, idx\) => \(!ONLY \|\| x\.name\.includes\(ONLY\)\) && inShard\(idx\)\)/);
-  const inShard = (n, i) => idx => idx % n === i;
+  /* the real rule, run as written in verify-suite.cjs */
+  const code = v.slice(v.lastIndexOf('const SHARD = '), v.indexOf('\n', v.lastIndexOf('const inShard = ')));   // last: a break-check row quotes the line too
+  const inShard = (n, i) => new Function('process', code + '\nreturn inShard;')({ env: { MUT_SHARD: i + '/' + n } });
   const rows = Array.from({ length: 823 }, (_, k) => k), seen = new Map();
   for (let i = 0; i < 8; i++) for (const r of rows.filter(inShard(8, i))) seen.set(r, (seen.get(r) || 0) + 1);
   assert.ok(rows.every(r => seen.get(r) === 1));
