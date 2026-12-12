@@ -124,7 +124,7 @@ function fitLineInView(line){
 function plannerFromSearch(){
   const scoped = ['weather', 'bus', 'boat', 'intercity', 'airport'];
   if(IS_MOBILE){
-    if(mSheets.planner && mSheets.planner.classList.contains('open')){ openSheet(null); if(typeof clearTrip === 'function') clearTrip(); return; }   // V6.0.1: closed by the rider = done
+    if(mSheets.planner && mSheets.planner.classList.contains('open')){ openSheet(null); if(typeof leaveTrip === 'function') leaveTrip(); return; }   // V6.0.1: closed by the rider = done
     if(scoped.indexOf(currentTab) >= 0) setTab('active');      // the planner works on the metro network: leave any other view first
     openSheet('planner');
     return;

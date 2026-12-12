@@ -20,22 +20,25 @@ test('v601: clearTrip clears the route, the A/B pins, the focus and the half-fin
   const calls = [];
   const layer = n => ({ clearLayers: () => calls.push(n + '.clear') });
   const el = { classList: { remove: c => calls.push('rout.hide ' + c) } };
-  const ctx = { routeLayer: layer('route'), endpointLayer: layer('pins'), routeToken: 0, calls,
+  const ctx = { routeLayer: layer('route'), endpointLayer: layer('pins'), routeToken: 0, calls, goState: null, exitGo: () => calls.push('exitGo'),
+    advStops: [{ name: 'A' }, { name: 'B' }], lastAdv: { legs: [] }, rebuildAdvRows: () => calls.push('advRows'),
     abandonSearch: () => calls.push('abandon'), dropTrip: () => calls.push('drop'), clearRouteFocus: () => calls.push('focus'),
     setPoint: (k, v) => calls.push('point ' + k + ' ' + v), document: { getElementById: id => (id === 'rout' || id === 'advOut' ? el : null) } };
   vm.createContext(ctx);
   vm.runInContext(fnOf('16-intercity.js', 'clearTrip') + '\nclearTrip();', ctx);
   for (const c of ['route.clear', 'pins.clear', 'abandon', 'drop', 'focus', 'point O null', 'point D null']) assert.ok(calls.includes(c), c);
   assert.strictEqual(ctx.routeToken, 1, 'a route still being drawn is dropped');
+  /* the adventure planner's rows and its result go too (they stayed filled with nothing on the map, and share kept the cleared trip) */
+  assert.strictEqual(JSON.stringify(ctx.advStops), '[null,null]'); assert.strictEqual(ctx.lastAdv, null); assert.ok(calls.includes('advRows'));
 });
-test('v601: the Clear button, closing the planner (card or sheet) and switching tab all use clearTrip', () => {
+test('v601: the Clear button uses clearTrip; closing the planner (card or sheet) and switching tab use leaveTrip', () => {
   assert.match(SRC('16-intercity.js'), /getElementById\('clear'\)\.addEventListener\('click', clearTrip\)/);
   /* leaving the trip view (Active), not any tab change: a deep link that opens on another tab and then the trip must keep its points */
-  assert.match(fnOf('15-ui-wiring.js', 'setTab'), /if\(prevTab === 'active' && t !== 'active' && typeof clearTrip === 'function'\) clearTrip\(\);/);
-  assert.match(SRC('18-mobile-shell.js'), /if\(save && !open && headId === "plannerHead" && typeof clearTrip === "function"\) clearTrip\(\);/);
+  assert.match(fnOf('15-ui-wiring.js', 'setTab'), /if\(prevTab === 'active' && t !== 'active' && typeof leaveTrip === 'function'\) leaveTrip\(\);/);
+  assert.match(SRC('18-mobile-shell.js'), /if\(save && !open && headId === "plannerHead" && typeof leaveTrip === "function"\) leaveTrip\(\);/);
   /* on a phone: only when the rider dismisses the planner (drag it down, or tap the planner button again); the Map button and opening a line from a step keep the route on screen */
-  assert.match(SRC('18-mobile-shell.js'), /if\(to===null\)\{ s\.style\.height=''; openSheet\(null\); if\(typeof clearTrip === 'function'\) clearTrip\(\); \}/);
-  assert.match(SRC('18b-sheet-drag.js'), /if\(mSheets\.planner && mSheets\.planner\.classList\.contains\('open'\)\)\{ openSheet\(null\); if\(typeof clearTrip === 'function'\) clearTrip\(\); return; \}/);
+  assert.match(SRC('18-mobile-shell.js'), /if\(to===null\)\{ s\.style\.height=''; openSheet\(null\); if\(typeof leaveTrip === 'function'\) leaveTrip\(\); \}/);
+  assert.match(SRC('18b-sheet-drag.js'), /if\(mSheets\.planner && mSheets\.planner\.classList\.contains\('open'\)\)\{ openSheet\(null\); if\(typeof leaveTrip === 'function'\) leaveTrip\(\); return; \}/);
 });
 
 /* ---- Task 1: the Intercity tab, centred on the province ---- */
@@ -44,11 +47,12 @@ test('v601: intercity lines through the province come first; the rest follow aft
   const ctx = {};
   vm.createContext(ctx);
   vm.runInContext(fnOf('16-intercity.js', 'icThrough') + '\n' + fnOf('16-intercity.js', 'intercityOrder') + '\nthis.o = intercityOrder;', ctx);
-  const box = { s: 40.8, n: 41.3, w: 27.0, e: 28.2 };                       // around Tekirdağ
+  const box = ['IST-EDI'];                                                   // the refs build.cjs found inside Tekirdağ's border
   const L = (ref, ...st) => ({ ref, stations: st.map(([lat, lng]) => ({ lat, lng })) });
   const r = ctx.o([L('ANK-KON', [39.9, 32.8], [37.9, 32.5]), L('IST-EDI', [41.0, 28.9], [41.1, 27.5], [41.7, 26.6]), L('ANK-IST', [39.9, 32.8], [41.0, 29.0])], box);
   assert.strictEqual(JSON.stringify([r.here.map(l => l.ref), r.other.map(l => l.ref)]), JSON.stringify([['IST-EDI'], ['ANK-KON', 'ANK-IST']]));
-  assert.match(fnOf('16-intercity.js', 'renderIntercityList'), /intercityOrder\(icRows\(\), CITY\.box\)/);
+  assert.match(fnOf('16-intercity.js', 'renderIntercityList'), /intercityOrder\(icRows\(\), IC_PROV\[CITY\.id\]\)/);
+  assert.strictEqual(JSON.stringify(ctx.o([{ ref: 'A', stations: [] }], undefined).here), '[]', 'a province with no line has none through it');
   assert.match(fnOf('16-intercity.js', 'renderIntercityList'), /class="ic-sep"/);
   for (const l of ['en', 'tr', 'ar', 'fr']) { const V = H.i18nValues()[l]; assert.ok(V.icHere && V.icHere.includes('{p}') && V.icOtherLines, l); }
 });
@@ -59,7 +63,8 @@ test('v601: in the Intercity tab the other lines are faint, the province\'s mark
   const f = fnOf('16-intercity.js', 'icFocusProvince');
   assert.match(f, /provPoiLayer/);
   assert.match(f, /pl\._baseOp = faint\(l\.ref\) \? pl\._icFull \* 0\.25 : pl\._icFull;/);   // the lines themselves fade, not only the dots
-  assert.match(fnOf('16-intercity.js', 'fitIntercity'), /intercityOrder\(intercityLines, CITY\.box\)\.here/);
+  assert.match(fnOf('16-intercity.js', 'fitIntercity'), /intercityOrder\(intercityLines, IC_PROV\[CITY\.id\]\)\.here/);
+  assert.match(fnOf('16-intercity.js', 'icFocusProvince'), /intercityOrder\(intercityLines, IC_PROV\[CITY\.id\]\)\.here/);
 });
 
 /* ---- Task 2: zooming out never jumps to the Türkiye map (owner, 12 Dec 2026) ---- */
@@ -276,4 +281,108 @@ test('v601: the break-check splits into shards that cover every row exactly once
   assert.match(y, /shard: \[0, 1, 2, 3, 4, 5, 6, 7\]/);
   assert.match(y, /MUT_SHARD: \$\{\{ matrix\.shard \}\}\/8/);
   assert.match(y, /needs: test/);
+});
+
+/* ---- Final review (V6.0.1): fixes for two Important findings and the Samsun note ---- */
+test('v601: "Through {p}" lists only lines with a station inside the province\'s own border, not its box', () => {
+  const m = /const IC_PROV = (\{[^\n]*?\});/.exec(H.html());
+  assert.ok(m, 'the page ships IC_PROV');
+  const P = JSON.parse(m[1]);
+  /* the same rule, worked out here with the picker's own polygon code */
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(['provDecodeArc', 'provRings', 'provProject', 'provInRings'].map(n => fnOf('24c-province-search.js', n)).join('\n')
+    + '\nthis.f = { provRings, provProject, provInRings };', ctx);
+  const topo = JSON.parse(H.read('transit_data/province-map.json')), lines = JSON.parse(H.read('transit_data/intercity-lines.json'));
+  for (const slug of Object.keys(topo.provinces)) {
+    const rs = ctx.f.provRings(topo, slug);
+    const want = lines.filter(l => l.stations.some(s => ctx.f.provInRings(rs, ctx.f.provProject([s.lat, s.lng])))).map(l => l.ref);
+    assert.strictEqual(JSON.stringify(P[slug] || []), JSON.stringify(want), slug);
+  }
+  assert.strictEqual(P.kirsehir, undefined, 'Kırşehir has no railway: no line runs through it');
+  assert.ok((P.istanbul || []).length > 0 && (P.ankara || []).length > 0);
+});
+test('v601: while Go guidance runs, leaving the trip view keeps the trip; the Clear button ends guidance and clears', () => {
+  const calls = [];
+  const ctx = { goState: { plan: {} }, calls, clearTrip: () => calls.push('clear') };
+  vm.createContext(ctx);
+  vm.runInContext(fnOf('16-intercity.js', 'leaveTrip') + '\nleaveTrip();', ctx);
+  assert.deepStrictEqual(calls, [], 'a rider glancing at another tab mid-journey keeps the route and the guidance');
+  ctx.goState = null;
+  vm.runInContext('leaveTrip();', ctx);
+  assert.deepStrictEqual(calls, ['clear']);
+  /* the Clear button: guidance ends first, then the trip goes */
+  const c2 = [];
+  const layer = n => ({ clearLayers: () => c2.push(n + '.clear') });
+  const ctx2 = { goState: { plan: {} }, routeLayer: layer('route'), endpointLayer: layer('pins'), routeToken: 0,
+    exitGo: () => { c2.push('exitGo'); ctx2.goState = null; }, abandonSearch() {}, dropTrip() {}, clearRouteFocus() {}, setPoint() {}, rebuildAdvRows() {},
+    document: { getElementById: () => null } };
+  vm.createContext(ctx2);
+  vm.runInContext(fnOf('16-intercity.js', 'clearTrip') + '\nclearTrip();', ctx2);
+  assert.strictEqual(c2[0], 'exitGo');
+  assert.ok(c2.includes('route.clear') && c2.includes('pins.clear'));
+});
+test('v601: the Samsun fare note states the transfer rule as SAMULAŞ publishes it', () => {
+  const V = H.i18nValues();
+  const want = { en: /difference/, tr: /fark/, ar: /الفرق/, fr: /différence/ };
+  for (const l of Object.keys(want)) {
+    assert.match(V[l].fareNoteSam, want[l], l);
+    assert.match(V[l].fareNoteSam, /[9٩]₺/, l + ': the after-an-hour price (Arabic writes ٩)');
+    assert.doesNotMatch(V[l].fareNoteSam, /up-to-24-stations fare|24 istasyona kadar olan ücrettir|سعر حتى ٢٤ محطة|celui jusqu’à 24 stations/, l + ': the old "price shown" line');
+  }
+});
+
+test('v601: Clear drops a shared #go= link from the address bar, so a reload does not plan the cleared trip again', () => {
+  const urls = [];
+  const base = { routeLayer: { clearLayers() {} }, endpointLayer: { clearLayers() {} }, routeToken: 0, goState: null, exitGo() {},
+    abandonSearch() {}, dropTrip() {}, clearRouteFocus() {}, setPoint() {}, rebuildAdvRows() {}, document: { getElementById: () => null },
+    history: { state: { irnNav: true }, replaceState: (s, t, u) => urls.push(u) } };
+  const run = hash => { const ctx = { ...base, location: { hash, pathname: '/app/', search: '?city=istanbul' } }; vm.createContext(ctx);
+    vm.runInContext(fnOf('16-intercity.js', 'clearTrip') + '\nclearTrip();', ctx); };
+  run('#go=Taksim%4041.03%2C28.98|Kadik%C3%B6y%4040.99%2C29.02');
+  assert.deepStrictEqual(urls, ['/app/?city=istanbul']);
+  run('#station=M2');
+  assert.deepStrictEqual(urls, ['/app/?city=istanbul'], 'another link in the address bar is left alone');
+});
+test('v601: the province label points are worked out at build time (PROV_LABELS), not on the phone at first open', () => {
+  const m = /const PROV_LABELS = (\{[^\n]*?\});/.exec(H.html());
+  assert.ok(m, 'the page ships PROV_LABELS');
+  const P = JSON.parse(m[1]), topo = JSON.parse(H.read('transit_data/province-map.json'));
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(['provDecodeArc', 'provRings', 'provInRings', 'provLabelPoint'].map(n => fnOf('24c-province-search.js', n)).join('\n')
+    + '\nthis.f = { provRings, provLabelPoint };', ctx);
+  const withCentre = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).center);
+  assert.strictEqual(Object.keys(P).length, withCentre.length);
+  for (const s of withCentre) { const p = ctx.f.provLabelPoint(ctx.f.provRings(topo, s)); assert.deepStrictEqual(P[s], [+p[0].toFixed(1), +p[1].toFixed(1)], s); }
+  assert.match(fnOf('24d-province-picker.js', 'ppDraw'), /lp\[slug\] = PROV_LABELS\[slug\] \|\| provLabelPoint\(provRings\(topo, slug\)\)/);
+});
+test('v601: stepping out to Türkiye sets the level before the zoom buttons are reset', () => {
+  const c = fnOf('24d-province-picker.js', 'ppShowCountry');
+  assert.ok(c.indexOf("ppLevel = 'country'") >= 0 && c.indexOf("ppLevel = 'country'") < c.indexOf('ppUserReset()'), 'ppUserReset runs before the level is country');
+});
+test('v601: in Arabic the pill strip fades at its end, on the left, not over the first pill', () => {
+  const css = H.appStyle();
+  assert.match(css, /\[dir="rtl"\] \.pp-strip\{-webkit-mask-image:linear-gradient\(to left,transparent 0,#000 14px,#000 calc\(100% - 30px\),transparent 100%\);mask-image:linear-gradient\(to left,/);
+});
+test('v601: a screen reader hears the picker legend (the colour dots alone are hidden)', () => {
+  const d = SRC('24d-province-picker.js');
+  assert.doesNotMatch(d, /id="ppLegend" aria-hidden/);
+  assert.match(d, /'<span><i aria-hidden="true" style="background:'/);
+});
+test('v601: a MUT_SHARD the break-check cannot honour stops it, instead of running no rows (green) or every row', () => {
+  const { spawnSync } = require('node:child_process');
+  for (const v of ['0/0', '9/8', '8/8', 'x', '3-8']) {
+    const r = spawnSync(process.execPath, [require('node:path').join(__dirname, '..', 'testkit', 'verify-suite.cjs')], { env: { ...process.env, MUT_SHARD: v, MUT_ONLY: 'none-such-row' }, encoding: 'utf8', timeout: 60000 });
+    assert.strictEqual(r.status, 2, v + ': ' + (r.stderr || r.stdout).slice(0, 200));
+    assert.match(r.stderr, /MUT_SHARD/);
+  }
+  /* the same check, run from the text the suite reads (so the break-check can break it): the last copy, as this file's row quotes it */
+  const src = H.read('transit_data/testkit/verify-suite.cjs'), at = src.lastIndexOf('const SHARD = '), ex = src.indexOf('process.exit(2);', at);
+  assert.ok(at >= 0 && ex > at, 'the shard check follows the shard rule');
+  const block = src.slice(at, src.indexOf('}', ex) + 1);
+  const exitOf = v => { const ctx = { process: { env: { MUT_SHARD: v }, exit: c => { throw { exitCode: c }; } }, console: { error() {} } };
+    vm.createContext(ctx); try { vm.runInContext(block, ctx); return 0; } catch (e) { if (e && e.exitCode !== undefined) return e.exitCode; throw e; } };
+  for (const v of ['0/0', '9/8', '8/8', 'x', '3-8']) assert.strictEqual(exitOf(v), 2, v);
+  for (const v of ['0/8', '7/8', '3/4']) assert.strictEqual(exitOf(v), 0, v);
 });

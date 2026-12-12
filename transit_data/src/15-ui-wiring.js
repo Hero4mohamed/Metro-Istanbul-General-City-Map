@@ -17,7 +17,7 @@ function setTab(t){
   currentTab = t;
   if(typeof navScope === 'function') navScope(prevTab, t);   // the back button treats a scope change as a step (21-history.js)
   focusStateOff();            // changing scope ends route focus; setTab itself rebuilds below
-  if(prevTab === 'active' && t !== 'active' && typeof clearTrip === 'function') clearTrip();   // V6.0.1: leaving the trip view leaves no pins or route behind
+  if(prevTab === 'active' && t !== 'active' && typeof leaveTrip === 'function') leaveTrip();   // V6.0.1: leaving the trip view leaves no pins or route behind
   unpinDisr();                // an open warning bubble belongs to the scope it was opened on
   document.querySelectorAll('#tabs button').forEach(b=>{
     const on = b.dataset.tab===t;

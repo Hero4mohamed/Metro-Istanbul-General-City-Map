@@ -61,7 +61,7 @@ function ppBuild(root) {
       '<g id="ppUser" class="pp-user"><g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></g></svg>' +
       '<div class="pp-zoom"><button type="button" id="ppZin">+</button><button type="button" id="ppZout">−</button><button type="button" id="ppZreset">⤢</button></div>' +
       '<p class="pp-fail" id="ppFail" hidden></p></div>' +
-    '<div class="pp-legend" id="ppLegend" aria-hidden="true"></div>' +
+    '<div class="pp-legend" id="ppLegend"></div>' +
     '<div class="pp-strip" id="ppStrip" role="list"></div>';
   root.dataset.built = '1';
   ppEl('ppClose').addEventListener('click', () => closeProvincePicker());
@@ -102,9 +102,12 @@ function ppWords() {
   /* V6.0.1: what the green province is, and what the dots mean */
   const first = (ppEl('provPicker').dataset.reason === 'first');
   ppEl('ppSub').textContent = first ? t('ppSubFirst') : t('ppSubCurrent').replace('{p}', ppName(CITY_ID));
-  ppEl('ppLegend').innerHTML = [1, 2, 3, 4].map(n => '<span><i style="background:' + PP_TIER_COLOR[n] + '"></i>' + svgEsc(t('ppLegend' + n)) + '</span>').join('');
+  ppEl('ppLegend').innerHTML = [1, 2, 3, 4].map(n => '<span><i aria-hidden="true" style="background:' + PP_TIER_COLOR[n] + '"></i>' + svgEsc(t('ppLegend' + n)) + '</span>').join('');
 }
 
+/* V6.0.1 (final review): each province's label point, worked out by build.cjs with 24c's provLabelPoint (it took about a second of
+   the A02's main thread when the picker first opened) */
+const PROV_LABELS = __PROV_LABELS_JSON__;
 function ppDraw(topo) {
   const svg = ppEl('ppSvg');
   if (svg.dataset.drawn) return;
@@ -116,7 +119,7 @@ function ppDraw(topo) {
     prov += '<path class="pp-p' + (slug === CITY_ID ? ' pp-cur' : '') + '" data-slug="' + slug + '" data-region="' + region + '" role="button" tabindex="-1" ' +
       'style="' + ppColours(region) + '" d="' + provPath(topo, slug) + '"></path>';
     if (m.center) {
-      const c = (lp[slug] = provLabelPoint(provRings(topo, slug))), tier = (CITIES[slug] && CITIES[slug].tier) || 4;   // V6.0.1: the visual centre, not the capital
+      const c = (lp[slug] = PROV_LABELS[slug] || provLabelPoint(provRings(topo, slug))), tier = (CITIES[slug] && CITIES[slug].tier) || 4;   // V6.0.1: the visual centre, not the capital
       dots += '<circle class="pp-dot" data-region="' + region + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3" fill="' + PP_TIER_COLOR[tier] + '"></circle>';
       labels += '<text class="pp-pl" data-region="' + region + '" data-for="' + slug + '" x="' + c[0].toFixed(1) + '" y="' + (c[1] - 5).toFixed(1) + '"></text>';
     }
@@ -168,8 +171,8 @@ function ppMotionTransition(ms) { return provTransition(ms, ppReduce()); }
 
 function ppShowCountry() {
   const root = ppEl('provPicker');
+  ppLevel = 'country'; ppRegion = null;   // first: ppUserReset reads the level for the − and ⤢ buttons (V6.0.1, as in ppShowRegion)
   ppUserReset();
-  ppLevel = 'country'; ppRegion = null;
   root.dataset.level = 'country';
   root.classList.remove('pp-region');
   ppEl('ppCrumbReg').textContent = '';

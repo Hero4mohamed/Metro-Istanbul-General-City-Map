@@ -2123,6 +2123,7 @@ body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--o
 .pp-chips,.pp-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:0}
 /* V6.0.1: the pill strip fades at its edges, so a pill cut off says "there is more"; balanced in the middle when it all fits */
 .pp-strip{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 30px),transparent 100%);padding-inline:14px 30px;scrollbar-width:thin;justify-content:safe center}
+[dir="rtl"] .pp-strip{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 30px),transparent 100%)}
 .pp-chips:empty{display:none}
 .pp-chips-lbl{font-size:12px;opacity:.6;white-space:nowrap}
 .pp-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--panel);color:inherit;font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}

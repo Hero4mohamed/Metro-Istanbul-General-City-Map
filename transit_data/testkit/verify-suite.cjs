@@ -3731,7 +3731,8 @@ const MUTATIONS = [
        optsGen in the same tick. So dropping abandonSearch() ALONE cannot redraw the trip any more (an equivalent mutant; the
        other half, dropTrip alone, is the "v5.2: Clear keeps the trip cards" row). The defect named here, Clear leaving the
        search running so its warm-up draws the cleared trip back, now needs both guards gone. */
-    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
+    /* V6.0.1: the Clear button's work moved into clearTrip(), where both guards now sit on their own line */
+    apply: h => h.replace("abandonSearch(); dropTrip();   // the warm-up of the cleared search", "// the warm-up of the cleared search"),
   },
   {
     name: 'routing-b: (final) switching planner tab leaves the search running, so its warm-up wipes the Adventure drawing',
@@ -4443,14 +4444,14 @@ const MUTATIONS = [
   {
     name: "v601: leaving the trip view keeps the route on the map",
     file: "transit_data/src/15-ui-wiring.js",
-    expect: "v601: the Clear button, closing the planner",
-    apply: h => h.replace("if(prevTab === 'active' && t !== 'active' && typeof clearTrip === 'function') clearTrip();".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+    expect: "v601: the Clear button uses clearTrip",
+    apply: h => h.replace("if(prevTab === 'active' && t !== 'active' && typeof leaveTrip === 'function') leaveTrip();".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
   },
   {
     name: "v601: Intercity lists the other lines first",
     file: "transit_data/src/16-intercity.js",
     expect: "v601: intercity lines through the province come first",
-    apply: h => h.replace("(icThrough(l, box) ? here : other).push(l);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "(icThrough(l, box) ? other : here).push(l);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+    apply: h => h.replace("(icThrough(l, refs) ? here : other).push(l);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "(icThrough(l, refs) ? other : here).push(l);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
   },
   {
     name: "v601: Intercity draws every line bright",
@@ -4554,6 +4555,74 @@ const MUTATIONS = [
     expect: "v601: the break-check splits into shards",
     apply: h => { const a = "const inShard = idx => !SHARD || idx % +SHARD[2] === +SHARD[1];", i = h.lastIndexOf(a); return i < 0 ? h : h.slice(0, i) + "const inShard = idx => true;" + h.slice(i + a.length); },   // the last copy: this row quotes the line
   },
+  {
+    name: "v601: (fix) Kırşehir, with no railway, lists a line as running through it",
+    expect: "v601: \"Through {p}\" lists only lines",
+    apply: h => h.replace("const IC_PROV = {", "const IC_PROV = {\"kirsehir\":[\"YHT İST–ANK\"],"),
+  },
+  {
+    name: "v601: (fix) leaving the trip view mid-journey clears the trip and stops Go guidance",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: while Go guidance runs",
+    apply: h => h.replace("function leaveTrip(){\n  if(goState) return;", "function leaveTrip(){\n").replace("function leaveTrip(){\r\n  if(goState) return;", "function leaveTrip(){\r\n"),
+  },
+  {
+    name: "v601: (fix) Clear during a journey leaves Go guidance running",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: while Go guidance runs",
+    apply: h => h.replace("  if(goState) exitGo();   // V6.0.1 (final review)", "  // V6.0.1 (final review)"),
+  },
+  {
+    name: "v601: (fix) the Samsun note drops the pay-the-difference rule",
+    expect: "v601: the Samsun fare note states the transfer rule",
+    apply: h => h.replace("and to a dearer one you pay the difference (after 1 hour, 9₺)", "and to a dearer one you pay its full fare"),
+  },
+  {
+    name: "v601: (fix) Clear leaves the adventure planner's rows and result",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: clearTrip clears the route",
+    apply: h => h.replace("advStops=[null,null]; lastAdv=null; rebuildAdvRows();", ""),
+  },
+  {
+    name: "v601: (fix) Clear leaves the #go= link in the address bar",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: Clear drops a shared",
+    apply: h => h.replace("history.replaceState(history.state, '', location.pathname + location.search)", "0"),
+  },
+  {
+    name: "v601: (fix) the picker works the label points out again on the phone (PROV_LABELS unused)",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: the province label points are worked out at build time",
+    apply: h => h.replace("PROV_LABELS[slug] || provLabelPoint(", "provLabelPoint("),
+  },
+  {
+    name: "v601: (fix) the page ships a label point for a province that is not there",
+    expect: "v601: the province label points are worked out at build time",
+    apply: h => h.replace("const PROV_LABELS = {", "const PROV_LABELS = {\"zz\":[0,0],"),
+  },
+  {
+    name: "v601: (fix) stepping out to Türkiye resets the zoom buttons before the level is country",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: stepping out to Türkiye sets the level",
+    apply: h => h.replace("  ppLevel = 'country'; ppRegion = null;   // first:", "  ppUserReset(); ppLevel = 'country'; ppRegion = null;   // first:"),
+  },
+  {
+    name: "v601: (fix) in Arabic the pill strip fades over the first pill",
+    expect: "v601: in Arabic the pill strip fades at its end",
+    apply: h => h.replace("[dir=\"rtl\"] .pp-strip{", "[dir=\"rtl\"] .pp-stripx{"),
+  },
+  {
+    name: "v601: (fix) the picker legend is hidden from screen readers",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: a screen reader hears the picker legend",
+    apply: h => h.replace("id=\"ppLegend\"></div>", "id=\"ppLegend\" aria-hidden=\"true\"></div>"),
+  },
+  {
+    name: "v601: (fix) a MUT_SHARD the break-check cannot honour runs anyway",
+    file: "transit_data/testkit/verify-suite.cjs",
+    expect: "v601: a MUT_SHARD the break-check cannot honour stops it",
+    apply: h => { const a = "if (process.env.MUT_SHARD && (!SHARD ||", i = h.lastIndexOf(a); return i < 0 ? h : h.slice(0, i) + "if (false && process.env.MUT_SHARD && (!SHARD ||" + h.slice(i + a.length); },   // the last copy: this row quotes the line
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
@@ -4574,6 +4643,11 @@ const ONLY = process.env.MUT_ONLY || '';
    every row exactly once. With no MUT_SHARD, all rows. */
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.MUT_SHARD || '');
 const inShard = idx => !SHARD || idx % +SHARD[2] === +SHARD[1];
+/* a value it cannot honour stops the run: 9/8 would run no rows (and pass), a typo would run every row past CI's time limit */
+if (process.env.MUT_SHARD && (!SHARD || +SHARD[2] < 1 || +SHARD[1] >= +SHARD[2])) {
+  console.error('MUT_SHARD must be i/n with 0 <= i < n (e.g. 3/8), not "' + process.env.MUT_SHARD + '"');
+  process.exit(2);
+}
 const ROW_LIMIT_MS = 10 * 60 * 1000;   // one row's whole-suite run; a normal one takes 5-20 s
 /* A row that times out is run ONCE more before it is reported. The limit is wall-clock time, and a laptop that goes to sleep
    (Modern Standby) mid-row freezes the suite with it: on waking the frozen row is past the limit at once. V5.2's full run

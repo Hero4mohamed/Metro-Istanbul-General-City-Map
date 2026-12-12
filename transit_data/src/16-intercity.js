@@ -14,19 +14,20 @@ intercityLines.forEach(line => line.stations.forEach(st => {
     .addTo(intercityStationGroup);
   m._icRef = line.ref;                                     // V6.0.1: which line the dot belongs to (icFocusProvince)
 }));
-/* V6.0.1: the national lines that pass through the open province (a station inside its box) come first, bright; the rest are
-   listed after a divider and drawn faint, so a province screen is not buried under the whole TCDD network */
-function icThrough(l, box){
-  if(!box) return false;
-  return (l.stations || []).some(s => s.lat >= box.s && s.lat <= box.n && s.lng >= box.w && s.lng <= box.e);
+/* V6.0.1: the national lines that pass through the open province (a station inside its own border) come first, bright; the rest
+   are listed after a divider and drawn faint, so a province screen is not buried under the whole TCDD network.
+   IC_PROV: province → refs of those lines, worked out by build.cjs from the picker's polygons (a box caught lines of neighbours). */
+const IC_PROV = __IC_PROV_JSON__;
+function icThrough(l, refs){
+  return !!refs && refs.includes(l.ref);
 }
-function intercityOrder(lines, box){
+function intercityOrder(lines, refs){
   const here = [], other = [];
-  for(const l of lines) (icThrough(l, box) ? here : other).push(l);
+  for(const l of lines) (icThrough(l, refs) ? here : other).push(l);
   return { here, other };
 }
 function icFocusProvince(on){
-  const here = new Set(intercityOrder(intercityLines, CITY.box).here.map(l => l.ref));
+  const here = new Set(intercityOrder(intercityLines, IC_PROV[CITY.id]).here.map(l => l.ref));
   const faint = ref => on && here.size > 0 && !here.has(ref);
   intercityLines.forEach(l => {
     const g = lineLayers[l.ref] && lineLayers[l.ref].group; if(!g) return;
@@ -43,7 +44,7 @@ function icFocusProvince(on){
   }
 }
 function fitIntercity(lines){
-  const mine = intercityOrder(intercityLines, CITY.box).here;
+  const mine = intercityOrder(intercityLines, IC_PROV[CITY.id]).here;
   const src = (lines && lines.length) ? lines : (mine.length ? mine : intercityLines);
   const pts = [];
   src.forEach(l => l.paths.forEach(p => { for(let i=0;i<p.length;i+=Math.max(1,(p.length/12|0))) pts.push(p[i]); pts.push(p[p.length-1]); }));
@@ -132,7 +133,7 @@ function modeBadge(l){
 }
 function renderIntercityList(){
   const el = document.getElementById('icList'); if(!el) return;
-  const ord = intercityOrder(icRows(), CITY.box), rows = ord.here.concat(ord.other);
+  const ord = intercityOrder(icRows(), IC_PROV[CITY.id]), rows = ord.here.concat(ord.other);
   const showAll = icSelected
     ? `<button class="ic-all" id="icShowAll">↺ ${t('icShowAll')}</button>` : '';
   const sep = i => (ord.here.length && i === 0) ? `<div class="ic-sep">${svgEsc(t('icHere').replace('{p}', CITY.label))}</div>`
@@ -690,14 +691,24 @@ document.getElementById('route').addEventListener('click', runRoute);
 /* V6.0.1: a trip that is done leaves nothing on the map: its route, its A/B pins, the route focus and the search still being
    warmed up. The Clear button, closing the planner (card or sheet) and leaving the trip view all come here. */
 function clearTrip(){
+  if(goState) exitGo();   // V6.0.1 (final review): Clear during a journey ends the guidance too, or its GPS watch would redraw a route
   routeLayer.clearLayers(); endpointLayer.clearLayers(); ++routeToken;
   abandonSearch(); dropTrip();   // the warm-up of the cleared search must not draw it back
   clearRouteFocus();
   const out = document.getElementById('rout'); if(out) out.classList.remove('show');
   const adv = document.getElementById('advOut'); if(adv) adv.classList.remove('show');
   setPoint('O',null); setPoint('D',null);
+  advStops=[null,null]; lastAdv=null; rebuildAdvRows();   // V6.0.1 (final review): the adventure planner's rows and result go too
+  /* a shared trip link (#go=…) in the address bar would plan the cleared trip again on reload */
+  try{ if(/go=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); }catch(e){}
 }
 document.getElementById('clear').addEventListener('click', clearTrip);
+/* V6.0.1 (final review): the view moved away from the trip (another tab, the planner folded or closed): clear it, unless Go guidance
+   is running, so a rider glancing at another tab mid-journey keeps the route and the guidance */
+function leaveTrip(){
+  if(goState) return;
+  clearTrip();
+}
 document.getElementById('favBtn').addEventListener('click', ()=>{
   if(originPt && destPt) toggleFav(originPt, destPt, { eta:+document.getElementById('rEta').textContent||null,
                                stops:+document.getElementById('rStops').textContent||null,
