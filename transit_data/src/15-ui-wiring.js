@@ -15,6 +15,7 @@ function setTab(t){
   currentTab = t;
   if(typeof navScope === 'function') navScope(prevTab, t);   // the back button treats a scope change as a step (21-history.js)
   focusStateOff();            // changing scope ends route focus; setTab itself rebuilds below
+  if(prevTab === 'active' && t !== 'active' && typeof clearTrip === 'function') clearTrip();   // V6.0.1: leaving the trip view leaves no pins or route behind
   unpinDisr();                // an open warning bubble belongs to the scope it was opened on
   document.querySelectorAll('#tabs button').forEach(b=>{
     const on = b.dataset.tab===t;
@@ -45,6 +46,7 @@ function setTab(t){
   if(t!=='intercity'){                                       // leaving: drop the highlight, restore İstanbul view
     if(map.hasLayer(intercityHi)) map.removeLayer(intercityHi);
     dimIntercityBase(false); map.removeLayer(intercityStationGroup);
+    if(prevTab==='intercity' && typeof icFocusProvince==='function') icFocusProvince(false);   // V6.0.1: lines bright again, markers back
     if(icReturn){ map.setView(icReturn.c, icReturn.z, {animate:false}); icReturn=null; }
   }
   if(t==='active'){
@@ -62,6 +64,7 @@ function setTab(t){
     if(!icReturn) icReturn = { c:map.getCenter(), z:map.getZoom() };
     intercityLines.forEach(l => { if(lineLayers[l.ref].on) lineLayers[l.ref].group.addTo(map); });
     intercityStationGroup.addTo(map);
+    if(typeof icFocusProvince==='function') icFocusProvince(true);   // V6.0.1: the province's own lines bright, the rest faint
     if(!icListBuilt){ renderIntercityList(); icListBuilt = true; }
     if(icSelected && lineByRef[icSelected]) selectIntercity(lineByRef[icSelected], false);   // re-apply highlight
     else fitIntercity();

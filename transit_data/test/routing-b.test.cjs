@@ -1721,9 +1721,11 @@ function leaveKit() {
   x.document = { ...x.document, getElementById: id => gid(id) || els[id] || (els[id] = el()), querySelectorAll: () => [] };
   Object.assign(x, { routeLayer: { clearLayers() {} }, endpointLayer: { clearLayers() {} }, clearRouteFocus() {}, routeToken: 0, goState: null,
     pickMode: null, plannerMode: 'trip', localStorage: { setItem() {} }, setPoint() {}, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {} });
-  const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
-    assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
-  vm.runInContext([...['abandonSearch', 'dropTrip'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
+  /* V6.0.1: a button may name its function (the Clear button calls clearTrip) instead of an inline arrow */
+  const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP)
+      || new RegExp("getElementById\\('" + id + "'\\)\\.addEventListener\\('click', (\\w+)\\);").exec(APP);
+    assert.ok(m, 'the ' + id + ' handler is found'); return /^\w+$/.test(m[1]) ? m[1] + '();' : m[1]; };
+  vm.runInContext([...['abandonSearch', 'dropTrip', 'clearTrip'].filter(n => APP.includes('function ' + n + '(')).map(fnSrcAll), fnSrcAll('setPlannerTab'),
     'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), x);
   return w;
 }

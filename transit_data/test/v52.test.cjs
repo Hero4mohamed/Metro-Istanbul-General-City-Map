@@ -104,14 +104,16 @@ function langKit() {
   const ctx = { optsGen: 0, currentOpts: [], currentOptIdx: 0, routeToken: 0, goState: null, chips: 0, shown: [], focus: 0,
     routeLayer: { clearLayers() {} }, clearRouteFocus() {}, setPoint() {}, setRouteFocus() { ctx.focus++; },
     renderOptChips() { ctx.chips++; }, showItinerary(res, it) { ctx.shown.push(it); ctx.goCurrent = { res, it }; }, goCurrent: null,
-    plannerMode: 'trip', endpointLayer: { clearLayers() {} }, pickMode: null, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {}, itinRefs: () => new Set(),
+    plannerMode: 'trip', endpointLayer: { clearLayers() {} }, routeToken: 0, pickMode: null, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {}, itinRefs: () => new Set(),
     document: { getElementById: id => els[id] || (els[id] = el()), querySelectorAll: () => [] } };
   vm.createContext(ctx);
-  const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP);
-    assert.ok(m, 'the ' + id + ' handler is found'); return m[1]; };
+  /* V6.0.1: a button may name its function (the Clear button calls clearTrip) instead of an inline arrow */
+  const handler = id => { const m = new RegExp("getElementById\\('" + id + "'\\)[\\s\\S]{0,40}?addEventListener\\('click', \\(\\)=>\\{([\\s\\S]*?)\\n\\s*\\}\\);").exec(APP)
+      || new RegExp("getElementById\\('" + id + "'\\)\\.addEventListener\\('click', (\\w+)\\);").exec(APP);
+    assert.ok(m, 'the ' + id + ' handler is found'); return /^\w+$/.test(m[1]) ? m[1] + '();' : m[1]; };
   const rf = /const reflow = \(\) => \{ if\(goCurrent\) showItinerary\(goCurrent\.res, goCurrent\.it\); \};/.exec(APP);
   assert.ok(rf, 'the Now/Depart/Arrive reflow is found');
-  vm.runInContext([fnSrc('abandonSearch'), ...(APP.includes('function dropTrip(') ? [fnSrc('dropTrip')] : []), fnSrc('setPlannerTab'), fnSrc('selectOption'), fnSrc('relocalise'), rf[0] + ' this.reflow = reflow;',
+  vm.runInContext([fnSrc('abandonSearch'), ...(APP.includes('function dropTrip(') ? [fnSrc('dropTrip')] : []), ...(APP.includes('function clearTrip(') ? [fnSrc('clearTrip')] : []), fnSrc('setPlannerTab'), fnSrc('selectOption'), fnSrc('relocalise'), rf[0] + ' this.reflow = reflow;',
     'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), ctx);
   ctx.search = () => { ctx.currentOpts = [{ res: {}, it: { n: 1 } }, { res: {}, it: { n: 2 } }]; ctx.currentOptIdx = 0; ++ctx.optsGen; };
   ctx.reset = () => { ctx.chips = 0; ctx.shown.length = 0; ctx.focus = 0; };

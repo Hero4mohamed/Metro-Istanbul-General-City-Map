@@ -124,7 +124,7 @@ function setupPlanSheet(s){
     const h=s.offsetHeight, v=(h-h0)/Math.max(1, performance.now()-t0);
     const to=planSettle(h, v, planDetent, H);
     planTyping=false;
-    if(to===null){ s.style.height=''; openSheet(null); } else setPlanDetent(to);
+    if(to===null){ s.style.height=''; openSheet(null); if(typeof clearTrip === 'function') clearTrip(); } else setPlanDetent(to);   // V6.0.1: dragged away = done
   };
   s.addEventListener('touchend', end, {passive:true});
   s.addEventListener('touchcancel', end, {passive:true});
@@ -336,6 +336,7 @@ function init(){
       body.classList.toggle("folded", !open);
       head.setAttribute("aria-expanded", open?"true":"false");
       if(save){ try{ localStorage.setItem(key, open?"1":"0"); }catch(e){} }
+      if(save && !open && headId === "plannerHead" && typeof clearTrip === "function") clearTrip();   // V6.0.1: folding the planner away ends the trip
     };
     setOpen(lsStr(key,"1")!=="0", false);
     head.addEventListener("click", ()=> setOpen(body.classList.contains("folded"), true));
