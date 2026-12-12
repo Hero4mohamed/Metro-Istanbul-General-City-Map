@@ -48,7 +48,9 @@ let provPoiLayer = null;
   const msg = provNoteLine(n, CITY.label, W, lang);
   box.innerHTML = '<p>' + svgEsc(msg) + (CITY.shell ? ' ' + svgEsc(t('provNoteShows')) : '') + '</p>' +
     (n.kind === 'opendata' ? '<a href="' + n.osmUrl + '" target="_blank" rel="noopener">' + svgEsc(t('provImproveOsm')) + ' ↗</a>' : '') +
+    '<a href="#feedback" class="prov-stale">' + svgEsc(t('staleData')) + '</a>' +   // V6.0 Wave 3
     '<button type="button" class="prov-note-x" aria-label="' + svgEsc(t('provClose')) + '">✕</button>';
+  box.querySelector('.prov-stale').addEventListener('click', e => { e.preventDefault(); openFeedback(t('staleDataPrefill').replace('{p}', CITY.label)); });
   box.querySelector('.prov-note-x').addEventListener('click', () => {
     box.remove();
     try { sessionStorage.setItem('irn_provnote_' + CITY_ID, '1'); } catch (e) {}

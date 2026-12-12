@@ -1242,10 +1242,13 @@ async function feedbackSend(copy){
   feedbackNote(m.cut ? 'fbCut' : 'fbOpened');
 }
 /* Settings › App & data, at the form (the "Report a problem" link under the notices comes here) */
-function openFeedback(){
+/* V6.0 Wave 3: prefill (the "Report stale data" link of a province note) starts an empty box with the province named; what the
+   rider already typed is never replaced */
+function openFeedback(prefill){
   openSettings();
   const sec = document.querySelector('.sp-sec[data-sec="app"]'); if(sec) sec.open = true;
   const ta = document.getElementById('fbText');
+  if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()) ta.value = prefill;
   if(ta) setTimeout(() => { try{ ta.scrollIntoView({ block: 'center' }); ta.focus(); }catch(e){} }, 250);
 }
 
