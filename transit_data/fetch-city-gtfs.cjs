@@ -55,8 +55,12 @@ function main(city) {
   const missing = NEED.filter(f => !fs.existsSync(path.join(tmp, f)));
   if (missing.length) { console.error(city + ': the feed lacks ' + missing.join(', ')); process.exit(1); }
   fs.writeFileSync(path.join(tmp, 'meta.json'), JSON.stringify(metaFor(city, pkg, res, new Date().toISOString()), null, 1) + '\n');
-  fs.rmSync(out, { recursive: true, force: true });
+  /* the last good feed is moved aside, not deleted, until the new one is in place */
+  const old = out + '.old';
+  fs.rmSync(old, { recursive: true, force: true });
+  if (fs.existsSync(out)) fs.renameSync(out, old);
   fs.renameSync(tmp, out);
+  fs.rmSync(old, { recursive: true, force: true });
   const lines = f => fs.readFileSync(path.join(out, f), 'utf8').split(/\r?\n/).filter(Boolean).length - 1;
   console.log(city + ': ' + res.name + ' (' + String(res.last_modified || res.created).slice(0, 10) + '): ' + lines('routes.txt') + ' routes, ' +
     lines('stops.txt') + ' stops, ' + lines('trips.txt') + ' trips');

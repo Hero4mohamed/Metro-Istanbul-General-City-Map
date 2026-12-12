@@ -437,7 +437,7 @@ async function selectBus(id, row){
   }
   /* V6.0 Wave 2: a route OpenStreetMap maps with no stops (its directory row says lineOnly): its saved road shape, said plainly */
   await ensureBusGeom();
-  const baked = ref && BUS_GEOM && BUS_GEOM[ref];
+  const baked = ref && BUS_DIR.some(d => d.ref === ref && d.lineOnly) && BUS_GEOM && BUS_GEOM[ref];
   if(baked && baked.length){
     let pts = [];
     for(const seg of baked){

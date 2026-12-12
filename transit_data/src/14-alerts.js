@@ -404,6 +404,12 @@ function applyAdvHash(){
   return true;
 }
 function planAdventure(){
+  if(CITY.routingMode === 'map_only'){         // V6.0 Wave 2: as runRoute: lines drawn, too few stops to plan on
+    const o=document.getElementById('advOut'), st=document.getElementById('aSteps');
+    if(o) o.classList.add('show');
+    if(st) st.innerHTML=`<div class="none">${svgEsc(t('provMapOnly'))}</div>`;
+    return;
+  }
   const out=document.getElementById('advOut'), stepsEl=document.getElementById('aSteps');
   routeLayer.clearLayers(); clearRouteFocus();
   const token=++routeToken;

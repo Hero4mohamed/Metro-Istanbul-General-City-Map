@@ -198,6 +198,10 @@ for (const id of shellIds) {
       dataSource: { asOf: o.fetchedAt, label: 'OpenStreetMap (ODbL)' },
     };
     if (o.bus.dir.length) city.busSource = 'osm';
+    for (const l of o.lines) for (const s of l.stations) {   // a ferry whose far pier is in the next province
+      const b = city.box = Object.assign({}, city.box);
+      b.s = Math.min(b.s, s.lat - 0.02); b.n = Math.max(b.n, s.lat + 0.02); b.w = Math.min(b.w, s.lng - 0.02); b.e = Math.max(b.e, s.lng + 0.02);
+    }
     fs.writeFileSync(path.join(DIR, 'city-' + id + '.json'), JSON.stringify({ city, bus: busDirs[id] || [], card: null }));
     cityStubs[id] = cityStub(city, { tier: p.tier, region: p.region, plate: p.plate });
     continue;

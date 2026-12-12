@@ -180,7 +180,7 @@ test('cities: five new full cities, 70 shells left', () => {
   const ids = Object.keys(H.bootFiles().cities);
   assert.strictEqual(ids.length, 81);
   const shells = ids.filter(id => cityFile(id).city.shell);
-  assert.strictEqual(shells.length, 70);
+  assert.strictEqual(shells.length, 70 - require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5)).length, 'Wave 2: the OpenStreetMap provinces are full too');
   for (const id of NEW5) assert.ok(!cityFile(id).city.shell, id + ' is still a shell');
 });
 
@@ -272,7 +272,7 @@ test('labels: Konya says "Data as of <its feed\'s date> · Konya Büyükşehir G
 test('labels: the six cities and the shells keep what they showed', () => {
   const N = NOTE();
   for (const id of ['istanbul', 'antalya', 'bursa']) assert.strictEqual(N.provNoteFor(cityFile(id).city), null, id);
-  assert.strictEqual(N.provNoteFor(cityFile('trabzon').city).kind, 'later');
+  assert.strictEqual(N.provNoteFor(cityFile('eskisehir').city).kind, 'later');   // Trabzon has OSM buses since Wave 2
 });
 
 /* the cities from feeds have no land-use or places file yet (a later update): the page must not ask for one (a 404 per visit) */
@@ -344,4 +344,16 @@ test('review: where no fare is published, no screen shows a price, the Cheapest 
   assert.ok((src('19-assistant.js').match(/fareKnown\(\)/g) || []).length >= 2, 'the assistant: fare_info and the quick fare answer');
   const V = H.i18nValues();
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].fareNone, l + ': fareNone');
+});
+
+/* ---- the bot review on PR #56 ---- */
+test('review: Eskişehir and Adana are kept apart from the lines process-city.cjs builds (not shipped until checked)', () => {
+  const P = require('../process-city.cjs');
+  assert.ok(!('eskisehir' in P.CITY_LINES) && !('adana' in P.CITY_LINES));
+  assert.ok(P.NOT_SHIPPED.eskisehir.length && P.NOT_SHIPPED.adana.length, 'their relations are still written down for the later check');
+});
+test('review: a GTFS stop with no coordinates is left out, never placed at 0,0', async () => {
+  const g = await G.parseGtfs(MINI);
+  assert.ok(!g.stops.has('S9'), 'S9 has blank coordinates');
+  for (const s of g.stops.values()) assert.ok(s.lat !== 0 && s.lng !== 0);
 });

@@ -88,10 +88,11 @@ test('provinces: plates match OSM\'s ISO codes', () => {
   for (const r of REG().provinces) assert.strictEqual(r.osmIso, 'TR-' + r.plate, r.slug);
 });
 
-test('provinces: tiers are 8 / 14 / 18 / 41, and tier 1 is the eight timetable cities', () => {
-  const p = REG().provinces, n = [0, 0, 0, 0, 0];
-  for (const r of p) n[r.tier]++;
-  assert.deepStrictEqual(n.slice(1), [8, 14, 18, 41]);
+/* V6.0 Wave 2: the tiers of the provinces without a feed are counted from OpenStreetMap every week (osm-summary.json), no longer the
+   8 / 14 / 18 / 41 measured on 10 Dec 2026 */
+test('provinces: tier 1 is the eight timetable cities, and every OSM province\'s tier and mode follow its counts', () => {
+  const p = REG().provinces, S = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'osm-summary.json'), 'utf8')), O = require('../osm-transit.cjs');
+  for (const r of p) if (S[r.slug]) { assert.strictEqual(r.tier, O.tierFor(S[r.slug].counts), r.slug); assert.strictEqual(r.routingMode, O.modeFor(S[r.slug].counts), r.slug); }
   assert.deepStrictEqual(p.filter(r => r.tier === 1).map(r => r.slug).sort(), ['ankara', 'antalya', 'bursa', 'gaziantep', 'istanbul', 'izmir', 'kocaeli', 'konya']);
 });
 

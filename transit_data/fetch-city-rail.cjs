@@ -1,7 +1,7 @@
 'use strict';
 /* V6.0 Wave 1b: the OSM geometry of the Wave 1b cities' urban rail (the relations listed in process-city.cjs CITY_LINES).
  *
- *   node transit_data/fetch-city-rail.cjs            then   node transit_data/process-city.cjs adana eskisehir kayseri samsun bilecik
+ *   node transit_data/fetch-city-rail.cjs            then   node transit_data/process-city.cjs kayseri samsun bilecik
  *
  * Writes transit_data/raw/rail-geom-wave1b.json (raw Overpass `out geom` + the stop nodes; git-ignored). curl, not fetch (this PC
  * re-signs HTTPS); the three mirrors of overpass.cjs, each answer checked by its classifyReply. Exit 2: every mirror was busy.

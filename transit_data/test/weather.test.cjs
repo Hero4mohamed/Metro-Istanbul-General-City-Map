@@ -216,7 +216,9 @@ test('every city has places to ask about, inside its own box, and the card names
     const c = cities[id];
     assert.ok(c.center && c.center.length === 2, id + ': no centre for the hero');
     if (id === 'istanbul') continue;                       // İstanbul's districts are in the script, the rest are in cities.json
-    assert.ok(Array.isArray(c.districts) && c.districts.length >= 8, id + ': too few districts for a weather list');
+    /* V6.0 Wave 2: a province with fewer than 8 districts (Batman, Yalova) lists all of them */
+    const all = (JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'province-districts.json'), 'utf8')).provinces[id] || []).length;
+    assert.ok(Array.isArray(c.districts) && c.districts.length >= Math.min(8, all || 8), id + ': too few districts for a weather list');
     for (const [name, la, lo] of c.districts) {
       assert.ok(name && typeof la === 'number' && typeof lo === 'number', id + ': a district is malformed');
       // districts are the whole PROVINCE (Beypazarı is 150 km from Ankara's centre), so this is a check for a typo — a sign, a swapped pair — not for the city limits
