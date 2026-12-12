@@ -4322,6 +4322,117 @@ const MUTATIONS = [
     expect: "review: where no fare is published",
     apply: h => h.replace(".filter(sv=> sv[0]!=='fare' || fareKnown());", ";"),
   },
+  /* ---- V6.0 Wave 2: OpenStreetMap lines for the provinces. Run: MUT_ONLY="wave2:" ---- */
+  {
+    name: "wave2: a map-only province's note promises trips",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "labels: an OpenStreetMap province says",
+    apply: h => h.replace("(n.mode === 'map_only' ? W.provMapOnly : W.provOsmEstimated)", "W.provOsmEstimated"),
+  },
+  {
+    name: "wave2: a map-only province plans trips anyway",
+    file: "transit_data/src/14-alerts.js",
+    expect: "planner: in a map-only province",
+    apply: h => h.replace(/(function runRoute\(\)\{[\s\S]{0,200}?)if\(CITY\.routingMode === 'map_only'\)\{/, '$1if(false){'),   // runRoute's, not planAdventure's
+  },
+  {
+    name: "wave2: a route line only goes to Overpass instead of its saved shape",
+    file: "transit_data/src/16-intercity.js",
+    expect: "bus panel: a route line only",
+    apply: h => h.replace("const baked = ref && BUS_DIR.some(d => d.ref === ref && d.lineOnly) && BUS_GEOM && BUS_GEOM[ref];", "const baked = null;"),
+  },
+  {
+    name: "wave2: an OpenStreetMap province loses its station markers",
+    file: "transit_data/src/24e-province-shell.js",
+    expect: "map: an OpenStreetMap province keeps",
+    apply: h => h.replace("if (!(CITY.shell || CITY.osm)) return;", "if (!CITY.shell) return;"),
+  },
+  {
+    name: "wave2: an unchecked fare is said to be unpublished",
+    file: "transit_data/src/02-settings.js",
+    expect: "fares: a province whose fares were not checked",
+    apply: h => h.replace("function fareNoneText(){", "function fareNoneTextX(){"),
+  },
+  {
+    name: "wave2: two Adana bus lines share a name",
+    file: "transit_data/osm/adana.json",
+    expect: "osm data: every province file",
+    apply: h => { const o = JSON.parse(h); o.bus.dir[1].ref = o.bus.dir[0].ref; return JSON.stringify(o); },
+  },
+  {
+    name: "wave2: a ferry ships with a nameless end",
+    file: "transit_data/osm/canakkale.json",
+    expect: "osm data: every province file",
+    apply: h => { const o = JSON.parse(h); o.lines[0].stations[0].name = ''; return JSON.stringify(o); },
+  },
+  {
+    name: "wave2: the weekly job calls curl.exe on Linux",
+    file: "transit_data/fetch-osm-transit.cjs",
+    expect: "refresh: the weekly job",
+    apply: h => h.replace("process.platform === 'win32' ? 'curl.exe' : 'curl'", "'curl.exe'"),
+  },
+  {
+    name: "wave2: a partial weekly run is processed",
+    file: ".github/workflows/osm-transit.yml",
+    expect: "refresh: the weekly job",
+    apply: h => h.replace('if [ "$code" -eq 2 ]; then', 'if false; then'),
+  },
+  /* the Wave 2 final review's fixes */
+  {
+    name: "wave2: İstanbul's lines with no stop list say 'Stops not mapped'",
+    file: "transit_data/src/16-intercity.js",
+    expect: "review: the saved-shape",
+    apply: h => h.replace("const baked = ref && BUS_DIR.some(d => d.ref === ref && d.lineOnly) && BUS_GEOM && BUS_GEOM[ref];", "const baked = ref && BUS_GEOM && BUS_GEOM[ref];"),
+  },
+  {
+    name: "wave2: the Adventure planner plans in a map-only province",
+    file: "transit_data/src/14-alerts.js",
+    expect: "review: the Adventure planner",
+    apply: h => h.replace("function planAdventure(){\n  if(CITY.routingMode === 'map_only'){", "function planAdventure(){\n  if(false){").replace("function planAdventure(){\r\n  if(CITY.routingMode === 'map_only'){", "function planAdventure(){\r\n  if(false){"),
+  },
+  {
+    name: "wave2: an OpenStreetMap province draws no station markers",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "review: an OpenStreetMap province draws",
+    apply: h => h.replace("if (!city || !(city.shell || city.osm)) return [];", "if (!city || !city.shell) return [];"),
+  },
+  {
+    name: "wave2: an unnamed OSM stop gets a made-up Turkish name",
+    file: "transit_data/src/07-routing.js",
+    expect: "review: a stop position with no name",
+    apply: h => h.replace("((typeof CITY !== 'undefined' && CITY.osm) ? t('busStopUnnamed') : line.ref+' durağı')", "(line.ref+' durağı')"),
+  },
+  /* ---- V6.0 Wave 3: the Report stale data link. Run: MUT_ONLY="wave3:" ---- */
+  {
+    name: "wave3: the stale-data link opens an empty box",
+    file: "transit_data/src/19-assistant.js",
+    expect: "stale data: the feedback box opens with the province already named",
+    apply: h => h.replace("if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()){ ta.value = prefill; fbPrefill = prefill; }", ""),
+  },
+  {
+    name: "wave3: the stale-data link replaces what the rider typed",
+    file: "transit_data/src/19-assistant.js",
+    expect: "stale data: the feedback box opens with the province already named",
+    apply: h => h.replace("&& prefill && !ta.value.trim()){ ta.value = prefill;", "&& prefill){ ta.value = prefill;"),
+  },
+  {
+    name: "wave3: the province note loses its stale-data link",
+    file: "transit_data/src/24e-province-shell.js",
+    expect: "stale data: every province note carries the link",
+    apply: h => h.replace("openFeedback(t('staleDataPrefill').replace('{p}', CITY.label))", "openFeedback()"),
+  },
+  {
+    name: "wave3: a report that is only the filled-in start is sent",
+    file: "transit_data/src/19-assistant.js",
+    expect: "stale data: a report that is still only the filled-in start",
+    apply: h => h.replace("if(fbPrefill && ta.value.trim() === fbPrefill.trim()){", "if(false){"),
+  },
+  {
+    name: "wave3: the note wires a stale-data link it never built",
+    file: "transit_data/src/24e-province-shell.js",
+    expect: "stale data: the note builds the link it wires",
+    apply: h => h.replace("'<a href=\"#feedback\" class=\"prov-stale\">' + svgEsc(t('staleData')) + '</a>' +", ""),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

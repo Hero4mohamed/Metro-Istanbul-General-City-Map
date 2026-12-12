@@ -28,8 +28,10 @@ test('airports: every city has its airport, and every button leads to an officia
      OpenStreetMap airports are the second witness. */
   const POI = H.json('province-pois.json').provinces;
   const noAirport = c => !(H.cities()[c].airports || []).length && !((POI[c] || {}).airports || []).length;
-  assert.deepStrictEqual(CITIES.filter(c => !A.airportBoards(c).length && !noAirport(c)), [], 'a city of the app has no airport in the Airports tab');
-  assert.deepStrictEqual(CITIES.filter(noAirport), ['bilecik'], 'only Bilecik has no airport of its own');
+  /* V6.0 Wave 2: the provinces from OpenStreetMap show their airports on the map, without a flight board: which airports DHMİ's board
+     covers is not checked for them yet */
+  assert.deepStrictEqual(CITIES.filter(c => !H.cities()[c].osm && !A.airportBoards(c).length && !noAirport(c)), [], 'a city of the app has no airport in the Airports tab');
+  assert.deepStrictEqual(CITIES.filter(c => !H.cities()[c].osm).filter(noAirport), ['bilecik'], 'only Bilecik has no airport of its own');
   assert.deepStrictEqual(Object.keys(A.AIRPORT_BOARDS).filter(c => !CITIES.includes(c)), [], 'airports are listed for a city the app does not have');
   for (const city of CITIES) {
     const list = A.airportBoards(city);

@@ -36,7 +36,7 @@
     "e": 36.409578
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -270,7 +270,7 @@
     "e": 28.87821
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -299,7 +299,7 @@
     "e": 28.999527
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -415,7 +415,7 @@
     "e": 32.582145
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -501,8 +501,8 @@
     "w": 25.565631,
     "e": 27.548697
    },
-   "tier": 4,
-   "routingMode": "none",
+   "tier": 3,
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -560,7 +560,7 @@
     "e": 35.530935
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -589,7 +589,7 @@
     "e": 30.083185
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -618,7 +618,7 @@
     "e": 41.366581
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -647,7 +647,7 @@
     "e": 27.013215
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -677,8 +677,8 @@
     "w": 38.357392,
     "e": 40.351581
    },
-   "tier": 4,
-   "routingMode": "none",
+   "tier": 3,
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -825,7 +825,7 @@
     "e": 39.182498
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -943,7 +943,7 @@
     "e": 31.539715
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1060,7 +1060,7 @@
     "w": 42.100662,
     "e": 43.749954
    },
-   "tier": 3,
+   "tier": 4,
    "routingMode": "none",
    "noticesMode": "none"
   },
@@ -1090,7 +1090,7 @@
     "e": 34.60676
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -1295,7 +1295,7 @@
     "e": 39.166389
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1324,7 +1324,7 @@
     "e": 29.118632
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1413,7 +1413,7 @@
     "e": 29.793205
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1470,8 +1470,8 @@
     "w": 34.238805,
     "e": 35.166401
    },
-   "tier": 2,
-   "routingMode": "none",
+   "tier": 3,
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -1557,8 +1557,8 @@
     "w": 40.151646,
     "e": 41.429603
    },
-   "tier": 2,
-   "routingMode": "none",
+   "tier": 3,
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1589,7 +1589,7 @@
     "e": 31.012666
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -1676,7 +1676,7 @@
     "e": 35.586612
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -1705,7 +1705,7 @@
     "e": 38.772358
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1734,7 +1734,7 @@
     "e": 28.320349
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1762,7 +1762,7 @@
     "w": 35.439577,
     "e": 37.622458
    },
-   "tier": 3,
+   "tier": 4,
    "routingMode": "none",
    "noticesMode": "none"
   },
@@ -1792,7 +1792,7 @@
     "e": 40.507766
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1820,8 +1820,8 @@
     "w": 38.731923,
     "e": 40.403829
    },
-   "tier": 4,
-   "routingMode": "none",
+   "tier": 3,
+   "routingMode": "map_only",
    "noticesMode": "none"
   },
   {
@@ -1967,7 +1967,7 @@
     "w": 31.126733,
     "e": 32.294704
    },
-   "tier": 3,
+   "tier": 4,
    "routingMode": "none",
    "noticesMode": "none"
   },
@@ -2113,7 +2113,7 @@
     "e": 41.821916
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -2171,7 +2171,7 @@
     "e": 32.938981
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -2199,7 +2199,7 @@
     "w": 42.315922,
     "e": 43.474145
    },
-   "tier": 3,
+   "tier": 4,
    "routingMode": "none",
    "noticesMode": "none"
   },
@@ -2258,7 +2258,7 @@
     "e": 29.558304
    },
    "tier": 3,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {

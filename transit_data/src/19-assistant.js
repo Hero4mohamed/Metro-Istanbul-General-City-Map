@@ -807,7 +807,7 @@ function transportTool(name, args){
       return { place:p.name, buses:[...refs].sort(trCmp) };
     }
     if(name === "fare_info"){
-      if(!fareKnown()) return { card:"", per_boarding:null, currency:"TRY", transfers:[], note:t("fareNone") };
+      if(!fareKnown()) return { card:"", per_boarding:null, currency:"TRY", transfers:[], note:fareNoneText() };
       return { card:CITY.card || "", per_boarding:FARE && FARE.base, currency:"TRY",
                transfers:(FARE && FARE.xfer) || [], note:t(FARE && FARE.noteKey || "fareNote") };
     }
@@ -955,7 +955,7 @@ function transportTool(name, args){
 
     /* --- fares --- */
     if(/(fare|ticket|how much|price|cost|ucret|ücret|ne kadar|bilet|fiyat)/.test(f)){
-      if(!fareKnown()){ aiSay(svgEsc(t("fareNone"))); return; }
+      if(!fareKnown()){ aiSay(svgEsc(fareNoneText())); return; }
       if(FARE && FARE.base != null){
         const card = CITY.card || "";
         let txt = "<b>" + svgEsc(card) + "</b> — " + FARE.base + "₺ " +
@@ -1226,11 +1226,13 @@ function feedbackMail(o){
 }
 /* ==FEEDBACK-PURE-END== */
 let fbKind = 'problem';
+let fbPrefill = '';   // V6.0 Wave 3: what openFeedback filled in (a report that is still only that is refused like an empty one)
 function feedbackNote(key){ const n = document.getElementById('fbNote'); if(n) n.textContent = key ? t(key).replace('{to}', '__CONTACT_EMAIL__') : ''; }
 /* Send by email (or, with copy, put the whole message on the clipboard for people with no email app) */
 async function feedbackSend(copy){
   const ta = document.getElementById('fbText');
   if(!ta || !ta.value.trim()){ feedbackNote('fbEmpty'); if(ta) ta.focus(); return; }
+  if(fbPrefill && ta.value.trim() === fbPrefill.trim()){ feedbackNote('fbEmpty'); ta.focus(); return; }
   const m = feedbackMail({ to: '__CONTACT_EMAIL__', version: '__APP_VERSION__', kind: fbKind, text: ta.value,
     tech: document.getElementById('fbTech').checked ? diagReportText() : '' });
   if(copy){
@@ -1242,10 +1244,13 @@ async function feedbackSend(copy){
   feedbackNote(m.cut ? 'fbCut' : 'fbOpened');
 }
 /* Settings › App & data, at the form (the "Report a problem" link under the notices comes here) */
-function openFeedback(){
+/* V6.0 Wave 3: prefill (the "Report stale data" link of a province note) starts an empty box with the province named; what the
+   rider already typed is never replaced */
+function openFeedback(prefill){
   openSettings();
   const sec = document.querySelector('.sp-sec[data-sec="app"]'); if(sec) sec.open = true;
   const ta = document.getElementById('fbText');
+  if(ta && typeof prefill === 'string' && prefill && !ta.value.trim()){ ta.value = prefill; fbPrefill = prefill; }
   if(ta) setTimeout(() => { try{ ta.scrollIntoView({ block: 'center' }); ta.focus(); }catch(e){} }, 250);
 }
 

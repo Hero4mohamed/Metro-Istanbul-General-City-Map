@@ -1,0 +1,86 @@
+name: Refresh OpenStreetMap lines (all provinces)
+
+# V6.0 Wave 2: the bus, trolleybus and ferry routes OpenStreetMap has for every province without an operator feed. Once a week
+# this asks Overpass for each province (fetch-osm-transit.cjs), turns the routes into transit_data/osm/<province>.json and the
+# registry's tiers and routing modes (process-osm-transit.cjs), rebuilds the site, tests it and commits.
+
+on:
+  schedule:
+    - cron: '23 3 * * 2'        # 03:23 UTC every Tuesday
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions:  write               # lets it dispatch pages.yml — see the publish step
+
+concurrency:
+  group: osm-transit
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0        # a shallow clone cannot rebase when a push loses a race
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      # Exit 2: some province could not be fetched (every Overpass mirror busy). A partial run is never processed: it would drop
+      # the lines of the provinces it missed. That is a warning and a quiet stop; the last good files stay.
+      - name: Fetch every province's routes from Overpass
+        id: fetch
+        run: |
+          set +e
+          node transit_data/fetch-osm-transit.cjs
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::warning title=OSM lines refresh skipped::some provinces could not be fetched from Overpass; the last good files were kept."
+            echo "reached=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
+      - name: Process, rebuild
+        if: steps.fetch.outputs.reached != 'false'
+        run: |
+          node transit_data/process-osm-transit.cjs
+          node transit_data/build.cjs
+      # The rebuilt index.html is committed, so the suite runs before anything is committed.
+      - name: Verify the rebuilt artifact
+        if: steps.fetch.outputs.reached != 'false'
+        run: npm test
+      # No [skip ci]: Pages publishes the last artifact uploaded by pages.yml.
+      - name: Commit if changed
+        if: steps.fetch.outputs.reached != 'false'
+        id: commit
+        run: |
+          FILES="transit_data/osm transit_data/osm-summary.json transit_data/provinces.json transit_data/bus-data-*.json transit_data/bus-geom-*.json transit_data/city-*.json index.html sw.js"
+          git add -A $FILES
+          if git diff --cached --quiet; then
+            echo "No change — OpenStreetMap lines already current."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name  "osm-transit-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh OpenStreetMap lines for the provinces"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "OSM lines refreshed (attempt $attempt)."
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt — rebasing onto origin/main"
+            git pull --rebase --autostash origin main || exit 1
+          done
+          echo "::error::could not push the OSM lines refresh after 3 attempts"
+          exit 1
+
+      # A push with the default GITHUB_TOKEN never starts pages.yml; workflow_dispatch is the documented exception.
+      - name: Publish to Pages
+        if: steps.fetch.outputs.reached != 'false' && (steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main

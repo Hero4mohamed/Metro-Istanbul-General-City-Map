@@ -39,7 +39,7 @@ test('wave0: a changed input turns the pin off and names the file; unchanged inp
 });
 
 test('wave0: every bot that rebuilds the site also commits the city files', () => {
-  for (const wf of ['accessibility', 'bus-gtfs', 'city-gtfs', 'landuse', 'places', 'planned']) {
+  for (const wf of ['accessibility', 'bus-gtfs', 'city-gtfs', 'landuse', 'osm-transit', 'places', 'planned']) {
     const y = H.read('.github/workflows/' + wf + '.yml');
     const add = y.split('\n').filter(l => /git add|FILES=/.test(l)).join('\n');
     assert.match(add, /transit_data\/city-\*\.json/, wf + '.yml rebuilds but does not commit transit_data/city-*.json');
@@ -222,7 +222,8 @@ test('boot: the failure message follows the app language (Turkish, Arabic right-
 test('status page: city coverage is counted from the city files', () => {
   const { coverage } = require('../gen-status.cjs');
   const c = coverage();
-  assert.strictEqual(c.totals.cities, 11, 'cities with networks counted (the six + five from Wave 1b): ' + c.totals.cities);
+  const osm = require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5));
+  assert.strictEqual(c.totals.cities, 11 + osm.length, 'cities with networks counted (the six + five from Wave 1b + the OpenStreetMap provinces): ' + c.totals.cities);
   assert.strictEqual(c.totals.provinces, 81, 'provinces counted: ' + c.totals.provinces);
   let lines = 0, stations = 0;
   for (const id of Object.keys(H.bootFiles().cities).filter(x => !cityFile(x).city.shell)) {

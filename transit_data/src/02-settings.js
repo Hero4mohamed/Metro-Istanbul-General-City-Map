@@ -491,6 +491,8 @@ function setFareCard(v, rerun){ fareCard=v;
   if(rerun){ if(plannerMode==="adv") planAdventure(); else if(currentOpts.length) runRoute(); } }
 /* V6.0 Wave 1b: false where the operator publishes no fare (Bozüyük): no price, no Cheapest sort, no fare note anywhere */
 function fareKnown(){ return !(typeof FARE.base!=='number' && !FARE.cards); }
+/* V6.0 Wave 2: why there is no price: the operator publishes none (Bozüyük), or TurkMaps has not checked the fares yet (OpenStreetMap provinces) */
+function fareNoneText(){ return CITY.noFare === 'unchecked' ? t('fareUnchecked').replace('{p}', CITY.label) : t('fareNone'); }
 function estimateFare(it){
   const rides=(it.steps||[]).filter(s=>s.type==='ride');
   if(!rides.length) return { taps:0, tl:0, charged:0, refund:0, legs:[] };

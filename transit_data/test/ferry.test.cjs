@@ -17,7 +17,8 @@ const CITIES = Object.keys(mask);
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
 
 test('ferries: the cities with a water mask are the cities that have ferry lines', () => {
-  const withFerries = Object.keys(H.cities()).filter(id => ferriesOf(id).length).sort();
+  /* V6.0 Wave 2: OpenStreetMap ferries (source osm) follow the sea as mapped; the water mask re-routes the curated lines only */
+  const withFerries = Object.keys(H.cities()).filter(id => ferriesOf(id).filter(l => l.source !== 'osm').length).sort();
   assert.deepStrictEqual(CITIES.slice().sort(), withFerries, 'a city has ferry lines and no water mask (add its box to fetch-water-mask.cjs), or the other way round');
   assert.ok(ferriesOf('istanbul').length >= 13, 'İstanbul lost ferry lines');
 });

@@ -14,10 +14,11 @@ const cityFile = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
 /* ---------- Task 3: the other 75 provinces as shell cities ---------- */
 
 /* V6.0 Wave 1b: five provinces became full cities, so 70 shells are left */
-const FULL = SIX.concat(['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik']);
+/* V6.0 Wave 2: and the provinces with OpenStreetMap lines (transit_data/osm/<id>.json) */
+const FULL = SIX.concat(['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik'], require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5)));
 test('shells: 70 city files, one per province without lines yet, each with lines [] and shell: true', () => {
   const shells = REG().filter(r => !FULL.includes(r.slug));
-  assert.strictEqual(shells.length, 70);
+  assert.strictEqual(shells.length, 81 - FULL.length);
   for (const r of shells) {
     const f = cityFile(r.slug), c = f.city;
     assert.deepStrictEqual(c.lines, [], r.slug);
@@ -70,7 +71,8 @@ test('stubs: all 81 provinces, with shell, tier, region and plate; the six keep 
     assert.strictEqual(!!s.shell, !FULL.includes(id), id);
     if (s.shell) { assert.strictEqual(s.lineCount, 0, id); assert.deepStrictEqual(s.modeKeys, [], id); }
   }
-  for (const id of FULL) assert.ok(stubs[id].lineCount > 0, id);
+  /* Wave 2: a province with OpenStreetMap buses only counts no rail lines; its menu shows the bus mode */
+  for (const id of FULL) assert.ok(stubs[id].lineCount > 0 || stubs[id].modeKeys.includes('bus') || stubs[id].modeKeys.includes('ferry'), id);
 });
 
 test('loader: a stored shell province (irn_city: bayburt) boots it at this build\'s ?v=', async () => {
@@ -353,7 +355,7 @@ test('shell screen: a tier-4 province shows the open-data note and the OpenStree
 });
 
 test('shell screen: a tier-2 or tier-3 province with no lines yet shows the later-update note', () => {
-  for (const id of ['eskisehir', 'trabzon', 'adana']) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
+  for (const id of ['eskisehir'].concat(REG().filter(r => !FULL.includes(r.slug) && (r.tier === 2 || r.tier === 3)).map(r => r.slug))) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
 });
 
 test('shell screen: the six cities show neither', () => {
@@ -383,7 +385,8 @@ test('alerts: a province without live notices says "No live alerts", never "runn
 
 test('shell screen: the points layer has its own switch, shown only on a province screen', () => {
   assert.match(H.read('transit_data/app.template.html'), /id="swProvPoi" role="switch"/);
-  assert.match(SRC('24e-province-shell.js'), /if \(!CITY\.shell\) /);
+  /* Wave 2: an OpenStreetMap province keeps its points too */
+  assert.match(SRC('24e-province-shell.js'), /if \(!\(CITY\.shell \|\| CITY\.osm\)\) return;/);
 });
 
 
