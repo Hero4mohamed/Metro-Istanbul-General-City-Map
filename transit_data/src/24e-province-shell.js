@@ -33,15 +33,20 @@ let provPoiLayer = null;
     if (provPoiLayer) { if (on) provPoiLayer.addTo(map); else map.removeLayer(provPoiLayer); }
     if (typeof setSwitch === 'function') setSwitch('swProvPoi', on);
   });
-  /* the note, once a visit per province */
+})();
+
+/* the note, once a visit per province: shells (what is not here yet) and, since Wave 1b, the cities from feeds (whose data, how old;
+   or that the times are estimates) */
+(function () {
   const n = provNoteFor(CITY);
   let seen = false;
   try { seen = sessionStorage.getItem('irn_provnote_' + CITY_ID) === '1'; } catch (e) {}
   if (!n || seen) return;
   const box = document.createElement('div');
   box.className = 'prov-note glass'; box.id = 'provNote'; box.setAttribute('role', 'status');
-  const msg = (n.kind === 'opendata' ? t('provNoteOpenData') : t('provNoteLater')).replace('{p}', CITY.label);
-  box.innerHTML = '<p>' + svgEsc(msg) + ' ' + svgEsc(t('provNoteShows')) + '</p>' +
+  const W = {}; for (const k of ['provDataAsOf', 'provNoteEstimated', 'provNoBusMapped', 'provNoteOpenData', 'provNoteLater']) W[k] = t(k);
+  const msg = provNoteLine(n, CITY.label, W, lang);
+  box.innerHTML = '<p>' + svgEsc(msg) + (CITY.shell ? ' ' + svgEsc(t('provNoteShows')) : '') + '</p>' +
     (n.kind === 'opendata' ? '<a href="' + n.osmUrl + '" target="_blank" rel="noopener">' + svgEsc(t('provImproveOsm')) + ' ↗</a>' : '') +
     '<button type="button" class="prov-note-x" aria-label="' + svgEsc(t('provClose')) + '">✕</button>';
   box.querySelector('.prov-note-x').addEventListener('click', () => {

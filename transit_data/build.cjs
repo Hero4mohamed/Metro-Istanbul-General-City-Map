@@ -36,6 +36,9 @@ const liveOnly = lines => lines.filter(l => l.scope !== 'planned');
 const BUS_CITIES = {
   istanbul: { dir:'bus-directory.json', graph:'bus-graph.json', sched:'bus-schedules.json', geom:'bus-geom.json' },
   kocaeli:  { dir:'kocaeli-bus-directory.json', graph:'kocaeli-bus-graph.json', sched:'kocaeli-bus-schedules.json' },
+  /* V6.0 Wave 1b: from the cities' own GTFS feeds (process-city-gtfs.cjs), with real timetables and road shapes */
+  konya:     { dir:'konya-bus-directory.json', graph:'konya-bus-graph.json', sched:'konya-bus-schedules.json', geom:'konya-bus-geom.json' },
+  gaziantep: { dir:'gaziantep-bus-directory.json', graph:'gaziantep-bus-graph.json', sched:'gaziantep-bus-schedules.json', geom:'gaziantep-bus-geom.json' },
   ankara:   { dir:'ankara-bus-directory.json', graph:'ankara-bus-graph.json', sched:'ankara-bus-schedules.json' },
   izmir:    { dir:'izmir-bus-directory.json', graph:'izmir-bus-graph.json', sched:'izmir-bus-schedules.json', geom:'izmir-bus-geom.json' }
 };
@@ -112,6 +115,33 @@ cities.izmir.lines    = liveOnly(izmir).concat(plannedFor('izmir'));
 cities.bursa.lines    = liveOnly(bursa).concat(plannedFor('bursa'));
 cities.antalya.lines  = liveOnly(antalya).concat(plannedFor('antalya'));
 cities.kocaeli.lines  = liveOnly(kocaeli).concat(plannedFor('kocaeli'));
+/* V6.0 Wave 1b: provinces that became full cities (cities-feeds.json). The six of cities.json are what the worker keeps at install;
+   these are kept once opened, like the shell provinces. Timing and fares only where the city's own timetable feed gives them. */
+const PRECACHE_CITIES = Object.keys(cities);
+{
+  const feeds = JSON.parse(fs.readFileSync(path.join(DIR, 'cities-feeds.json'), 'utf8')).cities;
+  /* every file this reads, by name (data.test holds each to a provenance entry) */
+  const FEED_FILES = ['konya-lines.json', 'konya-timing.json', 'gaziantep-lines.json', 'gaziantep-timing.json', 'kayseri-lines.json', 'samsun-lines.json', 'bilecik-lines.json'];
+  const feedFile = f => { if (!FEED_FILES.includes(f)) { console.error('build: ' + f + ' is read but not listed in FEED_FILES'); process.exit(1); } return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); };
+  const fares = JSON.parse(fs.readFileSync(path.join(DIR, 'feed-fares.json'), 'utf8'));
+  const prov = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(DIR, 'provinces.json'), 'utf8')).provinces.map(p => [p.slug, p]));
+  const pois = JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces;
+  const datasets = JSON.parse(fs.readFileSync(path.join(DIR, 'provenance.json'), 'utf8')).datasets;
+  for (const [id, e] of Object.entries(feeds)) {
+    const c = Object.assign({}, e);
+    delete c.feed; delete c.sourceLabel;
+    c.fromFeed = true;   // no land-use or places file of its own yet (08-basemap, 06b-gazetteer)
+    /* what the screen says about the data (24c provNoteFor): the feed's own date and name, or that the times are estimates */
+    c.routingMode = prov[id].routingMode;
+    if (e.sourceLabel) c.dataSource = { asOf: datasets[`${id}-lines.json`].publishedAt, label: e.sourceLabel };
+    c.box = prov[id].box;
+    c.lines = liveOnly(feedFile(`${id}-lines.json`)).concat(plannedFor(id));
+    if (e.has.lineTiming) c.timing = feedFile(`${id}-timing.json`);
+    if (fares[id]) c.fare = fares[id];
+    if (!c.airports) c.airports = pois[id].airports.map(a => ({ code: a.code, label: c.label + ' (' + a.code + ')', name: a.name, lat: a.lat, lng: a.lng }));
+    cities[id] = c;
+  }
+}
 /* V4.4.1: every ferry line is re-routed over the water the base map draws (water-mask.json), one position per pier, and lines that
    share a stretch of sea share one path. See ferry-water.cjs; test/ferry.test.cjs measures the result. */
 {
@@ -160,7 +190,7 @@ for (const id of shellIds) {
 const BOOT_FILES = {
   cities: Object.fromEntries(Object.keys(cities).concat(shellIds).map(id => [id, 'transit_data/city-' + id + '.json'])),
   intercity: 'transit_data/intercity-lines.json',
-  precache: Object.keys(cities).map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json'),
+  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json'),
 };
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any

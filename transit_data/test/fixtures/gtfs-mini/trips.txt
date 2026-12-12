@@ -1,0 +1,15 @@
+﻿route_id,service_id,trip_id,trip_headsign,direction_id,shape_id
+rT1,H,T1-07:00,Adli̇ye,0,SH1
+rT1,H,T1-07:10,Adli̇ye,0,SH1
+rT1,H,T1-07:20,Adli̇ye,0,SH1
+rT1,H,T1-10:00,Adli̇ye,0,SH1
+rT1,H,T1-10:30,Adli̇ye,0,SH1
+rT1,H,T1-back,Gar,1,SH1
+rT2,H,T2-a,Kampüs,0,
+rT2,H,T2-b,Kampüs,0,
+rB7a,H,B7a-06:00,Çarşı,0,SB
+rB7a,H,B7a-06:20,Çarşı,0,SB
+rB7b,H,B7b-wd,Çarşı,0,
+rT3,H,T3-loop,Gar,0,
+rB7c,H,B7c-wd,Sanayi,0,
+rB7b,C,B7b-sat,Çarşı,0,

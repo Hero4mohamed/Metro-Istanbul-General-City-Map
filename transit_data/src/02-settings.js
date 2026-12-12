@@ -489,9 +489,13 @@ function setFareCard(v, rerun){ fareCard=v;
   try{ localStorage.setItem("irn_farecard", v); }catch(e){}
   try{ renderCardSeg(); }catch(e){}
   if(rerun){ if(plannerMode==="adv") planAdventure(); else if(currentOpts.length) runRoute(); } }
+/* V6.0 Wave 1b: false where the operator publishes no fare (Bozüyük): no price, no Cheapest sort, no fare note anywhere */
+function fareKnown(){ return !(typeof FARE.base!=='number' && !FARE.cards); }
 function estimateFare(it){
   const rides=(it.steps||[]).filter(s=>s.type==='ride');
   if(!rides.length) return { taps:0, tl:0, charged:0, refund:0, legs:[] };
+  /* V6.0 Wave 1b: a city whose operator publishes no fare (Bozüyük) shows no price rather than NaN₺ */
+  if(!fareKnown()) return { taps:0, tl:0, charged:0, refund:0, legs:[], noFare:true };
   const card=cardDef(), scale=cardScale();
   const refundModes=(FARE.refund&&FARE.refund.modes)||[];
   const legs=[];                           // per-boarding: what is taken, and what comes back

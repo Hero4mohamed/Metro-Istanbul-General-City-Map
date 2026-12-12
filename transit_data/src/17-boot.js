@@ -380,7 +380,7 @@ function renderAnnouncements(){
   body.classList.toggle('ann-stale', stale.rail);        // greys the rail rows; each ferry row says for itself whether it is old
   const ferryRow = d => annRowHTML(d).replace('class="ann-item"', 'class="ann-item ' + (stale.ferry ? 'ann-old' : 'ann-fresh') + '"');
   /* V6.0 Wave 1a: TurkMaps reads no live notices for a shell province, so it cannot say the network runs normally: it says it has none */
-  if(CITY.shell){ body.innerHTML = `<div class="ann-none">${svgEsc(t('provNoAlerts').replace('{p}', CITY.label))}</div><div class="ann-note">${t('provNoAlertsWhy')}</div><div class="ann-foot"><a href="#feedback" data-fb-open>🐞 ${t('reportProblem')}</a></div>`; body.querySelectorAll('[data-fb-open]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openFeedback(); })); return; }
+  if(CITY.shell || CITY.fromFeed){ body.innerHTML = `<div class="ann-none">${svgEsc(t('provNoAlerts').replace('{p}', CITY.label))}</div><div class="ann-note">${t('provNoAlertsWhy')}</div><div class="ann-foot"><a href="#feedback" data-fb-open>🐞 ${t('reportProblem')}</a></div>`; body.querySelectorAll('[data-fb-open]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openFeedback(); })); return; }
   body.innerHTML = (stale.bar ? `<div class="ann-stalebar" role="status">⚠ ${t(stale.bar)}</div>` : '')
     + (nothing ? `<div class="ann-none">${t('annNone')}</div>` : rail.map(annRowHTML).join(''))
     + (ferry.length ? `<div class="ann-sub">⛴ ${t('annFerrySub')} · ${ferry.length}</div>${ferry.map(ferryRow).join('')}` : '')

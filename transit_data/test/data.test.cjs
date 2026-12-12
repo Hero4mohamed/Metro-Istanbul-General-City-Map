@@ -134,6 +134,8 @@ test('line refs are unique within each city', () => {
 test('every city can price a journey', () => {
   const broken = [];
   for (const [name, city] of Object.entries(H.cities())) {
+    /* V6.0 Wave 1b: a city whose operator publishes no fare says so (noFare: who, where, when) instead of a made-up one */
+    if (typeof city.noFare === 'string' && city.noFare.length > 20 && !city.fare) continue;
     if (!city.card) broken.push(name + ' (no fare card)');
     if (!city.fare || typeof city.fare.base !== 'number') broken.push(name + ' (no base fare)');
   }

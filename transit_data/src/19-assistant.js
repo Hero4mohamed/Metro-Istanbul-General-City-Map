@@ -807,6 +807,7 @@ function transportTool(name, args){
       return { place:p.name, buses:[...refs].sort(trCmp) };
     }
     if(name === "fare_info"){
+      if(!fareKnown()) return { card:"", per_boarding:null, currency:"TRY", transfers:[], note:t("fareNone") };
       return { card:CITY.card || "", per_boarding:FARE && FARE.base, currency:"TRY",
                transfers:(FARE && FARE.xfer) || [], note:t(FARE && FARE.noteKey || "fareNote") };
     }
@@ -954,6 +955,7 @@ function transportTool(name, args){
 
     /* --- fares --- */
     if(/(fare|ticket|how much|price|cost|ucret|ücret|ne kadar|bilet|fiyat)/.test(f)){
+      if(!fareKnown()){ aiSay(svgEsc(t("fareNone"))); return; }
       if(FARE && FARE.base != null){
         const card = CITY.card || "";
         let txt = "<b>" + svgEsc(card) + "</b> — " + FARE.base + "₺ " +

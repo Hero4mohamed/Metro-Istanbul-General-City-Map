@@ -34,7 +34,10 @@ const Q_POIS = '[out:json][timeout:600];area["ISO3166-1"="TR"][admin_level=2]->.
 const TIER1 = ['istanbul', 'ankara', 'izmir', 'bursa', 'antalya', 'kocaeli', 'konya', 'gaziantep'];
 const TIER2 = ['adana', 'aydin', 'balikesir', 'bilecik', 'edirne', 'eskisehir', 'kayseri', 'manisa', 'mugla', 'nevsehir', 'rize', 'samsun', 'batman', 'bartin'];
 const TIER3 = ['bolu', 'corum', 'denizli', 'diyarbakir', 'giresun', 'isparta', 'kars', 'kastamonu', 'malatya', 'sakarya', 'sinop', 'sivas', 'tekirdag', 'tokat', 'trabzon', 'zonguldak', 'ardahan', 'yalova'];
-const OPEN = ['istanbul', 'ankara', 'izmir', 'bursa', 'antalya', 'kocaeli'];   // the six cities with their own lines today
+const OPEN = ['istanbul', 'ankara', 'izmir', 'bursa', 'antalya', 'kocaeli'];   // the six cities with their own lines and live notices
+/* V6.0 Wave 1b: their own timetable feeds (scheduled), and OSM rail checked against the operator with estimated times */
+const TIMETABLE = ['konya', 'gaziantep'];
+const ESTIMATED = ['kayseri', 'samsun', 'bilecik'];
 /* old or everyday names a rider may type (spec: "old names") */
 const ALT = { sanliurfa: ['urfa'], kahramanmaras: ['maraş'], gaziantep: ['antep'], mersin: ['içel'], sakarya: ['adapazarı'],
   kocaeli: ['izmit'], elazig: ['elazığ'], afyonkarahisar: ['afyon'], hatay: ['antakya'] };
@@ -189,7 +192,7 @@ for (const row of reg.provinces) {
   Object.assign(row, {
     osmId: f.osmId, osmIso: f.osmIso, names: f.names, alt: f.alt, center: f.center, box: f.box,
     tier: TIER1.includes(row.slug) ? 1 : TIER2.includes(row.slug) ? 2 : TIER3.includes(row.slug) ? 3 : 4,
-    routingMode: OPEN.includes(row.slug) ? 'scheduled' : 'none',
+    routingMode: OPEN.includes(row.slug) || TIMETABLE.includes(row.slug) ? 'scheduled' : ESTIMATED.includes(row.slug) ? 'estimated' : 'none',
     noticesMode: OPEN.includes(row.slug) ? 'live' : 'none',
   });
 }

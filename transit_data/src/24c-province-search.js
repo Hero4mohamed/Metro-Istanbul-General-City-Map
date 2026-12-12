@@ -119,9 +119,26 @@ function provPullOpens(g, now) {
 /* ---- Task 7: what a shell province's screen shows (24e-province-shell.js draws it) ---- */
 /* the note: tier 4 has no local lines in open data at all; tiers 1–3 have some that later waves bring in; a full city has none */
 function provNoteFor(city) {
-  if (!city || !city.shell) return null;
+  if (!city) return null;
+  /* V6.0 Wave 1b: a full city from a timetable feed says how old it is and whose it is; one with no timetable says its times are
+     estimates (and, without buses, that none are mapped). The six cities of V5.2 say nothing here, as before. */
+  if (!city.shell) {
+    if (city.dataSource) return { kind: 'source', asOf: city.dataSource.asOf, source: city.dataSource.label };
+    if (city.routingMode === 'estimated') return { kind: 'estimated', noBus: !(city.has && city.has.bus) };
+    return null;
+  }
   const osmUrl = 'https://www.openstreetmap.org/#map=12/' + city.center[0] + '/' + city.center[1] + '&layers=T';
   return { kind: city.tier === 4 ? 'opendata' : 'later', osmUrl };
+}
+/* the note's text, in words W (one language's dictionary) and language code lang (for the date) */
+function provNoteLine(n, place, W, lang) {
+  if (n.kind === 'source') {
+    const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+      .format(new Date(n.asOf + 'T12:00:00Z'));
+    return W.provDataAsOf.replace('{d}', day) + ' · ' + n.source;
+  }
+  if (n.kind === 'estimated') return W.provNoteEstimated.replace('{p}', place) + (n.noBus ? ' ' + W.provNoBusMapped : '');
+  return (n.kind === 'opendata' ? W.provNoteOpenData : W.provNoteLater).replace('{p}', place);
 }
 /* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
 function provPoiList(city) {

@@ -1,0 +1,181 @@
+{
+ "note": "V6.0 Wave 1b: fares for cities added from timetable feeds, read from the operators' own pages (owner, 12 Dec 2026: research them now). Only numbers printed there are used. build.cjs puts each into its city's `fare`.",
+ "konya": {
+  "base": 35,
+  "xfer": [
+   21
+  ],
+  "noteKey": "fareNoteKon",
+  "source": "https://konyakart.konya.bel.tr/sayfa/konyakart-hakkinda-genel-bilgiler",
+  "checkedAt": "2026-12-12",
+  "transferRule": "KONYAKART: the 2nd and later rides on designated transfer lines are free; on other lines the 2nd ride within the set minutes is 40% off. The lines and the minutes are not published, so the 40% rule (35 -> 21, 15 -> 9) is used.",
+  "cards": {
+   "tam": {
+    "label": "KONYAKART · Tam",
+    "base": 35,
+    "xfer": [
+     21
+    ]
+   },
+   "indirimli": {
+    "label": "KONYAKART · İndirimli (öğrenci, 28 yaşa kadar)",
+    "base": 15,
+    "xfer": [
+     9
+    ]
+   },
+   "abonman": {
+    "label": "KONYAKART · Tam abonman (30 gün)",
+    "base": 0,
+    "xfer": [
+     0
+    ],
+    "unlimited": true,
+    "monthly": 2170
+   },
+   "abonmanInd": {
+    "label": "KONYAKART · İndirimli abonman (30 gün)",
+    "base": 0,
+    "xfer": [
+     0
+    ],
+    "unlimited": true,
+    "monthly": 565
+   }
+  }
+ },
+ "gaziantep": {
+  "base": 45,
+  "xfer": [
+   0,
+   45
+  ],
+  "noteKey": "fareNoteGaz",
+  "source": "https://gaziulas.com.tr/gaziantepkart/ucret-tarifesi",
+  "transferSource": "https://gaziulas.com.tr/gaziantepkart/ucretsiz-aktarma-sistemi",
+  "checkedAt": "2026-12-12",
+  "transferRule": "Gaziantep Kart: the 2nd boarding within 90 minutes is free between municipal buses, the tram, Gaziray and the B74 ring; to or from Özel Halk buses it is 60% of that boarding (not modelled: a 3rd boarding is full fare). Başpınar S06/S07 and rural lines have no transfer.",
+  "lineFares": {
+   "S06": {
+    "tam": 59,
+    "indirimli": 53,
+    "ogrenci": 22.5
+   },
+   "S07": {
+    "tam": 59,
+    "indirimli": 53,
+    "ogrenci": 22.5
+   },
+   "N01": {
+    "tam": 43,
+    "indirimli": 34,
+    "ogrenci": 21.5
+   },
+   "N02": {
+    "tam": 43,
+    "indirimli": 34,
+    "ogrenci": 21.5
+   },
+   "N03": {
+    "tam": 43,
+    "indirimli": 34,
+    "ogrenci": 21.5
+   },
+   "N04": {
+    "tam": 43,
+    "indirimli": 34,
+    "ogrenci": 21.5
+   },
+   "N05": {
+    "tam": 43,
+    "indirimli": 34,
+    "ogrenci": 21.5
+   }
+  },
+  "cards": {
+   "tam": {
+    "label": "Gaziantep Kart · Tam",
+    "base": 45,
+    "xfer": [
+     0,
+     45
+    ]
+   },
+   "indirimli": {
+    "label": "Gaziantep Kart · İndirimli",
+    "base": 42,
+    "xfer": [
+     0,
+     42
+    ]
+   },
+   "ogrenci": {
+    "label": "Gaziantep Kart · Öğrenci",
+    "base": 22.5,
+    "xfer": [
+     0,
+     22.5
+    ]
+   }
+  }
+ },
+ "kayseri": {
+  "base": 48,
+  "xfer": [
+   48
+  ],
+  "noteKey": "fareNoteKay",
+  "source": "https://kayseriulasim.com/tr/kayseri-ulasim/online-islemler/kart-turleri-ve-ucretler",
+  "checkedAt": "2026-12-12",
+  "transferRule": "Kayseri Ulaşım tariff valid from 17.10.2026: a transfer line costs the same 48 TL (no transfer discount); 05:00-06:45 early tariff 45.50 / 26.00 not modelled.",
+  "cards": {
+   "tam": {
+    "label": "KART38 · Tam",
+    "base": 48,
+    "xfer": [
+     48
+    ]
+   },
+   "indirimli": {
+    "label": "KART38 · İndirimli",
+    "base": 27,
+    "xfer": [
+     27
+    ]
+   },
+   "ogretmen": {
+    "label": "KART38 · Öğretmen",
+    "base": 43,
+    "xfer": [
+     43
+    ]
+   }
+  }
+ },
+ "samsun": {
+  "base": 30,
+  "xfer": [
+   0
+  ],
+  "noteKey": "fareNoteSam",
+  "source": "https://www.samulas.com.tr/ucret-tarifeleri",
+  "checkedAt": "2026-12-12",
+  "transferRule": "SAMULAŞ: tram 30 TL for 1-24 stations, 39 TL for 1-42, 5.75 inside the campus (Eğitim 21 / 23 / 3.50); transfers bus-tram within 1 hour free (9 TL after). The planner uses the 1-24 station fare.",
+  "cards": {
+   "tam": {
+    "label": "SAMKART · Tam",
+    "base": 30,
+    "xfer": [
+     0
+    ]
+   },
+   "egitim": {
+    "label": "SAMKART · Eğitim",
+    "base": 21,
+    "xfer": [
+     0
+    ]
+   }
+  }
+ }
+}

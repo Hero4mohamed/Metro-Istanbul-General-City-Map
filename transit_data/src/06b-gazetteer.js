@@ -437,7 +437,7 @@ function gazLoad() {
   if (GAZ.promise) return GAZ.promise;
   GAZ.state = 'loading';
   /* V6.0 Wave 1a: a shell province has no places file yet (search still finds its stations and the map's own names) */
-  GAZ.promise = (CITY.shell ? Promise.resolve({ ok: false }) : fetch('transit_data/places-' + CITY_ID + '.json'))
+  GAZ.promise = (CITY.shell || CITY.fromFeed ? Promise.resolve({ ok: false }) : fetch('transit_data/places-' + CITY_ID + '.json'))
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j || j.v !== 1) { GAZ.state = 'none'; return null; }

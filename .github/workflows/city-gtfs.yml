@@ -1,0 +1,89 @@
+name: Refresh city GTFS (Konya, Gaziantep)
+
+# V6.0 Wave 1b: Konya and Gaziantep publish their trams, Gaziray and buses as GTFS on their own open-data portals
+# (acikveri.konya.bel.tr, acikveri.gaziantep.bel.tr). Once a month this takes each city's newest feed, rebuilds its lines,
+# timing, bus files and provenance dates (the "Data as of" note), rebuilds the site, tests it and commits.
+
+on:
+  schedule:
+    - cron: '17 5 5 * *'        # 05:17 UTC on the 5th of each month
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions:  write               # lets it dispatch pages.yml — see the publish step
+
+concurrency:
+  group: city-gtfs
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0        # a shallow clone cannot rebase when a push loses a race
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      # Exit 2 from fetch-city-gtfs.cjs means only "the portal did not answer": that city is a warning and keeps its files,
+      # the other city still refreshes. Any other exit code (the dataset moved, no ZIP in it) fails the job.
+      - name: Fetch and process each city's feed
+        id: fetch
+        run: |
+          got=""
+          for city in konya gaziantep; do
+            set +e
+            node transit_data/fetch-city-gtfs.cjs "$city"
+            code=$?
+            set -e
+            if [ "$code" -eq 2 ]; then
+              echo "::warning title=$city GTFS refresh skipped::its open-data portal could not be reached from GitHub's servers; its files were left as they were."
+              continue
+            fi
+            if [ "$code" -ne 0 ]; then exit "$code"; fi
+            node --max-old-space-size=3072 transit_data/process-city-gtfs.cjs "$city"
+            got="$got $city"
+          done
+          if [ -z "$got" ]; then echo "reached=false" >> "$GITHUB_OUTPUT"; else echo "reached=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Rebuild site
+        if: steps.fetch.outputs.reached == 'true'
+        run: node transit_data/build.cjs
+      # The rebuilt index.html is committed, so the suite runs before anything is committed.
+      - name: Verify the rebuilt artifact
+        if: steps.fetch.outputs.reached == 'true'
+        run: npm test
+      # No [skip ci]: Pages publishes the last artifact uploaded by pages.yml.
+      - name: Commit if changed
+        if: steps.fetch.outputs.reached == 'true'
+        id: commit
+        run: |
+          FILES="transit_data/konya-*.json transit_data/gaziantep-*.json transit_data/bus-data-*.json transit_data/bus-geom-*.json transit_data/provenance.json transit_data/city-*.json index.html sw.js"
+          if git diff --quiet -- $FILES; then
+            echo "No change — both feeds already current."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name  "city-gtfs-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $FILES
+          git commit -m "chore: refresh Konya and Gaziantep GTFS"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "City GTFS refreshed (attempt $attempt)."
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt — rebasing onto origin/main"
+            git pull --rebase --autostash origin main || exit 1
+          done
+          echo "::error::could not push the city GTFS refresh after 3 attempts"
+          exit 1
+
+      # A push with the default GITHUB_TOKEN never starts pages.yml; workflow_dispatch is the documented exception.
+      - name: Publish to Pages
+        if: steps.fetch.outputs.reached == 'true' && (steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main

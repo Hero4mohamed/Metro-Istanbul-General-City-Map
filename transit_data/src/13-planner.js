@@ -767,7 +767,7 @@ const optLines = it => {
 function renderOptChips(){
   const el=document.getElementById('rOpts');
   if(currentOpts.length<2){ el.innerHTML=''; return; }
-  const sorts=[['pref',t('sortBest')],['time',t('sortTime')],['changes',t('sortChanges')],['walk',t('sortWalk')],['fare',t('sortFare')]];
+  const sorts=[['pref',t('sortBest')],['time',t('sortTime')],['changes',t('sortChanges')],['walk',t('sortWalk')],['fare',t('sortFare')]].filter(sv=> sv[0]!=='fare' || fareKnown());
   el.innerHTML=`<div class="ropts-h">${t('alternatives')}</div>`
     +`<div class="ropts-sort">${sorts.map(sv=>`<button data-sort="${sv[0]}" class="${optSort===sv[0]?'on':''}">${sv[1]}</button>`).join('')}</div>`
     +currentOpts.map((o,i)=>`<div class="ropt${i===currentOptIdx?' sel':''}" data-i="${i}">

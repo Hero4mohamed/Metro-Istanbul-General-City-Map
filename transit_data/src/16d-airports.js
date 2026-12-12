@@ -25,6 +25,11 @@ const AIRPORT_BOARDS = {
                arr:[{ k:'intl', url:'https://www.antalya-airport.aero/yolcu-ve-ziyaretciler/ucus-bilgileri/dis-hat-gelis' }, { k:'dom', url:'https://www.antalya-airport.aero/yolcu-ve-ziyaretciler/ucus-bilgileri/yurtici-gelis' }] } ],
   bursa:   [ { code:'YEI', name:'Yenişehir Havalimanı', both:AIR_DHMI, pick:true } ],
   kocaeli: [ { code:'KCO', name:'Cengiz Topel Havalimanı', both:AIR_DHMI, pick:true }, AIR_SAW ],
+  /* V6.0 Wave 1b: State Airports Authority airports, like Esenboğa (Bozüyük has none of its own) */
+  konya:     [ { code:'KYA', name:'Konya Havalimanı', both:AIR_DHMI, pick:true } ],
+  gaziantep: [ { code:'GZT', name:'Gaziantep Havalimanı', both:AIR_DHMI, pick:true } ],
+  kayseri:   [ { code:'ASR', name:'Kayseri Erkilet Havalimanı', both:AIR_DHMI, pick:true } ],
+  samsun:    [ { code:'SZF', name:'Samsun Çarşamba Havalimanı', both:AIR_DHMI, pick:true } ],
 };
 function airportBoards(city){ return AIRPORT_BOARDS[city] || []; }
 /* The buttons for one airport and one kind of board ('dep' or 'arr'): { links:[{ url, k }], shared, pick }.
