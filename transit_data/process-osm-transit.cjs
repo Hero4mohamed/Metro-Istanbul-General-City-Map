@@ -35,7 +35,7 @@ function main() {
     const n = new Map();
     for (const p of pts) { const s = G.provinceAt(topo, [p[0], p[1]]) || G.nearestProvince(topo, [p[0], p[1]], 5); if (s) n.set(s, (n.get(s) || 0) + 1); }
     let best = null, bn = 0;
-    for (const [s, c] of n) if (c > bn) { best = s; bn = c; }
+    for (const [s, c] of n) if (c > bn || (c === bn && fetched.has(s) && !fetched.has(best))) { best = s; bn = c; }   // a tie (a two-pier ferry) goes to the fetched province
     return best;
   };
   const per = new Map();

@@ -385,8 +385,8 @@
     "w": 41.48718,
     "e": 43.200996
    },
-   "tier": 3,
-   "routingMode": "map_only",
+   "tier": 4,
+   "routingMode": "none",
    "noticesMode": "none"
   },
   {

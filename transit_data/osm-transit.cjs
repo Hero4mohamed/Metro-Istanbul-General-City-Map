@@ -29,7 +29,9 @@ const INTERCITY_KM = 80;           // a bus route longer than this is intercity 
 const MODE = { bus: 'bus', trolleybus: 'trolleybus', ferry: 'ferry', share_taxi: 'dolmus', minibus: 'dolmus', aerialway: 'cable',
   tram: 'rail', light_rail: 'rail', subway: 'rail', monorail: 'rail', train: 'rail' };
 /* a ferry to or from any of these is international (design section 6: Taşucu–Girne, the Greek islands) */
-const ABROAD = /girne|kyrenia|ma[gğ]osa|famagusta|lefko[sş]a|kktc|k[ıi]br[ıi]s|cyprus|rodos|rhodes|\bkos\b|midilli|lesvos|lesbos|sak[ıi]z|chios|samos|meis|kastellorizo|\bsimi\b|symi|patmos|yunanistan|greece|bulgaristan|odessa|so[cç]i|novorossiysk|constan|k[öo]stence|varna|burgas|batum|poti|g[üu]rcistan|georgia|italy|[iİ]talya|ancona|trieste|venedik/i;
+/* whole words only (a Turkish street like "Kıbrıs Şehitleri" is not abroad; a real Cyprus ferry is caught by its far end lying
+   outside Türkiye) */
+const ABROAD = new RegExp('(?:^|[^\\p{L}])(?:girne|kyrenia|ma[gğ]osa|famagusta|lefko[sş]a|kktc|cyprus|rodos|rhodes|kos|midilli|lesvos|lesbos|sak[ıi]z|chios|samos|meis|kastellorizo|simi|symi|patmos|yunanistan|greece|bulgaristan|odessa|so[cç]i|novorossiysk|constan[tţ]a|k[öo]stence|varna|burgas|batum|batumi|poti|g[üu]rcistan|georgia|italy|[iİ]talya|ancona|trieste|venedik)(?:$|[^\\p{L}])', 'iu');
 
 let TOPO = null;
 const topo = () => TOPO || (TOPO = JSON.parse(fs.readFileSync(path.join(__dirname, 'province-map.json'), 'utf8')));
@@ -63,17 +65,43 @@ function stopsOf(rel, nodes) {
   const ms = (rel.members || []).filter(m => m.type === 'node');
   const stopRole = ms.filter(m => /^stop/.test(m.role || ''));
   const use = stopRole.length ? stopRole : ms.filter(m => /^platform/.test(m.role || ''));
+  const nameOf = m => { const tg = (nodes.get(m.ref) || {}).tags || {}; return String(tg.name || tg['name:tr'] || '').trim(); };
+  const posOf = m => { const nd = nodes.get(m.ref) || m; return nd.lat == null ? null : [nd.lat, nd.lon]; };
   const out = [];
   for (const m of use) {
     const nd = nodes.get(m.ref) || m;
     if (nd.lat == null) continue;
-    const tg = (nodes.get(m.ref) || {}).tags || {};
-    const s = [r5(nd.lat), r5(nd.lon), String(tg.name || tg['name:tr'] || '').trim()];
+    let name = nameOf(m);
+    if (!name) {   // a stop position with no name: the platform mapped right after (or before) it, within 60 m, names it
+      const i = ms.indexOf(m);
+      for (const q of [ms[i + 1], ms[i - 1]]) {
+        if (!q || !/^platform/.test(q.role || '')) continue;
+        const p = posOf(q);
+        if (p && meters([nd.lat, nd.lon], p) <= 60 && nameOf(q)) { name = nameOf(q); break; }
+      }
+    }
+    const s = [r5(nd.lat), r5(nd.lon), name];
     const last = out[out.length - 1];
     if (last && (meters(last, s) < 25 || (s[2] && last[2] === s[2] && meters(last, s) < 150))) continue;   // the same stop twice
     out.push(s);
   }
   return out;
+}
+
+/* a route mapped as one round trip (ends where it starts): one way is half its length */
+const oneWayKm = paths => { if (!paths.length) return 0; const a = paths[0][0], z = paths[paths.length - 1][paths[paths.length - 1].length - 1]; const k = km(paths); return meters(a, z) <= 300 ? k / 2 : k; };
+/* a ferry's piers must be the places its own name or from/to say ("Kadıköy - Karaköy" is not Esenköy to Turyol); a route with no
+   such names is not checked */
+const GENERIC_W = new Set(['iskele', 'iskelesi', 'feribot', 'terminal', 'terminali', 'limani', 'liman', 'vapur', 'deniz', 'otobusu', 'hatti', 'hatlari', 'sehir', 'turyol', 'gestas', 'dentur', 'avrasya', 'guzergahi', 'hizli', 'adasi', 'iskelesİ']);
+const normW = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9 ]/g, ' ');
+const wordsOf = s => normW(s).split(/\s+/).filter(w => w.length >= 4 && !GENERIC_W.has(w));
+function piersMatch(tg, stops) {
+  let ends = tg.from && tg.to ? [tg.from, tg.to] : null;
+  if (!ends) { const parts = String(tg.name || '').split(/\s*[-–]\s*/); if (parts.length >= 2) ends = [parts[0], parts[parts.length - 1]]; }
+  if (!ends || stops.length < 2) return true;
+  const a = stops[0][2], b = stops[stops.length - 1][2];
+  const m = (end, pier) => wordsOf(end).some(w => normW(pier).includes(w)) || wordsOf(pier).some(w => normW(end).includes(w));
+  return (m(ends[0], a) && m(ends[1], b)) || (m(ends[0], b) && m(ends[1], a));
 }
 
 /* the named piers at a ferry path's two ends (within PIER_M), or null: a ferry is never shipped with a nameless end */
@@ -97,8 +125,11 @@ function readFerryWays(reply, piers) {
       colour: '', stops, paths, km: km(paths), keep: false, drop: null };
     if (inactive(tg)) rec.drop = 'inactive';
     else if (tg.foot === 'no' || tg.passenger === 'no') rec.drop = 'vehicles only';
+    else if (tg.railway === 'ferry') rec.drop = 'train ferry';   // Tatvan–Van: a TCDD train ferry; passengers not checked
+    else if (rec.km < 1) rec.drop = 'too short';                   // a stub whose two ends snap to one port
     else if (stops.length < 2) rec.drop = 'no piers';
     else if (ABROAD.test([tg.name, tg.from, tg.to].join(' ')) || stops.some(p => !inTurkey(p))) rec.drop = 'international';
+    else if (!piersMatch(tg, stops)) rec.drop = 'piers do not match';
     else rec.keep = true;
     out.push(rec);
   }
@@ -126,10 +157,13 @@ function readRelations(reply, opts = {}) {
     else if (mode === 'cable') rec.drop = 'cable car';
     else if (mode === 'dolmus') rec.drop = 'dolmuş';
     else if (mode === 'other') rec.drop = 'other';
-    else if (mode === 'ferry' && (ABROAD.test([tg.name, tg.from, tg.to, ...stops.map(s => s[2])].join(' ')) || ends.some(p => !inTurkey(p)))) rec.drop = 'international';
+    else if (mode === 'ferry' && (ABROAD.test([tg.name, tg.from, tg.to].join(' ')) || ends.some(p => !inTurkey(p)))) rec.drop = 'international';
     else if (mode === 'ferry' && (tg.foot === 'no' || tg.passenger === 'no')) rec.drop = 'vehicles only';
+    else if (mode === 'ferry' && tg.railway === 'ferry') rec.drop = 'train ferry';
+    else if (mode === 'ferry' && rec.km < 1) rec.drop = 'too short';
+    else if (mode === 'ferry' && !piersMatch(tg, stops)) rec.drop = 'piers do not match';
     else if (mode !== 'ferry' && !rec.ref) rec.drop = 'no ref';
-    else if (mode !== 'ferry' && rec.km > INTERCITY_KM) rec.drop = 'intercity';
+    else if (mode !== 'ferry' && oneWayKm(paths) > INTERCITY_KM) rec.drop = 'intercity';
     else if (!paths.length) rec.drop = 'no path';
     else if (stops.length < 2 && mode === 'ferry') rec.drop = 'no stops';
     else if (stops.length < 2) { rec.keep = true; rec.lineOnly = true; }   // a bus whose stops are not mapped: drawn, never planned on
@@ -162,7 +196,7 @@ const refKey = r => { const m = /^(\d+)/.exec(r); return m ? +m[1] : Infinity; }
 const byRef = (a, b) => refKey(a) - refKey(b) || String(a).localeCompare(String(b), 'tr', { numeric: true });
 
 function buildProvince(records, id) {
-  const kept = records.filter(r => r.keep).sort((a, b) => a.id - b.id);
+  const kept = records.filter(r => r.keep).sort((a, b) => (typeof a.id === typeof b.id ? (typeof a.id === 'number' ? a.id - b.id : String(a.id).localeCompare(String(b.id))) : typeof a.id === 'number' ? -1 : 1));
   const buses = kept.filter(r => r.mode === 'bus' || r.mode === 'trolleybus');
   /* one line per ref and operator; a ref run by two operators is named with the operator (first word, then the whole name) */
   const groups = new Map();
@@ -170,12 +204,14 @@ function buildProvince(records, id) {
   const opsOf = new Map();
   for (const [k, rs] of groups) { const ref = rs[0].ref; if (!opsOf.has(ref)) opsOf.set(ref, []); opsOf.get(ref).push(k); }
   const name = new Map();
-  for (const [k, rs] of groups) name.set(k, opsOf.get(rs[0].ref).length > 1 ? (rs[0].operator.split(' ')[0] || '?') + ' ' + rs[0].ref : rs[0].ref);
+  const endsOf = r => { const nm = r.stops.filter(s => s[2]); return (r.from || (nm[0] || [])[2] || '') + ' – ' + (r.to || (nm[nm.length - 1] || [])[2] || ''); };
+  const byEnds = r => r.ref + ' (' + endsOf(r) + ')';
+  for (const [k, rs] of groups) name.set(k, opsOf.get(rs[0].ref).length > 1 ? (rs[0].operator ? rs[0].operator.split(' ')[0] + ' ' + rs[0].ref : byEnds(rs[0])) : rs[0].ref);
   const clash = () => { const n = new Map(); for (const v of name.values()) n.set(v, (n.get(v) || 0) + 1); return k => n.get(name.get(k)) > 1; };
   let dup = clash();
-  for (const [k, rs] of groups) if (dup(k)) name.set(k, (rs[0].operator || '?') + ' ' + rs[0].ref);
+  for (const [k, rs] of groups) if (dup(k)) name.set(k, rs[0].operator ? rs[0].operator + ' ' + rs[0].ref : byEnds(rs[0]));
   dup = clash();
-  for (const [k, rs] of groups) if (dup(k)) name.set(k, name.get(k) + ' · ' + rs[0].id);
+  for (const [k, rs] of groups) if (dup(k)) name.set(k, byEnds(rs[0]));
 
   const dir = [], graph = [], geom = {};
   const counts = { bus: 0, trolleybus: 0, ferry: 0, drawable: 0, routable: 0, dolmus: 0, cable: 0, railUnchecked: 0 };
@@ -202,7 +238,7 @@ function buildProvince(records, id) {
   /* ferries: one line per route name (the two directions of a crossing are one line) */
   const lines = [], ferrySeen = new Set();
   for (const r of kept.filter(x => x.mode === 'ferry')) {
-    const label = r.ref || r.name || (r.stops[0][2] + ' – ' + r.stops[r.stops.length - 1][2]);
+    const label = r.name || r.ref || (r.stops[0][2] + ' – ' + r.stops[r.stops.length - 1][2]);   // the name: a ferry ref is often a code ("23-79;62-58")
     const pair = r.stops.map(s => s[2]).slice().sort().join('|');
     if (ferrySeen.has(pair)) continue;
     ferrySeen.add(pair);

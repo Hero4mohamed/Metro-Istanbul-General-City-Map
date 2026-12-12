@@ -112,6 +112,7 @@ test('osm: a first way drawn backwards is turned round, not left as a jump', () 
 /* ---- Task 3: what the screen says in a province whose lines come from OpenStreetMap ---- */
 const SRC = f => H.read('transit_data/src/' + f);
 const NOTE = () => new Function(SRC('24c-province-search.js') + '\nreturn { provNoteFor, provNoteLine };')();
+const NOTE2 = () => new Function(SRC('24c-province-search.js') + '\nreturn { provPoiList };')();
 const EN = () => H.i18nValues().en;
 const osmCity = (counts, mode) => ({ label: 'Malatya', osm: true, routingMode: mode, osmCounts: counts, has: { bus: counts.bus + counts.trolleybus > 0 },
   dataSource: { asOf: '2026-12-12', label: 'OpenStreetMap (ODbL)' } });
@@ -155,7 +156,7 @@ test('refresh: the weekly job fetches every province, never processes a partial 
 
 test('bus panel: a route line only draws its saved road shape and says its stops are not mapped (no Overpass look-up)', () => {
   const s = SRC('16-intercity.js');
-  assert.match(s, /const baked = ref && BUS_GEOM && BUS_GEOM\[ref\];/);
+  assert.match(s, /const baked = ref && BUS_DIR\.some\(d => d\.ref === ref && d\.lineOnly\) && BUS_GEOM && BUS_GEOM\[ref\];/);
   assert.ok(s.indexOf('const baked = ref && BUS_GEOM') < s.indexOf('relation(${id});out geom;'), 'before the Overpass fallback');
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].routeLineOnly, l);
 });
@@ -193,4 +194,74 @@ test('osm data: every province file has valid coordinates in Türkiye, non-empty
     for (const d of o.bus.dir.filter(x => x.lineOnly)) assert.ok((o.bus.geom[d.ref] || []).length, id + ': a route line only with no shape ' + d.ref);
     for (const l of o.lines) { assert.strictEqual(l.kind, 'ferry'); assert.ok(l.stations.length >= 2 && l.stations.every(s => s.name), id + ': a ferry with a nameless end'); }
   }
+});
+
+/* ---- final review fixes (12 Dec 2026) ---- */
+test('review: the saved-shape "route line only" view is only for a row OSM marks lineOnly (İstanbul\'s 29T keeps its own fallback)', () => {
+  const s = SRC('16-intercity.js');
+  assert.match(s, /const baked = ref && BUS_DIR\.some\(d => d\.ref === ref && d\.lineOnly\) && BUS_GEOM && BUS_GEOM\[ref\];/);
+});
+test('review: a ferry stub, or one whose piers do not match its own name, is left out', () => {
+  const piers = [{ name: 'İDO Bandırma İskelesi', lat: 40.3540, lng: 27.9700 }, { name: 'BADO Bandırma Terminali', lat: 40.3560, lng: 27.9730 },
+    { name: 'Esenköy İskelesi', lat: 40.6300, lng: 29.2500 }, { name: 'Turyol İskelesi', lat: 40.6600, lng: 29.2900 }];
+  const reply = { elements: [
+    { type: 'way', id: 601, tags: { route: 'ferry', name: 'Yenikapı - Bandırma' }, geometry: [{ lat: 40.3541, lon: 27.9701 }, { lat: 40.3559, lon: 27.9729 }] },
+    { type: 'way', id: 602, tags: { route: 'ferry', name: 'Kadıköy - Karaköy' }, geometry: [{ lat: 40.6301, lon: 29.2501 }, { lat: 40.645, lon: 29.27 }, { lat: 40.6599, lon: 29.2899 }] },
+    { type: 'way', id: 603, tags: { route: 'ferry', railway: 'ferry', name: 'Tatvan - Van' }, geometry: [{ lat: 40.6301, lon: 29.2501 }, { lat: 40.6599, lon: 29.2899 }] },
+  ] };
+  assert.deepStrictEqual(O().readFerryWays(reply, piers).map(x => [x.id, x.drop]), [['w601', 'too short'], ['w602', 'piers do not match'], ['w603', 'train ferry']]);
+});
+test('review: a stop position with no name takes the name of the platform mapped right after it', () => {
+  const S = [38.35, 38.30], P = [38.3501, 38.3001], T = [38.36, 38.32], U = [38.37, 38.33];
+  const reply = { elements: [
+    { type: 'relation', id: 9001, tags: { type: 'route', route: 'bus', ref: '44', operator: 'Op' }, members: [
+      { type: 'node', ref: 1, role: 'stop', lat: S[0], lon: S[1] }, { type: 'node', ref: 2, role: 'platform', lat: P[0], lon: P[1] },
+      { type: 'node', ref: 3, role: 'stop', lat: T[0], lon: T[1] }, { type: 'node', ref: 4, role: 'stop', lat: U[0], lon: U[1] },
+      { type: 'way', ref: 5, role: '', geometry: [S, T, U].map(([lat, lon]) => ({ lat, lon })) }] },
+    { type: 'node', id: 1, lat: S[0], lon: S[1], tags: { public_transport: 'stop_position' } },
+    { type: 'node', id: 2, lat: P[0], lon: P[1], tags: { name: 'Çarşı', highway: 'bus_stop' } },
+    { type: 'node', id: 3, lat: T[0], lon: T[1], tags: { name: 'Tepe' } }, { type: 'node', id: 4, lat: U[0], lon: U[1], tags: {} }] };
+  assert.deepStrictEqual(O().readRelations(reply)[0].stops.map(s => s[2]), ['Çarşı', 'Tepe', '']);
+  assert.match(SRC('07-routing.js'), /CITY\.osm\) \? t\('busStopUnnamed'\) : line\.ref\+' durağı'/, 'an unnamed stop shows the translated "Stop", not a made-up Turkish name');
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].busStopUnnamed, l);
+});
+test('review: the Adventure planner does not plan in a map-only province either', () => {
+  const s = SRC('14-alerts.js'), at = s.indexOf('function planAdventure(){');
+  assert.match(s.slice(at, at + 400), /CITY\.routingMode === 'map_only'/);
+});
+test('review: an OpenStreetMap province draws its stations, airports, piers and terminals', () => {
+  const list = NOTE2().provPoiList({ osm: true, pois: { rail: [{ name: 'Gar', lat: 38.3, lng: 38.3 }], piers: [], terminals: [] }, airports: [] });
+  assert.deepStrictEqual(list.map(p => p.kind), ['rail']);
+});
+test('review: a bus mapped as one round trip is measured one way (Gönen–Bandırma, 44 km, is a city bus)', () => {
+  const far = [38.35, 38.80];   // about 44 km east of A
+  const reply = { elements: [
+    { type: 'relation', id: 9101, tags: { type: 'route', route: 'bus', ref: '121', operator: 'Op' }, members: [
+      { type: 'node', ref: 11, role: 'stop', lat: A[0], lon: A[1] }, { type: 'node', ref: 12, role: 'stop', lat: far[0], lon: far[1] }, { type: 'node', ref: 13, role: 'stop', lat: A[0] + 0.001, lon: A[1] },
+      { type: 'way', ref: 14, role: '', geometry: [A, far, A].map(([lat, lon]) => ({ lat, lon })) }] },
+    { type: 'node', id: 11, lat: A[0], lon: A[1], tags: { name: 'Gönen' } }, { type: 'node', id: 12, lat: far[0], lon: far[1], tags: { name: 'Bandırma' } }, { type: 'node', id: 13, lat: A[0] + 0.001, lon: A[1], tags: { name: 'Gönen Otogar' } }] };
+  assert.strictEqual(O().readRelations(reply)[0].keep, true);
+});
+test('review: a line run by an operator with no name is named by its ends, never "?"', () => {
+  const rec = (id, op, from, to) => ({ id, mode: 'bus', ref: '9/C', name: '', from, to, operator: op, stops: [[38.35, 38.3, from], [38.36, 38.31, 'x'], [38.37, 38.32, to]], paths: [[[38.35, 38.3], [38.37, 38.32]]], keep: true, drop: null });
+  const p = O().buildProvince([rec(1, 'Batman BB', 'Gar', 'Tepe'), rec(2, '', 'Petrol', 'Kampüs')], 'batman');
+  assert.deepStrictEqual(p.bus.dir.map(d => d.ref).sort(), ['9/C (Petrol – Kampüs)', 'Batman 9/C']);
+});
+test('review: a domestic pier whose name contains a foreign place word is not "international"; only route names are checked', () => {
+  const piers = [{ name: 'Kıbrıs Şehitleri İskelesi', lat: 40.1500, lng: 26.4000 }, { name: 'Eceabat İskelesi', lat: 40.1800, lng: 26.3500 }];
+  const reply = { elements: [{ type: 'way', id: 701, tags: { route: 'ferry', name: 'Kıbrıs Şehitleri - Eceabat' }, geometry: [{ lat: 40.1502, lon: 26.4003 }, { lat: 40.1799, lon: 26.3502 }] }] };
+  const r = O().readFerryWays(reply, piers);
+  assert.deepStrictEqual([r[0].keep, r[0].drop], [true, null]);
+});
+test('review: the weekly fetch treats a province that suddenly has no routes as out of reach, not as data', () => {
+  const { suspicious } = require('../fetch-osm-transit.cjs');
+  assert.strictEqual(suspicious({ counts: { drawable: 15 } }, 0), true);
+  assert.strictEqual(suspicious({ counts: { drawable: 15 } }, 27), false);
+  assert.strictEqual(suspicious({ counts: { drawable: 0 } }, 0), false);
+  assert.strictEqual(suspicious(undefined, 0), false);
+});
+test('review: a ferry name written without spaces ("Eskihisar-Narlı") is checked against its piers too', () => {
+  const piers = [{ name: 'Eskihisar İskelesi', lat: 40.7700, lng: 29.4300 }, { name: 'Negmar Tavşanlı Feribot Terminali', lat: 40.7000, lng: 29.4000 }];
+  const reply = { elements: [{ type: 'way', id: 801, tags: { route: 'ferry', name: 'Eskihisar-Narlı' }, geometry: [{ lat: 40.7701, lon: 29.4301 }, { lat: 40.7001, lon: 29.4001 }] }] };
+  assert.strictEqual(O().readFerryWays(reply, piers)[0].drop, 'piers do not match');
 });

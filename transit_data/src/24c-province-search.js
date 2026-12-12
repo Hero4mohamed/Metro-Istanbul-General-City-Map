@@ -149,7 +149,7 @@ function provNoteLine(n, place, W, lang) {
 }
 /* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
 function provPoiList(city) {
-  if (!city || !city.shell) return [];
+  if (!city || !(city.shell || city.osm)) return [];   // V6.0 Wave 2: an OpenStreetMap province keeps them too
   const P = city.pois || {}, one = (kind, p) => ({ kind, name: p.name, lat: p.lat, lng: p.lng, code: p.code });
   return [].concat((P.rail || []).map(p => one('rail', p)), (city.airports || []).map(p => one('airport', p)),
     (P.piers || []).map(p => one('pier', p)), (P.terminals || []).map(p => one('terminal', p)));

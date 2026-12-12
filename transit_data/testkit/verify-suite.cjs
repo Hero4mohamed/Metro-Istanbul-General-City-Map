@@ -4332,13 +4332,13 @@ const MUTATIONS = [
     name: "wave2: a map-only province plans trips anyway",
     file: "transit_data/src/14-alerts.js",
     expect: "planner: in a map-only province",
-    apply: h => h.replace("if(CITY.routingMode === 'map_only'){", "if(false){"),
+    apply: h => h.replace(/(function runRoute\(\)\{[\s\S]{0,200}?)if\(CITY\.routingMode === 'map_only'\)\{/, '$1if(false){'),   // runRoute's, not planAdventure's
   },
   {
     name: "wave2: a route line only goes to Overpass instead of its saved shape",
     file: "transit_data/src/16-intercity.js",
     expect: "bus panel: a route line only",
-    apply: h => h.replace("const baked = ref && BUS_GEOM && BUS_GEOM[ref];", "const baked = null;"),
+    apply: h => h.replace("const baked = ref && BUS_DIR.some(d => d.ref === ref && d.lineOnly) && BUS_GEOM && BUS_GEOM[ref];", "const baked = null;"),
   },
   {
     name: "wave2: an OpenStreetMap province loses its station markers",
@@ -4375,6 +4375,31 @@ const MUTATIONS = [
     file: ".github/workflows/osm-transit.yml",
     expect: "refresh: the weekly job",
     apply: h => h.replace('if [ "$code" -eq 2 ]; then', 'if false; then'),
+  },
+  /* the Wave 2 final review's fixes */
+  {
+    name: "wave2: İstanbul's lines with no stop list say 'Stops not mapped'",
+    file: "transit_data/src/16-intercity.js",
+    expect: "review: the saved-shape",
+    apply: h => h.replace("const baked = ref && BUS_DIR.some(d => d.ref === ref && d.lineOnly) && BUS_GEOM && BUS_GEOM[ref];", "const baked = ref && BUS_GEOM && BUS_GEOM[ref];"),
+  },
+  {
+    name: "wave2: the Adventure planner plans in a map-only province",
+    file: "transit_data/src/14-alerts.js",
+    expect: "review: the Adventure planner",
+    apply: h => h.replace("function planAdventure(){\n  if(CITY.routingMode === 'map_only'){", "function planAdventure(){\n  if(false){").replace("function planAdventure(){\r\n  if(CITY.routingMode === 'map_only'){", "function planAdventure(){\r\n  if(false){"),
+  },
+  {
+    name: "wave2: an OpenStreetMap province draws no station markers",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "review: an OpenStreetMap province draws",
+    apply: h => h.replace("if (!city || !(city.shell || city.osm)) return [];", "if (!city || !city.shell) return [];"),
+  },
+  {
+    name: "wave2: an unnamed OSM stop gets a made-up Turkish name",
+    file: "transit_data/src/07-routing.js",
+    expect: "review: a stop position with no name",
+    apply: h => h.replace("((typeof CITY !== 'undefined' && CITY.osm) ? t('busStopUnnamed') : line.ref+' durağı')", "(line.ref+' durağı')"),
   },
 ];
 

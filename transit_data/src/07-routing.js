@@ -86,7 +86,7 @@ BUS_GRAPH.forEach((line, li) => {
     G['b'+li+'_'+i] = [];
     // li: which BUS_GRAPH line (one DIRECTION of the ref) the stop is on; nearbyNodes keeps a candidate per direction
     // (routeXY's per-search fields live on this object too, as on the rail nodes above: never serialise it)
-    nodeMeta['b'+li+'_'+i] = { ref:line.ref, idx:i, name: st[i][2] || (line.ref+' durağı'), lat:st[i][0], lng:st[i][1], kind:'bus', li };
+    nodeMeta['b'+li+'_'+i] = { ref:line.ref, idx:i, name: st[i][2] || ((typeof CITY !== 'undefined' && CITY.osm) ? t('busStopUnnamed') : line.ref+' durağı'), unnamed: !st[i][2], lat:st[i][0], lng:st[i][1], kind:'bus', li };   // V6.0 Wave 2: an OSM province's unnamed stop is "Stop", translated
   }
   for(let i=0;i<st.length-1;i++){
     const a='b'+li+'_'+i, b='b'+li+'_'+(i+1);
@@ -317,7 +317,7 @@ const CAT_LOOKUP = (()=>{ const m=new Map();
 // searchable places: unique named stops across rail + ferry + bus (rail wins name clashes)
 const PLACES = (()=>{ const seen=new Set(), arr=[];
   for(const k in nodeMeta){ const m=nodeMeta[k]; if(!m.name) continue;
-    if(m.kind==='bus' && m.name===m.ref+' durağı') continue;       // skip auto-named placeholder stops
+    if(m.kind==='bus' && (m.unnamed || m.name===m.ref+' durağı')) continue;       // skip auto-named placeholder stops
     const f=fold(m.name); if(seen.has(f)) continue; seen.add(f);
     arr.push({ name:m.name, lat:m.lat, lng:m.lng, ref:m.ref, bus:m.kind==='bus', _f:f, _q:foldQ(m.name) }); }
   // curated landmarks so "Hagia Sophia", "Galata Tower", "Grand Bazaar" resolve instantly & offline
@@ -343,7 +343,7 @@ function registerBusPlaces(){
     const ck=Math.round(m.lat/GCELL)+'_'+Math.round(m.lng/GCELL);
     let a=nodeGrid.get(ck); if(!a){ a=[]; nodeGrid.set(ck,a); } a.push(k);
     // …but the search list only wants one entry per unique real name
-    if(!m.name || m.name===m.ref+' durağı') continue;
+    if(!m.name || m.unnamed || m.name===m.ref+' durağı') continue;
     const f=fold(m.name); if(seen.has(f)) continue; seen.add(f);
     PLACES.push({ name:m.name, lat:m.lat, lng:m.lng, ref:m.ref, bus:true, _f:f, _q:foldQ(m.name) });
   }

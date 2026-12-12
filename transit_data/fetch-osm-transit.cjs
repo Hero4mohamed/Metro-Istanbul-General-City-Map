@@ -22,6 +22,9 @@ const ROUTES = 'bus|trolleybus|tram|light_rail|subway|monorail|ferry|share_taxi|
 const query = plate => '[out:json][timeout:300];area["ISO3166-2"="TR-' + plate + '"]->.a;' +
   'rel(area.a)["type"="route"]["route"~"^(' + ROUTES + ')$"]->.r;.r out geom;node(r.r);out body;';
 const FERRY_WAYS = '[out:json][timeout:300];area["ISO3166-1"="TR"][admin_level=2]->.tr;way(area.tr)["route"="ferry"];out geom tags;';
+/* a province that had lines last run and now answers with no route at all: a wrong or empty answer (an area the mirror did not
+   find), not news; treated as out of reach so the weekly job keeps the last good files */
+const suspicious = (prev, relations) => !!(prev && prev.counts && prev.counts.drawable > 0 && relations === 0);
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 /* the provinces to fetch: every one that is not a full city already */
@@ -59,12 +62,14 @@ function main() {
   fs.mkdirSync(RAW, { recursive: true });
   const list = targets().filter(p => !only.length || only.includes(p.plate));
   const failed = [];
+  const sumFile = path.join(DIR, 'osm-summary.json'), prevSum = fs.existsSync(sumFile) ? JSON.parse(fs.readFileSync(sumFile, 'utf8')) : {};
   for (const p of list) {
     const file = path.join(RAW, 'osm-' + p.plate + '.json');
     if (resume && fs.existsSync(file)) continue;
     const r = ask(p.plate);
     if (!r) { failed.push(p.plate + ' ' + p.slug); console.error('TR-' + p.plate + ' ' + p.slug + ': out of reach'); continue; }
     const rels = r.json.elements.filter(e => e.type === 'relation').length;
+    if (suspicious(prevSum[p.slug], rels)) { failed.push(p.plate + ' ' + p.slug + ' (empty answer)'); console.error('TR-' + p.plate + ' ' + p.slug + ': no routes this time, ' + prevSum[p.slug].counts.drawable + ' last time: not trusted'); continue; }
     fs.writeFileSync(file, JSON.stringify({ plate: p.plate, slug: p.slug, fetchedAt: new Date().toISOString(), host: r.host, elements: r.json.elements }));
     console.log('TR-' + p.plate + ' ' + p.slug + ': ' + rels + ' route relations');
     sleep(1500);
@@ -79,4 +84,4 @@ function main() {
   if (failed.length) { console.error('out of reach: ' + failed.join(', ') + '. Nothing to process from a partial run.'); process.exit(2); }
 }
 if (require.main === module) main();
-module.exports = { query, targets, ROUTES };
+module.exports = { query, targets, ROUTES, suspicious };
