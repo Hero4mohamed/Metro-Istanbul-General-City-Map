@@ -574,12 +574,12 @@
     },
     "feed-fares.json": {
       "kind": "operator",
-      "source": "KONYAKART (konyakart.konya.bel.tr) and Gaziulaş (gaziulas.com.tr) fare pages, read 12 Dec 2026",
+      "source": "KONYAKART (konyakart.konya.bel.tr), Gaziulaş (gaziulas.com.tr), Kayseri Ulaşım (kayseriulasim.com) and SAMULAŞ (samulas.com.tr) fare pages, read 12 Dec 2026",
       "licence": "facts from the operators’ public fare pages",
-      "covers": "Konya and Gaziantep fares",
-      "covers_tr": "Konya ve Gaziantep ücretleri",
-      "covers_ar": "أجرة قونية وغازي عنتاب",
-      "covers_fr": "Tarifs de Konya et Gaziantep"
+      "covers": "Konya, Gaziantep, Kayseri and Samsun fares (Bozüyük publishes none)",
+      "covers_tr": "Konya, Gaziantep, Kayseri ve Samsun ücretleri (Bozüyük yayımlamıyor)",
+      "covers_ar": "أجرة قونية وغازي عنتاب وقيصري وسامسون (بوزويوك لا تنشر أجرة)",
+      "covers_fr": "Tarifs de Konya, Gaziantep, Kayseri et Samsun (Bozüyük n’en publie pas)"
     },
     "cities-feeds.json": {
       "kind": "curated",

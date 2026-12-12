@@ -29,7 +29,9 @@ function pickResource(resources) {
   return zips.sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0))[0] || null;
 }
 function metaFor(city, pkg, res, fetchedAt) {
-  return { city, url: res.url, publishedAt: String(res.last_modified || res.created).slice(0, 10), licence: pkg.license_title,
+  const publishedAt = String(res.last_modified || res.created || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) throw new Error(city + ': the portal gives no upload date for ' + res.url + '; nothing written');
+  return { city, url: res.url, publishedAt, licence: pkg.license_title,
     dataset: pkg.name, fetchedAt };
 }
 

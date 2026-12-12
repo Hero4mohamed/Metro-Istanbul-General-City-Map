@@ -158,7 +158,7 @@ function buildPrintSheet(mode){
     title = svgEsc(lastAdv.pts[0].name)+' → '+svgEsc(lastAdv.pts[lastAdv.pts.length-1].name);
     sub   = '✦ '+t('advTab')+' · '+lastAdv.pts.length+' '+t('stopsWord');
     kpis  = [[Math.round(lastAdv.totMin), t('min')], [lastAdv.totStops, t('stops')],
-             [lastAdv.totTr, t('transfers')], [fare.tl+' ₺', t('fareApprox')]];
+             [lastAdv.totTr, t('transfers')]].concat(fareKnown() ? [[fare.tl+' ₺', t('fareApprox')]] : []);
     body  = lastAdv.legs.map((L,i)=>
       '<div class="ps-leg"><span class="ps-legn">'+(i+1)+'</span>'+svgEsc(L.from.name)+' → '+svgEsc(L.to.name)+
       '<b>'+Math.round(itDoor(L.it))+' '+t('minUnit')+'</b></div>'+_psRows(L.it, fare.legs[i])).join('');
@@ -170,7 +170,7 @@ function buildPrintSheet(mode){
     sub=t('tripTab');
     const shown=(function(){ const e=document.getElementById('rEta'); const v=e&&parseInt(e.textContent,10);
       return isFinite(v)&&v>0 ? v : Math.round(itDoor(it)); })();
-    kpis=[[shown,t('min')],[it.stops,t('stops')],[it.transfers,t('transfers')],[fare.tl+' ₺',t('fareApprox')]];
+    kpis=[[shown,t('min')],[it.stops,t('stops')],[it.transfers,t('transfers')]].concat(fareKnown() ? [[fare.tl+' ₺',t('fareApprox')]] : []);
     body=_psRows(it, fare);
   }
 
@@ -183,8 +183,8 @@ function buildPrintSheet(mode){
       '<div class="ps-body">'+
         '<div class="ps-kpis">'+kpis.map(k=>'<div class="ps-kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div>'+
         '<div class="ps-sec">'+t('stepByStep')+'</div>'+body+
-        '<div class="ps-tot"><span>'+t('totalFare')+' · '+fare.taps+' '+t('fareTaps')+'</span><span>'+fare.tl+' ₺</span></div>'+
-        '<div class="ps-note">'+t(FARE.noteKey||'fareNote')+'<br>'+t('printSrc')+'</div>'+
+        (fareKnown() ? '<div class="ps-tot"><span>'+t('totalFare')+' · '+fare.taps+' '+t('fareTaps')+'</span><span>'+fare.tl+' ₺</span></div>' : '')+
+        '<div class="ps-note">'+(fareKnown() ? t(FARE.noteKey||'fareNote') : svgEsc(t('fareNone')))+'<br>'+t('printSrc')+'</div>'+
       '</div>'+
     '</div>';
   return true;
@@ -389,7 +389,7 @@ function advDeepLink(){
 }
 async function shareAdventure(){
   if(!lastAdv){ showToast(t('advEmpty'),'err'); return; }
-  const text=advSig(lastAdv.pts)+` · ${Math.round(lastAdv.totMin)} ${t('minUnit')} · ${advFareTotal().tl} ₺`;
+  const text=advSig(lastAdv.pts)+` · ${Math.round(lastAdv.totMin)} ${t('minUnit')}`+(fareKnown() ? ` · ${advFareTotal().tl} ₺` : '');
   const url=advDeepLink();
   try{ if(navigator.share){ await navigator.share({title:CITY.name+' · TURKMAPS', text, url}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(t('linkCopied')); }catch(e){ showToast(url); }

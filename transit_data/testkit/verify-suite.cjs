@@ -4270,7 +4270,7 @@ const MUTATIONS = [
     name: "wave1b: a city with no fare prices trips anyway",
     file: "transit_data/src/02-settings.js",
     expect: "fares: a city with no published fare",
-    apply: h => h.replace("if(typeof FARE.base!=='number' && !FARE.cards) return { taps:0, tl:0, charged:0, refund:0, legs:[], noFare:true };", ""),
+    apply: h => h.replace("if(!fareKnown()) return { taps:0, tl:0, charged:0, refund:0, legs:[], noFare:true };", ""),
   },
   {
     name: "wave1b: the new cities say the network is running normally",
@@ -4301,6 +4301,25 @@ const MUTATIONS = [
     file: ".github/workflows/city-gtfs.yml",
     expect: "refresh: the monthly job fetches and processes both cities",
     apply: h => h.replace('if [ "$code" -eq 2 ]; then', 'if false; then'),
+  },
+  /* the final review's fixes */
+  {
+    name: "wave1b: two Gaziantep bus lines share a name",
+    file: "transit_data/gaziantep-bus-directory.json",
+    expect: "review: every bus line of a feed city has a name of its own",
+    apply: h => { const D = JSON.parse(h); D[1].ref = D[0].ref; return JSON.stringify(D); },
+  },
+  {
+    name: "wave1b: a shared adventure quotes 0 ₺ where no fare is published",
+    file: "transit_data/src/14-alerts.js",
+    expect: "review: where no fare is published",
+    apply: h => h.replace("`+(fareKnown() ? ` · ${advFareTotal().tl} ₺` : '');", " · ${advFareTotal().tl} ₺`;"),
+  },
+  {
+    name: "wave1b: the Cheapest chip shows where no fare is published",
+    file: "transit_data/src/13-planner.js",
+    expect: "review: where no fare is published",
+    apply: h => h.replace(".filter(sv=> sv[0]!=='fare' || fareKnown());", ";"),
   },
 ];
 

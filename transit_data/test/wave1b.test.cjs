@@ -76,8 +76,9 @@ test('gtfs: peak and off-peak headways come from the weekday service; speed from
 
 test('gtfs: bus line 7 of two operators stays two lines, both named with their operator', async () => {
   const B = G.busData(await mini());
-  assert.deepStrictEqual(B.directory.map(d => d.ref).sort(), ['Alpha 7', 'Beta 7']);
-  assert.deepStrictEqual(B.directory.map(d => d.op).sort(), ['Alpha Bus', 'Beta Halk, Ltd']);
+  /* review fix 3: two operators whose names start alike (Gaziantep's Özel Halk Otobüsleri (Mavi) and (Sarı)) keep apart */
+  assert.deepStrictEqual(B.directory.map(d => d.ref).sort(), ['Alpha 7', 'Beta Halk, Ltd 7', 'Beta Mavi 7']);
+  assert.deepStrictEqual(B.directory.map(d => d.op).sort(), ['Alpha Bus', 'Beta Halk, Ltd', 'Beta Mavi']);
 });
 
 test('gtfs: the bus files have exactly the İzmir / Kocaeli shapes the app reads', async () => {
@@ -88,7 +89,7 @@ test('gtfs: the bus files have exactly the İzmir / Kocaeli shapes the app reads
   const g = B.graph.find(x => x.ref === 'Alpha 7');
   assert.deepStrictEqual(Object.keys(g), ['ref', 'dir', 'head', 'stops']);
   assert.deepStrictEqual(g.stops, [[37.2, 37, 'Otogar'], [37.2, 37.02, 'Çarşı']]);
-  const s = B.schedules['Beta 7'][0];
+  const s = B.schedules['Beta Halk, Ltd 7'][0];
   assert.deepStrictEqual(Object.keys(s), ['dir', 'head', 'wd', 'sat', 'sun']);
   assert.deepStrictEqual(s.wd, { first: '08:00', last: '08:00', hw: null, n: 1 });
   assert.deepStrictEqual(s.sat, { first: '09:00', last: '09:00', hw: null, n: 1 });
@@ -227,8 +228,8 @@ test('provenance: the two feeds and the OSM rail are declared, with the feeds\' 
   const P = H.json('provenance.json').datasets;
   assert.match(P['konya-lines.json'].licence, /CC BY 4\.0/);
   assert.match(P['gaziantep-lines.json'].licence, /Gaziantep Açık Veri Lisansı/);
-  assert.strictEqual(P['konya-lines.json'].publishedAt, '2026-11-18');
-  assert.strictEqual(P['gaziantep-lines.json'].publishedAt, '2026-08-20');
+  /* not pinned to a day: the monthly job (city-gtfs.yml) brings newer feeds, and it runs this suite before it commits */
+  for (const c of ['konya', 'gaziantep']) assert.match(P[c + '-lines.json'].publishedAt, /^\d{4}-\d{2}-\d{2}$/, c);
   for (const f of ['kayseri-lines.json', 'samsun-lines.json', 'bilecik-lines.json']) assert.match(P[f].licence, /ODbL/, f);
 });
 
@@ -260,11 +261,13 @@ test('labels: Kayseri says its times are estimates and that no buses are mapped'
   assert.deepStrictEqual(n && { kind: n.kind, noBus: n.noBus }, { kind: 'estimated', noBus: true });
   assert.strictEqual(N.provNoteLine(n, 'Kayseri', EN(), 'en'), 'Times in Kayseri are estimates: the operator publishes no timetable. No buses mapped.');
 });
-test('labels: Konya says "Data as of 18 Nov 2026 · Konya Büyükşehir GTFS (CC BY 4.0)"', () => {
+const asOfEn = c => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(H.json(c + '-gtfs-meta.json').publishedAt + 'T12:00:00Z'));
+test('labels: Konya says "Data as of <its feed\'s date> · Konya Büyükşehir GTFS (CC BY 4.0)"', () => {
+  assert.strictEqual(new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date('2026-11-18T12:00:00Z')), '18 Nov 2026');
   const N = NOTE(), n = N.provNoteFor(cityFile('konya').city);
   assert.strictEqual(n && n.kind, 'source');
-  assert.strictEqual(N.provNoteLine(n, 'Konya', EN(), 'en'), 'Data as of 18 Nov 2026 · Konya Büyükşehir GTFS (CC BY 4.0)');
-  assert.strictEqual(N.provNoteLine(N.provNoteFor(cityFile('gaziantep').city), 'Gaziantep', EN(), 'en'), 'Data as of 20 Aug 2026 · Gaziantep Büyükşehir GTFS (Gaziantep Açık Veri Lisansı)');
+  assert.strictEqual(N.provNoteLine(n, 'Konya', EN(), 'en'), 'Data as of ' + asOfEn('konya') + ' · Konya Büyükşehir GTFS (CC BY 4.0)');
+  assert.strictEqual(N.provNoteLine(N.provNoteFor(cityFile('gaziantep').city), 'Gaziantep', EN(), 'en'), 'Data as of ' + asOfEn('gaziantep') + ' · Gaziantep Büyükşehir GTFS (Gaziantep Açık Veri Lisansı)');
 });
 test('labels: the six cities and the shells keep what they showed', () => {
   const N = NOTE();
@@ -310,7 +313,35 @@ test('fares: a city with no published fare prices a trip at nothing and says so'
   const src = H.read('transit_data/src/02-settings.js'), at = src.indexOf('function estimateFare(it){');
   let i = src.indexOf('{', at), depth = 0;
   for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; }
-  const estimateFare = new Function('FARE', src.slice(at, i + 1) + '\nreturn estimateFare;')({});
+  const known = src.slice(src.indexOf('function fareKnown(){'), at);
+  const estimateFare = new Function('FARE', known + src.slice(at, i + 1) + '\nreturn estimateFare;')({});
   const f = estimateFare({ steps: [{ type: 'walk' }, { type: 'ride', ref: 'Boztram' }] });
   assert.deepStrictEqual([f.tl, f.taps, f.noFare], [0, 0, true]);
+});
+
+/* ---- final review fixes ---- */
+test('review: every bus line of a feed city has a name of its own (a clash would merge two timetables)', () => {
+  for (const c of ['konya', 'gaziantep']) {
+    const refs = H.json(c + '-bus-directory.json').map(d => d.ref);
+    assert.deepStrictEqual(refs.filter((r, i) => refs.indexOf(r) !== i), [], c);
+  }
+});
+test('review: a portal answer with no date is refused, not shipped as "undefined"', () => {
+  const F = require('../fetch-city-gtfs.cjs');
+  assert.throws(() => F.metaFor('konya', { license_title: 'x', name: 'y' }, { url: 'https://a/b.zip' }, '2026-12-12T00:00:00Z'), /date/);
+});
+test('review: the credits name every fare page the fares come from', () => {
+  const s = H.json('provenance.json').datasets['feed-fares.json'].source;
+  for (const host of ['konyakart.konya.bel.tr', 'gaziulas.com.tr', 'kayseriulasim.com', 'samulas.com.tr']) assert.ok(s.includes(host), host);
+});
+test('review: where no fare is published, no screen shows a price, the Cheapest sort or another city\'s fare note', () => {
+  const src = f => H.read('transit_data/src/' + f);
+  assert.match(src('02-settings.js'), /function fareKnown\(\)/);
+  assert.ok(src('13-planner.js').includes(".filter(sv=> sv[0]!=='fare' || fareKnown())"), 'the Cheapest chip');
+  const al = src('14-alerts.js');
+  assert.ok((al.match(/fareKnown\(\)/g) || []).length >= 4, 'print sheet (figure, total, note) and share text');
+  assert.ok(al.includes("(fareKnown() ? ` · ${advFareTotal().tl} ₺` : '')"), 'share text');
+  assert.ok((src('19-assistant.js').match(/fareKnown\(\)/g) || []).length >= 2, 'the assistant: fare_info and the quick fare answer');
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].fareNone, l + ': fareNone');
 });

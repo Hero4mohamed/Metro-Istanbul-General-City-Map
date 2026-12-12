@@ -142,7 +142,17 @@ function busData(g) {
   const agency = new Map(g.agencies.map(a => [a.agency_id, cleanName(a.agency_name)]));
   const ops = new Map();
   for (const r of buses) { const k = refOf(r); if (!ops.has(k)) ops.set(k, new Set()); ops.get(k).add(r.agency_id); }
-  const nameOf = r => (ops.get(refOf(r)).size > 1 ? (agency.get(r.agency_id) || r.agency_id).split(' ')[0] + ' ' + refOf(r) : refOf(r));
+  /* a number run by two operators is named with the operator: its first word, or its whole name where two operators start alike
+     (Özel Halk Otobüsleri (Mavi) and (Sarı)), or the route id where one operator runs two routes under one number. Every line
+     keeps a name of its own: two sharing one would merge their timetables and shapes. */
+  const opName = r => agency.get(r.agency_id) || r.agency_id;
+  const named = new Map(buses.map(r => [r, ops.get(refOf(r)).size > 1 ? opName(r).split(' ')[0] + ' ' + refOf(r) : refOf(r)]));
+  const clash = () => { const n = new Map(); for (const v of named.values()) n.set(v, (n.get(v) || 0) + 1); return r => n.get(named.get(r)) > 1; };
+  let dup = clash();
+  for (const r of buses) if (dup(r) && ops.get(refOf(r)).size > 1) named.set(r, opName(r) + ' ' + refOf(r));
+  dup = clash();
+  for (const r of buses) if (dup(r)) named.set(r, named.get(r) + ' · ' + r.route_id);
+  const nameOf = r => named.get(r);
   const directory = [], graph = [], schedules = {}, geom = {};
   buses.forEach((r, i) => {
     const ref = nameOf(r), dirs = dirsOf(g, r.route_id);

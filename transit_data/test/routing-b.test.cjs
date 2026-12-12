@@ -1668,6 +1668,7 @@ function warmKit() {
     addEventListener: (ev, fn) => { if (ev === 'click') chips[i] = fn; } })) };
   const stepsEl = { innerHTML: '', insertBefore() {} };
   Object.assign(ctx, {
+    fareKnown: () => true,   // V6.0 Wave 1b: a city with fares (02-settings.js)
     warmTimetables: () => new Promise(r => { release = r; }), timetableHTML: () => '', stepsHTML: () => '', updatePlanEta(v) { ctx.eta = v; },
     setRouteFocus() {}, showItinerary(res, it) { shown.push(it); }, t: s => s, optLines: () => '',
     document: { getElementById: id => (id === 'rOpts' ? chipsEl : id === 'rSteps' ? stepsEl : null), querySelectorAll: () => [] },
