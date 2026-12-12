@@ -5,6 +5,7 @@ const assert = require('node:assert');
 const vm = require('node:vm');
 const H = require('../testkit/helpers.cjs');
 const SRC = f => H.read('transit_data/src/' + f);
+const cityFile = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
 /* the source of one top-level function in a src file */
 function fnOf(file, name) {
   const s = SRC(file), at = s.search(new RegExp('(async )?function ' + name + '\\('));
@@ -108,4 +109,36 @@ test('v601: borders — the base map draws country borders as a clear solid line
 });
 test('v601: borders — setTab may call bordersShow while the page starts, before 24g runs: its state is var, not let (no TDZ crash)', () => {
   assert.match(SRC('24g-borders.js'), /^var bordersGroup = null, bordersMask = null, bordersWanted = true;/m);
+});
+
+/* ---- Task 4: the Airports tab always shows the province's airports, or the nearest ones (owner, 12 Dec 2026) ---- */
+const AIR = () => {
+  const APP = H.appScript().replace(/\r\n/g, '\n');
+  const PURE = APP.slice(APP.indexOf('/* ==AIRPORTS-PURE-START== */'), APP.indexOf('/* ==AIRPORTS-PURE-END== */'));
+  return new Function(PURE + '\nreturn { airportsList, airportBoards };')();
+};
+const ALL = () => { const m = /const AIRPORTS_TR = (\[[^\n]*\]);/.exec(H.appScript()); assert.ok(m, 'AIRPORTS_TR is not in the page'); return JSON.parse(m[1]); };
+test('v601: airports — every province shows its own airports; a checked live board only where there is one', () => {
+  const A = AIR(), all = ALL(), city = id => cityFile(id).city;
+  assert.ok(all.length >= 50 && all.every(a => a.code && a.name && typeof a.lat === 'number' && a.p), 'the list of Türkiye\'s airports');
+  const konya = A.airportsList('konya', city('konya').airports, all, city('konya').center);
+  assert.deepStrictEqual(konya.map(r => [r.code, r.board]), [['KYA', true]]);
+  const adana = A.airportsList('adana', city('adana').airports, all, city('adana').center);
+  assert.deepStrictEqual(adana.map(r => [r.code, r.board]), [['ADA', false]], 'ADA as published, no board until DHMİ is checked (V6.0.2)');
+  const bursa = A.airportsList('bursa', city('bursa').airports || [], all, city('bursa').center);
+  assert.deepStrictEqual(bursa.map(r => [r.code, r.board]), [['YEI', true]]);
+});
+test('v601: airports — a province with none lists the three nearest, nearest first, with the distance and their province', () => {
+  const A = AIR(), all = ALL(), c = cityFile('bilecik').city;
+  const r = A.airportsList('bilecik', c.airports || [], all, c.center);
+  assert.strictEqual(r.length, 3);
+  assert.ok(r.every(x => x.nearest && typeof x.km === 'number' && x.p && x.p !== 'bilecik'));
+  assert.ok(r[0].km <= r[1].km && r[1].km <= r[2].km);
+  const yei = r.find(x => x.code === 'YEI');
+  if (yei) assert.strictEqual(yei.board, true, 'a nearest airport with a checked board keeps it');
+  for (const l of ['en', 'tr', 'ar', 'fr']) { const V = H.i18nValues()[l]; assert.ok(V.airNearest && V.airNearest.includes('{p}') && V.airNoBoard && V.airKm, l); }
+  assert.match(fnOf('16d-airports.js', 'renderAirports'), /airportsList\(CITY_ID, CITY\.airports \|\| \[\], AIRPORTS_TR, CITY\.center\)/);
+});
+test('v601: airports — a name never repeats its own code ("Bursa Yenişehir Havalimanı (YEI)")', () => {
+  for (const a of ALL()) assert.ok(!new RegExp('\\(' + a.code + '\\)\\s*$').test(a.name), a.name);
 });

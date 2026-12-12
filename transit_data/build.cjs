@@ -324,9 +324,13 @@ let firebaseCfg = null;
   }
 }
 
-for (const t of ['__CITY_STUBS_JSON__','__DISRUPTIONS_JSON__','__OPENINGS_JSON__','__MISTATIONS_JSON__','__ACCESS_JSON__','__ATTRACTIONS_JSON__','__TRANSLATOR_JS__','__BUILD__','__PROVENANCE_JSON__','__OFFLINE_JSON__','__FIREBASE_JSON__'])
+for (const t of ['__AIRPORTS_TR_JSON__', '__CITY_STUBS_JSON__','__DISRUPTIONS_JSON__','__OPENINGS_JSON__','__MISTATIONS_JSON__','__ACCESS_JSON__','__ATTRACTIONS_JSON__','__TRANSLATOR_JS__','__BUILD__','__PROVENANCE_JSON__','__OFFLINE_JSON__','__FIREBASE_JSON__'])
   if (!html.includes(t)) { console.error('token missing:', t); process.exit(1); }
 
+/* V6.0.1: every airport of every province, for the Airports tab of a province with none (its nearest) */
+const airportsTr = Object.entries(JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces)
+  .flatMap(([p, v]) => (v.airports || []).map(a => ({ code: a.code, name: String(a.name).replace(/\s*\(\w{3}\)$/, ''), lat: a.lat, lng: a.lng, p })));   // OSM sometimes ends a name with its own code
+html = html.replace('__AIRPORTS_TR_JSON__', () => JSON.stringify(airportsTr));
 html = html.replace('__BUILD__', () => buildStamp)
                      .replace('__CITY_STUBS_JSON__', () => JSON.stringify(cityStubs))
                      .replace('__DISRUPTIONS_JSON__', JSON.stringify(disrupt))
