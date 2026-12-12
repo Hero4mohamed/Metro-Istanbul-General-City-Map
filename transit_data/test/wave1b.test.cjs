@@ -281,3 +281,26 @@ test('feeds: a city from a feed asks for no land-use or places file it does not 
   /* and its Alerts card says "No live alerts" (no notices are read for it), not "network running normally" */
   for (const f of ['08-basemap.js', '06b-gazetteer.js', '17-boot.js']) assert.match(H.read('transit_data/src/' + f), /CITY\.shell \|\| CITY\.fromFeed/, f);
 });
+
+/* ---- Task 7: the monthly refresh ---- */
+test('refresh: each feed file\'s provenance carries the feed\'s own date and link, and the processor keeps them in step', () => {
+  const prov = H.json('provenance.json').datasets;
+  for (const c of ['konya', 'gaziantep']) {
+    const m = H.json(c + '-gtfs-meta.json');
+    for (const f of ['lines', 'timing', 'bus-directory', 'bus-graph', 'bus-schedules', 'bus-geom'])
+      assert.deepStrictEqual([prov[c + '-' + f + '.json'].publishedAt, prov[c + '-' + f + '.json'].url], [m.publishedAt, m.url], c + '-' + f);
+  }
+  assert.match(H.read('transit_data/process-city-gtfs.cjs'), /provenance\.json/, 'process-city-gtfs.cjs does not update provenance.json');
+});
+test('refresh: the monthly job fetches and processes both cities, tests, and commits their files and the city files', () => {
+  const y = H.read('.github/workflows/city-gtfs.yml');
+  assert.match(y, /cron:/);
+  for (const c of ['konya', 'gaziantep']) assert.match(y, new RegExp(c));
+  assert.match(y, /fetch-city-gtfs\.cjs/); assert.match(y, /process-city-gtfs\.cjs/); assert.match(y, /npm test/);
+  assert.match(y, /"\$code" -eq 2/, 'exit 2 (portal out of reach) must be a warning, not a failure');
+  assert.match(y, /transit_data\/provenance\.json/);
+});
+test('refresh: the fetcher runs curl by the name the machine has (curl.exe only on Windows; the job runs on Linux)', () => {
+  const src = H.read('transit_data/fetch-city-gtfs.cjs');
+  assert.match(src, /process\.platform === 'win32' \? 'curl\.exe' : 'curl'/);
+});

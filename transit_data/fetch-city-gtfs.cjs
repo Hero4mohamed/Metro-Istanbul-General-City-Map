@@ -37,7 +37,7 @@ function main(city) {
   const src = SOURCES[city];
   if (!src) { console.error('usage: node fetch-city-gtfs.cjs ' + Object.keys(SOURCES).join('|')); process.exit(1); }
   const out = path.join(__dirname, 'raw', 'gtfs-' + city);
-  const curl = (args, opts) => execFileSync('curl.exe', ['-s', '-S', '--fail', '-L', '-A', UA].concat(args), Object.assign({ maxBuffer: 64 << 20 }, opts || {}));
+  const curl = (args, opts) => execFileSync(process.platform === 'win32' ? 'curl.exe' : 'curl', ['-s', '-S', '--fail', '-L', '-A', UA].concat(args), Object.assign({ maxBuffer: 64 << 20 }, opts || {}));
   let pkg;
   try { pkg = JSON.parse(curl(['-m', '60', 'https://' + src.host + '/api/3/action/package_show?id=' + src.dataset], { encoding: 'utf8' })).result; }
   catch (e) { console.error(city + ': portal out of reach (' + String(e.message || e).split('\n')[0] + '). Nothing written.'); process.exit(2); }

@@ -23,6 +23,14 @@ async function main(city) {
   w('lines', lines); w('timing', timing);
   w('bus-directory', bus.directory); w('bus-graph', bus.graph); w('bus-schedules', bus.schedules); w('bus-geom', bus.geom);
   fs.writeFileSync(path.join(__dirname, city + '-gtfs-meta.json'), JSON.stringify({ url: meta.url, publishedAt: meta.publishedAt, licence: meta.licence, dataset: meta.dataset }, null, 1) + '\n');
+  /* the credits page and the "Data as of" note read provenance.json: keep each file's date and link the feed's own */
+  const pf = path.join(__dirname, 'provenance.json'), prov = JSON.parse(fs.readFileSync(pf, 'utf8'));
+  for (const f of ['lines', 'timing', 'bus-directory', 'bus-graph', 'bus-schedules', 'bus-geom']) {
+    const d = prov.datasets[city + '-' + f + '.json'];
+    if (!d) { console.error(city + '-' + f + '.json has no provenance entry'); process.exit(1); }
+    d.publishedAt = meta.publishedAt; d.url = meta.url;
+  }
+  fs.writeFileSync(pf, JSON.stringify(prov, null, 2) + '\n');
   console.log(city + ': ' + lines.length + ' rail lines (' + lines.map(l => l.ref + ' ' + l.kind + ' ' + l.stations.length + ' stops').join(', ') + '); ' +
     bus.directory.length + ' bus lines, ' + bus.graph.length + ' directions, ' + Object.keys(bus.geom).length + ' with road shapes');
   for (const [ref, t] of Object.entries(timing)) console.log('  ' + ref + ': every ' + t.peak + ' min at peak, ' + t.off + ' off-peak, ' + t.hours + ', ' + t.spd + ' km/h');
