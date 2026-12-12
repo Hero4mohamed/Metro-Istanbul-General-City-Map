@@ -538,6 +538,9 @@
     font-family:var(--font);font-size:var(--fs-7);font-weight:700;cursor:pointer;transition:all .18s var(--ease);letter-spacing:.2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .tabs button:hover{color:var(--text);background:var(--surface);}
+  .tabs button[data-tab="env"]{flex-grow:2}   /* V6.0.1: "Environment" is the longest label: it takes the room its row has, and never clips */
+  #icModeSeg button{white-space:nowrap;padding-inline:4px}   /* "Ana Hat" on one line */
+  @media (min-width:900px){ #cardFriends .sh-signin{display:flex;align-items:center;gap:10px} #cardFriends .sh-signin .sp-hint{margin:0;font-size:12px;line-height:1.35} #cardFriends .sh-signin .btn{flex:0 0 auto;width:auto;min-height:34px;padding:6px 14px;font-size:12.5px} }   /* signed out: a compact Friends card on a desktop */
   .tabs button[data-tab="active"].active{background:rgba(var(--ok-rgb),.17);color:var(--ok-ink);box-shadow:inset 0 0 0 1px rgba(var(--ok-rgb),.5),0 2px 12px -5px var(--accent);}
   .tabs button[data-tab="vision"].active{background:rgba(var(--violet-rgb),.16);color:var(--violet-ink);box-shadow:inset 0 0 0 1px rgba(var(--violet-rgb),.5),0 2px 12px -5px #C084FC;}
   .tabs button[data-tab="bus"].active{background:rgba(var(--gold-rgb),.15);color:var(--gold-ink);box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.5),0 2px 12px -5px #FBBF24;}

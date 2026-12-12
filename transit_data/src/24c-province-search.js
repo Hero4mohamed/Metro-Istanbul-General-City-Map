@@ -227,6 +227,30 @@ function provNoteLine(n, place, W, lang) {
   if (n.kind === 'estimated') return W.provNoteEstimated.replace('{p}', place) + (n.noBus ? ' ' + W.provNoBusMapped : '');
   return (n.kind === 'opendata' ? W.provNoteOpenData : W.provNoteLater).replace('{p}', place);
 }
+/* V6.0.1: what a shell province's stats card counts instead of 0 lines / 0 stations / 0 carriages; null for a city with lines */
+function provHubStats(city) {
+  if (!city || !city.shell) return null;
+  const P = city.pois || {};
+  return [['hubRail', (P.rail || []).length], ['hubTerm', (P.terminals || []).length], ['hubAir', (city.airports || []).length]];
+}
+/* the kinds of hub a province really has, in the note's order */
+function provHubKinds(city) {
+  const P = (city && city.pois) || {}, out = [];
+  if ((P.rail || []).length) out.push('rail');
+  if ((city.airports || []).length) out.push('airport');
+  if ((P.piers || []).length) out.push('pier');
+  if ((P.terminals || []).length) out.push('terminal');
+  return out;
+}
+/* "Shown here: train stations, airports and bus terminals." naming only those (no piers inland), in the language's own list form */
+function provShowsLine(city, W, lang) {
+  const word = { rail: W.poiRailN, airport: W.poiAirN, pier: W.poiPierN, terminal: W.poiTermN };
+  const ks = provHubKinds(city).map(k => word[k]);
+  if (!ks.length) return '';
+  let list;
+  try { list = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { style: 'long', type: 'conjunction' }).format(ks); } catch (e) { list = ks.join(', '); }
+  return W.provNoteShowsList.replace('{list}', list);
+}
 /* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
 function provPoiList(city) {
   if (!city || !(city.shell || city.osm)) return [];   // V6.0 Wave 2: an OpenStreetMap province keeps them too

@@ -10,6 +10,8 @@ let busListBuilt = false;
 if(!HAS.bus){ const bt=document.querySelector('#tabs button[data-tab="bus"]'); if(bt) bt.style.display='none'; }
 // hide Vision for a city with no projects mapped (Bursa/Antalya) rather than show an empty tab
 if(!visionLines.length){ const vt=document.querySelector('#tabs button[data-tab="vision"]'); if(vt) vt.style.display='none'; }
+/* V6.0.1: no ferry line, no Boats tab (Eskişehir is landlocked) */
+if(!(CITY.lines || []).some(l => l.kind === 'ferry')){ const bt=document.querySelector('#tabs button[data-tab="boat"]'); if(bt) bt.style.display='none'; }
 function setTab(t){
   const prevTab = currentTab;
   currentTab = t;

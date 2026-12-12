@@ -190,3 +190,30 @@ test('v601: picker — the region view records its level before it resets the zo
   const r = fnOf('24d-province-picker.js', 'ppShowRegion');
   assert.ok(r.indexOf("ppLevel = 'region'") >= 0 && r.indexOf("ppLevel = 'region'") < r.indexOf('ppUserReset()'), 'ppUserReset runs before the level is region');
 });
+
+/* ---- Task 6: the province screen (Neon's audit, section 1C) ---- */
+const PS6 = () => new Function(SRC('24c-province-search.js') + '\nreturn { provHubStats, provHubKinds, provShowsLine };')();
+test('v601: a shell province\'s stats card counts its hubs (train stations, bus terminals, airports), never 0 / 0 / 0', () => {
+  const P = PS6(), e = cityFile('eskisehir').city;
+  const s = P.provHubStats(e);
+  assert.deepStrictEqual(s.map(x => x[0]), ['hubRail', 'hubTerm', 'hubAir']);
+  assert.deepStrictEqual(s.map(x => x[1]), [e.pois.rail.length, e.pois.terminals.length, e.airports.length]);
+  assert.strictEqual(P.provHubStats(cityFile('konya').city), null, 'a city with lines keeps its line counts');
+  assert.match(SRC('18-mobile-shell.js'), /const hubs = provHubStats\(CITY\);/);
+  for (const l of ['en', 'tr', 'ar', 'fr']) { const V = H.i18nValues()[l]; for (const k of ['hubsTitle', 'hubRail', 'hubTerm', 'hubAir']) assert.ok(V[k], l + '.' + k); }
+});
+test('v601: the province note names only the kinds of hub it has (no "piers" inland)', () => {
+  const P = PS6(), W = { poiRailN: 'train stations', poiAirN: 'airports', poiPierN: 'piers', poiTermN: 'bus terminals', provNoteShowsList: 'Shown here: {list}.' };
+  assert.deepStrictEqual(P.provHubKinds(cityFile('eskisehir').city), ['rail', 'airport', 'terminal']);
+  assert.strictEqual(P.provShowsLine(cityFile('eskisehir').city, W, 'en'), 'Shown here: train stations, airports and bus terminals.');
+  assert.ok(P.provHubKinds(cityFile('canakkale').city).includes('pier'));
+  assert.match(SRC('24e-province-shell.js'), /provShowsLine\(CITY, W, lang\)/);
+  for (const l of ['en', 'tr', 'ar', 'fr']) { const V = H.i18nValues()[l]; for (const k of ['poiRailN', 'poiAirN', 'poiPierN', 'poiTermN', 'provNoteShowsList']) assert.ok(V[k], l + '.' + k); }
+});
+test('v601: the Boats tab is hidden where a city has no ferry line; the tab row never clips; Ana Hat stays on one line; a compact signed-out Friends card', () => {
+  assert.match(SRC('15-ui-wiring.js'), /if\(!\(CITY\.lines \|\| \[\]\)\.some\(l => l\.kind === 'ferry'\)\)\{ const bt=document\.querySelector\('#tabs button\[data-tab="boat"\]'\); if\(bt\) bt\.style\.display='none'; \}/);
+  const css = H.appStyle();
+  assert.match(css, /\.tabs button\[data-tab="env"\]\{flex-grow:2/);
+  assert.match(css, /#icModeSeg button\{white-space:nowrap/);
+  assert.match(css, /#cardFriends \.sh-signin\{display:flex/);
+});
