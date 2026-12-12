@@ -4321,6 +4321,61 @@ const MUTATIONS = [
     expect: "review: where no fare is published",
     apply: h => h.replace(".filter(sv=> sv[0]!=='fare' || fareKnown());", ";"),
   },
+  /* ---- V6.0 Wave 2: OpenStreetMap lines for the provinces. Run: MUT_ONLY="wave2:" ---- */
+  {
+    name: "wave2: a map-only province's note promises trips",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "labels: an OpenStreetMap province says",
+    apply: h => h.replace("(n.mode === 'map_only' ? W.provMapOnly : W.provOsmEstimated)", "W.provOsmEstimated"),
+  },
+  {
+    name: "wave2: a map-only province plans trips anyway",
+    file: "transit_data/src/14-alerts.js",
+    expect: "planner: in a map-only province",
+    apply: h => h.replace("if(CITY.routingMode === 'map_only'){", "if(false){"),
+  },
+  {
+    name: "wave2: a route line only goes to Overpass instead of its saved shape",
+    file: "transit_data/src/16-intercity.js",
+    expect: "bus panel: a route line only",
+    apply: h => h.replace("const baked = ref && BUS_GEOM && BUS_GEOM[ref];", "const baked = null;"),
+  },
+  {
+    name: "wave2: an OpenStreetMap province loses its station markers",
+    file: "transit_data/src/24e-province-shell.js",
+    expect: "map: an OpenStreetMap province keeps",
+    apply: h => h.replace("if (!(CITY.shell || CITY.osm)) return;", "if (!CITY.shell) return;"),
+  },
+  {
+    name: "wave2: an unchecked fare is said to be unpublished",
+    file: "transit_data/src/02-settings.js",
+    expect: "fares: a province whose fares were not checked",
+    apply: h => h.replace("function fareNoneText(){", "function fareNoneTextX(){"),
+  },
+  {
+    name: "wave2: two Adana bus lines share a name",
+    file: "transit_data/osm/adana.json",
+    expect: "osm data: every province file",
+    apply: h => { const o = JSON.parse(h); o.bus.dir[1].ref = o.bus.dir[0].ref; return JSON.stringify(o); },
+  },
+  {
+    name: "wave2: a ferry ships with a nameless end",
+    file: "transit_data/osm/canakkale.json",
+    expect: "osm data: every province file",
+    apply: h => { const o = JSON.parse(h); o.lines[0].stations[0].name = ''; return JSON.stringify(o); },
+  },
+  {
+    name: "wave2: the weekly job calls curl.exe on Linux",
+    file: "transit_data/fetch-osm-transit.cjs",
+    expect: "refresh: the weekly job",
+    apply: h => h.replace("process.platform === 'win32' ? 'curl.exe' : 'curl'", "'curl.exe'"),
+  },
+  {
+    name: "wave2: a partial weekly run is processed",
+    file: ".github/workflows/osm-transit.yml",
+    expect: "refresh: the weekly job",
+    apply: h => h.replace('if [ "$code" -eq 2 ]; then', 'if false; then'),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

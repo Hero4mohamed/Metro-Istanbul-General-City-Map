@@ -175,3 +175,22 @@ test('osm: a ferry path with no piers takes its ends from the nearest piers, or 
   const p = O().buildProvince(r, 'canakkale');
   assert.deepStrictEqual(p.lines.map(l => [l.ref, l.stations.length]), [['Çanakkale - Eceabat', 2]]);
 });
+
+/* ---- Task 2: the shipped OpenStreetMap files ---- */
+test('osm data: every province file has valid coordinates in Türkiye, non-empty shapes, unique bus names and stops on every graph row', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'osm');
+  const files = fs.readdirSync(dir).filter(f => /^[a-z]+\.json$/.test(f));
+  assert.ok(files.length >= 20, 'only ' + files.length + ' OSM provinces');
+  const inTR = ([la, lo]) => la > 35.5 && la < 42.5 && lo > 25.5 && lo < 45;
+  for (const f of files) {
+    const o = H.json('osm/' + f), id = f.slice(0, -5);
+    assert.strictEqual(o.slug, id);
+    assert.match(o.fetchedAt, /^\d{4}-\d{2}-\d{2}$/, id);
+    const refs = o.bus.dir.map(d => d.ref);
+    assert.deepStrictEqual(refs.filter((r, i) => refs.indexOf(r) !== i), [], id + ': two bus lines share a name');
+    for (const g of o.bus.graph) { assert.ok(refs.includes(g.ref), id + ': graph row with no directory row ' + g.ref); assert.ok(g.stops.length >= 2, id + ' ' + g.ref); for (const s of g.stops) assert.ok(inTR(s), id + ' ' + g.ref); }
+    for (const [ref, chains] of Object.entries(o.bus.geom)) for (const c of chains) { assert.ok(c.length >= 2, id + ' ' + ref); for (const p of c) assert.ok(inTR(p), id + ' ' + ref); }
+    for (const d of o.bus.dir.filter(x => x.lineOnly)) assert.ok((o.bus.geom[d.ref] || []).length, id + ': a route line only with no shape ' + d.ref);
+    for (const l of o.lines) { assert.strictEqual(l.kind, 'ferry'); assert.ok(l.stations.length >= 2 && l.stations.every(s => s.name), id + ': a ferry with a nameless end'); }
+  }
+});
