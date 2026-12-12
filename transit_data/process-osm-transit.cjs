@@ -19,11 +19,16 @@ function main() {
   if (!files.length) { console.error('no raw/osm-<plate>.json: run fetch-osm-transit.cjs first'); process.exit(1); }
   const topo = JSON.parse(fs.readFileSync(path.join(DIR, 'province-map.json'), 'utf8'));
   const fetched = new Map(), recs = new Map();
+  /* every named pier in Türkiye, to name the ends of a ferry mapped without its piers */
+  const piers = Object.values(JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces).flatMap(p => p.piers || []);
   for (const f of files) {
     const raw = JSON.parse(fs.readFileSync(path.join(RAW, f), 'utf8'));
     fetched.set(raw.slug, raw.fetchedAt);
-    for (const r of O.readRelations(raw)) if (!recs.has(r.id)) recs.set(r.id, r);
+    for (const r of O.readRelations(raw, { piers })) if (!recs.has(r.id)) recs.set(r.id, r);
   }
+  const fw = path.join(RAW, 'osm-ferry-ways.json');
+  if (!fs.existsSync(fw)) { console.error('no raw/osm-ferry-ways.json: run fetch-osm-transit.cjs first'); process.exit(1); }
+  for (const r of O.readFerryWays(JSON.parse(fs.readFileSync(fw, 'utf8')), piers)) recs.set(r.id, r);
   /* the province of a route: where most of its stops are (its path's points when it has none) */
   const home = r => {
     const pts = r.stops.length ? r.stops : r.paths.flat().filter((_, i) => i % 10 === 0);

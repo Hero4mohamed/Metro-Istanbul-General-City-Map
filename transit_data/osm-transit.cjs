@@ -76,7 +76,36 @@ function stopsOf(rel, nodes) {
   return out;
 }
 
-function readRelations(reply) {
+/* the named piers at a ferry path's two ends (within PIER_M), or null: a ferry is never shipped with a nameless end */
+const PIER_M = 600;
+function piersAtEnds(paths, piers) {
+  if (!paths.length || !piers || !piers.length) return null;
+  const a = paths[0][0], b = paths[paths.length - 1][paths[paths.length - 1].length - 1];
+  const near = p => { let best = null, bd = PIER_M; for (const q of piers) { if (!q.name) continue; const d = meters(p, [q.lat, q.lng]); if (d <= bd) { bd = d; best = q; } } return best; };
+  const pa = near(a), pb = near(b);
+  if (!pa || !pb || pa.name === pb.name) return null;
+  return [[r5(pa.lat), r5(pa.lng), pa.name], [r5(pb.lat), r5(pb.lng), pb.name]];
+}
+
+/* standalone route=ferry ways (design section 6: taken with the relations, deduplicated by pier pair in buildProvince) */
+function readFerryWays(reply, piers) {
+  const out = [];
+  for (const e of (reply && reply.elements) || []) {
+    if (e.type !== 'way' || !e.tags || e.tags.route !== 'ferry' || !e.geometry) continue;
+    const tg = e.tags, paths = [e.geometry.map(pt)], stops = piersAtEnds(paths, piers) || [];
+    const rec = { id: 'w' + e.id, mode: 'ferry', ref: String(tg.ref || '').trim(), name: String(tg.name || '').trim(), from: '', to: '', operator: String(tg.operator || '').trim(),
+      colour: '', stops, paths, km: km(paths), keep: false, drop: null };
+    if (inactive(tg)) rec.drop = 'inactive';
+    else if (tg.foot === 'no' || tg.passenger === 'no') rec.drop = 'vehicles only';
+    else if (stops.length < 2) rec.drop = 'no piers';
+    else if (ABROAD.test([tg.name, tg.from, tg.to].join(' ')) || stops.some(p => !inTurkey(p))) rec.drop = 'international';
+    else rec.keep = true;
+    out.push(rec);
+  }
+  return out;
+}
+
+function readRelations(reply, opts = {}) {
   const els = (reply && reply.elements) || [];
   const nodes = new Map();
   for (const e of els) if (e.type === 'node') nodes.set(e.id, e);
@@ -85,9 +114,10 @@ function readRelations(reply) {
     if (e.type !== 'relation') continue;
     const tg = e.tags || {};
     const mode = MODE[tg.route] || 'other';
-    const stops = stopsOf(e, nodes);
+    let stops = stopsOf(e, nodes);
     const ways = (e.members || []).filter(m => m.type === 'way' && m.geometry && !/^platform/.test(m.role || '')).map(m => m.geometry.map(pt));
     const paths = stitch(ways);
+    if (mode === 'ferry' && stops.length < 2) stops = piersAtEnds(paths, opts.piers) || stops;   // a ferry mapped without its piers
     const rec = { id: e.id, mode, ref: String(tg.ref || '').trim(), name: String(tg.name || '').trim(), from: String(tg.from || '').trim(),
       to: String(tg.to || '').trim(), operator: String(tg.operator || '').trim(), colour: tg.colour || '', stops, paths, km: km(paths), keep: false, drop: null };
     const ends = stops.length ? [stops[0], stops[stops.length - 1]] : paths.length ? [paths[0][0], paths[paths.length - 1].slice(-1)[0]] : [];
@@ -185,7 +215,9 @@ function buildProvince(records, id) {
   return { lines, bus: { dir, graph, geom }, counts };
 }
 
-const tierFor = (c, hasFeed) => (hasFeed ? 1 : c.drawable >= 10 || c.urbanRail ? 2 : c.drawable >= 1 ? 3 : 4);
+/* urban rail (design section 6) counts the rail OSM maps even while it waits for the operator check (Eskişehir, Adana): the
+   province has a tram or metro, it just is not drawn yet */
+const tierFor = (c, hasFeed) => (hasFeed ? 1 : c.drawable >= 10 || c.urbanRail || c.railUnchecked ? 2 : c.drawable >= 1 ? 3 : 4);
 const modeFor = c => (c.routable >= 2 ? 'estimated' : c.drawable >= 1 ? 'map_only' : 'none');
 
-module.exports = { readRelations, buildProvince, tierFor, modeFor, stitch, simplify, meters, INTERCITY_KM };
+module.exports = { readFerryWays, piersAtEnds, readRelations, buildProvince, tierFor, modeFor, stitch, simplify, meters, INTERCITY_KM };

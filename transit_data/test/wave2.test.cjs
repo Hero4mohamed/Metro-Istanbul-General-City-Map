@@ -98,6 +98,7 @@ test('osm: tier and routing mode follow the design table', () => {
   const { tierFor, modeFor } = O();
   const c = (drawable, routable) => ({ drawable, routable });
   assert.deepStrictEqual([tierFor(c(0, 0)), tierFor(c(3, 2)), tierFor(c(10, 9)), tierFor(c(3, 3), true)], [4, 3, 2, 1]);
+  assert.strictEqual(tierFor({ drawable: 0, routable: 0, railUnchecked: 2 }), 2, 'a tram OSM maps (not yet checked) is urban rail');
   assert.deepStrictEqual([modeFor(c(0, 0)), modeFor(c(2, 1)), modeFor(c(3, 2))], ['none', 'map_only', 'estimated']);
 });
 
@@ -157,4 +158,20 @@ test('bus panel: a route line only draws its saved road shape and says its stops
   assert.match(s, /const baked = ref && BUS_GEOM && BUS_GEOM\[ref\];/);
   assert.ok(s.indexOf('const baked = ref && BUS_GEOM') < s.indexOf('relation(${id});out geom;'), 'before the Overpass fallback');
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].routeLineOnly, l);
+});
+
+/* ferries mapped as a path with no piers (standalone route=ferry ways, or relations without stops): their two ends are named from
+   the province's piers (province-pois.json), and a ferry whose ends do not both sit at a pier is left out (never a nameless line) */
+test('osm: a ferry path with no piers takes its ends from the nearest piers, or is left out', () => {
+  const piers = [{ name: 'Çanakkale İskelesi', lat: 40.1500, lng: 26.4000 }, { name: 'Eceabat İskelesi', lat: 40.1800, lng: 26.3500 }];
+  const reply = { elements: [
+    { type: 'way', id: 501, tags: { route: 'ferry', name: 'Çanakkale - Eceabat' }, geometry: [{ lat: 40.1502, lon: 26.4003 }, { lat: 40.165, lon: 26.375 }, { lat: 40.1799, lon: 26.3502 }] },
+    { type: 'way', id: 502, tags: { route: 'ferry', name: 'Açık deniz' }, geometry: [{ lat: 40.30, lon: 26.10 }, { lat: 40.35, lon: 26.05 }] },
+    { type: 'way', id: 503, tags: { route: 'ferry', name: 'Araç', foot: 'no' }, geometry: [{ lat: 40.1502, lon: 26.4003 }, { lat: 40.1799, lon: 26.3502 }] },
+  ] };
+  const r = O().readFerryWays(reply, piers);
+  assert.deepStrictEqual(r.map(x => [x.id, x.keep, x.drop]), [['w501', true, null], ['w502', false, 'no piers'], ['w503', false, 'vehicles only']]);
+  assert.deepStrictEqual(r[0].stops.map(s => s[2]), ['Çanakkale İskelesi', 'Eceabat İskelesi']);
+  const p = O().buildProvince(r, 'canakkale');
+  assert.deepStrictEqual(p.lines.map(l => [l.ref, l.stations.length]), [['Çanakkale - Eceabat', 2]]);
 });

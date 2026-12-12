@@ -21,6 +21,7 @@ const UA = 'TurkMaps-data-check/1.0';
 const ROUTES = 'bus|trolleybus|tram|light_rail|subway|monorail|ferry|share_taxi|minibus|aerialway';
 const query = plate => '[out:json][timeout:300];area["ISO3166-2"="TR-' + plate + '"]->.a;' +
   'rel(area.a)["type"="route"]["route"~"^(' + ROUTES + ')$"]->.r;.r out geom;node(r.r);out body;';
+const FERRY_WAYS = '[out:json][timeout:300];area["ISO3166-1"="TR"][admin_level=2]->.tr;way(area.tr)["route"="ferry"];out geom tags;';
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 /* the provinces to fetch: every one that is not a full city already */
@@ -31,9 +32,9 @@ function targets() {
   return reg.filter(p => !six.includes(p.slug) && !feeds.includes(p.slug));
 }
 
-function ask(plate) {
+function ask(plate, q) {
   const qf = path.join(os.tmpdir(), 'tm-osm-' + process.pid + '.overpassql');
-  fs.writeFileSync(qf, query(plate));
+  fs.writeFileSync(qf, q || query(plate));
   try {
     for (let round = 1; round <= 4; round++) {
       for (const m of MIRRORS) {
@@ -45,7 +46,7 @@ function ask(plate) {
         } catch (e) { status = 0; }
         const v = classifyReply(status, body);
         if (v.ok) return { json: v.json, host: m.host };
-        if (!v.transient) throw new Error('TR-' + plate + ': Overpass refused the query: ' + v.reason);
+        if (!v.transient) throw new Error((plate ? 'TR-' + plate : 'ferry ways') + ': Overpass refused the query: ' + v.reason);
       }
       if (round < 4) sleep(20000 * round);
     }
@@ -67,6 +68,13 @@ function main() {
     fs.writeFileSync(file, JSON.stringify({ plate: p.plate, slug: p.slug, fetchedAt: new Date().toISOString(), host: r.host, elements: r.json.elements }));
     console.log('TR-' + p.plate + ' ' + p.slug + ': ' + rels + ' route relations');
     sleep(1500);
+  }
+  /* standalone ferry ways, for all of Türkiye in one query (design section 6) */
+  const fw = path.join(RAW, 'osm-ferry-ways.json');
+  if (!(resume && fs.existsSync(fw)) && !only.length) {
+    const r = ask(null, FERRY_WAYS);
+    if (!r) failed.push('ferry ways');
+    else { fs.writeFileSync(fw, JSON.stringify({ fetchedAt: new Date().toISOString(), host: r.host, elements: r.json.elements })); console.log('ferry ways: ' + r.json.elements.length); }
   }
   if (failed.length) { console.error('out of reach: ' + failed.join(', ') + '. Nothing to process from a partial run.'); process.exit(2); }
 }
