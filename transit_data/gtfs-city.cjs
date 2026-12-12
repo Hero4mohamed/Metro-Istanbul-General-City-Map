@@ -46,7 +46,9 @@ function hhmm(n) { const d = ((n % 86400) + 86400) % 86400; return String(Math.f
 async function parseGtfs(dir) {
   const t = f => readTable(path.join(dir, f));
   const g = { agencies: t('agency.txt'), routes: t('routes.txt'), trips: t('trips.txt'), calendar: t('calendar.txt'), tripStops: new Map() };
-  g.stops = new Map(t('stops.txt').map(s => [s.stop_id, { name: cleanName(s.stop_name), lat: r5(s.stop_lat), lng: r5(s.stop_lon) }]));
+  /* a stop with blank coordinates (a parent station some feeds leave empty) is left out, never placed at 0,0 */
+  g.stops = new Map(t('stops.txt').filter(s => String(s.stop_lat || '').trim() && String(s.stop_lon || '').trim() && isFinite(+s.stop_lat) && isFinite(+s.stop_lon))
+    .map(s => [s.stop_id, { name: cleanName(s.stop_name), lat: r5(s.stop_lat), lng: r5(s.stop_lon) }]));
   g.shapes = new Map();
   for (const p of t('shapes.txt')) {
     if (!g.shapes.has(p.shape_id)) g.shapes.set(p.shape_id, []);

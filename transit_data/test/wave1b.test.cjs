@@ -345,3 +345,15 @@ test('review: where no fare is published, no screen shows a price, the Cheapest 
   const V = H.i18nValues();
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(V[l].fareNone, l + ': fareNone');
 });
+
+/* ---- the bot review on PR #56 ---- */
+test('review: Eskişehir and Adana are kept apart from the lines process-city.cjs builds (not shipped until checked)', () => {
+  const P = require('../process-city.cjs');
+  assert.ok(!('eskisehir' in P.CITY_LINES) && !('adana' in P.CITY_LINES));
+  assert.ok(P.NOT_SHIPPED.eskisehir.length && P.NOT_SHIPPED.adana.length, 'their relations are still written down for the later check');
+});
+test('review: a GTFS stop with no coordinates is left out, never placed at 0,0', async () => {
+  const g = await G.parseGtfs(MINI);
+  assert.ok(!g.stops.has('S9'), 'S9 has blank coordinates');
+  for (const s of g.stops.values()) assert.ok(s.lat !== 0 && s.lng !== 0);
+});
