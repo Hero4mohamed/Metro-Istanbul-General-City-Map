@@ -1,0 +1,1052 @@
+{
+ "adana": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 15,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 15,
+   "routable": 4,
+   "dolmus": 1,
+   "cable": 0,
+   "railUnchecked": 1
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "adiyaman": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "afyonkarahisar": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "agri": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "aksaray": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "amasya": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "ardahan": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "artvin": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "aydin": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 13,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 13,
+   "routable": 1,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "map_only"
+ },
+ "balikesir": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 32,
+   "trolleybus": 0,
+   "ferry": 3,
+   "drawable": 35,
+   "routable": 25,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "bartin": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 13,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 13,
+   "routable": 3,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "batman": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 23,
+   "trolleybus": 0,
+   "ferry": 2,
+   "drawable": 25,
+   "routable": 2,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "bayburt": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "bingol": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "bitlis": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 1,
+   "drawable": 1,
+   "routable": 1,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "bolu": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 1,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 1,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "burdur": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "canakkale": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 5,
+   "drawable": 5,
+   "routable": 5,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "cankiri": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "corum": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 1,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 1,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "denizli": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 2,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 2,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "diyarbakir": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 1,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 1,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "duzce": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "edirne": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 18,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 18,
+   "routable": 18,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "elazig": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 1,
+   "drawable": 1,
+   "routable": 1,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "erzincan": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "erzurum": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "eskisehir": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 9
+  },
+  "tier": 2,
+  "routingMode": "none"
+ },
+ "giresun": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 2,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 2,
+   "routable": 2,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "gumushane": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "hakkari": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "hatay": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "igdir": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "isparta": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 3,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 3,
+   "routable": 3,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "kahramanmaras": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "karabuk": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "karaman": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "kars": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "kastamonu": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 9,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 9,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "kilis": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "kirikkale": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "kirklareli": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "kirsehir": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "kutahya": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "malatya": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 2,
+   "trolleybus": 1,
+   "ferry": 0,
+   "drawable": 3,
+   "routable": 3,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "manisa": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 29,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 29,
+   "routable": 21,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "mardin": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "mersin": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "mugla": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 19,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 19,
+   "routable": 16,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 2,
+  "routingMode": "estimated"
+ },
+ "mus": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "nevsehir": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 2,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 2,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "nigde": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "ordu": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "osmaniye": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "rize": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 6,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 6,
+   "routable": 5,
+   "dolmus": 5,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "sakarya": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 2,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 2,
+   "routable": 1,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "sanliurfa": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "siirt": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "sinop": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 4,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 4,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "sirnak": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "sivas": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 2,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 2,
+   "routable": 2,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "tekirdag": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 9,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 9,
+   "routable": 7,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "tokat": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "trabzon": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 5,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 5,
+   "routable": 4,
+   "dolmus": 1,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "tunceli": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 1,
+   "drawable": 1,
+   "routable": 1,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "map_only"
+ },
+ "usak": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "van": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "yalova": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 6,
+   "drawable": 6,
+   "routable": 6,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 3,
+  "routingMode": "estimated"
+ },
+ "yozgat": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ },
+ "zonguldak": {
+  "fetchedAt": "2026-12-12",
+  "counts": {
+   "bus": 0,
+   "trolleybus": 0,
+   "ferry": 0,
+   "drawable": 0,
+   "routable": 0,
+   "dolmus": 0,
+   "cable": 0,
+   "railUnchecked": 0
+  },
+  "tier": 4,
+  "routingMode": "none"
+ }
+}

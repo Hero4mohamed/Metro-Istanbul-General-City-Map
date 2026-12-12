@@ -222,7 +222,8 @@ test('boot: the failure message follows the app language (Turkish, Arabic right-
 test('status page: city coverage is counted from the city files', () => {
   const { coverage } = require('../gen-status.cjs');
   const c = coverage();
-  assert.strictEqual(c.totals.cities, 11, 'cities with networks counted (the six + five from Wave 1b): ' + c.totals.cities);
+  const osm = require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5));
+  assert.strictEqual(c.totals.cities, 11 + osm.length, 'cities with networks counted (the six + five from Wave 1b + the OpenStreetMap provinces): ' + c.totals.cities);
   assert.strictEqual(c.totals.provinces, 81, 'provinces counted: ' + c.totals.provinces);
   let lines = 0, stations = 0;
   for (const id of Object.keys(H.bootFiles().cities).filter(x => !cityFile(x).city.shell)) {
