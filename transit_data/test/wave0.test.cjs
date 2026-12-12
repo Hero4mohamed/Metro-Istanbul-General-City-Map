@@ -115,8 +115,8 @@ test('page: no city data is built into index.html', () => {
   assert.ok(!page.includes('const INTERCITY_LINES_JSON = ['), 'the intercity list is still in the page');
   const v52 = execFileSync('git', ['show', 'f8fa22d:index.html'], { cwd: H.ROOT, maxBuffer: 64 << 20 }).length;
   const now = Buffer.byteLength(page.split("\r\n").join("\n"));   // git show is LF; a Windows build writes CRLF
-  /* 750 KB at Wave 0; Wave 1a adds the Türkiye picker (about 25 KB of code, styles and words), so the bar is 700 KB */
-  assert.ok(v52 - now >= 700000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+  /* 750 KB at Wave 0; Wave 1a adds the Türkiye picker (about 25 KB), Wave 1b five cities' menu entries and fare notes, so the bar is 680 KB */
+  assert.ok(v52 - now >= 680000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {
@@ -222,10 +222,10 @@ test('boot: the failure message follows the app language (Turkish, Arabic right-
 test('status page: city coverage is counted from the city files', () => {
   const { coverage } = require('../gen-status.cjs');
   const c = coverage();
-  assert.strictEqual(c.totals.cities, 6, 'cities with networks counted: ' + c.totals.cities);
+  assert.strictEqual(c.totals.cities, 11, 'cities with networks counted (the six + five from Wave 1b): ' + c.totals.cities);
   assert.strictEqual(c.totals.provinces, 81, 'provinces counted: ' + c.totals.provinces);
   let lines = 0, stations = 0;
-  for (const id of SIX) {
+  for (const id of Object.keys(H.bootFiles().cities).filter(x => !cityFile(x).city.shell)) {
     const ls = cityFile(id).city.lines || [];
     lines += ls.length; stations += ls.reduce((a, l) => a + (l.stations || []).length, 0);
   }

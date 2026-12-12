@@ -41,9 +41,9 @@ const MINI = path.join(H.DATA, 'test', 'fixtures', 'gtfs-mini');
 let _mini = null;
 const mini = async () => (_mini ||= await G.parseGtfs(MINI));
 
-test('gtfs: two tram lines, one drawn from its shape and one from its stops (no shape)', async () => {
+test('gtfs: tram lines, one drawn from its shape and one from its stops (no shape)', async () => {
   const L = G.railLines(await mini(), 'testcity');
-  assert.deepStrictEqual(L.map(l => l.ref), ['T1', 'T2']);
+  assert.deepStrictEqual(L.map(l => l.ref), ['T1', 'T2', 'T3']);
   const [t1, t2] = L;
   assert.deepStrictEqual(Object.keys(t1), ['ref', 'kind', 'color', 'paths', 'stations', 'scope', 'official', 'city'], 'the lines.json shape');
   assert.strictEqual(t1.kind, 'tram');
@@ -169,4 +169,85 @@ test('rail: every shipped line names the operator page it was checked against; E
     assert.strictEqual(l.scope, 'active');
   }
   for (const c of ['eskisehir', 'adana']) assert.ok(!H.exists('transit_data/' + c + '-lines.json'), c + ' lines would ship unchecked');
+});
+
+/* ---------- Task 5: five new full cities ---------- */
+const NEW5 = ['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik'];
+const cityFile = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
+
+test('cities: five new full cities, 70 shells left', () => {
+  const ids = Object.keys(H.bootFiles().cities);
+  assert.strictEqual(ids.length, 81);
+  const shells = ids.filter(id => cityFile(id).city.shell);
+  assert.strictEqual(shells.length, 70);
+  for (const id of NEW5) assert.ok(!cityFile(id).city.shell, id + ' is still a shell');
+});
+
+test('cities: Konya has its 3 trams with timetable timings, its buses and its fares', () => {
+  const f = cityFile('konya'), c = f.city;
+  assert.deepStrictEqual(c.lines.filter(l => l.scope === 'active').map(l => l.ref), ['150-A', '150-B', '151-A']);
+  assert.strictEqual(c.has.bus, true); assert.strictEqual(c.has.lineTiming, true);
+  assert.deepStrictEqual(Object.keys(c.timing).sort(), ['150-A', '150-B', '151-A']);
+  assert.ok(f.bus.length >= 170, 'Konya bus directory: ' + f.bus.length);
+  assert.strictEqual(c.fare.base, 35);
+  assert.strictEqual(c.label, 'Konya'); assert.strictEqual(c.name, 'KONYA');
+});
+
+test('cities: Gaziantep has Gaziray and trams T1–T3, its buses and its fares', () => {
+  const f = cityFile('gaziantep'), c = f.city;
+  assert.deepStrictEqual(c.lines.filter(l => l.scope === 'active').map(l => l.ref).sort(), ['Gr01', 'T1', 'T2', 'T3']);
+  assert.strictEqual(c.lines.find(l => l.ref === 'Gr01').kind, 'suburban');
+  assert.ok(f.bus.length >= 160);
+  assert.strictEqual(c.fare.lineFares.S06.tam, 59);
+});
+
+test('cities: Kayseri, Samsun and Bozüyük have their trams and estimated times (no timetable)', () => {
+  for (const id of ['kayseri', 'samsun', 'bilecik']) {
+    const c = cityFile(id).city;
+    assert.ok(c.lines.length >= 1, id);
+    assert.ok(!c.has.lineTiming, id + ' must not claim a timetable');
+    assert.ok(!c.has.bus, id + ' has no buses mapped');
+  }
+});
+
+test('cities: the six original cities\' files are untouched (the V5.2 pin still runs, not skipped)', () => {
+  const { pinVerdict, inputHashes } = require('../testkit/wave0-snapshot.cjs');
+  const FIX = H.json('test/fixtures/wave0-data-hashes.json');
+  assert.strictEqual(pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs))).check, true, 'an input of the six cities changed');
+});
+
+test('provinces: routing modes - the six and Konya/Gaziantep scheduled, Kayseri/Samsun/Bilecik estimated, the rest none', () => {
+  const mode = Object.fromEntries(H.json('provinces.json').provinces.map(p => [p.slug, p.routingMode]));
+  for (const id of ['istanbul', 'ankara', 'izmir', 'bursa', 'antalya', 'kocaeli', 'konya', 'gaziantep']) assert.strictEqual(mode[id], 'scheduled', id);
+  for (const id of ['kayseri', 'samsun', 'bilecik']) assert.strictEqual(mode[id], 'estimated', id);
+  assert.strictEqual(mode.bayburt, 'none');
+});
+
+test('provenance: the two feeds and the OSM rail are declared, with the feeds\' upload dates', () => {
+  const P = H.json('provenance.json').datasets;
+  assert.match(P['konya-lines.json'].licence, /CC BY 4\.0/);
+  assert.match(P['gaziantep-lines.json'].licence, /Gaziantep Açık Veri Lisansı/);
+  assert.strictEqual(P['konya-lines.json'].publishedAt, '2026-11-18');
+  assert.strictEqual(P['gaziantep-lines.json'].publishedAt, '2026-08-20');
+  for (const f of ['kayseri-lines.json', 'samsun-lines.json', 'bilecik-lines.json']) assert.match(P[f].licence, /ODbL/, f);
+});
+
+test('worker: the new cities are kept when opened (recent), not at install', () => {
+  const pre = H.bootFiles().precache;
+  assert.strictEqual(pre.length, 8, 'the six, intercity and the province map');
+  for (const id of NEW5) assert.ok(!pre.some(p => p.includes('city-' + id + '.json')), id);
+});
+
+/* a trip that runs out and back in one go (Konya's trams do) is one line of its outbound stations, not a loop of repeats */
+test('gtfs: an out-and-back trip becomes its outbound stations, and its path stops at the turn', async () => {
+  const t3 = G.railLines(await G.parseGtfs(MINI), 'x').find(l => l.ref === 'T3');
+  assert.deepStrictEqual(t3.stations.map(s => s.name), ['Gar', 'Orta', 'Adliye']);
+  assert.deepStrictEqual(t3.paths, [[[37, 37], [37, 37.01], [37, 37.02]]]);
+});
+
+test('gtfs: Konya\'s trams list each station once', () => {
+  for (const l of H.json('konya-lines.json')) {
+    const n = l.stations.map(s => s.name);
+    assert.strictEqual(new Set(n).size, n.length, l.ref + ' repeats ' + n.filter((x, i) => n.indexOf(x) !== i).join(', '));
+  }
 });

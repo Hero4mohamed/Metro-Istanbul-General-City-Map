@@ -1,5 +1,5 @@
 {
- "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1a (fetch-provinces.cjs, 2026-12-11): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table.",
+ "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1a (fetch-provinces.cjs, 2026-12-12): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table.",
  "regions": [
   "marmara",
   "ege",
@@ -328,7 +328,7 @@
     "e": 30.6637
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -796,7 +796,7 @@
     "e": 38.085051
    },
    "tier": 1,
-   "routingMode": "none",
+   "routingMode": "scheduled",
    "noticesMode": "none"
   },
   {
@@ -1119,7 +1119,7 @@
     "e": 36.95977
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1237,7 +1237,7 @@
     "e": 34.462011
    },
    "tier": 1,
-   "routingMode": "none",
+   "routingMode": "scheduled",
    "noticesMode": "none"
   },
   {
@@ -1618,7 +1618,7 @@
     "e": 37.263375
    },
    "tier": 2,
-   "routingMode": "none",
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {

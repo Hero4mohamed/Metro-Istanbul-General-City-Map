@@ -95,13 +95,9 @@ test('provinces: tiers are 8 / 14 / 18 / 41, and tier 1 is the eight timetable c
   assert.deepStrictEqual(p.filter(r => r.tier === 1).map(r => r.slug).sort(), ['ankara', 'antalya', 'bursa', 'gaziantep', 'istanbul', 'izmir', 'kocaeli', 'konya']);
 });
 
-test('provinces: the six open cities are scheduled / live; every other province is none / none (Konya and Gaziantep until Wave 1b)', () => {
+test('provinces: only the six original cities have live notices (routing modes since Wave 1b: wave1b.test.cjs)', () => {
   const six = ['istanbul', 'ankara', 'izmir', 'bursa', 'antalya', 'kocaeli'];
-  for (const r of REG().provinces) {
-    const open = six.includes(r.slug);
-    assert.strictEqual(r.routingMode, open ? 'scheduled' : 'none', r.slug);
-    assert.strictEqual(r.noticesMode, open ? 'live' : 'none', r.slug);
-  }
+  for (const r of REG().provinces) assert.strictEqual(r.noticesMode, six.includes(r.slug) ? 'live' : 'none', r.slug);
 });
 
 test('province map: 81 provinces, 7 regions, at most 200 KB, every province path non-empty', () => {

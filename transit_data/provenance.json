@@ -412,6 +412,183 @@
       "covers_tr": "Her ildeki tren istasyonları, havalimanları, iskeleler ve otogarlar",
       "covers_ar": "محطات القطار والمطارات وأرصفة العبّارات ومحطات الحافلات في كل محافظة",
       "covers_fr": "Gares, aéroports, embarcadères et gares routières de chaque province"
+    },
+    "konya-lines.json": {
+      "kind": "operator",
+      "source": "Konya Büyükşehir Belediyesi açık veri portalı (acikveri.konya.bel.tr), GTFS",
+      "licence": "Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)",
+      "publishedAt": "2026-11-18",
+      "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+      "covers": "Konya trams: paths and stops",
+      "covers_tr": "Konya tramvay hatları: güzergâh ve duraklar",
+      "covers_ar": "ترام قونية: المسارات والمحطات",
+      "covers_fr": "Trams de Konya : tracés et arrêts"
+    },
+    "konya-timing.json": {
+      "kind": "operator",
+      "source": "Konya Büyükşehir Belediyesi açık veri portalı (acikveri.konya.bel.tr), GTFS",
+      "licence": "Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)",
+      "publishedAt": "2026-11-18",
+      "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+      "covers": "Konya rail frequencies and hours, from the timetable",
+      "covers_tr": "Konya raylı sistem sıklıkları ve çalışma saatleri, tarifeden",
+      "covers_ar": "تواتر وساعات خطوط قونية من الجدول",
+      "covers_fr": "Fréquences et horaires du rail de Konya, d’après l’horaire"
+    },
+    "konya-bus-directory.json": {
+      "kind": "operator",
+      "source": "Konya Büyükşehir Belediyesi açık veri portalı (acikveri.konya.bel.tr), GTFS",
+      "licence": "Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)",
+      "publishedAt": "2026-11-18",
+      "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+      "covers": "Konya buses (directory)",
+      "covers_tr": "Konya otobüsleri (directory)",
+      "covers_ar": "حافلات قونية (directory)",
+      "covers_fr": "Bus de Konya (directory)"
+    },
+    "konya-bus-graph.json": {
+      "kind": "operator",
+      "source": "Konya Büyükşehir Belediyesi açık veri portalı (acikveri.konya.bel.tr), GTFS",
+      "licence": "Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)",
+      "publishedAt": "2026-11-18",
+      "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+      "covers": "Konya buses (graph)",
+      "covers_tr": "Konya otobüsleri (graph)",
+      "covers_ar": "حافلات قونية (graph)",
+      "covers_fr": "Bus de Konya (graph)"
+    },
+    "konya-bus-schedules.json": {
+      "kind": "operator",
+      "source": "Konya Büyükşehir Belediyesi açık veri portalı (acikveri.konya.bel.tr), GTFS",
+      "licence": "Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)",
+      "publishedAt": "2026-11-18",
+      "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+      "covers": "Konya buses (schedules)",
+      "covers_tr": "Konya otobüsleri (schedules)",
+      "covers_ar": "حافلات قونية (schedules)",
+      "covers_fr": "Bus de Konya (schedules)"
+    },
+    "konya-bus-geom.json": {
+      "kind": "operator",
+      "source": "Konya Büyükşehir Belediyesi açık veri portalı (acikveri.konya.bel.tr), GTFS",
+      "licence": "Creative Commons Atıf 4.0 Uluslararası (CC BY 4.0)",
+      "publishedAt": "2026-11-18",
+      "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+      "covers": "Konya buses (geom)",
+      "covers_tr": "Konya otobüsleri (geom)",
+      "covers_ar": "حافلات قونية (geom)",
+      "covers_fr": "Bus de Konya (geom)"
+    },
+    "gaziantep-lines.json": {
+      "kind": "operator",
+      "source": "Gaziantep Büyükşehir Belediyesi açık veri portalı (acikveri.gaziantep.bel.tr), GTFS",
+      "licence": "Gaziantep Açık Veri Lisansı",
+      "publishedAt": "2026-08-20",
+      "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+      "covers": "Gaziantep trams and Gaziray: paths and stops",
+      "covers_tr": "Gaziantep tramvay ve Gaziray hatları: güzergâh ve duraklar",
+      "covers_ar": "ترام غازي عنتاب وغازيراي: المسارات والمحطات",
+      "covers_fr": "Trams de Gaziantep et Gaziray : tracés et arrêts"
+    },
+    "gaziantep-timing.json": {
+      "kind": "operator",
+      "source": "Gaziantep Büyükşehir Belediyesi açık veri portalı (acikveri.gaziantep.bel.tr), GTFS",
+      "licence": "Gaziantep Açık Veri Lisansı",
+      "publishedAt": "2026-08-20",
+      "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+      "covers": "Gaziantep rail frequencies and hours, from the timetable",
+      "covers_tr": "Gaziantep raylı sistem sıklıkları ve çalışma saatleri, tarifeden",
+      "covers_ar": "تواتر وساعات خطوط غازي عنتاب من الجدول",
+      "covers_fr": "Fréquences et horaires du rail de Gaziantep, d’après l’horaire"
+    },
+    "gaziantep-bus-directory.json": {
+      "kind": "operator",
+      "source": "Gaziantep Büyükşehir Belediyesi açık veri portalı (acikveri.gaziantep.bel.tr), GTFS",
+      "licence": "Gaziantep Açık Veri Lisansı",
+      "publishedAt": "2026-08-20",
+      "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+      "covers": "Gaziantep buses (directory)",
+      "covers_tr": "Gaziantep otobüsleri (directory)",
+      "covers_ar": "حافلات غازي عنتاب (directory)",
+      "covers_fr": "Bus de Gaziantep (directory)"
+    },
+    "gaziantep-bus-graph.json": {
+      "kind": "operator",
+      "source": "Gaziantep Büyükşehir Belediyesi açık veri portalı (acikveri.gaziantep.bel.tr), GTFS",
+      "licence": "Gaziantep Açık Veri Lisansı",
+      "publishedAt": "2026-08-20",
+      "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+      "covers": "Gaziantep buses (graph)",
+      "covers_tr": "Gaziantep otobüsleri (graph)",
+      "covers_ar": "حافلات غازي عنتاب (graph)",
+      "covers_fr": "Bus de Gaziantep (graph)"
+    },
+    "gaziantep-bus-schedules.json": {
+      "kind": "operator",
+      "source": "Gaziantep Büyükşehir Belediyesi açık veri portalı (acikveri.gaziantep.bel.tr), GTFS",
+      "licence": "Gaziantep Açık Veri Lisansı",
+      "publishedAt": "2026-08-20",
+      "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+      "covers": "Gaziantep buses (schedules)",
+      "covers_tr": "Gaziantep otobüsleri (schedules)",
+      "covers_ar": "حافلات غازي عنتاب (schedules)",
+      "covers_fr": "Bus de Gaziantep (schedules)"
+    },
+    "gaziantep-bus-geom.json": {
+      "kind": "operator",
+      "source": "Gaziantep Büyükşehir Belediyesi açık veri portalı (acikveri.gaziantep.bel.tr), GTFS",
+      "licence": "Gaziantep Açık Veri Lisansı",
+      "publishedAt": "2026-08-20",
+      "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+      "covers": "Gaziantep buses (geom)",
+      "covers_tr": "Gaziantep otobüsleri (geom)",
+      "covers_ar": "حافلات غازي عنتاب (geom)",
+      "covers_fr": "Bus de Gaziantep (geom)"
+    },
+    "kayseri-lines.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass), each line checked against kayseri.bel.tr",
+      "licence": "ODbL 1.0",
+      "covers": "Kayseri trams",
+      "covers_tr": "Kayseri tramvay hatları",
+      "covers_ar": "ترام قيصري",
+      "covers_fr": "Trams de Kayseri"
+    },
+    "samsun-lines.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass), each line checked against samulas.com.tr",
+      "licence": "ODbL 1.0",
+      "covers": "Samsun trams",
+      "covers_tr": "Samsun tramvay hatları",
+      "covers_ar": "ترام سامسون",
+      "covers_fr": "Trams de Samsun"
+    },
+    "bilecik-lines.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass), each line checked against bozuyuk.bel.tr",
+      "licence": "ODbL 1.0",
+      "covers": "Bozüyük (Bilecik) trams",
+      "covers_tr": "Bozüyük (Bilecik) tramvay hatları",
+      "covers_ar": "ترام بوزويوك (بيله جك)",
+      "covers_fr": "Trams de Bozüyük (Bilecik)"
+    },
+    "feed-fares.json": {
+      "kind": "operator",
+      "source": "KONYAKART (konyakart.konya.bel.tr) and Gaziulaş (gaziulas.com.tr) fare pages, read 12 Dec 2026",
+      "licence": "facts from the operators’ public fare pages",
+      "covers": "Konya and Gaziantep fares",
+      "covers_tr": "Konya ve Gaziantep ücretleri",
+      "covers_ar": "أجرة قونية وغازي عنتاب",
+      "covers_fr": "Tarifs de Konya et Gaziantep"
+    },
+    "cities-feeds.json": {
+      "kind": "curated",
+      "source": "TurkMaps: names, centres and operators of the cities added in V6.0 Wave 1b",
+      "licence": "TurkMaps",
+      "covers": "Konya, Gaziantep, Kayseri, Samsun and Bozüyük: city settings",
+      "covers_tr": "Konya, Gaziantep, Kayseri, Samsun ve Bozüyük: şehir ayarları",
+      "covers_ar": "إعدادات مدن قونية وغازي عنتاب وقيصري وسامسون وبوزويوك",
+      "covers_fr": "Réglages des villes de Konya, Gaziantep, Kayseri, Samsun et Bozüyük"
     }
   }
 }

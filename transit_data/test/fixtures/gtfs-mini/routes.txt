@@ -3,3 +3,4 @@ rT1,1,T1,Gar - Adli̇ye,0,FF0000
 rT2,1,T2,Merkez - Kampüs,0,zzz
 rB7a,1,7,Otogar - Çarşı,3,00AA00
 rB7b,2,7,Sanayi - Çarşı,3,0000AA
+rT3,1,T3,Gar - Adliye - Gar,0,00AAAA

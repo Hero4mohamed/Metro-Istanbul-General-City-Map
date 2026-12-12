@@ -13,9 +13,11 @@ const cityFile = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
 
 /* ---------- Task 3: the other 75 provinces as shell cities ---------- */
 
-test('shells: 75 city files, one per province not among the six, each with lines [] and shell: true', () => {
-  const shells = REG().filter(r => !SIX.includes(r.slug));
-  assert.strictEqual(shells.length, 75);
+/* V6.0 Wave 1b: five provinces became full cities, so 70 shells are left */
+const FULL = SIX.concat(['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik']);
+test('shells: 70 city files, one per province without lines yet, each with lines [] and shell: true', () => {
+  const shells = REG().filter(r => !FULL.includes(r.slug));
+  assert.strictEqual(shells.length, 70);
   for (const r of shells) {
     const f = cityFile(r.slug), c = f.city;
     assert.deepStrictEqual(c.lines, [], r.slug);
@@ -53,7 +55,7 @@ test('shells: airports come only from OSM airports with a code', () => {
 /* final review, Important 1: the Active map does not draw intercity stations, so a shell keeps every OSM station, the province's
    main one too (a filter that dropped stations near intercity ones left Eskişehir, Sivas, Kayseri… without theirs) */
 test('shells: the province\'s main train stations are on its map', () => {
-  for (const [id, re] of [['eskisehir', /Eskişehir/], ['sivas', /Sivas/], ['kayseri', /Kayseri/], ['malatya', /Malatya/]])
+  for (const [id, re] of [['eskisehir', /Eskişehir/], ['sivas', /Sivas/], ['malatya', /Malatya/]])
     assert.ok(cityFile(id).city.pois.rail.some(p => re.test(p.name)), id + ': ' + cityFile(id).city.pois.rail.map(p => p.name).join(', '));
 });
 
@@ -65,10 +67,10 @@ test('stubs: all 81 provinces, with shell, tier, region and plate; the six keep 
     assert.strictEqual(s.tier, reg[id].tier, id);
     assert.strictEqual(s.region, reg[id].region, id);
     assert.strictEqual(s.plate, reg[id].plate, id);
-    assert.strictEqual(!!s.shell, !SIX.includes(id), id);
+    assert.strictEqual(!!s.shell, !FULL.includes(id), id);
     if (s.shell) { assert.strictEqual(s.lineCount, 0, id); assert.deepStrictEqual(s.modeKeys, [], id); }
   }
-  for (const id of SIX) assert.ok(stubs[id].lineCount > 0, id);
+  for (const id of FULL) assert.ok(stubs[id].lineCount > 0, id);
 });
 
 test('loader: a stored shell province (irn_city: bayburt) boots it at this build\'s ?v=', async () => {
@@ -350,8 +352,8 @@ test('shell screen: a tier-4 province shows the open-data note and the OpenStree
   assert.strictEqual(n.osmUrl, 'https://www.openstreetmap.org/#map=12/' + c.center[0] + '/' + c.center[1] + '&layers=T');
 });
 
-test('shell screen: a tier-2 province and Konya (tier 1, no lines yet) show the later-update note', () => {
-  for (const id of ['eskisehir', 'konya', 'trabzon']) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
+test('shell screen: a tier-2 or tier-3 province with no lines yet shows the later-update note', () => {
+  for (const id of ['eskisehir', 'trabzon', 'adana']) assert.strictEqual(PS7().provNoteFor(cityFile(id).city).kind, 'later', id);
 });
 
 test('shell screen: the six cities show neither', () => {

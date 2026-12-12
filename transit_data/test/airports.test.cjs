@@ -23,7 +23,8 @@ const CITIES = Object.keys(H.cities());   // V6.0: the cities the shipped loader
 const OFFICIAL = ['istairport.com', 'sabihagokcen.aero', 'izmirairport.com', 'antalya-airport.aero', 'dhmi.gov.tr'];
 
 test('airports: every city has its airport, and every button leads to an official flight board over https', () => {
-  assert.deepStrictEqual(CITIES.filter(c => !A.airportBoards(c).length), [], 'a city of the app has no airport in the Airports tab');
+  /* V6.0 Wave 1b: a city whose province has no airport (Bozüyük, Bilecik) has none to list */
+  assert.deepStrictEqual(CITIES.filter(c => !A.airportBoards(c).length && (H.cities()[c].airports || []).length), [], 'a city of the app has no airport in the Airports tab');
   assert.deepStrictEqual(Object.keys(A.AIRPORT_BOARDS).filter(c => !CITIES.includes(c)), [], 'airports are listed for a city the app does not have');
   for (const city of CITIES) {
     const list = A.airportBoards(city);

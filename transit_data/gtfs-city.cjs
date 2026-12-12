@@ -92,12 +92,27 @@ const pathOf = (g, trip) => (trip.shape_id && g.shapes.has(trip.shape_id) ? g.sh
 const byRef = (a, b) => String(a).localeCompare(String(b), 'tr', { numeric: true });
 const refOf = r => cleanName(r.route_short_name) || r.route_id;
 
+/* a trip that runs out and back in one go (Konya's trams do: campus, centre, campus) is drawn as its outbound half: the
+   stations up to the first one it comes back to, and the path up to the point nearest the turn */
+function outbound(stations, path) {
+  const seen = new Set();
+  let n = stations.length;
+  for (let i = 0; i < stations.length; i++) { if (seen.has(stations[i].name)) { n = i; break; } seen.add(stations[i].name); }
+  if (n === stations.length) return { stations, path };
+  const turn = stations[n - 1];
+  let best = 0, bd = Infinity;
+  path.forEach((p, i) => { const d = (p[0] - turn.lat) ** 2 + (p[1] - turn.lng) ** 2; if (d < bd) { bd = d; best = i; } });
+  return { stations: stations.slice(0, n), path: path.slice(0, best + 1) };
+}
+
 function railLines(g, city) {
   return g.routes.filter(r => TYPE_KIND[r.route_type] !== undefined).sort((a, b) => byRef(refOf(a), refOf(b))).map(r => {
     const kind = TYPE_KIND[r.route_type];
     const main = mainTrip(g, tripsOf(g, r.route_id, dirsOf(g, r.route_id)[0] || '0'));
     const color = /^[0-9a-f]{6}$/i.test(r.route_color || '') ? '#' + r.route_color.toUpperCase() : KIND_COLOR[kind];
-    return { ref: refOf(r), kind, color, paths: main ? [pathOf(g, main)] : [], stations: main ? stopPts(g, main) : [], scope: 'active', official: true, city };
+    if (!main) return { ref: refOf(r), kind, color, paths: [], stations: [], scope: 'active', official: true, city };
+    const { stations, path } = outbound(stopPts(g, main), pathOf(g, main));
+    return { ref: refOf(r), kind, color, paths: [path], stations, scope: 'active', official: true, city };
   });
 }
 

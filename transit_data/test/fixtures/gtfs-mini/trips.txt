@@ -10,4 +10,5 @@ rT2,H,T2-b,Kampüs,0,
 rB7a,H,B7a-06:00,Çarşı,0,SB
 rB7a,H,B7a-06:20,Çarşı,0,SB
 rB7b,H,B7b-wd,Çarşı,0,
+rT3,H,T3-loop,Gar,0,
 rB7b,C,B7b-sat,Çarşı,0,

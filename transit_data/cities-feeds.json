@@ -1,0 +1,550 @@
+{
+ "note": "V6.0 Wave 1b: provinces that became full cities. build.cjs adds each to the six of cities.json (kept apart so the six cities' inputs, and the V5.2 pin on them, do not change): lines from <id>-lines.json, timing from <id>-timing.json and fares from feed-fares.json where a timetable feed gives them, airports from province-pois.json. No timetable (has.lineTiming false) = times estimated from each line's kind, as Antalya and Bursa (owner, 12 Dec 2026).",
+ "cities": {
+  "konya": {
+   "name": "KONYA",
+   "label": "Konya",
+   "center": [
+    37.8714,
+    32.4846
+   ],
+   "zoom": 12,
+   "operator": "Konya BB · Tramvay ve Otobüs",
+   "card": "KONYAKART",
+   "has": {
+    "bus": true,
+    "ferry": false,
+    "disruptions": false,
+    "openings": false,
+    "access": false,
+    "miStations": false,
+    "lineMeta": false,
+    "lineTiming": true
+   },
+   "districts": [
+    [
+     "Ahırlı",
+     37.266,
+     32.087
+    ],
+    [
+     "Akören",
+     37.403,
+     32.396
+    ],
+    [
+     "Akşehir",
+     38.378,
+     31.475
+    ],
+    [
+     "Altınekin",
+     38.308,
+     32.932
+    ],
+    [
+     "Beyşehir",
+     37.693,
+     31.64
+    ],
+    [
+     "Bozkır",
+     37.174,
+     32.315
+    ],
+    [
+     "Cihanbeyli",
+     38.704,
+     32.864
+    ],
+    [
+     "Çeltik",
+     39,
+     31.859
+    ],
+    [
+     "Çumra",
+     37.532,
+     32.793
+    ],
+    [
+     "Derbent",
+     37.994,
+     31.991
+    ],
+    [
+     "Derebucak",
+     37.382,
+     31.558
+    ],
+    [
+     "Doğanhisar",
+     38.138,
+     31.645
+    ],
+    [
+     "Emirgazi",
+     37.95,
+     33.81
+    ],
+    [
+     "Ereğli",
+     37.678,
+     34.03
+    ],
+    [
+     "Güneysınır",
+     37.199,
+     32.701
+    ],
+    [
+     "Hadim",
+     36.923,
+     32.497
+    ],
+    [
+     "Halkapınar",
+     37.388,
+     34.297
+    ],
+    [
+     "Hüyük",
+     37.913,
+     31.577
+    ],
+    [
+     "Ilgın",
+     38.283,
+     31.907
+    ],
+    [
+     "Kadınhanı",
+     38.476,
+     32.187
+    ],
+    [
+     "Karapınar",
+     37.732,
+     33.547
+    ],
+    [
+     "Karatay",
+     37.958,
+     32.96
+    ],
+    [
+     "Kulu",
+     39.031,
+     32.996
+    ],
+    [
+     "Meram",
+     37.7,
+     32.304
+    ],
+    [
+     "Sarayönü",
+     38.479,
+     32.469
+    ],
+    [
+     "Selçuklu",
+     38.09,
+     32.532
+    ],
+    [
+     "Seydişehir",
+     37.459,
+     31.917
+    ],
+    [
+     "Taşkent",
+     36.887,
+     32.596
+    ],
+    [
+     "Tuzlukçu",
+     38.497,
+     31.657
+    ],
+    [
+     "Yalıhüyük",
+     37.279,
+     32.06
+    ],
+    [
+     "Yunak",
+     38.765,
+     31.964
+    ]
+   ],
+   "attractions": [],
+   "feed": "gtfs"
+  },
+  "gaziantep": {
+   "name": "GAZİANTEP",
+   "label": "Gaziantep",
+   "center": [
+    37.0662,
+    37.3833
+   ],
+   "zoom": 12,
+   "operator": "Gaziulaş · Tramvay, Gaziray ve Otobüs",
+   "card": "Gaziantep Kart",
+   "has": {
+    "bus": true,
+    "ferry": false,
+    "disruptions": false,
+    "openings": false,
+    "access": false,
+    "miStations": false,
+    "lineMeta": false,
+    "lineTiming": true
+   },
+   "districts": [
+    [
+     "Araban",
+     37.438,
+     37.794
+    ],
+    [
+     "İslahiye",
+     36.989,
+     36.704
+    ],
+    [
+     "Karkamış",
+     36.855,
+     37.896
+    ],
+    [
+     "Nizip",
+     37.043,
+     37.801
+    ],
+    [
+     "Nurdağı",
+     37.178,
+     36.854
+    ],
+    [
+     "Oğuzeli",
+     36.879,
+     37.565
+    ],
+    [
+     "Şahinbey",
+     36.929,
+     37.26
+    ],
+    [
+     "Şehitkamil",
+     37.17,
+     37.341
+    ],
+    [
+     "Yavuzeli",
+     37.313,
+     37.66
+    ]
+   ],
+   "attractions": [],
+   "feed": "gtfs"
+  },
+  "kayseri": {
+   "name": "KAYSERİ",
+   "label": "Kayseri",
+   "center": [
+    38.7225,
+    35.4875
+   ],
+   "zoom": 12,
+   "operator": "Kayseri BB · Kayseray",
+   "has": {
+    "bus": false,
+    "ferry": false,
+    "disruptions": false,
+    "openings": false,
+    "access": false,
+    "miStations": false,
+    "lineMeta": false,
+    "lineTiming": false
+   },
+   "districts": [
+    [
+     "Akkışla",
+     38.985,
+     36.213
+    ],
+    [
+     "Bünyan",
+     38.788,
+     35.901
+    ],
+    [
+     "Develi",
+     38.276,
+     35.616
+    ],
+    [
+     "Felahiye",
+     39.102,
+     35.559
+    ],
+    [
+     "Hacılar",
+     38.63,
+     35.392
+    ],
+    [
+     "İncesu",
+     38.637,
+     35.255
+    ],
+    [
+     "Kocasinan",
+     38.893,
+     35.354
+    ],
+    [
+     "Melikgazi",
+     38.724,
+     35.568
+    ],
+    [
+     "Özvatan",
+     39.112,
+     35.754
+    ],
+    [
+     "Pınarbaşı",
+     38.805,
+     36.471
+    ],
+    [
+     "Sarıoğlan",
+     39.143,
+     35.974
+    ],
+    [
+     "Sarız",
+     38.478,
+     36.479
+    ],
+    [
+     "Talas",
+     38.612,
+     35.709
+    ],
+    [
+     "Tomarza",
+     38.413,
+     35.877
+    ],
+    [
+     "Yahyalı",
+     37.975,
+     35.421
+    ],
+    [
+     "Yeşilhisar",
+     38.311,
+     35.087
+    ]
+   ],
+   "attractions": [],
+   "card": "KART38",
+   "airports": [
+    {
+     "code": "ASR",
+     "label": "Kayseri (ASR)",
+     "name": "Kayseri Erkilet Havalimanı",
+     "lat": 38.7704,
+     "lng": 35.4954
+    }
+   ]
+  },
+  "samsun": {
+   "name": "SAMSUN",
+   "label": "Samsun",
+   "center": [
+    41.2867,
+    36.33
+   ],
+   "zoom": 12,
+   "operator": "SAMULAŞ · Tramvay",
+   "has": {
+    "bus": false,
+    "ferry": false,
+    "disruptions": false,
+    "openings": false,
+    "access": false,
+    "miStations": false,
+    "lineMeta": false,
+    "lineTiming": false
+   },
+   "districts": [
+    [
+     "19 Mayıs",
+     41.481,
+     36.041
+    ],
+    [
+     "Alaçam",
+     41.471,
+     35.591
+    ],
+    [
+     "Asarcık",
+     41.023,
+     36.279
+    ],
+    [
+     "Atakum",
+     41.335,
+     36.12
+    ],
+    [
+     "Ayvacık",
+     40.975,
+     36.546
+    ],
+    [
+     "Bafra",
+     41.482,
+     35.804
+    ],
+    [
+     "Canik",
+     41.174,
+     36.299
+    ],
+    [
+     "Çarşamba",
+     41.155,
+     36.634
+    ],
+    [
+     "Havza",
+     41.073,
+     35.685
+    ],
+    [
+     "İlkadım",
+     41.231,
+     36.242
+    ],
+    [
+     "Kavak",
+     41.131,
+     36.031
+    ],
+    [
+     "Ladik",
+     40.921,
+     35.948
+    ],
+    [
+     "Salıpazarı",
+     41.038,
+     36.82
+    ],
+    [
+     "Tekkeköy",
+     41.148,
+     36.47
+    ],
+    [
+     "Terme",
+     41.144,
+     36.979
+    ],
+    [
+     "Vezirköprü",
+     41.183,
+     35.279
+    ],
+    [
+     "Yakakent",
+     41.578,
+     35.441
+    ]
+   ],
+   "attractions": [],
+   "card": "SAMKART",
+   "airports": [
+    {
+     "code": "SZF",
+     "label": "Samsun (SZF)",
+     "name": "Samsun Çarşamba Havalimanı",
+     "lat": 41.2545,
+     "lng": 36.5671
+    }
+   ]
+  },
+  "bilecik": {
+   "name": "BİLECİK",
+   "label": "Bilecik",
+   "center": [
+    39.9075,
+    30.042
+   ],
+   "zoom": 13,
+   "operator": "Bozüyük Belediyesi · Boztram",
+   "has": {
+    "bus": false,
+    "ferry": false,
+    "disruptions": false,
+    "openings": false,
+    "access": false,
+    "miStations": false,
+    "lineMeta": false,
+    "lineTiming": false
+   },
+   "districts": [
+    [
+     "Bilecik Merkez",
+     40.154,
+     29.94
+    ],
+    [
+     "Bozüyük",
+     39.827,
+     29.975
+    ],
+    [
+     "Gölpazarı",
+     40.26,
+     30.32
+    ],
+    [
+     "İnhisar",
+     40.063,
+     30.413
+    ],
+    [
+     "Osmaneli",
+     40.416,
+     30.009
+    ],
+    [
+     "Pazaryeri",
+     40.018,
+     29.89
+    ],
+    [
+     "Söğüt",
+     39.999,
+     30.205
+    ],
+    [
+     "Yenipazar",
+     40.212,
+     30.518
+    ]
+   ],
+   "attractions": [],
+   "noFare": "Bozüyük Belediyesi publishes no Boztram fare (bozuyuk.bel.tr, checked 12 Dec 2026)"
+  }
+ }
+}
