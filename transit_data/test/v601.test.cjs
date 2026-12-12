@@ -142,3 +142,51 @@ test('v601: airports — a province with none lists the three nearest, nearest f
 test('v601: airports — a name never repeats its own code ("Bursa Yenişehir Havalimanı (YEI)")', () => {
   for (const a of ALL()) assert.ok(!new RegExp('\\(' + a.code + '\\)\\s*$').test(a.name), a.name);
 });
+
+/* ---- Task 5: the Türkiye picker (Neon's audit, section 1A/1B) ---- */
+const PS5 = () => new Function(SRC('24c-province-search.js') + '\nreturn { provRings, provInRings, provLabelPoint, provRegionLabelAt, provDeclutter };')();
+test('v601: picker — every province\'s name and dot sit inside the province, at its visual centre', () => {
+  const P = PS5(), topo = H.json('province-map.json');
+  for (const s of Object.keys(topo.provinces)) {
+    const rings = P.provRings(topo, s), pt = P.provLabelPoint(rings);
+    assert.ok(P.provInRings(rings, pt), s + ' label outside its province');
+  }
+  /* Kayseri's name no longer hangs on its western edge (its capital): the visual centre is well east of it */
+  const k = P.provLabelPoint(P.provRings(topo, 'kayseri')), cap = new Function(SRC('24c-province-search.js') + '\nreturn provProject;')()(topo.meta.kayseri.center);
+  assert.ok(k[0] - cap[0] > 8, 'Kayseri label still at its capital');
+});
+test('v601: picker — each region\'s name sits inside that region (the Mediterranean label left Central Anatolia)', () => {
+  const P = PS5(), topo = H.json('province-map.json');
+  for (const r of Object.keys(topo.regions)) {
+    const at = P.provRegionLabelAt(topo, r);
+    const home = Object.keys(topo.provinces).find(s => P.provInRings(P.provRings(topo, s), at));
+    assert.strictEqual(topo.meta[home].region, r, r + ' label lies in ' + home);
+  }
+});
+test('v601: picker — overlapping names: the more important stays, the other hides (its dot stays)', () => {
+  const P = PS5();
+  const hide = P.provDeclutter([{ x0: 0, y0: 0, x1: 50, y1: 12 }, { x0: 40, y0: 5, x1: 90, y1: 17 }, { x0: 100, y0: 0, x1: 140, y1: 12 }]);
+  assert.deepStrictEqual([...hide], [1]);
+  const d = SRC('24d-province-picker.js');
+  assert.match(d, /provLabelPoint\(/);
+  assert.match(fnOf('24d-province-picker.js', 'ppShowRegion'), /ppDeclutter\(/);
+});
+test('v601: picker — a status line, a coverage legend, a clearer search box, region colour dots, a fading pill strip', () => {
+  const d = SRC('24d-province-picker.js'), css = H.appStyle();
+  assert.match(d, /id="ppSub"/); assert.match(d, /id="ppLegend"/);
+  assert.match(fnOf('24d-province-picker.js', 'ppShowCountry'), /class="pp-rdot"/);
+  assert.match(css, /\.pp-strip\{[^}]*mask-image/);
+  assert.match(css, /\.pp-search input\{[^}]*padding-inline-start:40px/);
+  for (const l of ['en', 'tr', 'ar', 'fr']) { const V = H.i18nValues()[l]; for (const k of ['ppSubFirst', 'ppSubCurrent', 'ppLegend1', 'ppLegend2', 'ppLegend3', 'ppLegend4']) assert.ok(V[k], l + '.' + k); assert.ok(V.ppSubCurrent.includes('{p}'), l); }
+});
+test('v601: picker — at region level − and ⤢ step back out to the whole of Türkiye', () => {
+  const ua = fnOf('24d-province-picker.js', 'ppUserApply');
+  assert.match(ua, /o\.disabled = ppZ\.k <= 1 && ppLevel !== 'region'/);
+  assert.match(ua, /r\.disabled = ppZ\.k <= 1 && ppLevel !== 'region'/);
+  const zc = fnOf('24d-province-picker.js', 'ppZoomControls');
+  assert.match(zc, /if \(ppZ\.k <= 1 && ppLevel === 'region'\) \{ ppShowCountry\(\); return; \}/);
+});
+test('v601: picker — the region view records its level before it resets the zoom, so − and ⤢ are live there', () => {
+  const r = fnOf('24d-province-picker.js', 'ppShowRegion');
+  assert.ok(r.indexOf("ppLevel = 'region'") >= 0 && r.indexOf("ppLevel = 'region'") < r.indexOf('ppUserReset()'), 'ppUserReset runs before the level is region');
+});

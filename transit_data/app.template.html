@@ -2101,8 +2101,16 @@ body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--o
 .pp[data-level="country"] .pp-crumb-sep{display:none}
 .pp-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pp-x{width:40px;height:40px;border-radius:var(--r-round);border:1px solid var(--stroke);background:var(--panel);color:inherit;font-size:16px;cursor:pointer}
-.pp-search{position:relative}
-.pp-search input{width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:1px solid var(--stroke);background:var(--panel);color:inherit;padding:0 14px;font:16px/1 inherit}
+/* V6.0.1: a clearer search box with an icon, not stretched edge to edge on a desktop */
+.pp-search{position:relative;width:100%;max-width:560px;margin-inline:auto}
+.pp-search::before{content:'';position:absolute;inset-inline-start:14px;top:13px;width:18px;height:18px;opacity:.7;pointer-events:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center/contain no-repeat}
+.pp-search input{width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:1px solid var(--stroke-2);background:var(--surface-2);color:inherit;padding:0 14px;padding-inline-start:40px;font:16px/1 inherit}
+.pp-search input::placeholder{color:var(--muted);opacity:1}
+.pp-sub{margin:-2px 0 0;font-size:13px;color:var(--muted)}
+.pp-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:11.5px;color:var(--muted)}
+.pp-legend span{display:inline-flex;align-items:center;gap:6px}.pp-legend i{width:8px;height:8px;border-radius:var(--r-round);display:inline-block}
+.pp-rdot{width:8px;height:8px;border-radius:var(--r-round);background:var(--rc);flex:0 0 auto}
+#ppLabels .pp-pl.pp-hide{display:none}
 .pp-hits{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:0;right:0;z-index:2;border-radius:14px;overflow:hidden;background:var(--panel);backdrop-filter:blur(14px)}
 .pp-hits:empty{display:none}
 .pp-hits button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 14px;border:0;background:none;color:inherit;font:15px/1.3 inherit;text-align:start;cursor:pointer}
@@ -2110,6 +2118,8 @@ body.light .pp{background:radial-gradient(120% 90% at 50% 40%,#f6f9fd 0%,var(--o
 .pp-hit-meta,.pp-plate{opacity:.6;font-size:12px}
 .pp-nohit{padding:12px 14px;opacity:.7}
 .pp-chips,.pp-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:0}
+/* V6.0.1: the pill strip fades at its edges, so a pill cut off says "there is more"; balanced in the middle when it all fits */
+.pp-strip{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 30px),transparent 100%);padding-inline:14px 30px;scrollbar-width:thin;justify-content:safe center}
 .pp-chips:empty{display:none}
 .pp-chips-lbl{font-size:12px;opacity:.6;white-space:nowrap}
 .pp-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--panel);color:inherit;font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}

@@ -111,6 +111,57 @@ function provInRings(rings, pt) {
   }
   return inside;
 }
+/* V6.0.1: a province's visual centre, the point inside it farthest from its edges ("pole of inaccessibility", after
+   Agafonkin's polylabel, 2016): names and dots sit there, not on the capital (Kayseri's capital is on its western edge) */
+function provLabelPoint(rings, precision) {
+  precision = precision || 0.5;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of rings) for (const p of r) { if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1]; }
+  const w = x1 - x0, h = y1 - y0, size = Math.min(w, h);
+  if (!isFinite(size) || size <= 0) return [x0, y0];
+  const segDist = (x, y) => {
+    let best = Infinity;
+    for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const ax = r[j][0], ay = r[j][1], bx = r[i][0], by = r[i][1], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+      const tt = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+      const ex = x - (ax + tt * dx), ey = y - (ay + tt * dy), d = ex * ex + ey * ey;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best) * (provInRings(rings, [x, y]) ? 1 : -1);
+  };
+  const cell = (x, y, half) => { const d = segDist(x, y); return { x, y, half, d, max: d + half * Math.SQRT2 }; };
+  const q = [];
+  let half = size / 2;
+  for (let x = x0; x < x1; x += size) for (let y = y0; y < y1; y += size) q.push(cell(x + half, y + half, half));
+  let best = cell(x0 + w / 2, y0 + h / 2, 0);
+  while (q.length) {
+    let mi = 0; for (let i = 1; i < q.length; i++) if (q[i].max > q[mi].max) mi = i;
+    const c = q.splice(mi, 1)[0];
+    if (c.d > best.d) best = c;
+    if (c.max - best.d <= precision) continue;
+    half = c.half / 2;
+    q.push(cell(c.x - half, c.y - half, half), cell(c.x + half, c.y - half, half), cell(c.x - half, c.y + half, half), cell(c.x + half, c.y + half, half));
+  }
+  return [best.x, best.y];
+}
+/* a region's name: on the visual centre of its most central province, so it always lies inside the region (the Mediterranean's
+   capitals average out into Central Anatolia) */
+function provRegionLabelAt(topo, region, known) {   // known: { slug: point } already worked out (the picker draws them first)
+  const pts = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).region === region).map(s => (known && known[s]) || provLabelPoint(provRings(topo, s)));
+  if (!pts.length) return [0, 0];
+  const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length, my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  let best = pts[0], bd = Infinity;
+  for (const p of pts) { const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+/* which names to hide so none overlaps: boxes in priority order (most important first); returns the indices to hide */
+function provDeclutter(boxes) {
+  const kept = [], hide = new Set();
+  boxes.forEach((b, i) => {
+    if (kept.some(k => b.x0 < k.x1 && b.x1 > k.x0 && b.y0 < k.y1 && b.y1 > k.y0)) hide.add(i); else kept.push(b);
+  });
+  return hide;
+}
 /* the province a [lat, lng] lies in, or null (the Home chip: which province the saved Home place is in) */
 function provAt(topo, ll) {
   const pt = provProject(ll);

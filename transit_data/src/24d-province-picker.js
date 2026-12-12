@@ -8,8 +8,9 @@
    is always left-to-right, even in Arabic. Pure parts (search, decoding) are in 24c-province-search.js.
    Ways in, Back and the first-run picker: 24d below (V6.0 Wave 1a Task 6).
    =========================================================================== */
-const PP_REGION_COLOR = { marmara: '#38BDF8', ege: '#34D399', akdeniz: '#F472B6', ic_anadolu: '#FBBF24', karadeniz: '#2DD4BF',
-  dogu_anadolu: '#A78BFA', guneydogu_anadolu: '#FB923C' };
+/* V6.0.1 (Neon's audit): Central Anatolia a cleaner amber, Southeastern a terracotta coral, the Aegean a warmer green apart from the Black Sea's teal */
+const PP_REGION_COLOR = { marmara: '#38BDF8', ege: '#86EFAC', akdeniz: '#F472B6', ic_anadolu: '#FCD34D', karadeniz: '#2DD4BF',
+  dogu_anadolu: '#A78BFA', guneydogu_anadolu: '#FB7A5A' };
 const PP_TIER_COLOR = { 1: '#34D399', 2: '#2DD4BF', 3: '#FBBF24', 4: '#64748B' };
 /* a region's colour as CSS variables: the line itself, a faint fill (22 %) and a stronger one for hover (40 %); hex + alpha rather than
    color-mix(), which older Android browsers do not draw */
@@ -52,6 +53,7 @@ function ppBuild(root) {
       '<h2 class="pp-title" id="ppTitle"></h2>' +
       '<button type="button" class="pp-x" id="ppClose">✕</button>' +
     '</div>' +
+    '<p class="pp-sub" id="ppSub"></p>' +
     '<div class="pp-search"><input id="ppQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
       '<ul id="ppHits" class="pp-hits" role="listbox"></ul></div>' +
     '<div class="pp-chips" id="ppChips"></div>' +
@@ -59,6 +61,7 @@ function ppBuild(root) {
       '<g id="ppUser" class="pp-user"><g id="ppWorld" class="pp-world"><g id="ppProv"></g><g id="ppOut"></g><g id="ppDots"></g><g id="ppLabels"></g></g></g></svg>' +
       '<div class="pp-zoom"><button type="button" id="ppZin">+</button><button type="button" id="ppZout">−</button><button type="button" id="ppZreset">⤢</button></div>' +
       '<p class="pp-fail" id="ppFail" hidden></p></div>' +
+    '<div class="pp-legend" id="ppLegend" aria-hidden="true"></div>' +
     '<div class="pp-strip" id="ppStrip" role="list"></div>';
   root.dataset.built = '1';
   ppEl('ppClose').addEventListener('click', () => closeProvincePicker());
@@ -96,6 +99,10 @@ function ppWords() {
   ppEl('ppQ').setAttribute('placeholder', t('provSearch'));
   ppEl('ppQ').setAttribute('aria-label', t('provSearch'));
   for (const [id, k] of [['ppZin', 'provZoomIn'], ['ppZout', 'provZoomOut'], ['ppZreset', 'provZoomReset']]) { ppEl(id).setAttribute('aria-label', t(k)); ppEl(id).title = t(k); }
+  /* V6.0.1: what the green province is, and what the dots mean */
+  const first = (ppEl('provPicker').dataset.reason === 'first');
+  ppEl('ppSub').textContent = first ? t('ppSubFirst') : t('ppSubCurrent').replace('{p}', ppName(CITY_ID));
+  ppEl('ppLegend').innerHTML = [1, 2, 3, 4].map(n => '<span><i style="background:' + PP_TIER_COLOR[n] + '"></i>' + svgEsc(t('ppLegend' + n)) + '</span>').join('');
 }
 
 function ppDraw(topo) {
@@ -103,20 +110,20 @@ function ppDraw(topo) {
   if (svg.dataset.drawn) return;
   svg.setAttribute('viewBox', topo.viewBox);
   let prov = '', out = '', dots = '', labels = '';
+  const lp = {};   // V6.0.1: each province's visual centre, worked out once
   for (const slug of Object.keys(topo.provinces)) {
     const m = topo.meta[slug] || {}, region = m.region || (CITIES[slug] && CITIES[slug].region);
     prov += '<path class="pp-p' + (slug === CITY_ID ? ' pp-cur' : '') + '" data-slug="' + slug + '" data-region="' + region + '" role="button" tabindex="-1" ' +
       'style="' + ppColours(region) + '" d="' + provPath(topo, slug) + '"></path>';
     if (m.center) {
-      const c = provProject(m.center), tier = (CITIES[slug] && CITIES[slug].tier) || 4;
+      const c = (lp[slug] = provLabelPoint(provRings(topo, slug))), tier = (CITIES[slug] && CITIES[slug].tier) || 4;   // V6.0.1: the visual centre, not the capital
       dots += '<circle class="pp-dot" data-region="' + region + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3" fill="' + PP_TIER_COLOR[tier] + '"></circle>';
       labels += '<text class="pp-pl" data-region="' + region + '" data-for="' + slug + '" x="' + c[0].toFixed(1) + '" y="' + (c[1] - 5).toFixed(1) + '"></text>';
     }
   }
   for (const r of PROV_REGIONS) {
     out += '<path class="pp-ro" data-region="' + r + '" style="' + ppColours(r) + '" d="' + provPath(topo, topo.regions[r] || []) + '"></path>';
-    const caps = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).region === r && topo.meta[s].center).map(s => provProject(topo.meta[s].center));
-    const cx = caps.reduce((a, p) => a + p[0], 0) / caps.length, cy = caps.reduce((a, p) => a + p[1], 0) / caps.length;
+    const [cx, cy] = provRegionLabelAt(topo, r, lp);   // V6.0.1: always inside the region
     labels += '<text class="pp-rl" data-region-label="' + r + '" x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '"></text>';
   }
   ppEl('ppProv').innerHTML = prov; ppEl('ppOut').innerHTML = out; ppEl('ppDots').innerHTML = dots; ppEl('ppLabels').innerHTML = labels;
@@ -170,13 +177,13 @@ function ppShowCountry() {
   document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', '-1'));
   /* the regions as a list too: the keyboard and screen-reader way in, and the way in when the map could not load */
   ppEl('ppStrip').innerHTML = PROV_REGIONS.map(r => '<button type="button" class="pp-chip pp-reg" role="listitem" data-region-pick="' + r + '" style="' + ppColours(r) + '">' +
-    svgEsc(t(PROV_REGION_KEY[r])) + '</button>').join('');
+    '<span class="pp-rdot" aria-hidden="true"></span>' + svgEsc(t(PROV_REGION_KEY[r])) + '</button>').join('');
   ppChips();
 }
 function ppShowRegion(region) {
   const root = ppEl('provPicker');
+  ppLevel = 'region'; ppRegion = region;   // first: ppUserReset reads the level for the − and ⤢ buttons (V6.0.1)
   ppUserReset();
-  ppLevel = 'region'; ppRegion = region;
   root.dataset.level = 'region'; root.dataset.region = region;
   root.classList.add('pp-region');
   ppEl('ppCrumbReg').textContent = t(PROV_REGION_KEY[region]);
@@ -185,6 +192,22 @@ function ppShowRegion(region) {
   const strip = regionStrip(CITIES, region, trCmp);
   ppEl('ppStrip').innerHTML = strip.map(s => '<button type="button" class="pp-chip pp-prov' + (s === CITY_ID ? ' pp-cur' : '') + '" role="listitem" data-slug="' + s + '">' +
     '<span class="pp-tier" style="background:' + PP_TIER_COLOR[CITIES[s].tier || 4] + '"></span>' + svgEsc(ppName(s)) + '<span class="pp-plate">' + svgEsc(CITIES[s].plate || '') + '</span></button>').join('');
+  ppDeclutter(ppReduce() ? 150 : 560);   // V6.0.1: after the zoom has landed
+}
+/* V6.0.1: names that would overlap on screen (Ankara and Kırıkkale, Nevşehir and Kayseri): the bigger province keeps its name, the
+   smaller one shows only its dot (and stays in the list below). Measured on screen, so it follows the zoom. */
+function ppDeclutter(after) {
+  clearTimeout(ppDeclutter.t);
+  ppDeclutter.t = setTimeout(() => {
+    const els = [...document.querySelectorAll('#ppLabels .pp-pl')];
+    els.forEach(el => el.classList.remove('pp-hide'));
+    if (ppLevel !== 'region' || !ppTopo) return;
+    const mine = els.filter(el => el.dataset.region === ppRegion);
+    const area = el => { const b = provBox(ppTopo, [el.dataset.for]); return (b[2] - b[0]) * (b[3] - b[1]); };
+    mine.sort((a, b) => area(b) - area(a));
+    const boxes = mine.map(el => { const r = el.getBoundingClientRect(); return { x0: r.left - 2, y0: r.top - 1, x1: r.right + 2, y1: r.bottom + 1 }; });
+    for (const i of provDeclutter(boxes)) mine[i].classList.add('pp-hide');
+  }, after || 0);
 }
 /* a tap on the map: at country level a province stands for its region; at region level it opens */
 function ppActivate(slug) {
@@ -254,8 +277,10 @@ function ppUserApply(ms) {
   g.style.transition = ms && !ppReduce() ? 'transform ' + ms + 'ms ease-out' : 'none';
   g.style.transform = 'translate(' + ppZ.x.toFixed(2) + 'px,' + ppZ.y.toFixed(2) + 'px) scale(' + ppZ.k.toFixed(4) + ')';
   g.style.setProperty('--pp-z', ppZ.k.toFixed(4));
-  const r = ppEl('ppZreset'); if (r) r.disabled = ppZ.k <= 1;
-  const o = ppEl('ppZout'); if (o) o.disabled = ppZ.k <= 1;
+  /* V6.0.1: at region level − and ⤢ stay usable: they step back out to the whole of Türkiye */
+  const r = ppEl('ppZreset'); if (r) r.disabled = ppZ.k <= 1 && ppLevel !== 'region';
+  const o = ppEl('ppZout'); if (o) o.disabled = ppZ.k <= 1 && ppLevel !== 'region';
+  if (ppLevel === 'region') ppDeclutter(ms ? ms + 60 : 60);
   const i = ppEl('ppZin'); if (i) i.disabled = ppZ.k >= 8;
 }
 function ppUserReset() { ppZ = { k: 1, x: 0, y: 0 }; ppUserApply(0); }
@@ -272,8 +297,8 @@ function ppZoomBy(f, at, ms) {
 }
 function ppZoomControls() {
   ppEl('ppZin').addEventListener('click', e => { e.stopPropagation(); ppZoomBy(1.6); });
-  ppEl('ppZout').addEventListener('click', e => { e.stopPropagation(); ppZoomBy(1 / 1.6); });
-  ppEl('ppZreset').addEventListener('click', e => { e.stopPropagation(); ppZ = { k: 1, x: 0, y: 0 }; ppUserApply(200); });
+  ppEl('ppZout').addEventListener('click', e => { e.stopPropagation(); if (ppZ.k <= 1 && ppLevel === 'region') { ppShowCountry(); return; } ppZoomBy(1 / 1.6); });
+  ppEl('ppZreset').addEventListener('click', e => { e.stopPropagation(); if (ppZ.k <= 1 && ppLevel === 'region') { ppShowCountry(); return; } ppZ = { k: 1, x: 0, y: 0 }; ppUserApply(200); });
   const stage = ppEl('ppStage'), svg = ppEl('ppSvg');
   /* the wheel zooms around the pointer */
   stage.addEventListener('wheel', e => { e.preventDefault(); ppZoomBy(e.deltaY < 0 ? 1.25 : 0.8, ppSvgPoint(e.clientX, e.clientY), 120); }, { passive: false });
