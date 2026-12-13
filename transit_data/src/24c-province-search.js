@@ -204,7 +204,8 @@ function provNoteFor(city) {
      estimates (and, without buses, that none are mapped). The six cities of V5.2 say nothing here, as before. */
   if (!city.shell) {
     /* V6.0 Wave 2: a province whose lines come from OpenStreetMap: its date and source, what it has, and how far it can be planned */
-    if (city.osm && city.dataSource) return { kind: 'osm', asOf: city.dataSource.asOf, source: city.dataSource.label, counts: city.osmCounts || {}, mode: city.routingMode };
+    if (city.osm && city.dataSource) return { kind: 'osm', asOf: city.dataSource.asOf, source: city.dataSource.label, counts: city.osmCounts || {}, mode: city.routingMode,
+      od: city.openData || null };   // V6.0.2b: lines from the province's own open data, beside or instead of OSM's
     if (city.dataSource) return { kind: 'source', asOf: city.dataSource.asOf, source: city.dataSource.label };
     if (city.routingMode === 'estimated') return { kind: 'estimated', noBus: !(city.has && city.has.bus) };
     return null;
@@ -213,16 +214,23 @@ function provNoteFor(city) {
   return { kind: city.tier === 4 ? 'opendata' : 'later', osmUrl };
 }
 /* the note's text, in words W (one language's dictionary) and language code lang (for the date) */
+/* a data date as the note writes it: "31 Mar 2026" (V6.0.2b: shared with the bus list's open-data note, 16-intercity.js) */
+function provFmtDate(iso, lang) {
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+}
 function provNoteLine(n, place, W, lang) {
-  const asOf = () => W.provDataAsOf.replace('{d}', new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-    .format(new Date(n.asOf + 'T12:00:00Z'))) + ' · ' + n.source;
+  const asOf = () => W.provDataAsOf.replace('{d}', provFmtDate(n.asOf, lang)) + ' · ' + n.source;
   if (n.kind === 'source') return asOf();
   if (n.kind === 'osm') {
-    const c = n.counts, parts = [];
+    const c = n.counts, parts = [], od = n.od;
     for (const [k, one, many] of [['bus', 'provOsmBus1', 'provOsmBusN'], ['trolleybus', 'provOsmTrolley1', 'provOsmTrolleyN'], ['ferry', 'provOsmFerry1', 'provOsmFerryN']])
       if (c[k]) parts.push(c[k] === 1 ? W[one] : W[many].replace('{n}', c[k]));
-    if (!c.bus && !c.trolleybus) parts.push(W.provOsmNoBus);
-    return asOf() + '. ' + parts.join(' · ') + '. ' + (n.mode === 'map_only' ? W.provMapOnly : W.provOsmEstimated);
+    /* V6.0.2b: the open-data lines, with their own source and date; OSM's "community-mapped" is said only of OSM's own lines */
+    if (od) parts.push(W.provOdBusN.replace('{n}', od.lines).replace('{src}', od.label).replace('{d}', provFmtDate(od.asOf, lang)));
+    if (!c.bus && !c.trolleybus && !od) parts.push(W.provOsmNoBus);
+    const how = od ? ' ' + (od.how === 'position' ? W.provOdPosition : W.provOdNamed) : '';
+    const tail = n.mode === 'map_only' ? W.provMapOnly : (c.bus || c.trolleybus || !od) ? W.provOsmEstimated : W.provOdEstimated;
+    return asOf() + '. ' + parts.join(' · ') + '.' + how + ' ' + tail;
   }
   if (n.kind === 'estimated') return W.provNoteEstimated.replace('{p}', place) + (n.noBus ? ' ' + W.provNoBusMapped : '');
   return (n.kind === 'opendata' ? W.provNoteOpenData : W.provNoteLater).replace('{p}', place);

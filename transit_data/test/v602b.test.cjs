@@ -226,3 +226,62 @@ test('v602b: the open-data sources are declared in provenance as official', () =
   assert.strictEqual(p.kind, 'official');
   for (const k of ['covers', 'covers_tr', 'covers_ar', 'covers_fr']) assert.ok(p[k], k);
 });
+
+/* ---- Task 4: what the screen says ---- */
+const vmm = require('node:vm');
+const H = require('../testkit/helpers.cjs');
+function fnOf(file, name) {
+  const s = H.read('transit_data/src/' + file), at = s.search(new RegExp('function ' + name + '\\('));
+  assert.ok(at >= 0, name + ' not in ' + file);
+  let i = s.indexOf('{', at), d = 0;
+  for (; i < s.length; i++) { if (s[i] === '{') d++; else if (s[i] === '}' && --d === 0) break; }
+  return s.slice(at, i + 1);
+}
+const NOTE_KEYS = ['provDataAsOf', 'provOsmBus1', 'provOsmBusN', 'provOsmTrolley1', 'provOsmTrolleyN', 'provOsmFerry1', 'provOsmFerryN', 'provOsmNoBus',
+  'provOsmEstimated', 'provMapOnly', 'provNoteEstimated', 'provNoBusMapped', 'provNoteOpenData', 'provNoteLater', 'provOdBusN', 'provOdPosition', 'provOdNamed', 'provOdEstimated'];
+function noteFor(id, lang) {
+  const ctx = {}; vmm.createContext(ctx);
+  vmm.runInContext(['provFmtDate', 'provNoteFor', 'provNoteLine'].map(n => fnOf('24c-province-search.js', n)).join('\n') +
+    '\nthis.provNoteFor = provNoteFor; this.provNoteLine = provNoteLine;', ctx);
+  const V = H.i18nValues()[lang], W = {}; for (const k of NOTE_KEYS) W[k] = V[k];
+  const c = builtCity(id).city;
+  return ctx.provNoteLine(ctx.provNoteFor(c), c.label, W, lang);
+}
+test('v602b: Trabzon\'s note names the open data, its date and how stops were placed, and is not called community-mapped', () => {
+  const s = noteFor('trabzon', 'en');
+  assert.match(s, /117 bus lines from Trabzon Büyükşehir Belediyesi Açık Veri \(31 Mar 2026\)/);
+  assert.ok(s.includes(H.i18nValues().en.provOdPosition), s);
+  assert.ok(!s.includes(H.i18nValues().en.provOsmEstimated), 'called community-mapped: ' + s);
+  assert.ok(!s.includes(H.i18nValues().en.provOsmNoBus), 'says no buses: ' + s);
+  assert.ok(s.includes(H.i18nValues().en.provOdEstimated), 'says its times are estimates: ' + s);
+});
+test('v602b: Balıkesir\'s note counts the OSM lines and the open-data lines, each with its own source', () => {
+  const s = noteFor('balikesir', 'en');
+  assert.match(s, /bus lines/);
+  assert.match(s, /52 bus lines from Balıkesir Büyükşehir Belediyesi Açık Veri \(8 Jan 2025\)/);
+  assert.ok(s.includes(H.i18nValues().en.provOdNamed), s);
+  assert.ok(s.includes(H.i18nValues().en.provOsmEstimated), 'the OSM lines are still called community-mapped: ' + s);
+});
+test('v602b: an OSM-only province\'s note is unchanged', () => {
+  const s = noteFor('manisa', 'en');
+  assert.ok(!/Açık Veri/.test(s), s);
+  assert.ok(s.includes(H.i18nValues().en.provOsmEstimated));
+});
+test('v602b: the bus list says where open-data lines come from, and the OSM note stays only where OSM lines remain', () => {
+  const ctx = {}; vmm.createContext(ctx);
+  vmm.runInContext(fnOf('24c-province-search.js', 'provFmtDate') + '\n' + fnOf('16-intercity.js', 'busSourceNotes') + '\nthis.busSourceNotes = busSourceNotes;', ctx);
+  const V = H.i18nValues().en, t = k => V[k];
+  const tz = ctx.busSourceNotes(builtCity('trabzon').city, t, 'en'), bl = ctx.busSourceNotes(builtCity('balikesir').city, t, 'en');
+  assert.strictEqual(tz.length, 1, 'Trabzon: one note');
+  assert.match(tz[0], /117 lines come from Trabzon Büyükşehir Belediyesi Açık Veri, 31 Mar 2026/);
+  assert.ok(tz[0].includes(V.busOdPosition));
+  assert.strictEqual(bl.length, 2, 'Balıkesir: the OSM note and the open-data note');
+  assert.strictEqual(bl[0], V.busOsmNoteProv);
+  assert.ok(bl[1].includes(V.busOdNamed));
+  assert.deepStrictEqual([...ctx.busSourceNotes(builtCity('manisa').city, t, 'en')], [V.busOsmNoteProv]);   // spread: an array from the vm realm
+});
+test('v602b: every new word is in all four languages', () => {
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) for (const k of ['provOdBusN', 'provOdPosition', 'provOdNamed', 'provOdEstimated', 'busOdNote', 'busOdPosition', 'busOdNamed'])
+    assert.ok(V[l][k], l + '.' + k);
+});
