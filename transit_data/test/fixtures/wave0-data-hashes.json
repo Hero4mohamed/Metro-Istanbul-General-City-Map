@@ -12,7 +12,7 @@
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "bursa": {
-      "city": "cc438e32931f63ad044c2150db5f8f3eca86fea5df9961633936518fd4a088b3",
+      "city": "af8a5c955efd1857b1c612bbce062376572e48b54257c63934861bafc5ccda90",
       "bus": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "card": "b715fce1c68051d28bb5e07e643eceaec93ca2aeaef17d5ea1427e94e9a71b97"
     },
@@ -27,7 +27,7 @@
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "kocaeli": {
-      "city": "23e66a85e88ff711f5ad31e30e7cfbab7443638e81970393da4175f624d0e359",
+      "city": "20fa2dd65f35c2b6093c99082a0be2f37b21d1a10b1e8912e07d8ec3ff7bc6d6",
       "bus": "85e6bb4ef943b2b2b1dad7057c7e9d3ea12e0daa24a0be3182c76a2878728008",
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     }
@@ -61,7 +61,7 @@
     "bus-schedules.json": "429444ee2c990e8dc7ad3d3447aa14e1be59a0d5917b534780c0db186e05e738",
     "cable-lines.json": "128ea93be95ad803ad88983547dd3bd7eac619731edf54760b2917bec96b8831",
     "card-images.json": "18db4d628dfd8995f4e570b0c710f85e0a23cdcc79b35ef74069971613b38291",
-    "cities.json": "028f1c762a5ac4494194f21a45f8a0c57deb18682e7fbb294e1b81d774e15ffe",
+    "cities.json": "97e89b62ade150e88cf073a0c0e6a89bb8f88ba29d481e491ce05c2a0ec567f6",
     "ferry-lines.json": "9692d55d819f79e73f2452e5028ad3a95ae72854195a46f9863e19c56a5ec526",
     "firebase-config.json": "706c21a3218024b300710dcd12adf2821572f8503f292d7b36c4320f97cb6b54",
     "intercity-lines.json": "5455cae46d66118bb9ed479fc6889beb660f3727ef7c3cfe3966e62ff55a2992",
@@ -98,5 +98,14 @@
     "roadmap.json": "a4ea21f9eab5955419a19db2a54fc9c70bcb68754de48457b0550ad86e6ac514",
     "t6-line.json": "c6c7b48890613d68f7626f7b775b95591e7665f57505ea8311476f66dcb20e1e",
     "water-mask.json": "0e9962bb8f3bdeeb03a8bf976e7b58a178d2e804b244e2a82e2c96002f958d37"
-  }
+  },
+  "repinned": [
+    {
+      "at": "2026-12-13",
+      "why": "V6.0.2a: Bursa and Kocaeli cable-car fares (bursateleferik.com.tr; Kartepe publishes no price)",
+      "inputs": [
+        "cities.json"
+      ]
+    }
+  ]
 }

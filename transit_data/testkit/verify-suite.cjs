@@ -4640,6 +4640,24 @@ const MUTATIONS = [
     expect: "v602a: the joint civil-military airports DHMİ counts",
     apply: h => h.replace("{\"code\":\"ASR\",\"name\":\"Kayseri Erkilet Havalimanı\",\"lat\":38.77341,\"lng\":35.49792,\"p\":\"kayseri\"},", ""),
   },
+  {
+    name: "v602a: the Uludağ Teleferik is priced at its old 500 ₺",
+    file: "transit_data/city-bursa.json",
+    expect: "v602a: the Uludağ Teleferik costs what bursateleferik.com.tr publishes",
+    apply: h => h.replace("\"lineFares\":{\"TF\":{\"tam\":625,\"ogrenci\":315}}", "\"lineFares\":{\"TF\":{\"tam\":500,\"ogrenci\":250}}"),
+  },
+  {
+    name: "v602a: a cable car with no published price is charged as a tram ride",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602a: the Kartepe Teleferik publishes no price",
+    apply: h => h.replace("if(lf && lf.unpriced){ push(0,0,0,'unpriced'); continue; }", ""),
+  },
+  {
+    name: "v602a: the fare row says nothing about the unpriced cable-car ticket",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602a: the Kartepe Teleferik publishes no price",
+    apply: h => h.replace("if(fe.unpriced && fe.unpriced.length) html +=", "if(false) html +="),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

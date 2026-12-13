@@ -475,9 +475,8 @@
       },
       "lineFares": {
         "TF": {
-          "tam": 500,
-          "ogrenci": 250,
-          "indirimli": 250
+          "tam": 625,
+          "ogrenci": 315
         }
       }
     },
@@ -1340,10 +1339,7 @@
       ],
       "lineFares": {
         "TF": {
-          "tam": 250,
-          "indirimli": 100,
-          "abonman": 100,
-          "kagit": 250
+          "unpriced": true
         }
       }
     },

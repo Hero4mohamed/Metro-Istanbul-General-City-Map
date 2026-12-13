@@ -52,3 +52,45 @@ test('v602a: Adana, whose own airport is closed to passengers, offers Çukurova 
   assert.strictEqual(list[0].code, 'COV');
   assert.ok(list[0].nearest);
 });
+
+/* ---- Task 2: cable-car fares as the operators publish them (13 Dec 2026) ---- */
+function fareFn(FARE, fareCard) {
+  const s = SRC('02-settings.js');
+  const ctx = { FARE, fareCard, lineByRef: {}, cardDef: () => (FARE.cards && FARE.cards[fareCard]) || FARE, cardScale: () => 1, fareKnown: () => true };
+  vm.createContext(ctx);
+  vm.runInContext(['bandFare', 'tierFare', 'estimateFare'].filter(n => s.includes('function ' + n + '(')).map(n => fnOf('02-settings.js', n)).join('\n'), ctx);
+  return ctx.estimateFare;
+}
+const ride = (ref, n) => ({ type: 'ride', ref, stops: Array.from({ length: n + 1 }, () => ({})) });
+test('v602a: the Uludağ Teleferik costs what bursateleferik.com.tr publishes: return 625 ₺, student 315 ₺; no İndirimli fare is published', () => {
+  const F = cityFile('bursa').city.fare;
+  assert.deepStrictEqual(F.lineFares.TF, { tam: 625, ogrenci: 315 });
+  assert.strictEqual(fareFn(F, 'tam')({ steps: [ride('TF', 1)] }).tl, 625);
+  assert.strictEqual(fareFn(F, 'ogrenci')({ steps: [ride('TF', 1)] }).tl, 315);
+  assert.strictEqual(fareFn(F, 'indirimli')({ steps: [ride('TF', 1)] }).tl, 625, 'no İndirimli fare published: the Tam fare');
+});
+test('v602a: the Kartepe Teleferik publishes no price, so a trip on it says its ticket is extra instead of a number', () => {
+  const F = cityFile('kocaeli').city.fare;
+  assert.deepStrictEqual(F.lineFares.TF, { unpriced: true });
+  const f = fareFn(F, 'tam')({ steps: [ride('T1', 3), ride('TF', 1)] });
+  assert.deepStrictEqual([...f.unpriced], ['TF']);
+  assert.strictEqual(f.tl, 36, 'the tram only');
+  /* the fare row, run for real: the extra ticket is named under the total */
+  const EN = H.i18nValues().en;
+  const ctx = { FARE: F, t: k => EN[k] || k, svgEsc: s => String(s), attrEsc: s => String(s), fareCompareHTML: () => '' };
+  vm.createContext(ctx);
+  vm.runInContext(fnOf('02-settings.js', 'fareRowHTML'), ctx);
+  const row = ctx.fareRowHTML(Object.assign({}, f, { card: '' }), null);
+  assert.ok(row.includes(EN.fareUnpriced.replace('{l}', 'TF')), 'the fare row does not say the TF ticket is extra');
+  assert.ok(!ctx.fareRowHTML({ tl: 36, taps: 1, card: '', refund: 0, unpriced: [] }, null).includes(EN.fareUnpriced.split(':')[1]), 'said when nothing is unpriced');
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].fareUnpriced, l);
+});
+test('v602a: the fare notes carry the new cable-car prices and Kocaeli\'s half-price ferry rule (decision 248, 14 May 2026)', () => {
+  const V = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) {
+    assert.ok(!/(500|٥٠٠)\s*₺|₺\s*500|250\s*₺|٢٥٠₺/.test(V[l].fareNoteBur + V[l].fareNoteKoc), l + ' still names the old cable-car prices');
+    assert.match(V[l].fareNoteKoc, /D-130/, l + ': the half-price ferry rule');
+    assert.match(V[l].fareNoteKoc, /50[.,]50|٥٠٫٥٠/, l + ': the full ferry fare');
+  }
+  for (const l of ['en', 'tr', 'fr']) assert.match(V[l].fareNoteBur, /625/, l);
+});

@@ -517,11 +517,14 @@ function estimateFare(it){
     /* A line the city prices on its OWN tariff, keyed by ref. Two different reasons a line
        lands here, and a city can have both at once (Kocaeli does):
          • on the transit card but on a separate tariff — its ferries, at 25.25₺ not 36₺;
-         • not on the card at all — the Kartepe and Uludağ cable cars sell their own ticket
-           at the station, which is why they cost 250₺ and 500₺ rather than a bus fare.
+         • not on the card at all — the Uludağ and Kartepe cable cars sell their own ticket
+           at the station (Uludağ: 625₺ return, bursateleferik.com.tr, 13 Dec 2026).
        Either way the leg sits outside the aktarma chain. Falls back to the full-fare figure
-       when a card has no published rate of its own. */
+       when a card has no published rate of its own.
+       V6.0.2a: { unpriced:true } = the operator publishes no price (Kartepe, 13 Dec 2026): the leg
+       costs nothing in the total, and the fare row says its ticket is extra (fareUnpriced). */
     const lf = FARE.lineFares && FARE.lineFares[r.ref];
+    if(lf && lf.unpriced){ push(0,0,0,'unpriced'); continue; }
     if(lf){
       const f = (lf[fareCard]!=null) ? lf[fareCard] : lf.tam;
       if(f!=null){ push(f,f,0,'own'); continue; }
@@ -558,8 +561,9 @@ function estimateFare(it){
   const tl=legs.reduce((s2,l)=>s2+l.tl,0);
   const charged=legs.reduce((s2,l)=>s2+l.charged,0);
   const refund=legs.reduce((s2,l)=>s2+l.refund,0);
+  const unpriced=legs.filter(l=>l.note==='unpriced').map(l=>l.ref);
   return { taps:rides.length, tl:Math.round(tl), charged:Math.round(charged),
-           refund:Math.round(refund), legs, card:card.label||'', unlimited:!!card.unlimited };
+           refund:Math.round(refund), legs, card:card.label||'', unlimited:!!card.unlimited, unpriced };
 }
 
 /* ---- service warnings for a planned route: a rail leg's line is suspended / out of
@@ -611,6 +615,8 @@ function fareRowHTML(fe, cmpRows){
   let html = `<span class="rf-ico">🎫</span>${main}`
     + `<span class="rf-sub">${fe.taps} ${t('fareTaps')}${fe.card?' · '+svgEsc(fe.card):''}</span>`
     + `<span class="rf-i" title="${attrEsc(t(FARE.noteKey||'fareNote'))}">ⓘ</span>`;
+  /* V6.0.2a: a leg whose operator publishes no price (the Kartepe cable car) is not in the total */
+  if(fe.unpriced && fe.unpriced.length) html += `<div class="rf-refund">+ ${svgEsc(t('fareUnpriced').replace('{l}', fe.unpriced.join(', ')))}</div>`;
   if(fe.refund>0){
     html += `<div class="rf-refund">↩ ${t('refundHint').replace('{c}', fe.charged).replace('{r}', fe.refund)}`
           + `<span class="rf-net">${fe.tl} ₺</span></div>`;
