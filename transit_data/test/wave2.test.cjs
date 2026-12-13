@@ -140,7 +140,8 @@ test('planner: in a map-only province a trip search says why it cannot plan, and
 });
 test('map: an OpenStreetMap province keeps its stations and terminals; its bus list says the routes are community-mapped', () => {
   assert.match(SRC('24e-province-shell.js'), /if \(!\(CITY\.shell \|\| CITY\.osm\)\) return;/);
-  assert.match(SRC('16-intercity.js'), /CITY\.osm \? 'busOsmNoteProv' : 'busOsmNote'/);
+  assert.match(SRC('16-intercity.js'), /city\.osm \? 'busOsmNoteProv' : 'busOsmNote'/);   // V6.0.2b: moved into busSourceNotes(city, …)
+  assert.match(SRC('16-intercity.js'), /busSourceNotes\(CITY, t, lang\)/);
   assert.ok(!/no official open feed/i.test(EN().busOsmNoteProv), 'the province note must not claim no feed exists: not every portal was reachable');
 });
 

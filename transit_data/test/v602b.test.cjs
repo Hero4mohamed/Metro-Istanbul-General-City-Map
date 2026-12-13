@@ -4,7 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const zlib = require('node:zlib');
 const path = require('node:path');
-const OD = require('../opendata-bus.cjs');
+const H = require('../testkit/helpers.cjs');
+/* loaded through H.read, so the break-check (verify-suite.cjs, RAYNET_FILES) can hand the suite a broken copy */
+const OD = (() => { const m = { exports: {} }; new Function('module', 'exports', 'require', H.read('transit_data/opendata-bus.cjs'))(m, m.exports, require); return m.exports; })();
 
 /* a point `m` metres east/north of (lat0, lng0) */
 const R = 6371000, D2R = Math.PI / 180;
@@ -22,6 +24,9 @@ test('v602b: a stop is matched to a route only within 20 m on its right-hand sid
   ];
   assert.deepStrictEqual(OD.snapStops(shape, stops, { maxM: 20, side: 'right' }).map(s => s[2]), ['RIGHT EARLY', 'RIGHT LATE']);
   assert.deepStrictEqual(OD.snapStops(shape, stops, { maxM: 20, side: 'any' }).map(s => s[2]), ['RIGHT EARLY', 'LEFT', 'RIGHT LATE']);
+  /* an L-shaped route: a stop inside its bounding box but 500 m from both legs is not on it */
+  const ell = [A, off(A[0], A[1], 1000, 0), off(A[0], A[1], 1000, -1000)];
+  assert.deepStrictEqual(OD.snapStops(ell, [[...off(A[0], A[1], 500, -500), 'MIDDLE'], [...off(A[0], A[1], 990, -600), 'ON THE BEND']], { maxM: 20, side: 'right' }).map(s => s[2]), ['ON THE BEND']);
 });
 
 test('v602b: line names compare equal across spacing, brackets, dash style, HATTI / GİDİŞ / DÖNÜŞ and underscores', () => {
@@ -109,6 +114,9 @@ function balFixture() {
     { A: '6b', B: 'KARESİ', E: 'K5 A', F: 'K5 T.T.M.-ATATÜRK MAH. RİNG,<br/> B4A T.T.M.-KUVA-Yİ MİLLİYE 2 RİNG', G: at(150, -8) },
     { A: '6c', B: 'KARESİ', E: 'K5 B', F: 'K5 T.T.M.-ATATÜRK MAH. RİNG,<br/> B4A T.T.M.-KUVA-Yİ MİLLİYE 2 RİNG', G: at(450, -8) },
     { A: '7', B: 'BANDIRMA', E: 'LİMAN', F: 'BANDIRMA HAT', G: 'POINT (27.965 40.355)' },
+    /* filed under another district but on the Bandırma route: the route itself must stay out */
+    { A: '8', B: 'KARESİ', E: 'YOLDA 1', F: 'BANDIRMA HAT', G: 'POINT (27.962 40.352)' },
+    { A: '9', B: 'KARESİ', E: 'YOLDA 2', F: 'BANDIRMA HAT', G: 'POINT (27.966 40.356)' },
   ];
   return OD.buildBalikesir(k, rows);
 }
@@ -153,7 +161,7 @@ test('v602b: Trabzon directions come from G / D features, stops matched by posit
 });
 
 /* ---- Task 2: the processed files (opendata/<slug>.json, committed; the raw downloads are not) ---- */
-const odFile = slug => JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'opendata', slug + '.json'), 'utf8'));
+const odFile = slug => JSON.parse(H.read('transit_data/opendata/' + slug + '.json'));
 test('v602b: Trabzon has all 117 official lines, every direction with at least two stops, stop names kept', () => {
   const o = odFile('trabzon');
   assert.strictEqual(o.mode, 'replace');
@@ -197,7 +205,7 @@ test('v602b: mergeBus replaces, adds, and refuses a ref used twice', () => {
   const clash = { mode: 'add', bus: { dir: [{ ref: '5', id: 0 }], graph: [], geom: {} } };
   assert.throws(() => OD.mergeBus(base, clash), /5/);
 });
-const builtCity = id => JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'city-' + id + '.json'), 'utf8'));
+const builtCity = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
 test('v602b: Trabzon\'s built city has the 117 official lines and says where they come from', () => {
   const f = builtCity('trabzon');
   assert.strictEqual(f.bus.length, 117);
@@ -207,7 +215,7 @@ test('v602b: Trabzon\'s built city has the 117 official lines and says where the
     licenceUrl: 'https://acikveri.trabzon.bel.tr/license' });
   assert.ok(f.city.osm, 'still an OpenStreetMap province for its stations and terminals');
   assert.strictEqual(f.city.osmCounts.bus, 0, 'the OSM buses it had are replaced, so the note must not count them');
-  const data = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'bus-data-trabzon.json'), 'utf8'));
+  const data = JSON.parse(H.read('transit_data/bus-data-trabzon.json'));
   assert.strictEqual(data.graph.length, odFile('trabzon').bus.graph.length);
 });
 test('v602b: Balıkesir\'s built city keeps Bandırma\'s OSM lines and adds the open-data ones', () => {
@@ -221,7 +229,7 @@ test('v602b: Balıkesir\'s built city keeps Bandırma\'s OSM lines and adds the 
   assert.strictEqual(new Set(f.bus.map(d => d.ref)).size, f.bus.length, 'a ref used twice');
 });
 test('v602b: the open-data sources are declared in provenance as official', () => {
-  const p = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'provenance.json'), 'utf8')).datasets['opendata-sources.json'];
+  const p = JSON.parse(H.read('transit_data/provenance.json')).datasets['opendata-sources.json'];
   assert.ok(p, 'opendata-sources.json has no provenance entry');
   assert.strictEqual(p.kind, 'official');
   for (const k of ['covers', 'covers_tr', 'covers_ar', 'covers_fr']) assert.ok(p[k], k);
@@ -229,7 +237,6 @@ test('v602b: the open-data sources are declared in provenance as official', () =
 
 /* ---- Task 4: what the screen says ---- */
 const vmm = require('node:vm');
-const H = require('../testkit/helpers.cjs');
 function fnOf(file, name) {
   const s = H.read('transit_data/src/' + file), at = s.search(new RegExp('function ' + name + '\\('));
   assert.ok(at >= 0, name + ' not in ' + file);
@@ -284,4 +291,13 @@ test('v602b: every new word is in all four languages', () => {
   const V = H.i18nValues();
   for (const l of ['en', 'tr', 'ar', 'fr']) for (const k of ['provOdBusN', 'provOdPosition', 'provOdNamed', 'provOdEstimated', 'busOdNote', 'busOdPosition', 'busOdNamed'])
     assert.ok(V[l][k], l + '.' + k);
+});
+
+/* ---- Task 5: credits (both licences require attribution with a link to the licence) ---- */
+test('v602b: the credits pages (EN and TR) and DATA-SOURCES.md credit both portals with a link to their licence', () => {
+  for (const f of ['legal/credits.html', 'legal/credits.tr.html', 'DATA-SOURCES.md']) {
+    const s = H.read(f);
+    for (const url of ['https://acikveri.trabzon.bel.tr/license', 'https://acikveri.balikesir.bel.tr/license']) assert.ok(s.includes(url), f + ' lacks ' + url);
+    assert.ok(/Trabzon Büyükşehir/.test(s) && /Balıkesir Büyükşehir/.test(s), f + ' does not name both municipalities');
+  }
 });

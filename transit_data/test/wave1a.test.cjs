@@ -93,7 +93,7 @@ test('loader: ?city=konya opens Konya\'s shell', async () => {
 });
 
 test('page: index.html stays under 1.65 MB with 81 stubs', () => {
-  const n = Buffer.byteLength(H.read('index.html'));
+  const n = Buffer.byteLength(H.read('index.html').split('\r\n').join('\n'));   // V6.0.2b: counted as deployed (LF); a Windows checkout adds a CR per line, 21 KB
   assert.ok(n < 1.65 * 1024 * 1024, 'index.html is ' + (n / 1048576).toFixed(2) + ' MB');
 });
 
