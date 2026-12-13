@@ -29,6 +29,8 @@ test('v602b: line names compare equal across spacing, brackets, dash style, HATT
   assert.strictEqual(OD.normLine('AYVALIK-ALİÇETİNKAYA-ÇAMLIK (LAKA )'), OD.normLine('AYVALIK – ALİÇETİNKAYA - ÇAMLIK(LAKA)'));
   assert.strictEqual(OD.normLine('TERMINAL_T.T.M._DONUS'), OD.normLine('TERMINAL T.T.M.'));
   assert.notStrictEqual(OD.normLine('B7 DİNKÇİLER'), OD.normLine('B7 GÖÇMEN KONUTLARI'));
+  assert.strictEqual(OD.displayName('Edremit - Avcılar Hattı'), 'Edremit - Avcılar', 'the words go in any casing');
+  assert.strictEqual(OD.displayName('B4 A HATTI GİDİŞ'), 'B4 A');
 });
 
 test('v602b: a line code is read from the start of a name', () => {
@@ -88,8 +90,10 @@ function balFixture() {
     folder('BTT', folder('MERKEZ',
       folder('T.T.M - MACARLAR HATTI', pm('T.T.M - MACARLAR HATTI GİDİŞ', east(800)) + pm('T.T.M - MACARLAR HATTI DÖNÜŞ', west(800))) +
       folder('D5', pm('D5 GİDİŞ', east(600)) + pm('D5 DÖNÜŞ', west(600))) +
-      folder('B7 DİNKÇİLER', pm('B7 GİDİŞ', east(500))) +
-      folder('KİMSE YOK', pm('KİMSE YOK GİDİŞ', east(500)))) +
+      folder('KİMSE YOK', pm('KİMSE YOK GİDİŞ', east(500))) +
+      /* the city lines sit straight in a category folder, each placemark named "<code> HATTI GİDİŞ" (as in the real file) */
+      folder('ŞEHİR İÇİ HATLARIMIZ', pm('K5 HATTI GİDİŞ', east(900)) + pm('K5 HATTI DÖNÜŞ', west(900)) +
+        pm('B7 HATTI GİDİŞ DİNKÇİLER', east(500)) + pm('B4 A HATTI GİDİŞ', east(700)) + pm('B4 HATTI GİDİŞ', east(650)))) +
       folder('BANDIRMA', folder('BANDIRMA HAT', pm('BANDIRMA HAT GİDİŞ', [[40.35, 27.96], [40.36, 27.97]])))) +
     '</Document></kml>';
   const at = (e, n) => { const p = off(B[0], B[1], e, n); return 'POINT (' + p[1] + ' ' + p[0] + ')'; };
@@ -102,17 +106,21 @@ function balFixture() {
     { A: '4', B: 'KARESİ', E: 'ÜÇ', F: 'D5 T.T.M.-HASAN BASRİ ÇANTAY RİNG', G: at(400, -8) },
     { A: '5', B: 'KARESİ', E: 'UZAK', F: 'T.T.M-MACARLAR HATTI', G: at(400, -400) },
     { A: '6', B: 'KARESİ', E: 'B7 DURAK', F: 'B7 T.T.M.-GÖÇMEN KONUTLARI RİNG', G: at(200, -8) },
+    { A: '6b', B: 'KARESİ', E: 'K5 A', F: 'K5 T.T.M.-ATATÜRK MAH. RİNG,<br/> B4A T.T.M.-KUVA-Yİ MİLLİYE 2 RİNG', G: at(150, -8) },
+    { A: '6c', B: 'KARESİ', E: 'K5 B', F: 'K5 T.T.M.-ATATÜRK MAH. RİNG,<br/> B4A T.T.M.-KUVA-Yİ MİLLİYE 2 RİNG', G: at(450, -8) },
     { A: '7', B: 'BANDIRMA', E: 'LİMAN', F: 'BANDIRMA HAT', G: 'POINT (27.965 40.355)' },
   ];
   return OD.buildBalikesir(k, rows);
 }
 test('v602b: Balıkesir keeps only the lines its stop file names, never Bandırma, and joins a bare unique code', () => {
   const r = balFixture();
-  const descs = r.dir.map(d => d.desc).sort();
-  assert.deepStrictEqual(descs, ['D5', 'T.T.M - MACARLAR'], 'used lines');
+  assert.deepStrictEqual(r.dir.map(d => [d.ref, d.desc]).sort(), [
+    ['B4A', 'B4A T.T.M.-KUVA-Yİ MİLLİYE 2 RİNG'], ['D5', 'D5 T.T.M.-HASAN BASRİ ÇANTAY RİNG'], ['K5', 'K5 T.T.M.-ATATÜRK MAH. RİNG'],
+    ['T.T.M - MACARLAR', 'T.T.M - MACARLAR']], 'used lines: a code join is shown by the stop file\'s fuller name');
   assert.ok(!r.graph.some(g => g.stops.some(s => s[0] > 40.2)), 'a Bandırma stop was used');
-  assert.deepStrictEqual(r.report.code, [['D5 T.T.M.-HASAN BASRİ ÇANTAY RİNG', 'D5']], 'the code join is reported');
+  assert.deepStrictEqual(r.report.code.map(p => p[1]).sort(), ['B4 A HATTI GİDİŞ', 'D5 GİDİŞ', 'K5 HATTI GİDİŞ'], 'each code join is reported with the route name it joined');
   assert.ok(r.report.unmatched.includes('B7 T.T.M.-GÖÇMEN KONUTLARI RİNG'), 'B7 has a name of its own on the route side, so it is not joined');
+  assert.deepStrictEqual(r.graph.filter(g => g.ref === 'K5').map(g => g.dir), [0], 'K5: both its stops are on the outbound side');
   const mac = r.dir.find(d => d.desc === 'T.T.M - MACARLAR');
   const out = r.graph.find(g => g.ref === mac.ref && g.dir === 0);
   assert.deepStrictEqual(out.stops.map(s => s[2]), ['BİR', 'İKİ'], 'outbound: its right-hand stops in order');
@@ -142,4 +150,35 @@ test('v602b: Trabzon directions come from G / D features, stops matched by posit
   assert.ok(!back, 'a direction with fewer than 2 stops stays out of the graph');
   assert.strictEqual(r.geom['103'].length, 2, 'both shapes are still drawn');
   assert.strictEqual(r.dir[0].src, 'od');
+});
+
+/* ---- Task 2: the processed files (opendata/<slug>.json, committed; the raw downloads are not) ---- */
+const odFile = slug => JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'opendata', slug + '.json'), 'utf8'));
+test('v602b: Trabzon has all 117 official lines, every direction with at least two stops, stop names kept', () => {
+  const o = odFile('trabzon');
+  assert.strictEqual(o.mode, 'replace');
+  assert.strictEqual(o.bus.dir.length, 117);
+  assert.ok(o.bus.graph.length >= 200, 'directions: ' + o.bus.graph.length);
+  for (const g of o.bus.graph) {
+    assert.ok(g.stops.length >= 2, g.ref + '/' + g.dir + ' has ' + g.stops.length + ' stops');
+    for (const s of g.stops) assert.ok(s[2] && !/^\d+$/.test(s[2]), 'a stop with no name, or only its code: ' + s[2]);   // "15 TEMMUZ …" is a real name
+  }
+  assert.ok(o.bus.dir.every(d => d.src === 'od' && o.bus.geom[d.ref]), 'every line is open data and has a shape');
+  assert.strictEqual(o.source.publishedAt, '2026-03-31');
+  assert.strictEqual(o.source.licenceUrl, 'https://acikveri.trabzon.bel.tr/license');
+});
+test('v602b: Balıkesir adds city and district lines, none of them in Bandırma, each in the graph with at least two stops', () => {
+  const o = odFile('balikesir');
+  assert.strictEqual(o.mode, 'add');
+  assert.ok(o.bus.dir.length >= 40, 'lines: ' + o.bus.dir.length);
+  const inGraph = new Set(o.bus.graph.map(g => g.ref));
+  for (const d of o.bus.dir) assert.ok(inGraph.has(d.ref), d.ref + ' is listed but cannot be routed');
+  for (const g of o.bus.graph) {
+    assert.ok(g.stops.length >= 2);
+    for (const s of g.stops) assert.ok(s[0] < 40.2, g.ref + ': a stop in Bandırma (' + s[0] + ')');
+  }
+  for (const ref of ['K1', 'D5', 'B4A', 'G1A']) assert.ok(inGraph.has(ref), 'city line ' + ref);
+  assert.strictEqual(new Set(o.bus.dir.map(d => d.ref)).size, o.bus.dir.length, 'a ref used twice');
+  assert.strictEqual(o.source.publishedAt, '2025-01-08');
+  assert.ok(!JSON.stringify(o).includes('Ucret'), 'no fare from the January 2025 table');
 });

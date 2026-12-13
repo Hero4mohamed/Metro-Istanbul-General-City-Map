@@ -79,3 +79,6 @@ firebase/.test-accounts.json
 
 # raw Overpass answers for fetch-provinces.cjs (re-fetchable; --cached re-derives from them)
 transit_data/raw/
+
+# V6.0.2b: raw open-data downloads (fetch-opendata-bus.cjs); the processed opendata/<slug>.json is committed
+transit_data/opendata/raw/

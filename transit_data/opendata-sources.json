@@ -1,0 +1,35 @@
+{
+ "note": "V6.0.2b: the municipal open-data files behind transit_data/opendata/<slug>.json. publishedAt is the portal's own date for the resource (CKAN last_modified). Both licences allow commercial reuse with attribution and a link to the licence.",
+ "sources": [
+  {
+   "slug": "trabzon",
+   "mode": "replace",
+   "label": "Trabzon Büyükşehir Belediyesi Açık Veri",
+   "publisher": "Trabzon Büyükşehir Belediyesi",
+   "licence": "Trabzon Açık Veri Lisansı",
+   "licenceUrl": "https://acikveri.trabzon.bel.tr/license",
+   "publishedAt": "2026-03-31",
+   "how": "position",
+   "datasetUrls": ["https://acikveri.trabzon.bel.tr/dataset/otobus-guzergahlari", "https://acikveri.trabzon.bel.tr/dataset/otobus-duraklari"],
+   "files": [
+    { "file": "trabzon-otobus_hat.geojson", "role": "routes", "url": "https://acikveri.trabzon.bel.tr/dataset/2166589b-649d-4043-b19c-afef2f5d6b99/resource/3ed68ee8-012d-43f8-b510-f7aef32237e3/download/otobus_hat.geojson" },
+    { "file": "trabzon-otobus_durak.geojson", "role": "stops", "url": "https://acikveri.trabzon.bel.tr/dataset/6c036970-f009-4231-9c17-184c31c0880f/resource/0960ec68-26ad-48e0-b2af-99b122378152/download/otobus_durak.geojson" }
+   ]
+  },
+  {
+   "slug": "balikesir",
+   "mode": "add",
+   "label": "Balıkesir Büyükşehir Belediyesi Açık Veri",
+   "publisher": "Balıkesir Büyükşehir Belediyesi",
+   "licence": "Balıkesir Açık Veri Lisansı",
+   "licenceUrl": "https://acikveri.balikesir.bel.tr/license",
+   "publishedAt": "2025-01-08",
+   "how": "named",
+   "datasetUrls": ["https://acikveri.balikesir.bel.tr/dataset/balikesir-toplu-tasima-guzergahlar-ve-durak-konumlari", "https://acikveri.balikesir.bel.tr/dataset/btt-duraklar-ve-guzergahlar"],
+   "files": [
+    { "file": "balikesir-bttas_guzergahlari.kml", "role": "routes", "url": "https://acikveri.balikesir.bel.tr/dataset/37dc6275-8c38-485f-9664-64716f1bc6f6/resource/b2842087-d4f7-4a46-b08f-1a7112492c86/download/bttas_guzergahlari.kml" },
+    { "file": "balikesir-btt-duraklar.xlsx", "role": "stops", "url": "https://acikveri.balikesir.bel.tr/dataset/77bf6b7e-f0ca-468c-9bfd-12d6b699205c/resource/4c95796d-7c97-40be-a154-42897c074212/download/btt-duraklar.xlsx" }
+   ]
+  }
+ ]
+}

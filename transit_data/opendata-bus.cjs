@@ -82,7 +82,7 @@ function snapStops(shape, stops, { maxM, side }) {
 const decode = s => String(s || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 /* the words a route name may carry or drop without being another line: HATTI, GİDİŞ, DÖNÜŞ (as written, accented or not) */
-const WORDS = /(^|[\s_\-–—.])(HATT[Iİ]|G[İI]D[İI][ŞS]|D[ÖO]N[ÜU][ŞS])(?=$|[\s_\-–—.()])/g;
+const WORDS = /(^|[\s_\-–—.])(HATT[IİIıi]|G[İIıi]D[İIıi][ŞSşs]|D[ÖOöo]N[ÜUüu][ŞSşs])(?=$|[\s_\-–—.()])/gi;
 /* the key two names share when they differ only by spacing, brackets, dash style, those words or underscores */
 function normLine(s) {
   return decode(s).toLocaleUpperCase('tr').replace(/_/g, ' ').replace(WORDS, '$1').replace(/[()]/g, ' ').replace(/[–—]/g, '-')
@@ -96,6 +96,11 @@ function displayName(s) {
 function lineCode(s) {
   const m = /^([A-ZÇĞİÖŞÜ]{0,2}\d{1,3}[A-ZÇĞİÖŞÜ]{0,2})(?=$|[\s\-–—.])/.exec(decode(s).trim().toLocaleUpperCase('tr'));
   return m ? m[1] : null;
+}
+/* the code a route name IS, when the whole name is one code written with or without a space or dash ("B4 A", "D9-A"), else null */
+function bareCode(s) {
+  const k = displayName(s).toLocaleUpperCase('tr').replace(/[\s\-–—]+/g, '');
+  return /^[A-ZÇĞİÖŞÜ]{0,2}\d{1,3}[A-ZÇĞİÖŞÜ]{0,2}$/.test(k) ? k : null;
 }
 
 /* ---- XLSX: the first sheet's rows as {A:…, B:…}, shared strings resolved (no dependency: zip read with zlib) ---- */
@@ -208,8 +213,9 @@ const ASSIGN_MAX_M = 150;   // a stop further than this from every direction of 
 function buildBalikesir(kmlText, rows) {
   const isBandirma = s => /BANDIRMA/i.test(s || '');
   const pms = parseKml(kmlText).filter(p => p.lines.length && !p.path.some(isBandirma) && !isBandirma(p.name));
-  /* the names a placemark may be known by, most specific first: the data's Hat_Adi, its folder, its own name */
-  const idName = p => p.data.Hat_Adi || p.path[p.path.length - 1] || p.name;
+  /* the route a placemark draws: the data's Hat_Adi; else its own name without the direction words ("K5 HATTI GİDİŞ" → K5,
+     as the city lines sit straight in a category folder); else, for a placemark named only "GİDİŞ", its folder */
+  const idName = p => p.data.Hat_Adi || (displayName(p.name) ? p.name : '') || p.path[p.path.length - 1] || p.name;
   const candidates = p => [p.data.Hat_Adi, p.path[p.path.length - 1], p.name].filter(Boolean);
   const byKey = new Map();       // normalised name -> {name: the first spelling seen, pms: Set}
   pms.forEach((p, i) => {
@@ -221,8 +227,15 @@ function buildBalikesir(kmlText, rows) {
     }
   });
   /* a route whose whole name is one line code, and the only route with that code (the 14 Dec ruling) */
-  const codeRoutes = new Map();
-  for (const n of new Set(pms.map(idName))) { const c = lineCode(n); if (c) (codeRoutes.get(c) || codeRoutes.set(c, []).get(c)).push(n); }
+  const codeRoutes = new Map();   // code -> the distinct routes (by normalised name) that start with it, bare or not
+  const routeKey = p => normLine(idName(p));
+  for (const p of pms) {
+    const n = idName(p), c = bareCode(n) || lineCode(n);
+    if (!c) continue;
+    const m = codeRoutes.get(c) || codeRoutes.set(c, new Map()).get(c);
+    if (!m.has(routeKey(p))) m.set(routeKey(p), { name: n, bare: !!bareCode(n), pms: new Set() });
+    m.get(routeKey(p)).pms.add(pms.indexOf(p));
+  }
 
   /* the stop file: [lat, lng, name] per stop, and the lines that use it */
   const stopsByLine = new Map();
@@ -238,15 +251,18 @@ function buildBalikesir(kmlText, rows) {
   const report = { exact: [], code: [], unmatched: [], dropped: 0, dirsNoStops: 0 };
   const groups = new Map();      // sorted placemark indices -> {name, stops}
   for (const l of [...stopsByLine.keys()].sort((a, b) => a.localeCompare(b, 'tr'))) {
-    let hit = byKey.get(normLine(l)), how = 'exact';
+    let hit = byKey.get(normLine(l)), how = 'exact', shown = null;
     if (!hit) {
-      const c = lineCode(l), r = c && codeRoutes.get(c);
-      if (r && r.length === 1 && normLine(r[0]) === c) { hit = byKey.get(normLine(r[0])); how = 'code'; }
+      const c = lineCode(l), r = c && codeRoutes.get(c), only = r && r.size === 1 && [...r.values()][0];
+      if (only && only.bare) {
+        const first = pms[Math.min(...only.pms)];
+        hit = { name: first.name, pms: only.pms }; how = 'code'; shown = l;    // shown by the stop file's fuller name
+      }
     }
     if (!hit) { report.unmatched.push(l); continue; }
     report[how].push([l, hit.name]);
     const key = [...hit.pms].sort((a, b) => a - b).join(',');
-    if (!groups.has(key)) groups.set(key, { name: hit.name, idx: [...hit.pms].sort((a, b) => a - b), stops: [] });
+    if (!groups.has(key)) groups.set(key, { name: shown || hit.name, idx: [...hit.pms].sort((a, b) => a - b), stops: [] });
     groups.get(key).stops.push(...stopsByLine.get(l));
   }
 
