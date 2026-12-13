@@ -4623,6 +4623,23 @@ const MUTATIONS = [
     expect: "v601: a MUT_SHARD the break-check cannot honour stops it",
     apply: h => { const a = "if (process.env.MUT_SHARD && (!SHARD ||", i = h.lastIndexOf(a); return i < 0 ? h : h.slice(0, i) + "if (false && process.env.MUT_SHARD && (!SHARD ||" + h.slice(i + a.length); },   // the last copy: this row quotes the line
   },
+  /* ---- V6.0.2a (13 Dec 2026): small checks against official sources ---- */
+  {
+    name: "v602a: Atatürk (ISL), closed to passengers, is offered as a nearest airport again",
+    expect: "v602a: airports with no passengers in DHMİ",
+    apply: h => h.replace("const AIRPORTS_TR = [", "const AIRPORTS_TR = [{\"code\":\"ISL\",\"name\":\"İstanbul Atatürk Havalimanı\",\"lat\":40.97812,\"lng\":28.82313,\"p\":\"istanbul\"},"),
+  },
+  {
+    name: "v602a: Adana lists Şakirpaşa (ADA) as its own airport again",
+    file: "transit_data/city-adana.json",
+    expect: "v602a: Adana, whose own airport is closed to passengers, offers Çukurova",
+    apply: h => h.replace("\"airports\":[]", "\"airports\":[{\"code\":\"ADA\",\"label\":\"Adana (ADA)\",\"name\":\"Adana Şakirpaşa Havalimanı\",\"lat\":36.98241,\"lng\":35.28147}]"),
+  },
+  {
+    name: "v602a: the joint-use Kayseri airport (ASR) drops out of the nearest-airport pool",
+    expect: "v602a: the joint civil-military airports DHMİ counts",
+    apply: h => h.replace("{\"code\":\"ASR\",\"name\":\"Kayseri Erkilet Havalimanı\",\"lat\":38.77341,\"lng\":35.49792,\"p\":\"kayseri\"},", ""),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

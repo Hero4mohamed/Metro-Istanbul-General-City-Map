@@ -1,0 +1,54 @@
+'use strict';
+/* V6.0.2a: small checks against official sources, 13 Dec 2026 (plan docs/superpowers/plans/2026-12-13-v6-0-2a.md). */
+const test = require('node:test');
+const assert = require('node:assert');
+const vm = require('node:vm');
+const H = require('../testkit/helpers.cjs');
+const SRC = f => H.read('transit_data/src/' + f);
+const cityFile = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
+function fnOf(file, name) {
+  const s = SRC(file), at = s.search(new RegExp('(async )?function ' + name + '\\('));
+  assert.ok(at >= 0, name + ' not in ' + file);
+  let i = s.indexOf('{', at), d = 0;
+  for (; i < s.length; i++) { if (s[i] === '{') d++; else if (s[i] === '}' && --d === 0) break; }
+  return s.slice(at, i + 1);
+}
+/* the airports of every province, as the built page carries them */
+function airportsTr() {
+  const h = H.html(), m = /const AIRPORTS_TR = (\[[^\n]*?\]);/.exec(h);
+  assert.ok(m, 'AIRPORTS_TR is not in the built page');
+  return JSON.parse(m[1]);
+}
+const cityAirports = id => { const c = cityFile(id); return ((c.city || c).airports || []).map(a => a.code); };
+
+/* ---- Task 1: an airport is listed only where DHMİ counted passengers this year ---- */
+const NO_PAX = ['ISL', 'ADA', 'CII', 'BZI', 'GKD', 'USQ', 'IZM', 'NIL'];
+test('v602a: airports with no passengers in DHMİ\'s 2026 figures (Atatürk, Adana Şakirpaşa, …) are listed nowhere', () => {
+  const pool = airportsTr().map(a => a.code);
+  for (const c of NO_PAX) assert.ok(!pool.includes(c), c + ' is still offered as a nearest airport');
+  for (const [id, gone] of [['adana', 'ADA'], ['usak', 'USQ'], ['aydin', 'CII'], ['balikesir', 'BZI'], ['canakkale', 'GKD']])
+    assert.ok(!cityAirports(id).includes(gone), id + ' still lists ' + gone);
+});
+test('v602a: the joint civil-military airports DHMİ counts (Kayseri ASR, Amasya Merzifon MZH) are in the nearest-airport pool', () => {
+  const pool = airportsTr();
+  assert.strictEqual((pool.find(a => a.code === 'ASR') || {}).p, 'kayseri');
+  assert.strictEqual((pool.find(a => a.code === 'MZH') || {}).p, 'amasya');
+  assert.ok(cityAirports('amasya').includes('MZH'), 'Amasya lists its own airport');
+});
+test('v602a: every airport in the pool carried passengers in 2026 by DHMİ\'s count, and the figures name their source', () => {
+  const T = H.json('airport-traffic.json');
+  assert.match(T.source, /dhmi\.gov\.tr/);
+  assert.match(T.period, /2026/);
+  for (const a of airportsTr()) assert.ok(T.pax[a.code] > 0, a.code + ' has no DHMİ passengers');
+});
+test('v602a: Adana, whose own airport is closed to passengers, offers Çukurova (COV) as the nearest', () => {
+  const app = H.appScript().replace(/\r\n/g, '\n');
+  const PURE = app.slice(app.indexOf('/* ==AIRPORTS-PURE-START== */'), app.indexOf('/* ==AIRPORTS-PURE-END== */'));
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(PURE + '\nthis.airportsList = airportsList;', ctx);
+  const center = H.json('provinces.json').provinces.find(p => p.slug === 'adana').center;
+  const own = (cityFile('adana').city || cityFile('adana')).airports || [];
+  const list = ctx.airportsList('adana', own, airportsTr(), center);
+  assert.strictEqual(list[0].code, 'COV');
+  assert.ok(list[0].nearest);
+});

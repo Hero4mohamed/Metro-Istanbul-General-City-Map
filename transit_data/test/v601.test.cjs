@@ -129,7 +129,8 @@ test('v601: airports — every province shows its own airports; a checked live b
   const konya = A.airportsList('konya', city('konya').airports, all, city('konya').center);
   assert.deepStrictEqual(konya.map(r => [r.code, r.board]), [['KYA', true]]);
   const adana = A.airportsList('adana', city('adana').airports, all, city('adana').center);
-  assert.deepStrictEqual(adana.map(r => [r.code, r.board]), [['ADA', false]], 'ADA as published, no board until DHMİ is checked (V6.0.2)');
+  /* V6.0.2a: DHMİ counted no passengers at Adana Şakirpaşa (ADA) in 2026, so Adana has no airport of its own: the nearest three */
+  assert.deepStrictEqual(adana.map(r => [r.code, r.board]), [['COV', false], ['HTY', false], ['KCM', false]], 'Adana: Çukurova first, no own airport');
   const bursa = A.airportsList('bursa', city('bursa').airports || [], all, city('bursa').center);
   assert.deepStrictEqual(bursa.map(r => [r.code, r.board]), [['YEI', true]]);
 });
