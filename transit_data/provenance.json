@@ -556,7 +556,7 @@
     },
     "kayseri-lines.json": {
       "kind": "community",
-      "source": "OpenStreetMap contributors (Overpass), each line checked against kayseri.bel.tr",
+      "source": "OpenStreetMap contributors (Overpass), each line checked against kayseri.bel.tr; T2 stop by stop against kayseriulasim.com (13 Dec 2026), its Talas Cemil Baba stop added from OSM node 7919972625",
       "licence": "ODbL 1.0",
       "covers": "Kayseri trams",
       "covers_tr": "Kayseri tramvay hatları",

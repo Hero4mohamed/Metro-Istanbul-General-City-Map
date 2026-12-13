@@ -94,3 +94,26 @@ test('v602a: the fare notes carry the new cable-car prices and Kocaeli\'s half-p
   }
   for (const l of ['en', 'tr', 'fr']) assert.match(V[l].fareNoteBur, /625/, l);
 });
+
+/* ---- Task 3: Kayseri T2, checked stop by stop against kayseriulasim.com (13 Dec 2026) ---- */
+const T2_OPERATOR = ['Talas Cemil Baba', 'Talas Belediyesi', 'Bahçelievler', 'Yurtlar Bölgesi', 'Kızılay Kan Merkezi', 'Lojmanlar', 'Hastaneler',
+  'Erciyes Üniversitesi', 'Teknopark', 'Şehit Furkan Doğan', 'Şehit Mustafa Şimşek', 'Sema Yazar Parkı', 'Tuna', 'Alpaslan', 'Fuzuli',
+  'Büyükşehir Belediyesi', 'Hunat', 'Cumhuriyet Meydanı'];
+test('v602a: Kayseri T2 runs Cumhuriyet Meydanı – Talas Cemil Baba with exactly the operator\'s 18 stops, in order', () => {
+  const lines = H.json('kayseri-lines.json');
+  const t2 = lines.find(l => l.ref === 'T2');
+  assert.ok(t2, 'T2 is not shipped');
+  assert.deepStrictEqual(t2.stations.map(s => s.name), T2_OPERATOR.slice().reverse());
+  assert.match(t2.verifiedBy, /kayseriulasim\.com/);
+  const c = cityFile('kayseri').city;
+  assert.ok(c.lines.some(l => l.ref === 'T2' && l.scope === 'active'), 'T2 is not in the Kayseri city file');
+});
+test('v602a: Kayseri T1, T3 and T4 are as Wave 1b shipped them (byte for byte)', () => {
+  const crypto = require('crypto'), lines = H.json('kayseri-lines.json');
+  const PIN = { T1: '635dd21e3bb29892033d2ad1f6b4af9f8151cbb4ee721e40acb946609bc6ff0d', T3: 'fae325fa4ca859f294d2e92665130c6ff9b1ec679ee7c5492ce1475fb04ffe4d',
+    T4: '08d5b93ba506ae4957b6404595d2489f6195372f1e5575b6071104381b1ad9ec' };
+  for (const [r, h] of Object.entries(PIN)) {
+    const l = lines.find(x => x.ref === r); assert.ok(l, r);
+    assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(l)).digest('hex'), h, r + ' changed');
+  }
+});

@@ -149,9 +149,10 @@ test('fares: the fare notes exist in four languages and name their source', () =
 const lines = c => H.json(c + '-lines.json');
 const count = (c, ref) => (lines(c).find(l => l.ref === ref) || { stations: [] }).stations.length;
 
-test('rail: Kayseri T1, T3 and T4 with the operator\'s station counts (43, 49, 17); T2 left out (17 of 18 in OSM)', () => {
-  assert.deepStrictEqual(lines('kayseri').map(l => l.ref), ['T1', 'T3', 'T4']);
-  assert.deepStrictEqual([count('kayseri', 'T1'), count('kayseri', 'T3'), count('kayseri', 'T4')], [43, 49, 17]);
+/* V6.0.2a: T2 ships, its 18th stop (Talas Cemil Baba) added from OSM after the operator's own stop list was checked (13 Dec 2026) */
+test('rail: Kayseri T1, T2, T3 and T4 with the operator\'s station counts (43, 18, 49, 17)', () => {
+  assert.deepStrictEqual(lines('kayseri').map(l => l.ref), ['T1', 'T2', 'T3', 'T4']);
+  assert.deepStrictEqual(['T1', 'T2', 'T3', 'T4'].map(r => count('kayseri', r)), [43, 18, 49, 17]);
 });
 
 test('rail: Samsun\'s three lines match the operator\'s three stages (21, 15 + Gar, 7 + one shared)', () => {
@@ -166,7 +167,7 @@ test('rail: Boztram has its 20 stations and says it is in Bozüyük', () => {
 
 test('rail: every shipped line names the operator page it was checked against; Eskişehir and Adana are not shipped yet', () => {
   for (const c of ['kayseri', 'samsun', 'bilecik']) for (const l of lines(c)) {
-    assert.match(l.verifiedBy || '', /^https:\/\/www\.(kayseri\.bel\.tr|samulas\.com\.tr|bozuyuk\.bel\.tr)\//, c + ' ' + l.ref);
+    assert.match(l.verifiedBy || '', /^https:\/\/www\.(kayseri\.bel\.tr|kayseriulasim\.com|samulas\.com\.tr|bozuyuk\.bel\.tr)\//, c + ' ' + l.ref);
     assert.strictEqual(l.scope, 'active');
   }
   for (const c of ['eskisehir', 'adana']) assert.ok(!H.exists('transit_data/' + c + '-lines.json'), c + ' lines would ship unchecked');

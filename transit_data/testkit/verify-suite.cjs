@@ -4658,6 +4658,18 @@ const MUTATIONS = [
     expect: "v602a: the Kartepe Teleferik publishes no price",
     apply: h => h.replace("if(fe.unpriced && fe.unpriced.length) html +=", "if(false) html +="),
   },
+  {
+    name: "v602a: Kayseri T2 stops short at Talas Belediyesi (17 of the operator's 18 stops)",
+    file: "transit_data/kayseri-lines.json",
+    expect: "v602a: Kayseri T2 runs Cumhuriyet Meydanı – Talas Cemil Baba",
+    apply: h => h.replace(",{\"name\":\"Talas Cemil Baba\",\"lat\":38.68849,\"lng\":35.55458}", ""),
+  },
+  {
+    name: "v602a: refetching for T2 quietly changes Kayseri T1",
+    file: "transit_data/kayseri-lines.json",
+    expect: "v602a: Kayseri T1, T3 and T4 are as Wave 1b shipped them",
+    apply: h => h.replace("\"stations\":[{\"name\":\"Organize Sanayi\"", "\"stations\":[{\"name\":\"Organize Sanayi Bölgesi\""),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
