@@ -4,6 +4,18 @@ const path = require('path');
 const crypto = require('crypto');   // Content-Security-Policy hashes for the inline script
 const DIR = __dirname;
 const ROOT = path.resolve(DIR, '..');
+/* V6.0.2a: the airports of each province, as province-pois.json (OpenStreetMap) has them, kept only where DHMİ counted passengers
+   in 2026 (airport-traffic.json: Atatürk, Adana Şakirpaşa, Çıldır, Balıkesir Merkez, Gökçeada and Uşak carried none), plus the
+   joint civil-military airports OSM tags military (Kayseri, Merzifon). Every airports list in the build reads it. */
+function loadProvPois() {
+  const T = JSON.parse(fs.readFileSync(path.join(DIR, 'airport-traffic.json'), 'utf8'));
+  const pois = JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces;
+  for (const [slug, v] of Object.entries(pois)) {
+    v.airports = (v.airports || []).filter(a => T.pax[a.code] > 0)
+      .concat(T.jointUse.filter(j => j.p === slug && !(v.airports || []).some(a => a.code === j.code)).map(j => ({ name: j.name, lat: j.lat, lng: j.lng, code: j.code })));
+  }
+  return pois;
+}
 
 const template = fs.readFileSync(path.join(DIR, 'app.template.html'), 'utf8');
 const active  = JSON.parse(fs.readFileSync(path.join(DIR, 'lines.json'), 'utf8'));
@@ -131,7 +143,7 @@ const PRECACHE_CITIES = Object.keys(cities);
   const feedFile = f => { if (!FEED_FILES.includes(f)) { console.error('build: ' + f + ' is read but not listed in FEED_FILES'); process.exit(1); } return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); };
   const fares = JSON.parse(fs.readFileSync(path.join(DIR, 'feed-fares.json'), 'utf8'));
   const prov = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(DIR, 'provinces.json'), 'utf8')).provinces.map(p => [p.slug, p]));
-  const pois = JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces;
+  const pois = loadProvPois();
   const datasets = JSON.parse(fs.readFileSync(path.join(DIR, 'provenance.json'), 'utf8')).datasets;
   for (const [id, e] of Object.entries(feeds)) {
     const c = Object.assign({}, e);
@@ -164,7 +176,7 @@ const PRECACHE_CITIES = Object.keys(cities);
    only a small stub per city for the city menu. The files are plain JSON.stringify, so a rebuild writes identical bytes. */
 const { cityStub } = require('./boot/stubs.cjs');
 const provinces = JSON.parse(fs.readFileSync(path.join(DIR, 'provinces.json'), 'utf8')).provinces;
-const provPois = JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces;
+const provPois = loadProvPois();
 const provOf = Object.fromEntries(provinces.map(p => [p.slug, p]));
 const cityStubs = {};
 for (const id of Object.keys(cities)) {
@@ -328,7 +340,7 @@ for (const t of ['__AIRPORTS_TR_JSON__', '__IC_PROV_JSON__', '__PROV_LABELS_JSON
   if (!html.includes(t)) { console.error('token missing:', t); process.exit(1); }
 
 /* V6.0.1: every airport of every province, for the Airports tab of a province with none (its nearest) */
-const airportsTr = Object.entries(JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces)
+const airportsTr = Object.entries(loadProvPois())
   .flatMap(([p, v]) => (v.airports || []).map(a => ({ code: a.code, name: String(a.name).replace(/\s*\(\w{3}\)$/, ''), lat: a.lat, lng: a.lng, p })));   // OSM sometimes ends a name with its own code
 html = html.replace('__AIRPORTS_TR_JSON__', () => JSON.stringify(airportsTr));
 /* V6.0.1 (final review): the picker's own polygon code (src/24c-province-search.js), run here once at build time, so the page and

@@ -110,8 +110,11 @@ const CITY_LINES = {
      apart by the colours below (cosmetic). */
   kayseri: [
     { rel:11641755, ref:'T1', kind:'tram', color:'#D62828', official:'Kayseray T1 · Organize Sanayi – İldem', verifiedBy:'https://www.kayseri.bel.tr/rayli-sistem-sube-mudurlugu' },
-    /* T2 Cumhuriyet Meydanı – Talas is left out: both OSM directions (11644048, 11636816) carry 17 named stops, the operator
-       says 18, and its page lists no names to fix it from (12 Dec 2026). */
+    /* V6.0.2a (13 Dec 2026): T2, checked stop by stop against the operator's own line page (kayseriulasim.com/hatlar/tramvay →
+       HatDetay/3: 18 stops, Talas Cemil Baba … Cumhuriyet Meydanı, with a published timetable). OSM 11644048 carries the whole
+       track (way 1493407444 reaches Cemil Baba) and 17 of the stops in the operator's order; the 18th, Talas Cemil Baba, is
+       mapped (node 7919972625, tram_stop, ref D55) but not a member of the relation, so it is added as an extra stop. */
+    { rel:11644048, ref:'T2', kind:'tram', color:'#7B2CBF', official:'Kayseray T2 · Cumhuriyet Meydanı – Talas Cemil Baba', extraStops:[7919972625], verifiedBy:'https://www.kayseriulasim.com/hatlar/tramvay' },
     { rel:15568057, ref:'T3', kind:'tram', color:'#2A9D8F', official:'Kayseray T3 · İldem – Kumsmall', verifiedBy:'https://www.kayseri.bel.tr/rayli-sistem-sube-mudurlugu' },
     { rel:16623971, ref:'T4', kind:'tram', color:'#E9A23B', official:'Kayseray T4 · Cumhuriyet Meydanı – Anayurt', verifiedBy:'https://www.kayseri.bel.tr/rayli-sistem-sube-mudurlugu' }
   ],
@@ -210,6 +213,13 @@ for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.incl
       const f = nm.toLocaleLowerCase('tr');
       if (!nm || seen.has(f)) continue; seen.add(f);
       stations.push({ name: nm, lat: +n.lat.toFixed(5), lng: +n.lon.toFixed(5) });
+    }
+    /* V6.0.2a: a stop the operator lists and OSM maps, but not as a member of the line's relation (Kayseri T2's Talas Cemil Baba) */
+    for (const id of cfg.extraStops || []) {
+      const n = nodeById[id];
+      if (!n || !n.tags || !n.tags.name) { console.error('  ! extra stop ' + id + ' of ' + cfg.ref + ' is not in the fetched data'); process.exit(1); }
+      const nm = cleanName(n.tags.name), f = nm.toLocaleLowerCase('tr');
+      if (!seen.has(f)) { seen.add(f); stations.push({ name: nm, lat: +n.lat.toFixed(5), lng: +n.lon.toFixed(5) }); }
     }
     // A fragmented relation (İZBAN stitches into 41 chains) means chains[0] covers only part of
     // the corridor, so projecting onto it mis-sorts the rest. For those, order along the axis

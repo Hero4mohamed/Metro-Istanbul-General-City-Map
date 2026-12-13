@@ -4623,6 +4623,65 @@ const MUTATIONS = [
     expect: "v601: a MUT_SHARD the break-check cannot honour stops it",
     apply: h => { const a = "if (process.env.MUT_SHARD && (!SHARD ||", i = h.lastIndexOf(a); return i < 0 ? h : h.slice(0, i) + "if (false && process.env.MUT_SHARD && (!SHARD ||" + h.slice(i + a.length); },   // the last copy: this row quotes the line
   },
+  /* ---- V6.0.2a (13 Dec 2026): small checks against official sources ---- */
+  {
+    name: "v602a: Atatürk (ISL), closed to passengers, is offered as a nearest airport again",
+    expect: "v602a: airports with no passengers in DHMİ",
+    apply: h => h.replace("const AIRPORTS_TR = [", "const AIRPORTS_TR = [{\"code\":\"ISL\",\"name\":\"İstanbul Atatürk Havalimanı\",\"lat\":40.97812,\"lng\":28.82313,\"p\":\"istanbul\"},"),
+  },
+  {
+    name: "v602a: Adana lists Şakirpaşa (ADA) as its own airport again",
+    file: "transit_data/city-adana.json",
+    expect: "v602a: Adana, whose own airport is closed to passengers, offers Çukurova",
+    apply: h => h.replace("\"airports\":[]", "\"airports\":[{\"code\":\"ADA\",\"label\":\"Adana (ADA)\",\"name\":\"Adana Şakirpaşa Havalimanı\",\"lat\":36.98241,\"lng\":35.28147}]"),
+  },
+  {
+    name: "v602a: the joint-use Kayseri airport (ASR) drops out of the nearest-airport pool",
+    expect: "v602a: the joint civil-military airports DHMİ counts",
+    apply: h => h.replace("{\"code\":\"ASR\",\"name\":\"Kayseri Erkilet Havalimanı\",\"lat\":38.77341,\"lng\":35.49792,\"p\":\"kayseri\"},", ""),
+  },
+  {
+    name: "v602a: the Uludağ Teleferik is priced at its old 500 ₺",
+    file: "transit_data/city-bursa.json",
+    expect: "v602a: the Uludağ Teleferik costs what bursateleferik.com.tr publishes",
+    apply: h => h.replace("\"lineFares\":{\"TF\":{\"tam\":625,\"ogrenci\":315}}", "\"lineFares\":{\"TF\":{\"tam\":500,\"ogrenci\":250}}"),
+  },
+  {
+    name: "v602a: a cable car with no published price is charged as a tram ride",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602a: the Kartepe Teleferik publishes no price",
+    apply: h => h.replace("if(lf && lf.unpriced){ push(0,0,0,'unpriced'); continue; }", ""),
+  },
+  {
+    name: "v602a: the fare row says nothing about the unpriced cable-car ticket",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602a: the Kartepe Teleferik publishes no price",
+    apply: h => h.replace("if(fe.unpriced && fe.unpriced.length) html +=", "if(false) html +="),
+  },
+  {
+    name: "v602a: Kayseri T2 stops short at Talas Belediyesi (17 of the operator's 18 stops)",
+    file: "transit_data/kayseri-lines.json",
+    expect: "v602a: Kayseri T2 runs Cumhuriyet Meydanı – Talas Cemil Baba",
+    apply: h => h.replace(",{\"name\":\"Talas Cemil Baba\",\"lat\":38.68849,\"lng\":35.55458}", ""),
+  },
+  {
+    name: "v602a: refetching for T2 quietly changes Kayseri T1",
+    file: "transit_data/kayseri-lines.json",
+    expect: "v602a: Kayseri T1, T3 and T4 are as Wave 1b shipped them",
+    apply: h => h.replace("\"stations\":[{\"name\":\"Organize Sanayi\"", "\"stations\":[{\"name\":\"Organize Sanayi Bölgesi\""),
+  },
+  {
+    name: "v602a: (review) the unpriced Kartepe ride is shown as a free transfer",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602a: (review) an unpriced leg is labelled",
+    apply: h => h.replace("if(fl.note==='unpriced') return { cls:'unpriced', text:t('fareUnpricedLeg') };", ""),
+  },
+  {
+    name: "v602a: (review) the multi-stop fare total forgets the unpriced legs",
+    file: "transit_data/src/14-alerts.js",
+    expect: "v602a: (review) the multi-stop plan",
+    apply: h => h.replace("(f.unpriced||[]).forEach(r=>{ if(!unpriced.includes(r)) unpriced.push(r); });", ""),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

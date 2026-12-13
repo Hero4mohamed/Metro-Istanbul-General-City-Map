@@ -129,9 +129,13 @@ test('v601: airports — every province shows its own airports; a checked live b
   const konya = A.airportsList('konya', city('konya').airports, all, city('konya').center);
   assert.deepStrictEqual(konya.map(r => [r.code, r.board]), [['KYA', true]]);
   const adana = A.airportsList('adana', city('adana').airports, all, city('adana').center);
-  assert.deepStrictEqual(adana.map(r => [r.code, r.board]), [['ADA', false]], 'ADA as published, no board until DHMİ is checked (V6.0.2)');
+  /* V6.0.2a: DHMİ counted no passengers at Adana Şakirpaşa (ADA) in 2026, so Adana has no airport of its own: the nearest three */
+  assert.deepStrictEqual(adana.map(r => [r.code, r.board]), [['COV', false], ['HTY', false], ['KCM', false]], 'Adana: Çukurova first, no own airport');
   const bursa = A.airportsList('bursa', city('bursa').airports || [], all, city('bursa').center);
   assert.deepStrictEqual(bursa.map(r => [r.code, r.board]), [['YEI', true]]);
+  /* an own airport with no checked live board keeps board:false (was carried by ADA until V6.0.2a dropped it) */
+  const trabzon = A.airportsList('trabzon', city('trabzon').airports || [], all, city('trabzon').center);
+  assert.deepStrictEqual(trabzon.map(r => [r.code, r.board, !!r.nearest]), [['TZX', false, false]], 'Trabzon: its own airport, no live board');
 });
 test('v601: airports — a province with none lists the three nearest, nearest first, with the distance and their province', () => {
   const A = AIR(), all = ALL(), c = cityFile('bilecik').city;

@@ -556,7 +556,7 @@
     },
     "kayseri-lines.json": {
       "kind": "community",
-      "source": "OpenStreetMap contributors (Overpass), each line checked against kayseri.bel.tr",
+      "source": "OpenStreetMap contributors (Overpass), each line checked against kayseri.bel.tr; T2 stop by stop against kayseriulasim.com (13 Dec 2026), its Talas Cemil Baba stop added from OSM node 7919972625",
       "licence": "ODbL 1.0",
       "covers": "Kayseri trams",
       "covers_tr": "Kayseri tramvay hatları",
@@ -616,6 +616,15 @@
       "covers_tr": "On bir şehir dışındaki otobüs, troleybüs ve vapur hatları",
       "covers_ar": "الحافلات والترولي باص والعبّارات خارج المدن الإحدى عشرة",
       "covers_fr": "Bus, trolleybus et ferries hors des onze villes"
+    },
+    "airport-traffic.json": {
+      "kind": "official",
+      "source": "DHMİ (State Airports Authority) passenger statistics, January–November 2026 (provisional), read 13 Dec 2026; two joint-use airport positions from OpenStreetMap",
+      "licence": "facts from DHMİ’s public statistics; OSM positions ODbL 1.0",
+      "covers": "Which airports are listed: only those where DHMİ counted passengers in 2026",
+      "covers_tr": "Hangi havalimanlarının listelendiği: yalnızca DHMİ’nin 2026’da yolcu saydıkları",
+      "covers_ar": "أي المطارات تُدرج: فقط التي أحصت فيها DHMİ ركابًا في 2026",
+      "covers_fr": "Quels aéroports sont listés : seulement ceux où la DHMİ a compté des passagers en 2026"
     }
   }
 }

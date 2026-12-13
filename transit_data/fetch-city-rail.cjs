@@ -16,7 +16,10 @@ const { CITY_LINES } = require('./process-city.cjs');
 /* Eskişehir and Adana are in CITY_LINES but not fetched or shipped in Wave 1b: see process-city.cjs */
 const CITIES = ['kayseri', 'samsun', 'bilecik'];
 const rels = CITIES.flatMap(c => CITY_LINES[c].map(l => l.rel));
-const q = '[out:json][timeout:240];(' + rels.map(r => 'relation(' + r + ');').join('') + ')->.r;.r out geom;node(r.r);out;';
+/* V6.0.2a: plus the extra stops a line config names (a stop OSM maps but leaves out of the relation) */
+const extra = CITIES.flatMap(c => CITY_LINES[c].flatMap(l => l.extraStops || []));
+const q = '[out:json][timeout:240];(' + rels.map(r => 'relation(' + r + ');').join('') + ')->.r;.r out geom;node(r.r);out;' +
+  (extra.length ? 'node(id:' + extra.join(',') + ');out;' : '');
 const out = path.join(__dirname, 'raw', 'rail-geom-wave1b.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const qf = path.join(os.tmpdir(), 'tm-rail-' + process.pid + '.overpassql');
