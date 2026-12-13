@@ -133,6 +133,9 @@ test('v601: airports — every province shows its own airports; a checked live b
   assert.deepStrictEqual(adana.map(r => [r.code, r.board]), [['COV', false], ['HTY', false], ['KCM', false]], 'Adana: Çukurova first, no own airport');
   const bursa = A.airportsList('bursa', city('bursa').airports || [], all, city('bursa').center);
   assert.deepStrictEqual(bursa.map(r => [r.code, r.board]), [['YEI', true]]);
+  /* an own airport with no checked live board keeps board:false (was carried by ADA until V6.0.2a dropped it) */
+  const trabzon = A.airportsList('trabzon', city('trabzon').airports || [], all, city('trabzon').center);
+  assert.deepStrictEqual(trabzon.map(r => [r.code, r.board, !!r.nearest]), [['TZX', false, false]], 'Trabzon: its own airport, no live board');
 });
 test('v601: airports — a province with none lists the three nearest, nearest first, with the distance and their province', () => {
   const A = AIR(), all = ALL(), c = cityFile('bilecik').city;
