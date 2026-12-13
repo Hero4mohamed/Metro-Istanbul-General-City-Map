@@ -182,3 +182,47 @@ test('v602b: Balıkesir adds city and district lines, none of them in Bandırma,
   assert.strictEqual(o.source.publishedAt, '2025-01-08');
   assert.ok(!JSON.stringify(o).includes('Ucret'), 'no fare from the January 2025 table');
 });
+
+/* ---- Task 3: the build merges the open data into the province's buses ---- */
+test('v602b: mergeBus replaces, adds, and refuses a ref used twice', () => {
+  const base = { dir: [{ ref: '5', id: 0 }], graph: [{ ref: '5', dir: 0, stops: [] }], sched: {}, geom: { '5': [[[1, 2]]] } };
+  const od = mode => ({ mode, bus: { dir: [{ ref: 'K1', id: 0, src: 'od' }], graph: [{ ref: 'K1', dir: 0, stops: [] }], geom: { K1: [[[3, 4]]] } } });
+  const rep = OD.mergeBus(base, od('replace'));
+  assert.deepStrictEqual(rep.dir.map(d => d.ref), ['K1']);
+  const add = OD.mergeBus(base, od('add'));
+  assert.deepStrictEqual(add.dir.map(d => [d.ref, d.id]), [['5', 0], ['K1', 1]]);
+  assert.deepStrictEqual(Object.keys(add.geom).sort(), ['5', 'K1']);
+  assert.deepStrictEqual(add.sched, {});
+  assert.deepStrictEqual(OD.mergeBus(null, od('add')).dir.map(d => d.ref), ['K1'], 'no OSM buses to add to');
+  const clash = { mode: 'add', bus: { dir: [{ ref: '5', id: 0 }], graph: [], geom: {} } };
+  assert.throws(() => OD.mergeBus(base, clash), /5/);
+});
+const builtCity = id => JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'city-' + id + '.json'), 'utf8'));
+test('v602b: Trabzon\'s built city has the 117 official lines and says where they come from', () => {
+  const f = builtCity('trabzon');
+  assert.strictEqual(f.bus.length, 117);
+  assert.ok(f.bus.every(d => d.src === 'od'));
+  assert.strictEqual(f.city.busSource, 'od');
+  assert.deepStrictEqual(f.city.openData, { label: 'Trabzon Büyükşehir Belediyesi Açık Veri', asOf: '2026-03-31', lines: 117, how: 'position',
+    licenceUrl: 'https://acikveri.trabzon.bel.tr/license' });
+  assert.ok(f.city.osm, 'still an OpenStreetMap province for its stations and terminals');
+  assert.strictEqual(f.city.osmCounts.bus, 0, 'the OSM buses it had are replaced, so the note must not count them');
+  const data = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'bus-data-trabzon.json'), 'utf8'));
+  assert.strictEqual(data.graph.length, odFile('trabzon').bus.graph.length);
+});
+test('v602b: Balıkesir\'s built city keeps Bandırma\'s OSM lines and adds the open-data ones', () => {
+  const f = builtCity('balikesir'), od = f.bus.filter(d => d.src === 'od'), osm = f.bus.filter(d => d.src !== 'od');
+  assert.strictEqual(od.length, odFile('balikesir').bus.dir.length);
+  assert.ok(osm.length >= 20, 'OSM lines kept: ' + osm.length);
+  for (const r of ['5', '2', 'ATIL']) assert.ok(osm.some(d => d.ref === r), 'Bandırma line ' + r);
+  assert.strictEqual(f.city.busSource, 'osm');
+  assert.strictEqual(f.city.openData.how, 'named');
+  assert.strictEqual(f.city.openData.asOf, '2025-01-08');
+  assert.strictEqual(new Set(f.bus.map(d => d.ref)).size, f.bus.length, 'a ref used twice');
+});
+test('v602b: the open-data sources are declared in provenance as official', () => {
+  const p = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'provenance.json'), 'utf8')).datasets['opendata-sources.json'];
+  assert.ok(p, 'opendata-sources.json has no provenance entry');
+  assert.strictEqual(p.kind, 'official');
+  for (const k of ['covers', 'covers_tr', 'covers_ar', 'covers_fr']) assert.ok(p[k], k);
+});

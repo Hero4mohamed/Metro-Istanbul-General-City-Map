@@ -310,4 +310,17 @@ function buildBalikesir(kmlText, rows) {
   return { dir: kept, graph, geom, report };
 }
 
-module.exports = { simplify, snapStops, normLine, displayName, lineCode, readXlsxRows, parseKml, buildTrabzon, buildBalikesir };
+/* ---- the build's merge: a province's bus set (or null) and its opendata/<slug>.json → the bus set it ships ----
+   'replace' (Trabzon): the open data is the bus set. 'add' (Balıkesir): appended after the OSM lines; a ref both use would make
+   two lines one in search, routing and the drawn shape, so the build stops instead. No timetable either way. */
+function mergeBus(base, od) {
+  const b = od.bus;
+  if (od.mode === 'replace' || !base) return { dir: b.dir.map(d => Object.assign({}, d)), graph: b.graph, sched: {}, geom: Object.assign({}, b.geom) };
+  const have = new Set(base.dir.map(d => String(d.ref)).concat(base.graph.map(g => String(g.ref))));
+  const clash = [...new Set(b.dir.map(d => String(d.ref)).filter(r => have.has(r)))];
+  if (clash.length) throw new Error('open data reuses ref(s) the province already has: ' + clash.join(', '));
+  const dir = base.dir.concat(b.dir).map((d, i) => Object.assign({}, d, { id: i }));
+  return { dir, graph: base.graph.concat(b.graph), sched: base.sched || {}, geom: Object.assign({}, base.geom || {}, b.geom) };
+}
+
+module.exports = { simplify, snapStops, normLine, displayName, lineCode, readXlsxRows, parseKml, buildTrabzon, buildBalikesir, mergeBus };

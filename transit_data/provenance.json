@@ -625,6 +625,15 @@
       "covers_tr": "Hangi havalimanlarının listelendiği: yalnızca DHMİ’nin 2026’da yolcu saydıkları",
       "covers_ar": "أي المطارات تُدرج: فقط التي أحصت فيها DHMİ ركابًا في 2026",
       "covers_fr": "Quels aéroports sont listés : seulement ceux où la DHMİ a compté des passagers en 2026"
+    },
+    "opendata-sources.json": {
+      "kind": "official",
+      "source": "Trabzon Büyükşehir and Balıkesir Büyükşehir open-data portals (CKAN): bus routes and stops, processed by process-opendata-bus.cjs into transit_data/opendata/<province>.json",
+      "licence": "Trabzon Açık Veri Lisansı; Balıkesir Açık Veri Lisansı (reuse with attribution)",
+      "covers": "Trabzon’s 117 bus lines (31 Mar 2026, stops matched to each route by position) and 52 Balıkesir city and district lines (8 Jan 2025, stops as the operator lists them)",
+      "covers_tr": "Trabzon’un 117 otobüs hattı (31 Mar 2026, duraklar her güzergâha konumlarına göre eşleştirildi) ve Balıkesir’in 52 kent içi ve ilçe hattı (8 Oca 2025, duraklar işletmecinin listelediği gibi)",
+      "covers_ar": "117 خط حافلات في طرابزون (31 مارس 2026، رُبطت المواقف بكل مسار حسب موقعها) و52 خطاً في مدينة باليكسير وأقضيتها (8 يناير 2025، المواقف كما يذكرها المشغّل)",
+      "covers_fr": "Les 117 lignes de bus de Trabzon (31 mars 2026, arrêts rattachés à chaque tracé selon leur position) et 52 lignes urbaines et de district de Balıkesir (8 janv. 2025, arrêts tels que l’exploitant les liste)"
     }
   }
 }
