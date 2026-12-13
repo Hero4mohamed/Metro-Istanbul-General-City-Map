@@ -607,6 +607,13 @@ function fareCompareHTML(rows){
       <b>${cheapest} – ${dearest} ₺</b></summary>${body}
       <div class="fc-note">${t('compareNote')}</div></details>`;
 }
+/* V6.0.2a: what one boarding shows beside it: a price, "free transfer", or, where the operator publishes no price (the Kartepe
+   cable car), that the ticket is bought at the station. tl 0 alone does not mean free. */
+function fareLegLabel(fl, fmt){
+  if(fl.note==='unpriced') return { cls:'unpriced', text:t('fareUnpricedLeg') };
+  if(fl.tl===0) return { cls:'free', text:t('freeXfer') };
+  return { cls:'', text:fmt(fl.tl) };
+}
 // the whole cost picture: what the turnstiles take, what the refund device gives back, net
 function fareRowHTML(fe, cmpRows){
   const main = fe.unlimited

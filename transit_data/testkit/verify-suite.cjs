@@ -4670,6 +4670,18 @@ const MUTATIONS = [
     expect: "v602a: Kayseri T1, T3 and T4 are as Wave 1b shipped them",
     apply: h => h.replace("\"stations\":[{\"name\":\"Organize Sanayi\"", "\"stations\":[{\"name\":\"Organize Sanayi Bölgesi\""),
   },
+  {
+    name: "v602a: (review) the unpriced Kartepe ride is shown as a free transfer",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602a: (review) an unpriced leg is labelled",
+    apply: h => h.replace("if(fl.note==='unpriced') return { cls:'unpriced', text:t('fareUnpricedLeg') };", ""),
+  },
+  {
+    name: "v602a: (review) the multi-stop fare total forgets the unpriced legs",
+    file: "transit_data/src/14-alerts.js",
+    expect: "v602a: (review) the multi-stop plan",
+    apply: h => h.replace("(f.unpriced||[]).forEach(r=>{ if(!unpriced.includes(r)) unpriced.push(r); });", ""),
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

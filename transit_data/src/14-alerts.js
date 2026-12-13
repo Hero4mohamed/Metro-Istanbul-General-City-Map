@@ -129,7 +129,7 @@ function _psRows(it, fare){
         '<div class="ps-t"><span class="ps-badge" style="background:'+col+';color:'+inkOn(col)+'">'+svgEsc(s.ref)+'</span>'+label+'</div>'+
         '<div class="ps-m">'+svgEsc(s.from)+' → '+svgEsc(s.to)+' · '+s.stops+' '+(s.stops===1?t('stop_one'):t('stop_many'))+
         (hw?' · '+t('busEvery')+' ~'+hw+' '+t('minUnit'):'')+'</div></div>'+
-        '<div class="ps-f">'+(fl?(fl.tl===0?'<span class="free">'+t('freeXfer')+'</span>':_psFmtTL(fl.tl)):'')+'</div></div>';
+        '<div class="ps-f">'+(fl?(lb => lb.cls?'<span class="'+lb.cls+'">'+svgEsc(lb.text)+'</span>':lb.text)(fareLegLabel(fl, _psFmtTL)):'')+'</div></div>';
     }
     return '<div class="ps-step"><span class="ps-dot xfer"></span><div class="ps-b">'+
       '<div class="ps-t">'+t('transferAt')+' '+svgEsc(s.at||'')+'</div>'+
@@ -226,7 +226,7 @@ function stepsHTML(it){
       const hw = s.bus ? busHeadway(s.ref) : null;                      // İETT GTFS frequency
       const freq = hw ? ` · ${t('busEvery')} ~${hw} ${t('minUnit')}` : '';
       const fl = _fare.legs[_fi++];                                     // this boarding's charge
-      const fare = fl ? `<span class="st-fare${fl.tl===0?' free':''}">🎫 ${fl.tl===0?t('freeXfer'):fmtTL(fl.tl)}</span>` : '';
+      const fare = fl ? (lb => `<span class="st-fare${lb.cls?' '+lb.cls:''}">🎫 ${svgEsc(lb.text)}</span>`)(fareLegLabel(fl, fmtTL)) : '';
       return `<div class="step"><div class="rail"><span class="nd" style="border-color:${c}"></span><span class="pipe" style="background:${c}"></span></div>
         <div class="tx"><div class="nm"><span class="badge" style="background:${c};color:${inkOn(c)}">${s.bus?'🚌 '+s.ref:s.ref}</span>${label}${fare}<button class="st-avoid" data-ref="${attrEsc(s.ref)}" title="${attrEsc(t('avoidThis'))}">⊘</button></div>
         <div class="mt">${s.from} → ${s.to} · ${s.stops} ${s.stops===1?t('stop_one'):t('stop_many')}${freq}</div>${alt}</div></div>`;
@@ -322,9 +322,9 @@ let lastAdv = null;
 let advFavs = (function(){ try{ return JSON.parse(localStorage.getItem('irn_advfavs')||'[]'); }catch(e){ return []; } })();
 function advFareTotal(){
   if(!lastAdv) return { taps:0, tl:0, legs:[] };
-  let taps=0, tl=0; const legs=[];
-  lastAdv.legs.forEach(L=>{ const f=estimateFare(L.it); taps+=f.taps; tl+=f.tl; legs.push(f); });
-  return { taps, tl, legs };
+  let taps=0, tl=0; const legs=[], unpriced=[];
+  lastAdv.legs.forEach(L=>{ const f=estimateFare(L.it); taps+=f.taps; tl+=f.tl; legs.push(f); (f.unpriced||[]).forEach(r=>{ if(!unpriced.includes(r)) unpriced.push(r); }); });
+  return { taps, tl, legs, unpriced };   // V6.0.2a: a leg with no published price is named under the total
 }
 function renderAdvFare(){
   const el=document.getElementById('aFare'); if(!el) return;

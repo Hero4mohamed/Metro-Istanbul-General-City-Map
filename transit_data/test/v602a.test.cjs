@@ -117,3 +117,29 @@ test('v602a: Kayseri T1, T3 and T4 are as Wave 1b shipped them (byte for byte)',
     assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(l)).digest('hex'), h, r + ' changed');
   }
 });
+
+/* ---- final review: an unpriced cable-car leg is never shown as a free transfer ---- */
+test('v602a: (review) an unpriced leg is labelled "ticket at the station", not "free transfer", in the steps and the print sheet', () => {
+  const EN = H.i18nValues().en;
+  const ctx = { t: k => EN[k] || k };
+  vm.createContext(ctx);
+  vm.runInContext(fnOf('02-settings.js', 'fareLegLabel'), ctx);
+  const fmt = v => v + ' ₺';
+  const label = fl => ({ ...ctx.fareLegLabel(fl, fmt) });   // a plain copy: the vm's objects have their own prototype
+  assert.deepStrictEqual(label({ tl: 0, note: 'unpriced' }), { cls: 'unpriced', text: EN.fareUnpricedLeg });
+  assert.deepStrictEqual(label({ tl: 0, note: 'xfer' }), { cls: 'free', text: EN.freeXfer });
+  assert.deepStrictEqual(label({ tl: 36, note: 'first' }), { cls: '', text: '36 ₺' });
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].fareUnpricedLeg, l);
+  const al = SRC('14-alerts.js');
+  assert.ok(!/fl\.tl===0\?/.test(al), 'a per-leg fare still decides "free" from tl===0 alone');
+  assert.strictEqual((al.match(/fareLegLabel\(fl, /g) || []).length, 2, 'the steps and the print sheet both use fareLegLabel');
+});
+test('v602a: (review) the multi-stop plan\'s fare total keeps the unpriced legs, so its fare row names them', () => {
+  const ctx = { lastAdv: { legs: [{ it: 'a' }, { it: 'b' }] },
+    estimateFare: it => it === 'a' ? { taps: 1, tl: 36, legs: [], unpriced: [] } : { taps: 1, tl: 0, legs: [], unpriced: ['TF'] } };
+  vm.createContext(ctx);
+  vm.runInContext(fnOf('14-alerts.js', 'advFareTotal'), ctx);
+  const f = ctx.advFareTotal();
+  assert.strictEqual(f.tl, 36);
+  assert.deepStrictEqual([...f.unpriced], ['TF']);
+});
