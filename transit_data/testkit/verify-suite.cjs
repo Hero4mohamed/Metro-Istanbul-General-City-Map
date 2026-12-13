@@ -3731,7 +3731,8 @@ const MUTATIONS = [
        optsGen in the same tick. So dropping abandonSearch() ALONE cannot redraw the trip any more (an equivalent mutant; the
        other half, dropTrip alone, is the "v5.2: Clear keeps the trip cards" row). The defect named here, Clear leaving the
        search running so its warm-up draws the cleared trip back, now needs both guards gone. */
-    apply: h => h.replace("routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up", "routeLayer.clearLayers();   // the warm-up"),
+    /* V6.0.1: the Clear button's work moved into clearTrip(), where both guards now sit on their own line */
+    apply: h => h.replace("abandonSearch(); dropTrip();   // the warm-up of the cleared search", "// the warm-up of the cleared search"),
   },
   {
     name: 'routing-b: (final) switching planner tab leaves the search running, so its warm-up wipes the Adventure drawing',
@@ -4280,10 +4281,10 @@ const MUTATIONS = [
     apply: h => h.replace("if(CITY.shell || CITY.fromFeed){ body.innerHTML", "if(CITY.shell){ body.innerHTML"),
   },
   {
-    name: "wave1b: Bozüyük's missing fare goes unexplained",
+    name: "wave1b: Bozüyük's published fare goes missing",   // V6.0.1: Bozüyük publishes one (bozuyuk.bel.tr/profil/ucret-tarifesi)
     file: "transit_data/city-bilecik.json",
     expect: "every city can price a journey",
-    apply: h => h.replace(/"noFare":"[^"]*",?/, ''),
+    apply: h => h.replace('"fare":{', '"farex":{'),
   },
   {
     name: "wave1b: a Konya tram lists a station twice",
@@ -4433,6 +4434,195 @@ const MUTATIONS = [
     expect: "stale data: the note builds the link it wires",
     apply: h => h.replace("'<a href=\"#feedback\" class=\"prov-stale\">' + svgEsc(t('staleData')) + '</a>' +", ""),
   },
+  /* ---- V6.0.1: fixes, clarity and honesty. Run: MUT_ONLY="v601:" ---- */
+  {
+    name: "v601: a cleared trip leaves its A/B pins",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: clearTrip clears the route",
+    apply: h => h.replace("routeLayer.clearLayers(); endpointLayer.clearLayers(); ++routeToken;\n  abandonSearch();".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "routeLayer.clearLayers(); ++routeToken;\n  abandonSearch();".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: leaving the trip view keeps the route on the map",
+    file: "transit_data/src/15-ui-wiring.js",
+    expect: "v601: the Clear button uses clearTrip",
+    apply: h => h.replace("if(prevTab === 'active' && t !== 'active' && typeof leaveTrip === 'function') leaveTrip();".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: Intercity lists the other lines first",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: intercity lines through the province come first",
+    apply: h => h.replace("(icThrough(l, refs) ? here : other).push(l);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "(icThrough(l, refs) ? other : here).push(l);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: Intercity draws every line bright",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: in the Intercity tab the other lines are faint",
+    apply: h => h.replace("pl._icFull * 0.25".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "pl._icFull * 1".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the mask never fades out",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v601: borders — unproject undoes project",
+    apply: h => h.replace("if (z >= 12) return 0;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "if (z >= 99) return 0;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the borders state is a let again",
+    file: "transit_data/src/24g-borders.js",
+    expect: "v601: borders — setTab may call bordersShow",
+    apply: h => h.replace("var bordersGroup = null, bordersMask = null, bordersWanted = true;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "let bordersGroup = null, bordersMask = null, bordersWanted = true;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the borders stay on in the 3D Environment",
+    file: "transit_data/src/15-ui-wiring.js",
+    expect: "v601: borders — the overlay is drawn",
+    apply: h => h.replace("bordersShow(t !== 'env')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "bordersShow(true)".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the base map loses its country border",
+    file: "transit_data/src/08-basemap-vector.js",
+    expect: "v601: borders — the base map draws country borders",
+    apply: h => h.replace("id: 'boundary-country'".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "id: 'boundary-cntry'".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: a province with no airport lists none",
+    /* the airports test reads the built page */
+    expect: "v601: airports — a province with none lists the three nearest",
+    apply: h => h.replace("if(rows.length || !center) return rows;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "return rows;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: an unchecked airport gets a board button",
+    /* the airports test reads the built page */
+    expect: "v601: airports — every province shows its own airports",
+    apply: h => h.replace("rows.push({ code: a.code, name: a.name, board: !!airBoardFor(a.code), lat: a.lat, lng: a.lng }); seen.add(a.code); }".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "rows.push({ code: a.code, name: a.name, board: true, lat: a.lat, lng: a.lng }); seen.add(a.code); }".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: names go back to the bounding-box centre",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v601: picker — every province's name and dot sit inside",
+    apply: h => h.replace("  return [best.x, best.y];\n}".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "  return [x0 + w / 2, y0 + h / 2];\n}".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: region names go back to the mean of capitals",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v601: picker — each region's name sits inside that region",
+    apply: h => h.replace("  let best = pts[0], bd = Infinity;\n  for (const p of pts) { const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd) { bd = d; best = p; } }\n  return best;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "  return [mx, my];".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the region view resets before it sets its level",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: picker — the region view records its level",
+    apply: h => h.replace("  ppLevel = 'region'; ppRegion = region;   // first: ppUserReset reads the level for the − and ⤢ buttons (V6.0.1)\n  ppUserReset();".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "  ppUserReset();\n  ppLevel = 'region'; ppRegion = region;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: a shell shows 0 / 0 / 0 again",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v601: a shell province's stats card counts its hubs",
+    apply: h => h.replace("  if (!city || !city.shell) return null;\n  const P = city.pois || {};".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "  return null;\n  const P = city.pois || {};".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the note lists piers inland",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v601: the province note names only the kinds of hub",
+    apply: h => h.replace("  if ((P.piers || []).length) out.push('pier');".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "  out.push('pier');".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the Boats tab shows without ferries",
+    file: "transit_data/src/15-ui-wiring.js",
+    expect: "v601: the Boats tab is hidden",
+    apply: h => h.replace("if(!(CITY.lines || []).some(l => l.kind === 'ferry')){".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "if(false){".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: Samsun charges the full fare on a transfer",
+    file: "transit_data/src/02-settings.js",
+    expect: "v601: Samsun — 30",
+    apply: h => h.replace("const f = tierFare(tiers, n), amt = (chain===0 || !FARE.xferDiff) ? f : Math.max(0, f - chainMax);".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "const f = tierFare(tiers, n), amt = f;".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: the strip claims published frequencies everywhere",
+    file: "transit_data/src/13-planner.js",
+    expect: "v601: the trip strip says",
+    apply: h => h.replace("t(HAS.lineTiming ? 'ttEst' : 'ttEstNone')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "t('ttEst')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: zooming out opens the picker again",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: no zoom gesture opens the Türkiye picker",
+    apply: h => h.replace("/* V6.0.1 (owner, 12 Dec 2026): zooming out no longer opens the picker; the city name and the second Map tap do */".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "map.getContainer().addEventListener('wheel', () => openProvincePicker({ reason: 'pull' }));".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+  },
+  {
+    name: "v601: a shard runs every row",
+    file: "transit_data/testkit/verify-suite.cjs",
+    expect: "v601: the break-check splits into shards",
+    apply: h => { const a = "const inShard = idx => !SHARD || idx % +SHARD[2] === +SHARD[1];", i = h.lastIndexOf(a); return i < 0 ? h : h.slice(0, i) + "const inShard = idx => true;" + h.slice(i + a.length); },   // the last copy: this row quotes the line
+  },
+  {
+    name: "v601: (fix) Kırşehir, with no railway, lists a line as running through it",
+    expect: "v601: \"Through {p}\" lists only lines",
+    apply: h => h.replace("const IC_PROV = {", "const IC_PROV = {\"kirsehir\":[\"YHT İST–ANK\"],"),
+  },
+  {
+    name: "v601: (fix) leaving the trip view mid-journey clears the trip and stops Go guidance",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: while Go guidance runs",
+    apply: h => h.replace("function leaveTrip(){\n  if(goState) return;", "function leaveTrip(){\n").replace("function leaveTrip(){\r\n  if(goState) return;", "function leaveTrip(){\r\n"),
+  },
+  {
+    name: "v601: (fix) Clear during a journey leaves Go guidance running",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: while Go guidance runs",
+    apply: h => h.replace("  if(goState) exitGo();   // V6.0.1 (final review)", "  // V6.0.1 (final review)"),
+  },
+  {
+    name: "v601: (fix) the Samsun note drops the pay-the-difference rule",
+    expect: "v601: the Samsun fare note states the transfer rule",
+    apply: h => h.replace("and to a dearer one you pay the difference (after 1 hour, 9₺)", "and to a dearer one you pay its full fare"),
+  },
+  {
+    name: "v601: (fix) Clear leaves the adventure planner's rows and result",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: clearTrip clears the route",
+    apply: h => h.replace("advStops=[null,null]; lastAdv=null; rebuildAdvRows();", ""),
+  },
+  {
+    name: "v601: (fix) Clear leaves the #go= link in the address bar",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v601: Clear drops a shared",
+    apply: h => h.replace("history.replaceState(history.state, '', location.pathname + location.search)", "0"),
+  },
+  {
+    name: "v601: (fix) the picker works the label points out again on the phone (PROV_LABELS unused)",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: the province label points are worked out at build time",
+    apply: h => h.replace("PROV_LABELS[slug] || provLabelPoint(", "provLabelPoint("),
+  },
+  {
+    name: "v601: (fix) the page ships a label point for a province that is not there",
+    expect: "v601: the province label points are worked out at build time",
+    apply: h => h.replace("const PROV_LABELS = {", "const PROV_LABELS = {\"zz\":[0,0],"),
+  },
+  {
+    name: "v601: (fix) stepping out to Türkiye resets the zoom buttons before the level is country",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: stepping out to Türkiye sets the level",
+    apply: h => h.replace("  ppLevel = 'country'; ppRegion = null;   // first:", "  ppUserReset(); ppLevel = 'country'; ppRegion = null;   // first:"),
+  },
+  {
+    name: "v601: (fix) in Arabic the pill strip fades over the first pill",
+    expect: "v601: in Arabic the pill strip fades at its end",
+    apply: h => h.replace("[dir=\"rtl\"] .pp-strip{", "[dir=\"rtl\"] .pp-stripx{"),
+  },
+  {
+    name: "v601: (fix) the picker legend is hidden from screen readers",
+    file: "transit_data/src/24d-province-picker.js",
+    expect: "v601: a screen reader hears the picker legend",
+    apply: h => h.replace("id=\"ppLegend\"></div>", "id=\"ppLegend\" aria-hidden=\"true\"></div>"),
+  },
+  {
+    name: "v601: (fix) a MUT_SHARD the break-check cannot honour runs anyway",
+    file: "transit_data/testkit/verify-suite.cjs",
+    expect: "v601: a MUT_SHARD the break-check cannot honour stops it",
+    apply: h => { const a = "if (process.env.MUT_SHARD && (!SHARD ||", i = h.lastIndexOf(a); return i < 0 ? h : h.slice(0, i) + "if (false && process.env.MUT_SHARD && (!SHARD ||" + h.slice(i + a.length); },   // the last copy: this row quotes the line
+  },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
@@ -4449,13 +4639,22 @@ console.log('Mutation check - each row must FAIL the named test.\n');
 
 /* MUT_ONLY=<text>: run only the rows whose name contains it (a quick look at new rows; the full run takes over an hour). */
 const ONLY = process.env.MUT_ONLY || '';
+/* MUT_SHARD=i/n (V6.0.1): run only rows i, i+n, i+2n, … of the whole list, so CI can run n parts side by side; together they are
+   every row exactly once. With no MUT_SHARD, all rows. */
+const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.MUT_SHARD || '');
+const inShard = idx => !SHARD || idx % +SHARD[2] === +SHARD[1];
+/* a value it cannot honour stops the run: 9/8 would run no rows (and pass), a typo would run every row past CI's time limit */
+if (process.env.MUT_SHARD && (!SHARD || +SHARD[2] < 1 || +SHARD[1] >= +SHARD[2])) {
+  console.error('MUT_SHARD must be i/n with 0 <= i < n (e.g. 3/8), not "' + process.env.MUT_SHARD + '"');
+  process.exit(2);
+}
 const ROW_LIMIT_MS = 10 * 60 * 1000;   // one row's whole-suite run; a normal one takes 5-20 s
 /* A row that times out is run ONCE more before it is reported. The limit is wall-clock time, and a laptop that goes to sleep
    (Modern Standby) mid-row freezes the suite with it: on waking the frozen row is past the limit at once. V5.2's full run
    (7-8 Dec 2026, 17 hours across a night's standby) reported four V4.9 notice rows "timed out" for exactly that, one per wake-up
    (03:02, 03:44, 07:50, 13:01); each is caught in about 15 s when run awake. A real hang times out again, so it is still reported. */
 const ROW_TRIES = 2;
-rows: for (const m of MUTATIONS.filter(x => !ONLY || x.name.includes(ONLY))) {
+rows: for (const m of MUTATIONS.filter((x, idx) => (!ONLY || x.name.includes(ONLY)) && inShard(idx))) {
   const before = m.file ? textOf(m.file) : original;
   const mutated = m.apply(before);
   if (mutated === before) {

@@ -8,13 +8,44 @@ let icReturn = null, icListBuilt = false, icMode = 'all', icSelected = null;
 const intercityStationGroup = L.layerGroup();
 const intercityHi = L.layerGroup();                          // bold overlay for the selected route
 intercityLines.forEach(line => line.stations.forEach(st => {
-  L.circleMarker([st.lat, st.lng], stationDot({ renderer:lineRenderer, radius:3.0 }))
+  const m = L.circleMarker([st.lat, st.lng], stationDot({ renderer:lineRenderer, radius:3.0 }))
     .bindTooltip(`${svgEsc(st.name)} · ${svgEsc(line.ref)}`, { className:'lt', direction:'top' })
     .on('click', ()=> openLine(line))
     .addTo(intercityStationGroup);
+  m._icRef = line.ref;                                     // V6.0.1: which line the dot belongs to (icFocusProvince)
 }));
+/* V6.0.1: the national lines that pass through the open province (a station inside its own border) come first, bright; the rest
+   are listed after a divider and drawn faint, so a province screen is not buried under the whole TCDD network.
+   IC_PROV: province → refs of those lines, worked out by build.cjs from the picker's polygons (a box caught lines of neighbours). */
+const IC_PROV = __IC_PROV_JSON__;
+function icThrough(l, refs){
+  return !!refs && refs.includes(l.ref);
+}
+function intercityOrder(lines, refs){
+  const here = [], other = [];
+  for(const l of lines) (icThrough(l, refs) ? here : other).push(l);
+  return { here, other };
+}
+function icFocusProvince(on){
+  const here = new Set(intercityOrder(intercityLines, IC_PROV[CITY.id]).here.map(l => l.ref));
+  const faint = ref => on && here.size > 0 && !here.has(ref);
+  intercityLines.forEach(l => {
+    const g = lineLayers[l.ref] && lineLayers[l.ref].group; if(!g) return;
+    g.eachLayer(pl => { if(!pl.setStyle) return;
+      if(pl._icFull == null) pl._icFull = pl._baseOp != null ? pl._baseOp : pl.options.opacity;
+      pl._baseOp = faint(l.ref) ? pl._icFull * 0.25 : pl._icFull;
+      pl.setStyle({ opacity: pl._baseOp }); });
+  });
+  intercityStationGroup.eachLayer(m => { if(!m.setStyle) return; m._baseOp = faint(m._icRef) ? 0.25 : 1; m.setStyle({ opacity: m._baseOp, fillOpacity: m._baseOp }); });
+  /* the province's station and terminal markers step aside while the national view is open, and come back after (24e) */
+  if(typeof provPoiLayer !== 'undefined' && provPoiLayer){
+    if(on){ if(map.hasLayer(provPoiLayer)){ map.removeLayer(provPoiLayer); provPoiLayer._icHid = true; } }
+    else if(provPoiLayer._icHid){ provPoiLayer.addTo(map); provPoiLayer._icHid = false; }
+  }
+}
 function fitIntercity(lines){
-  const src = (lines && lines.length) ? lines : intercityLines;
+  const mine = intercityOrder(intercityLines, IC_PROV[CITY.id]).here;
+  const src = (lines && lines.length) ? lines : (mine.length ? mine : intercityLines);
   const pts = [];
   src.forEach(l => l.paths.forEach(p => { for(let i=0;i<p.length;i+=Math.max(1,(p.length/12|0))) pts.push(p[i]); pts.push(p[p.length-1]); }));
   if(pts.length) map.fitBounds(L.latLngBounds(pts).pad(src===intercityLines?0.05:0.14), { animate:false });
@@ -33,7 +64,7 @@ function dimIntercityBase(dim){
       if(pl._baseOp==null) pl._baseOp = pl.options.opacity;
       pl.setStyle({ opacity: dim ? Math.min(pl._baseOp, 0.1) : pl._baseOp }); });
   });
-  intercityStationGroup.eachLayer(m => { if(m.setStyle) m.setStyle({ opacity: dim?0.1:1, fillOpacity: dim?0.1:1 }); });
+  intercityStationGroup.eachLayer(m => { if(m.setStyle){ const b = m._baseOp != null ? m._baseOp : 1; m.setStyle({ opacity: dim?0.1:b, fillOpacity: dim?0.1:b }); } });
 }
 // the two termini = farthest-apart station pair (member order can start mid-route on sleepers)
 function routeTermini(l){
@@ -102,9 +133,11 @@ function modeBadge(l){
 }
 function renderIntercityList(){
   const el = document.getElementById('icList'); if(!el) return;
-  const rows = icRows();
+  const ord = intercityOrder(icRows(), IC_PROV[CITY.id]), rows = ord.here.concat(ord.other);
   const showAll = icSelected
     ? `<button class="ic-all" id="icShowAll">↺ ${t('icShowAll')}</button>` : '';
+  const sep = i => (ord.here.length && i === 0) ? `<div class="ic-sep">${svgEsc(t('icHere').replace('{p}', CITY.label))}</div>`
+              : (ord.here.length && i === ord.here.length) ? `<div class="ic-sep">${svgEsc(t('icOtherLines'))}</div>` : '';
   el.innerHTML = showAll + (rows.map((l,i)=>{
     const ends = l.official.split('·').pop().trim();
     const bits = [];
@@ -116,7 +149,7 @@ function renderIntercityList(){
     if(l.border) bits.push(`<span class="ic-b ic-border">🛂 ${svgEsc(l.border)}</span>`);
     const when = (l.first) ? `<div class="ic-when">🕑 ${l.first}${l.last?' – '+l.last:' '+t('icDep')}</div>` : '';
     const appx = l.approx ? `<div class="ic-appx">⚠ ${t('icApprox')}</div>` : '';
-    return `<div class="ic-row${icSelected===l.ref?' sel':''}" data-i="${i}">
+    return sep(i) + `<div class="ic-row${icSelected===l.ref?' sel':''}" data-i="${i}">
       <div class="ic-head"><span class="ic-dot" style="background:${l.color}"></span>
         <span class="ic-nm">${l.flag?l.flag+' ':''}${svgEsc(ends)}</span>${modeBadge(l)}</div>
       <div class="ic-bits">${bits.join('')}</div>${when}${appx}
@@ -655,11 +688,27 @@ document.getElementById('advClear').addEventListener('click', ()=>{
 });
 document.getElementById('busSearch').addEventListener('input', e=> renderBusList(e.target.value));
 document.getElementById('route').addEventListener('click', runRoute);
-document.getElementById('clear').addEventListener('click', ()=>{
-  routeLayer.clearLayers(); abandonSearch(); dropTrip();   // the warm-up of the cleared search must not draw it back
-  document.getElementById('rout').classList.remove('show');
+/* V6.0.1: a trip that is done leaves nothing on the map: its route, its A/B pins, the route focus and the search still being
+   warmed up. The Clear button, closing the planner (card or sheet) and leaving the trip view all come here. */
+function clearTrip(){
+  if(goState) exitGo();   // V6.0.1 (final review): Clear during a journey ends the guidance too, or its GPS watch would redraw a route
+  routeLayer.clearLayers(); endpointLayer.clearLayers(); ++routeToken;
+  abandonSearch(); dropTrip();   // the warm-up of the cleared search must not draw it back
+  clearRouteFocus();
+  const out = document.getElementById('rout'); if(out) out.classList.remove('show');
+  const adv = document.getElementById('advOut'); if(adv) adv.classList.remove('show');
   setPoint('O',null); setPoint('D',null);
-});
+  advStops=[null,null]; lastAdv=null; rebuildAdvRows();   // V6.0.1 (final review): the adventure planner's rows and result go too
+  /* a shared trip link (#go=…) in the address bar would plan the cleared trip again on reload */
+  try{ if(/go=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); }catch(e){}
+}
+document.getElementById('clear').addEventListener('click', clearTrip);
+/* V6.0.1 (final review): the view moved away from the trip (another tab, the planner folded or closed): clear it, unless Go guidance
+   is running, so a rider glancing at another tab mid-journey keeps the route and the guidance */
+function leaveTrip(){
+  if(goState) return;
+  clearTrip();
+}
 document.getElementById('favBtn').addEventListener('click', ()=>{
   if(originPt && destPt) toggleFav(originPt, destPt, { eta:+document.getElementById('rEta').textContent||null,
                                stops:+document.getElementById('rStops').textContent||null,

@@ -10,11 +10,14 @@ let busListBuilt = false;
 if(!HAS.bus){ const bt=document.querySelector('#tabs button[data-tab="bus"]'); if(bt) bt.style.display='none'; }
 // hide Vision for a city with no projects mapped (Bursa/Antalya) rather than show an empty tab
 if(!visionLines.length){ const vt=document.querySelector('#tabs button[data-tab="vision"]'); if(vt) vt.style.display='none'; }
+/* V6.0.1: no ferry line, no Boats tab (Eskişehir is landlocked) */
+if(!(CITY.lines || []).some(l => l.kind === 'ferry')){ const bt=document.querySelector('#tabs button[data-tab="boat"]'); if(bt) bt.style.display='none'; }
 function setTab(t){
   const prevTab = currentTab;
   currentTab = t;
   if(typeof navScope === 'function') navScope(prevTab, t);   // the back button treats a scope change as a step (21-history.js)
   focusStateOff();            // changing scope ends route focus; setTab itself rebuilds below
+  if(prevTab === 'active' && t !== 'active' && typeof leaveTrip === 'function') leaveTrip();   // V6.0.1: leaving the trip view leaves no pins or route behind
   unpinDisr();                // an open warning bubble belongs to the scope it was opened on
   document.querySelectorAll('#tabs button').forEach(b=>{
     const on = b.dataset.tab===t;
@@ -27,7 +30,8 @@ function setTab(t){
   busLayer.clearLayers(); map.removeLayer(weatherLayer); map.removeLayer(boatLayer);
   if(typeof liveBusStop === 'function') liveBusStop();        // live buses belong to the open bus line only
   map.removeLayer(disruptionLayer);                          // hazard overlays belong to Active only
-  if(prevTab==='env' && t!=='env' && typeof envClose==='function') envClose();   // V4.9: leaving the 3D view frees it and brings the basemap back
+  if(prevTab==='env' && t!=='env' && typeof envClose==='function') envClose();
+  if(typeof bordersShow === 'function') bordersShow(t !== 'env');   // V6.0.1: the borders overlay is a flat-map thing (24g)   // V4.9: leaving the 3D view frees it and brings the basemap back
   const hideCore = (t==='bus' || t==='boat' || t==='weather' || t==='intercity' || t==='airport' || t==='env');
   const ce = document.getElementById('cardEnv'); if(ce) ce.style.display = (t==='env') ? '' : 'none';
   document.getElementById('cardLines').style.display   = hideCore ? 'none' : '';
@@ -45,6 +49,7 @@ function setTab(t){
   if(t!=='intercity'){                                       // leaving: drop the highlight, restore İstanbul view
     if(map.hasLayer(intercityHi)) map.removeLayer(intercityHi);
     dimIntercityBase(false); map.removeLayer(intercityStationGroup);
+    if(prevTab==='intercity' && typeof icFocusProvince==='function') icFocusProvince(false);   // V6.0.1: lines bright again, markers back
     if(icReturn){ map.setView(icReturn.c, icReturn.z, {animate:false}); icReturn=null; }
   }
   if(t==='active'){
@@ -62,6 +67,7 @@ function setTab(t){
     if(!icReturn) icReturn = { c:map.getCenter(), z:map.getZoom() };
     intercityLines.forEach(l => { if(lineLayers[l.ref].on) lineLayers[l.ref].group.addTo(map); });
     intercityStationGroup.addTo(map);
+    if(typeof icFocusProvince==='function') icFocusProvince(true);   // V6.0.1: the province's own lines bright, the rest faint
     if(!icListBuilt){ renderIntercityList(); icListBuilt = true; }
     if(icSelected && lineByRef[icSelected]) selectIntercity(lineByRef[icSelected], false);   // re-apply highlight
     else fitIntercity();

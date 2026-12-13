@@ -81,7 +81,26 @@ jobs:
           fi
           echo "committed build is current (build stamp and CSP hash normalised)"
 
-      # Finally, prove the suite can still fail. A green suite that no longer detects the
-      # defects it was written for is worse than no suite at all.
-      - name: The suite still catches known defects
+  # Finally, prove the suite can still fail. A green suite that no longer detects the
+  # defects it was written for is worse than no suite at all.
+  # V6.0.1: in 8 parts side by side (MUT_SHARD=i/8: every 8th row), about 40 minutes instead of 5 hours; together the 8 parts
+  # are every row exactly once, and any part that misses a defect fails the check.
+  mutation:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: The suite still catches known defects (part ${{ matrix.shard }} of 8)
+        env:
+          MUT_SHARD: ${{ matrix.shard }}/8
         run: npm run test:mutation

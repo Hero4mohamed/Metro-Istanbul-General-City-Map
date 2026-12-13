@@ -65,6 +65,44 @@ function provProject(ll) {
   const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
   return [(ll[1] - 25.6) * K * S, (42.2 - ll[0]) * S];
 }
+/* V6.0.1: the way back, viewBox units to [lat, lng] (the borders overlay draws the picker's polygons on the real map) */
+function provUnproject(xy) {
+  const K = Math.cos(39 * Math.PI / 180), S = 1000 / ((44.9 - 25.6) * K);
+  return [42.2 - xy[1] / S, xy[0] / (K * S) + 25.6];
+}
+/* the provinces that share an edge with `slug` (the polygons are administrative: an edge out at sea counts) */
+function provNeighbours(topo, slug) {
+  const arcs = s => new Set((topo.provinces[s] || []).flat().map(a => (a < 0 ? ~a : a)));
+  const mine = arcs(slug);
+  return Object.keys(topo.provinces).filter(s => s !== slug && [...arcs(s)].some(a => mine.has(a)));
+}
+/* how dark the world outside Türkiye is drawn at a zoom: clear at country scale, gone by street scale (the polygons are
+   simplified to about a kilometre, so they step aside where that would show) */
+function provMaskOpacity(z) {
+  if (z >= 12) return 0;
+  if (z <= 6) return 0.42;
+  return Math.round(0.42 * (12 - z) / 6 * 100) / 100;
+}
+/* where a neighbour's name goes: inside the neighbour, a few km from the middle of the longest shared edge, as [lat, lng] */
+function provNeighbourLabelAt(topo, slug, nb) {
+  const mineArcs = new Set((topo.provinces[slug] || []).flat().map(a => (a < 0 ? ~a : a)));
+  let best = null;
+  for (const a of new Set((topo.provinces[nb] || []).flat().map(x => (x < 0 ? ~x : x)))) {
+    if (!mineArcs.has(a)) continue;
+    const pts = provDecodeArc(topo.arcs[a]);
+    if (!best || pts.length > best.length) best = pts;
+  }
+  if (!best) return null;
+  const mid = best[best.length >> 1], meta = topo.meta && topo.meta[nb];
+  const rings = provRings(topo, nb);
+  const toward = meta && meta.center ? provProject(meta.center) : mid;
+  const dx = toward[0] - mid[0], dy = toward[1] - mid[1], d = Math.hypot(dx, dy) || 1;
+  for (const f of [5 / d, 0.15, 0.3, 0.5, 0.75, 1]) {
+    const k = Math.min(1, f), p = [mid[0] + dx * k, mid[1] + dy * k];
+    if (provInRings(rings, p)) return provUnproject(p);
+  }
+  return meta && meta.center ? meta.center.slice() : provUnproject(mid);
+}
 function provInRings(rings, pt) {
   let inside = false;
   for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
@@ -72,6 +110,57 @@ function provInRings(rings, pt) {
     if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
+}
+/* V6.0.1: a province's visual centre, the point inside it farthest from its edges ("pole of inaccessibility", after
+   Agafonkin's polylabel, 2016): names and dots sit there, not on the capital (Kayseri's capital is on its western edge) */
+function provLabelPoint(rings, precision) {
+  precision = precision || 0.5;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of rings) for (const p of r) { if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1]; }
+  const w = x1 - x0, h = y1 - y0, size = Math.min(w, h);
+  if (!isFinite(size) || size <= 0) return [x0, y0];
+  const segDist = (x, y) => {
+    let best = Infinity;
+    for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const ax = r[j][0], ay = r[j][1], bx = r[i][0], by = r[i][1], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+      const tt = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+      const ex = x - (ax + tt * dx), ey = y - (ay + tt * dy), d = ex * ex + ey * ey;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best) * (provInRings(rings, [x, y]) ? 1 : -1);
+  };
+  const cell = (x, y, half) => { const d = segDist(x, y); return { x, y, half, d, max: d + half * Math.SQRT2 }; };
+  const q = [];
+  let half = size / 2;
+  for (let x = x0; x < x1; x += size) for (let y = y0; y < y1; y += size) q.push(cell(x + half, y + half, half));
+  let best = cell(x0 + w / 2, y0 + h / 2, 0);
+  while (q.length) {
+    let mi = 0; for (let i = 1; i < q.length; i++) if (q[i].max > q[mi].max) mi = i;
+    const c = q.splice(mi, 1)[0];
+    if (c.d > best.d) best = c;
+    if (c.max - best.d <= precision) continue;
+    half = c.half / 2;
+    q.push(cell(c.x - half, c.y - half, half), cell(c.x + half, c.y - half, half), cell(c.x - half, c.y + half, half), cell(c.x + half, c.y + half, half));
+  }
+  return [best.x, best.y];
+}
+/* a region's name: on the visual centre of its most central province, so it always lies inside the region (the Mediterranean's
+   capitals average out into Central Anatolia) */
+function provRegionLabelAt(topo, region, known) {   // known: { slug: point } already worked out (the picker draws them first)
+  const pts = Object.keys(topo.provinces).filter(s => (topo.meta[s] || {}).region === region).map(s => (known && known[s]) || provLabelPoint(provRings(topo, s)));
+  if (!pts.length) return [0, 0];
+  const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length, my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  let best = pts[0], bd = Infinity;
+  for (const p of pts) { const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+/* which names to hide so none overlaps: boxes in priority order (most important first); returns the indices to hide */
+function provDeclutter(boxes) {
+  const kept = [], hide = new Set();
+  boxes.forEach((b, i) => {
+    if (kept.some(k => b.x0 < k.x1 && b.x1 > k.x0 && b.y0 < k.y1 && b.y1 > k.y0)) hide.add(i); else kept.push(b);
+  });
+  return hide;
 }
 /* the province a [lat, lng] lies in, or null (the Home chip: which province the saved Home place is in) */
 function provAt(topo, ll) {
@@ -107,15 +196,6 @@ function provFirstRun(search, hash, seen) {
 function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
 /* Back: region -> country -> closed */
 function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
-/* zooming out past the whole country opens the picker: two wheel-out notches within 0.8 s, or a pinch that ends below 0.85,
-   both only at the map's widest zoom. g: { atMin, wheelOuts: [times], pinch: scale } */
-function provPullOpens(g, now) {
-  if (!g || !g.atMin) return false;
-  if (typeof g.pinch === 'number') return g.pinch < 0.85;
-  const w = (g.wheelOuts || []).filter(t => now - t <= 800);
-  return w.length >= 2;
-}
-
 /* ---- Task 7: what a shell province's screen shows (24e-province-shell.js draws it) ---- */
 /* the note: tier 4 has no local lines in open data at all; tiers 1–3 have some that later waves bring in; a full city has none */
 function provNoteFor(city) {
@@ -146,6 +226,30 @@ function provNoteLine(n, place, W, lang) {
   }
   if (n.kind === 'estimated') return W.provNoteEstimated.replace('{p}', place) + (n.noBus ? ' ' + W.provNoBusMapped : '');
   return (n.kind === 'opendata' ? W.provNoteOpenData : W.provNoteLater).replace('{p}', place);
+}
+/* V6.0.1: what a shell province's stats card counts instead of 0 lines / 0 stations / 0 carriages; null for a city with lines */
+function provHubStats(city) {
+  if (!city || !city.shell) return null;
+  const P = city.pois || {};
+  return [['hubRail', (P.rail || []).length], ['hubTerm', (P.terminals || []).length], ['hubAir', (city.airports || []).length]];
+}
+/* the kinds of hub a province really has, in the note's order */
+function provHubKinds(city) {
+  const P = (city && city.pois) || {}, out = [];
+  if ((P.rail || []).length) out.push('rail');
+  if ((city.airports || []).length) out.push('airport');
+  if ((P.piers || []).length) out.push('pier');
+  if ((P.terminals || []).length) out.push('terminal');
+  return out;
+}
+/* "Shown here: train stations, airports and bus terminals." naming only those (no piers inland), in the language's own list form */
+function provShowsLine(city, W, lang) {
+  const word = { rail: W.poiRailN, airport: W.poiAirN, pier: W.poiPierN, terminal: W.poiTermN };
+  const ks = provHubKinds(city).map(k => word[k]);
+  if (!ks.length) return '';
+  let list;
+  try { list = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { style: 'long', type: 'conjunction' }).format(ks); } catch (e) { list = ks.join(', '); }
+  return W.provNoteShowsList.replace('{list}', list);
 }
 /* every point a shell province draws: train stations, airports, piers, bus terminals (a full city draws its own stations) */
 function provPoiList(city) {

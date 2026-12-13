@@ -404,6 +404,15 @@
       "covers_ar": "محافظات تركيا الـ 81: الأسماء بأربع لغات والأقاليم والمراكز وخريطة تركيا",
       "covers_fr": "Les 81 provinces de Turquie : noms en quatre langues, régions, centres et carte de la Turquie"
     },
+    "province-map.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass): admin_level=4 province borders, simplified into one shared-edge map by fetch-provinces.cjs",
+      "licence": "ODbL 1.0",
+      "covers": "The Türkiye picker map, province borders on the map, and which intercity lines run through each province",
+      "covers_tr": "Türkiye seçici haritası, haritadaki il sınırları ve her ilden geçen şehirlerarası hatlar",
+      "covers_ar": "خريطة منتقي تركيا وحدود المحافظات على الخريطة وخطوط القطارات بين المدن المارّة بكل محافظة",
+      "covers_fr": "La carte du sélecteur de Turquie, les limites des provinces sur la carte et les lignes interurbaines qui traversent chaque province"
+    },
     "province-pois.json": {
       "kind": "community",
       "source": "OpenStreetMap contributors (Overpass)",

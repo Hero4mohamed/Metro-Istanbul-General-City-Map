@@ -115,8 +115,9 @@ test('page: no city data is built into index.html', () => {
   assert.ok(!page.includes('const INTERCITY_LINES_JSON = ['), 'the intercity list is still in the page');
   const v52 = execFileSync('git', ['show', 'f8fa22d:index.html'], { cwd: H.ROOT, maxBuffer: 64 << 20 }).length;
   const now = Buffer.byteLength(page.split("\r\n").join("\n"));   // git show is LF; a Windows build writes CRLF
-  /* 750 KB at Wave 0; Wave 1a adds the Türkiye picker (about 25 KB), Wave 1b five cities' menu entries and fare notes, so the bar is 680 KB */
-  assert.ok(v52 - now >= 680000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+  /* 750 KB at Wave 0; Wave 1a adds the Türkiye picker (about 25 KB), Wave 1b five cities' menu entries and fare notes, V6.0.1 its
+     fixes (borders, airports, picker polish: code, not city data), so the bar is 640 KB */
+  assert.ok(v52 - now >= 640000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {

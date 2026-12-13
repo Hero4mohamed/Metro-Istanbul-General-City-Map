@@ -156,11 +156,13 @@ function busData(g) {
   for (const r of buses) if (dup(r)) named.set(r, named.get(r) + ' · ' + r.route_id);
   const nameOf = r => named.get(r);
   const directory = [], graph = [], schedules = {}, geom = {};
-  buses.forEach((r, i) => {
+  let id = 0;
+  buses.forEach(r => {
     const ref = nameOf(r), dirs = dirsOf(g, r.route_id);
+    if (!dirs.some(d => tripsOf(g, r.route_id, d).length)) return;   // V6.0.1: a route the feed lists with no trip at all (10 in Konya) is no line to show
     const m0 = mainTrip(g, tripsOf(g, r.route_id, dirs[0] || '0'));
     const s0 = m0 ? stopPts(g, m0) : [];
-    directory.push({ ref, from: s0.length ? s0[0].name : '', to: s0.length ? s0[s0.length - 1].name : '', id: i, op: agency.get(r.agency_id) || '', desc: cleanName(r.route_long_name) });
+    directory.push({ ref, from: s0.length ? s0[0].name : '', to: s0.length ? s0[s0.length - 1].name : '', id: id++, op: agency.get(r.agency_id) || '', desc: cleanName(r.route_long_name) });
     const paths = [];
     schedules[ref] = [];
     for (const d of dirs) {

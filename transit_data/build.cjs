@@ -324,9 +324,37 @@ let firebaseCfg = null;
   }
 }
 
-for (const t of ['__CITY_STUBS_JSON__','__DISRUPTIONS_JSON__','__OPENINGS_JSON__','__MISTATIONS_JSON__','__ACCESS_JSON__','__ATTRACTIONS_JSON__','__TRANSLATOR_JS__','__BUILD__','__PROVENANCE_JSON__','__OFFLINE_JSON__','__FIREBASE_JSON__'])
+for (const t of ['__AIRPORTS_TR_JSON__', '__IC_PROV_JSON__', '__PROV_LABELS_JSON__', '__CITY_STUBS_JSON__','__DISRUPTIONS_JSON__','__OPENINGS_JSON__','__MISTATIONS_JSON__','__ACCESS_JSON__','__ATTRACTIONS_JSON__','__TRANSLATOR_JS__','__BUILD__','__PROVENANCE_JSON__','__OFFLINE_JSON__','__FIREBASE_JSON__'])
   if (!html.includes(t)) { console.error('token missing:', t); process.exit(1); }
 
+/* V6.0.1: every airport of every province, for the Airports tab of a province with none (its nearest) */
+const airportsTr = Object.entries(JSON.parse(fs.readFileSync(path.join(DIR, 'province-pois.json'), 'utf8')).provinces)
+  .flatMap(([p, v]) => (v.airports || []).map(a => ({ code: a.code, name: String(a.name).replace(/\s*\(\w{3}\)$/, ''), lat: a.lat, lng: a.lng, p })));   // OSM sometimes ends a name with its own code
+html = html.replace('__AIRPORTS_TR_JSON__', () => JSON.stringify(airportsTr));
+/* V6.0.1 (final review): the picker's own polygon code (src/24c-province-search.js), run here once at build time, so the page and
+   the build can never disagree about a border.
+   IC_PROV: for each province, the national lines with a station inside its own border. Its bounding box was not enough: it caught
+   lines that only pass a neighbour, and Kırşehir, which has no railway, listed two.
+   PROV_LABELS: each province's label point (its visual centre), which the picker used to work out on the phone at first open. */
+const PROVGEO = (() => {
+  const src = fs.readFileSync(path.join(DIR, 'src', '24c-province-search.js'), 'utf8');
+  const fnSrc = name => { const at = src.search(new RegExp('function ' + name + '\\(')); if (at < 0) throw new Error('24c: no ' + name);
+    let i = src.indexOf('{', at), d = 0; for (; i < src.length; i++) { if (src[i] === '{') d++; else if (src[i] === '}' && --d === 0) break; }
+    return src.slice(at, i + 1); };
+  const ctx = {}; require('vm').createContext(ctx);
+  require('vm').runInContext(['provDecodeArc', 'provRings', 'provProject', 'provInRings', 'provLabelPoint'].map(fnSrc).join('\n') +
+    '\nthis.G = { provRings, provProject, provInRings, provLabelPoint };', ctx);
+  return ctx.G;
+})();
+const provTopo = JSON.parse(fs.readFileSync(path.join(DIR, 'province-map.json'), 'utf8'));
+const icProv = {}, provLabels = {};
+for (const slug of Object.keys(provTopo.provinces)) {
+  const rs = PROVGEO.provRings(provTopo, slug);
+  const refs = intercity.filter(l => (l.stations || []).some(s => PROVGEO.provInRings(rs, PROVGEO.provProject([s.lat, s.lng])))).map(l => l.ref);
+  if (refs.length) icProv[slug] = refs;
+  if ((provTopo.meta[slug] || {}).center) { const p = PROVGEO.provLabelPoint(rs); provLabels[slug] = [+p[0].toFixed(1), +p[1].toFixed(1)]; }
+}
+html = html.replace('__IC_PROV_JSON__', () => JSON.stringify(icProv)).replace('__PROV_LABELS_JSON__', () => JSON.stringify(provLabels));
 html = html.replace('__BUILD__', () => buildStamp)
                      .replace('__CITY_STUBS_JSON__', () => JSON.stringify(cityStubs))
                      .replace('__DISRUPTIONS_JSON__', JSON.stringify(disrupt))

@@ -160,13 +160,23 @@
   "noteKey": "fareNoteSam",
   "source": "https://www.samulas.com.tr/ucret-tarifeleri",
   "checkedAt": "2026-12-12",
-  "transferRule": "SAMULAŞ: tram 30 TL for 1-24 stations, 39 TL for 1-42, 5.75 inside the campus (Eğitim 21 / 23 / 3.50); transfers bus-tram within 1 hour free (9 TL after). The planner uses the 1-24 station fare.",
+  "transferRule": "SAMULAŞ: tram 30 TL for 1-24 stations, 39 TL for 1-42, 5.75 inside the campus (Eğitim 21 / 23 / 3.50). A transfer within 1 hour is free to an equal or cheaper ride; to a dearer one the difference is paid (after 1 hour, 9 TL). The planner prices by the stations of each ride.",
   "cards": {
    "tam": {
     "label": "SAMKART · Tam",
     "base": 30,
     "xfer": [
      0
+    ],
+    "tiers": [
+     [
+      24,
+      30
+     ],
+     [
+      42,
+      39
+     ]
     ]
    },
    "egitim": {
@@ -174,6 +184,54 @@
     "base": 21,
     "xfer": [
      0
+    ],
+    "tiers": [
+     [
+      24,
+      21
+     ],
+     [
+      42,
+      23
+     ]
+    ]
+   }
+  },
+  "tiers": [
+   [
+    24,
+    30
+   ],
+   [
+    42,
+    39
+   ]
+  ],
+  "xferDiff": true
+ },
+ "bilecik": {
+  "base": 7.5,
+  "xfer": [
+   7.5
+  ],
+  "noteKey": "fareNoteBoz",
+  "source": "https://www.bozuyuk.bel.tr/profil/ucret-tarifesi",
+  "checkedAt": "2026-12-12",
+  "undated": true,
+  "transferRule": "Bozüyük Belediyesi fare table (no date given on the page): Tam Kart 7.50 TL per ride, Öğrenci Kart 3.50 TL; 65+, disabled riders and martyr/veteran families free. No transfer rule is published, so each ride is priced in full.",
+  "cards": {
+   "tam": {
+    "label": "Bakiye Yüklemeli Kart · Tam",
+    "base": 7.5,
+    "xfer": [
+     7.5
+    ]
+   },
+   "ogrenci": {
+    "label": "Bakiye Yüklemeli Kart · Öğrenci",
+    "base": 3.5,
+    "xfer": [
+     3.5
     ]
    }
   }

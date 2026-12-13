@@ -189,7 +189,7 @@ test('cities: Konya has its 3 trams with timetable timings, its buses and its fa
   assert.deepStrictEqual(c.lines.filter(l => l.scope === 'active').map(l => l.ref), ['150-A', '150-B', '151-A']);
   assert.strictEqual(c.has.bus, true); assert.strictEqual(c.has.lineTiming, true);
   assert.deepStrictEqual(Object.keys(c.timing).sort(), ['150-A', '150-B', '151-A']);
-  assert.ok(f.bus.length >= 170, 'Konya bus directory: ' + f.bus.length);
+  assert.ok(f.bus.length >= 160, 'Konya bus directory: ' + f.bus.length);   // V6.0.1: the 10 routes the feed lists with no trip are left out (176 → 166)
   assert.strictEqual(c.fare.base, 35);
   assert.strictEqual(c.label, 'Konya'); assert.strictEqual(c.name, 'KONYA');
 });
@@ -272,7 +272,8 @@ test('labels: Konya says "Data as of <its feed\'s date> · Konya Büyükşehir G
 test('labels: the six cities and the shells keep what they showed', () => {
   const N = NOTE();
   for (const id of ['istanbul', 'antalya', 'bursa']) assert.strictEqual(N.provNoteFor(cityFile(id).city), null, id);
-  assert.strictEqual(N.provNoteFor(cityFile('eskisehir').city).kind, 'later');   // Trabzon has OSM buses since Wave 2
+  /* Eskişehir is tier 4 since V6.0.1 (unchecked rail no longer lifts the tier): "local buses are not in open data yet" */
+  assert.strictEqual(N.provNoteFor(cityFile('eskisehir').city).kind, 'opendata');
 });
 
 /* the cities from feeds have no land-use or places file yet (a later update): the page must not ask for one (a 404 per visit) */

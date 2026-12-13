@@ -124,7 +124,7 @@ function setupPlanSheet(s){
     const h=s.offsetHeight, v=(h-h0)/Math.max(1, performance.now()-t0);
     const to=planSettle(h, v, planDetent, H);
     planTyping=false;
-    if(to===null){ s.style.height=''; openSheet(null); } else setPlanDetent(to);
+    if(to===null){ s.style.height=''; openSheet(null); if(typeof leaveTrip === 'function') leaveTrip(); } else setPlanDetent(to);   // V6.0.1: dragged away = done
   };
   s.addEventListener('touchend', end, {passive:true});
   s.addEventListener('touchcancel', end, {passive:true});
@@ -306,9 +306,18 @@ function init(){
   rebuildAdvRows();           // adventure planner stop rows
   sizeCanvas();
   spawnTrains();
+  /* V6.0.1: a shell province counts its hubs (train stations, bus terminals, airports) under "Intercity & hubs", not 0 / 0 / 0 */
+  const hubs = provHubStats(CITY);
+  if(hubs){
+    const head = document.querySelector('.topbar .sub [data-i18n="liveNet"]'); if(head){ head.setAttribute('data-i18n', 'hubsTitle'); head.textContent = t('hubsTitle'); }
+    ['sLines', 'sStations', 'sTrains'].forEach((id, i) => { const b = document.getElementById(id), lab = b && b.nextElementSibling;
+      if(lab){ lab.setAttribute('data-i18n', hubs[i][0]); lab.textContent = t(hubs[i][0]); }
+      if(b) countUp(b, hubs[i][1], 900 + i * 200); });
+  } else {
   countUp(document.getElementById('sLines'), liveLines.filter(l=>!l.partOf).length, 900);
   countUp(document.getElementById('sStations'), stationList.length, 1100);
   countUp(document.getElementById('sTrains'), trains.length, 1300);
+  }
   setTab('active');           // builds legend + adds the active-scope layers
   applyZoomStyling();         // size lines/markers for the initial zoom
   renderPlanLists();          // restore saved history + favourites
@@ -336,6 +345,7 @@ function init(){
       body.classList.toggle("folded", !open);
       head.setAttribute("aria-expanded", open?"true":"false");
       if(save){ try{ localStorage.setItem(key, open?"1":"0"); }catch(e){} }
+      if(save && !open && headId === "plannerHead" && typeof leaveTrip === "function") leaveTrip();   // V6.0.1: folding the planner away ends the trip
     };
     setOpen(lsStr(key,"1")!=="0", false);
     head.addEventListener("click", ()=> setOpen(body.classList.contains("folded"), true));

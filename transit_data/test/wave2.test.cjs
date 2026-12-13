@@ -98,7 +98,7 @@ test('osm: tier and routing mode follow the design table', () => {
   const { tierFor, modeFor } = O();
   const c = (drawable, routable) => ({ drawable, routable });
   assert.deepStrictEqual([tierFor(c(0, 0)), tierFor(c(3, 2)), tierFor(c(10, 9)), tierFor(c(3, 3), true)], [4, 3, 2, 1]);
-  assert.strictEqual(tierFor({ drawable: 0, routable: 0, railUnchecked: 2 }), 2, 'a tram OSM maps (not yet checked) is urban rail');
+  assert.strictEqual(tierFor({ drawable: 0, routable: 0, railUnchecked: 2 }), 4, 'V6.0.1: unchecked OSM rail is not shipped, so it does not lift the tier');
   assert.deepStrictEqual([modeFor(c(0, 0)), modeFor(c(2, 1)), modeFor(c(3, 2))], ['none', 'map_only', 'estimated']);
 });
 
