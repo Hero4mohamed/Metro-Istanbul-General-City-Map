@@ -57,10 +57,20 @@ function main() {
   fs.writeFileSync(path.join(DIR, 'osm-summary.json'), JSON.stringify(summary, null, 1) + '\n');
   /* the registry follows the counts (tier for the picker's coverage dot, routingMode for the planner) */
   const pf = path.join(DIR, 'provinces.json'), reg = JSON.parse(fs.readFileSync(pf, 'utf8'));
-  for (const r of reg.provinces) if (summary[r.slug]) { r.tier = summary[r.slug].tier; r.routingMode = summary[r.slug].routingMode; }
+  applySummary(reg, summary, Object.keys(require('./rail-provinces.cjs').RAIL_PROV));
   fs.writeFileSync(pf, JSON.stringify(reg, null, 1) + '\n');
   const n = Object.values(summary);
   console.log(keep.size + ' of ' + n.length + ' provinces have lines; ' + n.filter(s => s.routingMode === 'estimated').length + ' plan trips, ' +
     n.filter(s => s.routingMode === 'map_only').length + ' map only');
 }
+/* the registry follows the OSM counts, except that a province with verified rail (rail-provinces.cjs) stays plannable: its
+   rail can be planned on whatever its buses allow (V6.0.2c) */
+function applySummary(reg, summary, railSlugs) {
+  for (const r of reg.provinces) if (summary[r.slug]) {
+    r.tier = summary[r.slug].tier; r.routingMode = summary[r.slug].routingMode;
+    if (railSlugs.includes(r.slug)) { r.tier = Math.min(r.tier, 2); r.routingMode = 'estimated'; }
+  }
+  return reg;
+}
 if (require.main === module) main();
+module.exports = { applySummary };

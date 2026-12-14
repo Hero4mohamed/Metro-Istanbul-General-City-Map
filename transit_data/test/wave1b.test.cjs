@@ -165,12 +165,14 @@ test('rail: Boztram has its 20 stations and says it is in Bozüyük', () => {
   assert.strictEqual(b.district, 'bozuyuk');
 });
 
-test('rail: every shipped line names the operator page it was checked against; Eskişehir and Adana are not shipped yet', () => {
+test('rail: every shipped line names the operator page it was checked against (Eskişehir and Adana since V6.0.2c)', () => {
   for (const c of ['kayseri', 'samsun', 'bilecik']) for (const l of lines(c)) {
     assert.match(l.verifiedBy || '', /^https:\/\/www\.(kayseri\.bel\.tr|kayseriulasim\.com|samulas\.com\.tr|bozuyuk\.bel\.tr)\//, c + ' ' + l.ref);
     assert.strictEqual(l.scope, 'active');
   }
-  for (const c of ['eskisehir', 'adana']) assert.ok(!H.exists('transit_data/' + c + '-lines.json'), c + ' lines would ship unchecked');
+  /* V6.0.2c: Eskişehir's lines checked against estram.com.tr's line list, Adana's against its transport portal */
+  for (const l of lines('eskisehir')) assert.match(l.verifiedBy || '', /^https:\/\/www\.estram\.com\.tr\//, 'eskisehir ' + l.ref);
+  for (const l of lines('adana')) assert.strictEqual(l.verifiedBy, 'https://ulasimbilgi.adana.bel.tr/metro', 'adana ' + l.ref);
 });
 
 /* ---------- Task 5: five new full cities ---------- */
@@ -181,7 +183,9 @@ test('cities: five new full cities, 70 shells left', () => {
   const ids = Object.keys(H.bootFiles().cities);
   assert.strictEqual(ids.length, 81);
   const shells = ids.filter(id => cityFile(id).city.shell);
-  assert.strictEqual(shells.length, 70 - require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5)).length, 'Wave 2: the OpenStreetMap provinces are full too');
+  const osm = require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5));
+  const railOnly = Object.keys(require('../rail-provinces.cjs').RAIL_PROV).filter(id => !osm.includes(id));   // V6.0.2c: Eskişehir
+  assert.strictEqual(shells.length, 70 - osm.length - railOnly.length, 'Wave 2: the OpenStreetMap provinces are full too; V6.0.2c: and the rail-only ones');
   for (const id of NEW5) assert.ok(!cityFile(id).city.shell, id + ' is still a shell');
 });
 
@@ -273,8 +277,8 @@ test('labels: Konya says "Data as of <its feed\'s date> · Konya Büyükşehir G
 test('labels: the six cities and the shells keep what they showed', () => {
   const N = NOTE();
   for (const id of ['istanbul', 'antalya', 'bursa']) assert.strictEqual(N.provNoteFor(cityFile(id).city), null, id);
-  /* Eskişehir is tier 4 since V6.0.1 (unchecked rail no longer lifts the tier): "local buses are not in open data yet" */
-  assert.strictEqual(N.provNoteFor(cityFile('eskisehir').city).kind, 'opendata');
+  /* a tier-4 shell: "local buses are not in open data yet" (Eskişehir was the example until V6.0.2c shipped its trams) */
+  assert.strictEqual(N.provNoteFor(cityFile('bayburt').city).kind, 'opendata');
 });
 
 /* the cities from feeds have no land-use or places file yet (a later update): the page must not ask for one (a 404 per visit) */
@@ -349,10 +353,11 @@ test('review: where no fare is published, no screen shows a price, the Cheapest 
 });
 
 /* ---- the bot review on PR #56 ---- */
-test('review: Eskişehir and Adana are kept apart from the lines process-city.cjs builds (not shipped until checked)', () => {
+test('review: Eskişehir and Adana were kept apart until checked; V6.0.2c checked and ships them, every line with its operator page', () => {
   const P = require('../process-city.cjs');
-  assert.ok(!('eskisehir' in P.CITY_LINES) && !('adana' in P.CITY_LINES));
-  assert.ok(P.NOT_SHIPPED.eskisehir.length && P.NOT_SHIPPED.adana.length, 'their relations are still written down for the later check');
+  assert.ok(('eskisehir' in P.CITY_LINES) && ('adana' in P.CITY_LINES));
+  assert.deepStrictEqual(P.NOT_SHIPPED, {});
+  for (const c of ['eskisehir', 'adana', 'sakarya']) for (const l of P.CITY_LINES[c]) assert.match(l.verifiedBy, /^https:\/\//, c + ' ' + l.ref);
 });
 test('review: a GTFS stop with no coordinates is left out, never placed at 0,0', async () => {
   const g = await G.parseGtfs(MINI);

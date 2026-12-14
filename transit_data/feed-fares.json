@@ -235,5 +235,31 @@
     ]
    }
   }
+ },
+ "eskisehir": {
+  "base": 40,
+  "xfer": [
+   2.5
+  ],
+  "noteKey": "fareNoteEsk",
+  "source": "https://www.estram.com.tr/sayfalar.php?sayfalar_id=6",
+  "checkedAt": "2026-12-14",
+  "transferRule": "EsTram Ücret Tarifesi (in force since 2 Mar 2026): Tam Eskart 40,00 TL a boarding, İndirimli Eskart 20,00 TL, Aktarma Bedeli 2,50 TL (one transfer price for every card; no validity window published). The council meeting of 14 Dec 2026 had a rise to 50 TL from 1 Jan 2027 on its agenda; no decision was published when checked.",
+  "cards": {
+   "tam": {
+    "label": "EsKart · Tam",
+    "base": 40,
+    "xfer": [
+     2.5
+    ]
+   },
+   "indirimli": {
+    "label": "EsKart · İndirimli",
+    "base": 20,
+    "xfer": [
+     2.5
+    ]
+   }
+  }
  }
 }

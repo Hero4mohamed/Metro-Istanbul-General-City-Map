@@ -101,9 +101,56 @@ const CITY_SRC = { ankara:'city-geom.json', izmir:'city-geom.json',
                    bursa:'city2-geom.json', antalya:'city2-geom.json',
                    kocaeli:'kocaeli-geom.json',
                    /* V6.0 Wave 1b: fetched by fetch-city-rail.cjs (Overpass, out geom + the stop nodes), git-ignored like the others */
-                   adana:'raw/rail-geom-wave1b.json', eskisehir:'raw/rail-geom-wave1b.json', kayseri:'raw/rail-geom-wave1b.json',
-                   samsun:'raw/rail-geom-wave1b.json', bilecik:'raw/rail-geom-wave1b.json' };
+                   kayseri:'raw/rail-geom-wave1b.json', samsun:'raw/rail-geom-wave1b.json', bilecik:'raw/rail-geom-wave1b.json',
+                   /* V6.0.2c: fetch-city-rail.cjs v602c */
+                   adana:'raw/rail-geom-v602c.json', sakarya:'raw/rail-geom-v602c.json', eskisehir:'raw/rail-geom-v602c.json' };
+const RL = require('./rail-lines.cjs');
+/* V6.0.2c: the line options
+     officialStops: 'adana-portal'   the stations Adana Büyükşehir's transport portal lists (raw/adana-metro-stations.json, from
+                                     fetch-adana-metro.cjs), in id order 1000001 Hastane … 1000013 Akıncılar, each placed at the
+                                     OSM relation's stop it pairs with (within PLACE_M of the portal's own, rounded, position)
+                    [{label, node}]  the operator's station labels as its page prints them, each placed at the named OSM node
+     stops: 'near'                   the OSM tram stop points within NEAR_M of the line's route from ends[0] to ends[1] through its
+                                     ways (rail-lines.cjs routeLine), one per name, in ride order; ring: true comes back round the loop
+     track: 'railBox'                the track: the way over the fetched railway=rail ways from the first stop to the last
+     ends: [a, b]                    the operator's two ends (OSM's spelling); the build stops if the line's stops end elsewhere */
+const NEAR_M = 30, PLACE_M = 250;
 const CITY_LINES = {
+  /* ---- V6.0.2c (14 Dec 2026) ----
+     Adana, ulasimbilgi.adana.bel.tr/metro (the portal's API): 13 stations Hastane – Akıncılar; the owner accepted using its
+     timetable (rail-timing.cjs). The portal's fares link answers 404: no fare. */
+  adana: [
+    { rel:7838816, ref:'M1', kind:'subway', color:'#F28C28', official:'Adana Metro M1 · Hastane – Akıncılar', officialStops:'adana-portal', ends:['Hastane', 'Akıncılar'],
+      verifiedBy:'https://ulasimbilgi.adana.bel.tr/metro' }
+  ],
+  /* Sakarya, ulasim.sakarya.bel.tr/ulasim/adaray/a1-adaray-51 (read 14 Dec 2026): "A1 ADARAY" runs Mithatpaşa – Arifiye during
+     the Ray Dönüşümü ve Yeşil Koridor works; Güzergah lists the five labels below. OSM 9111421 is the whole Adapazarı – Arifiye
+     line and lacks its track at Mithatpaşa, so the track is the way over every OSM railway line in the corridor (fetch-city-rail.cjs
+     railBox) from Mithatpaşa to Arifiye. The nodes: Mithatpaşa station 13526005984 (not a member of the relation), and the
+     relation's own stops 32 Evler (= Otuzikievler), Terminal (= Yeni Terminal), Bahçelievler, Arifiye. */
+  sakarya: [
+    { rel:9111421, ref:'A1', kind:'suburban', color:'#00843D', official:'ADARAY A1 · Mithatpaşa – Arifiye', track:'railBox',
+      officialStops:[{ label:'A1 - MİTHATPAŞA GAR', node:13526005984 }, { label:'A1 - OTUZİKİEVLER İSTASYONU', node:2695641021 },
+                     { label:'A1 - YENİ TERMİNAL', node:2695557441 }, { label:'A1 - BAHÇELİEVLER İSTASYONU', node:6169298585 },
+                     { label:'A1 - ARİFİYE GAR', node:12297310092 }],
+      verifiedBy:'https://ulasim.sakarya.bel.tr/ulasim/adaray/a1-adaray-51' }
+  ],
+  /* Eskişehir, estram.com.tr: the nine lines its timetable page names in text (sayfalar_id=19 numbers them on the line scheme).
+     Stops by position (stops:'near'): the per-line stop lists are pictures too small to read, and OSM relations carry few or no
+     stop members, but OSM maps every EsTram stop as a point. Each line's ends are the operator's, OGÜ = Osmangazi Üniversitesi.
+     Lines 1 and 3 end at SSK as the operator says; their relations also hold the track on to Uluönder (the next stop of 8 and 9),
+     where they turn, so Uluönder is left off them (allowOff, checked 14 Dec 2026). Colours from the operator's line scheme (cosmetic). */
+  eskisehir: [
+    { rel:16464065, ref:'1',  kind:'tram', color:'#E63946', official:'EsTram 1 · Otogar – SSK', stops:'near', allowOff:['Uluönder'], ends:['Otogar', 'SSK'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:16464070, ref:'3',  kind:'tram', color:'#C77DFF', official:'EsTram 3 · OGÜ – SSK', stops:'near', allowOff:['Uluönder'], ends:['Osmangazi Üniversitesi', 'SSK'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800375,  ref:'4',  kind:'tram', color:'#00B4D8', official:'EsTram 4 · Otogar – OGÜ', stops:'near', ends:['Otogar', 'Osmangazi Üniversitesi'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6799070,  ref:'7',  kind:'tram', color:'#FB8500', official:'EsTram 7 · OGÜ – Çankaya ring', stops:'near', ring:true, ends:['Osmangazi Üniversitesi', 'Çankaya'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:15354959, ref:'8',  kind:'tram', color:'#9D4EDD', official:'EsTram 8 · SSK – Batıkent ring', stops:'near', ring:true, ends:['SSK', 'Batıkent'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:15354960, ref:'9',  kind:'tram', color:'#2A9D8F', official:'EsTram 9 · SSK – Çamlıca ring', stops:'near', ring:true, ends:['SSK', 'Çamlıca'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800876,  ref:'10', kind:'tram', color:'#E9C46A', official:'EsTram 10 · Şehir Hastanesi – Kumlubel', stops:'near', ends:['Şehir Hastanesi', 'Kumlubel'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:6800648,  ref:'12', kind:'tram', color:'#43AA8B', official:'EsTram 12 · 75. Yıl – OGÜ', stops:'near', ends:['75.Yıl', 'Osmangazi Üniversitesi'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
+    { rel:19766622, ref:'36', kind:'tram', color:'#ADB5BD', official:'EsTram 36 · Otogar – Opera – OGÜ', stops:'near', ends:['Otogar', 'Osmangazi Üniversitesi'], verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=10' }
+  ],
   /* ---- V6.0 Wave 1b (12 Dec 2026): one direction of each line; each checked against the operator's own page (see verifiedBy) ----
      Kayseri, kayseri.bel.tr/rayli-sistem-sube-mudurlugu: T1 Organize–İldem 43 stations, T2 Cumhuriyet Meydanı–Talas 18,
      T3 Kumsmall–İldem 49, T4 Cumhuriyet Meydanı–Anayurt 17. Colours: OSM carries one grey for all four, so the four are told
@@ -185,14 +232,17 @@ const SRC_CACHE = {};
 function loadSrc(file){
   if (SRC_CACHE[file]) return SRC_CACHE[file];
   const raw = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
-  const relById = {}, nodeById = {};
-  for (const e of raw.elements) { if (e.type === 'relation') relById[e.id] = e; else if (e.type === 'node') nodeById[e.id] = e; }
-  return (SRC_CACHE[file] = { relById, nodeById });
+  const relById = {}, nodeById = {}, railWays = [];
+  for (const e of raw.elements) {
+    if (e.type === 'relation') relById[e.id] = e; else if (e.type === 'node') nodeById[e.id] = e;
+    else if (e.type === 'way' && e.geometry && e.tags && e.tags.railway === 'rail') railWays.push(e.geometry.map(g => [g.lat, g.lon]));   // V6.0.2c railBox
+  }
+  return (SRC_CACHE[file] = { relById, nodeById, railWays });
 }
 
 const ONLY = require.main === module ? process.argv.slice(2) : ['--required: build nothing'];
 for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.includes(c))) {
-  const { relById, nodeById } = loadSrc(CITY_SRC[city] || 'city-geom.json');
+  const { relById, nodeById, railWays } = loadSrc(CITY_SRC[city] || 'city-geom.json');
   const out = [];
   for (const cfg of CITY_LINES[city]) {
     const rel = relById[cfg.rel];
@@ -221,10 +271,63 @@ for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.incl
       const nm = cleanName(n.tags.name), f = nm.toLocaleLowerCase('tr');
       if (!seen.has(f)) { seen.add(f); stations.push({ name: nm, lat: +n.lat.toFixed(5), lng: +n.lon.toFixed(5) }); }
     }
+    /* V6.0.2c: the stops from the operator's own list, or by position; the track cut to them; their ends checked */
+    let paths2 = paths;
+    if (cfg.officialStops || cfg.stops === 'near') {
+      if (cfg.officialStops === 'adana-portal') {
+        const list = JSON.parse(fs.readFileSync(path.join(DIR, 'raw', 'adana-metro-stations.json'), 'utf8'));
+        stations = list.filter(s => String(s.IsDeleted) === '0').sort((a, b) => +a.Id - +b.Id)
+          .map(s => ({ name: RL.portalName(s.Name), lat: +(+s.Lat).toFixed(5), lng: +(+s.Lon).toFixed(5) }));
+        /* the portal's positions are rounded and up to ~220 m from the track (its Hastane): each station sits at the OSM relation's
+           stop of the same place instead, paired in order (13 and 13), each pair within PLACE_M or the build stops */
+        const osm = (rel.members || []).filter(m => m.type === 'node' && m.role === 'stop').map(m => nodeById[m.ref]).filter(Boolean);
+        if (osm.length !== stations.length) { console.error('  ! ' + cfg.ref + ': the portal lists ' + stations.length + ' stations, the OSM relation ' + osm.length + ' stops'); process.exit(1); }
+        const d0 = RL.meters([osm[0].lat, osm[0].lon], [stations[0].lat, stations[0].lng]);
+        const d1 = RL.meters([osm[osm.length - 1].lat, osm[osm.length - 1].lon], [stations[0].lat, stations[0].lng]);
+        if (d1 < d0) osm.reverse();
+        stations = stations.map((s, i) => {
+          const d = RL.meters([osm[i].lat, osm[i].lon], [s.lat, s.lng]);
+          if (d > PLACE_M) { console.error('  ! ' + cfg.ref + ': ' + s.name + ' is ' + d.toFixed(0) + ' m from the OSM stop paired with it'); process.exit(1); }
+          return { name: s.name, lat: +osm[i].lat.toFixed(5), lng: +osm[i].lon.toFixed(5) };
+        });
+      } else if (Array.isArray(cfg.officialStops)) {
+        stations = cfg.officialStops.map(o => {
+          const n = nodeById[o.node];
+          if (!n) { console.error('  ! stop node ' + o.node + ' of ' + cfg.ref + ' is not in the fetched data'); process.exit(1); }
+          return { name: RL.portalName(o.label), lat: +n.lat.toFixed(5), lng: +n.lon.toFixed(5) };
+        });
+      } else {
+        const pool = Object.values(nodeById).filter(n => n.tags && n.tags.name && (n.tags.railway === 'tram_stop' || (n.tags.public_transport === 'stop_position' && n.tags.tram === 'yes')))
+          .map(n => ({ name: cleanName(n.tags.name), lat: +n.lat.toFixed(5), lng: +n.lon.toFixed(5) }));
+        try {
+          const rt = RL.routeLine(ways, pool, cfg.ends, { maxM: NEAR_M, ring: !!cfg.ring, allowOff: cfg.allowOff });
+          stations = rt.stations;
+          paths2 = [simplify(rt.track, 0.00004).map(p => [+p[0].toFixed(5), +p[1].toFixed(5)])];   // the route it rides, drawn once
+        }
+        catch (e) { console.error('  ! ' + cfg.ref + ': ' + e.message); process.exit(1); }
+      }
+      /* an official list runs in its own order: the track is turned to run the same way (the app measures rides along it) */
+      if (cfg.officialStops && paths2.length === 1 && stations.length > 1) {
+        const sA = RL.project(paths2[0], [stations[0].lat, stations[0].lng]).s, sB = RL.project(paths2[0], [stations[stations.length - 1].lat, stations[stations.length - 1].lng]).s;
+        if (sA > sB) paths2 = [paths2[0].slice().reverse()];
+      }
+      if (cfg.ends) { try { RL.checkEnds(cfg.ref, stations, cfg.ends, !!cfg.ring); } catch (e) { console.error('  ! ' + e.message); process.exit(1); } }
+      if (cfg.track === 'railBox') {   // the track: the way over OSM's railway lines from the first stop to the last, past every stop
+        try {
+          const rt = RL.routeLine(railWays, stations, [stations[0].name, stations[stations.length - 1].name], { maxM: NEAR_M, allowOff: stations.map(s => s.name) });
+          const k = s => s.name.toLocaleLowerCase('tr'), got = new Set(rt.stations.map(k));
+          const off = stations.filter(s => !got.has(k(s)));
+          if (off.length) throw new Error(off.map(s => s.name).join(', ') + ' not on the track from ' + stations[0].name + ' to ' + stations[stations.length - 1].name);
+          paths2 = [simplify(rt.track, 0.00004).map(p => [+p[0].toFixed(5), +p[1].toFixed(5)])];
+        } catch (e) { console.error('  ! ' + cfg.ref + ': ' + e.message); process.exit(1); }
+      }
+    }
     // A fragmented relation (İZBAN stitches into 41 chains) means chains[0] covers only part of
     // the corridor, so projecting onto it mis-sorts the rest. For those, order along the axis
     // between the two farthest-apart stations — correct for a linear commuter corridor.
-    if (cfg.order === 'members') {
+    if (cfg.officialStops || cfg.stops === 'near') {
+      /* already in the operator's order, or in ride order along the track */
+    } else if (cfg.order === 'members') {
       /* keep OSM member order verbatim */
     } else if (paths.length > 3 && stations.length > 2) {
       let a = 0, b = 1, far = -1;
@@ -238,7 +341,7 @@ for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.incl
     } else {
       stations = orderAlong(stations, chains[0]);
     }
-    out.push({ ref: cfg.ref, kind: cfg.kind, color: cfg.color, paths, stations,
+    out.push({ ref: cfg.ref, kind: cfg.kind, color: cfg.color, paths: paths2, stations,
                scope: cfg.scope || 'active', official: cfg.official, city,
                status: cfg.status || undefined, launch: cfg.launch || undefined,
                district: cfg.district || undefined, verifiedBy: cfg.verifiedBy || undefined });
@@ -254,24 +357,6 @@ for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.incl
                 (l.stations[0] ? l.stations[0].name : '?'), '→', (l.stations.length ? l.stations[l.stations.length - 1].name : '?'));
 }
 
-/* V6.0 Wave 1b: written down for the later operator check, never built (CITY_LINES is what process-city.cjs builds) */
-const NOT_SHIPPED = {
-  /* Eskişehir, estram.com.tr: "9 hatta" (Tarihçe); the per-line scheme is an image only. NOT SHIPPED in Wave 1b: in OSM, T1 and
-     T3 carry 1 stop and T8 and T9 none (12 Dec 2026), and no line can be checked against the operator in text. */
-  eskisehir: [
-    { rel:16464065, ref:'T1',  kind:'tram', color:'#E63946', official:'EsTram T1 · SSK – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:16464070, ref:'T3',  kind:'tram', color:'#F4A261', official:'EsTram T3 · SSK – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6800375,  ref:'T4',  kind:'tram', color:'#00B4D8', official:'EsTram T4 · OGÜ – Otogar', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6799070,  ref:'7',   kind:'tram', color:'#FB8500', official:'EsTram 7 · Çankaya – OGÜ (ring)', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:15354959, ref:'T8',  kind:'tram', color:'#6A4C93', official:'EsTram T8 · SSK – Batıkent', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:15354960, ref:'T9',  kind:'tram', color:'#8AC926', official:'EsTram T9 · SSK – Çamlıca', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6800876,  ref:'T10', kind:'tram', color:'#FFCA3A', official:'EsTram T10 · Şehir Hastanesi – Kumlubel', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:6800648,  ref:'12',  kind:'tram', color:'#1982C4', official:'EsTram 12 · Osmangazi – 75. Yıl', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=19' },
-    { rel:19766622, ref:'36',  kind:'tram', color:'#9B5DE5', official:'EsTram 36 · Otogar – Opera – OGÜ', verifiedBy:'https://www.estram.com.tr/sayfalar.php?sayfalar_id=10' }
-  ],
-  /* Adana: the operator's metro page answers 404 (12 Dec 2026); M1 is built here but not shipped until it can be checked */
-  adana: [
-    { rel:7838816, ref:'M1', kind:'subway', color:'#F28C28', official:'Adana Metro M1 · Akıncılar – Hastane', verifiedBy:null }
-  ],
-};
+/* V6.0 Wave 1b wrote Eskişehir and Adana down here as not shipped; V6.0.2c ships both (CITY_LINES above) */
+const NOT_SHIPPED = {};
 module.exports = { CITY_LINES, CITY_SRC, NOT_SHIPPED };

@@ -199,12 +199,22 @@ for (const id of Object.keys(cities)) {
    Every station is kept, the main one too: the Active map does not draw the intercity lines' stations (final review, 11 Dec). */
 const shellIds = provinces.map(p => p.slug).filter(id => !cities[id]);
 const provDistricts = JSON.parse(fs.readFileSync(path.join(DIR, 'province-districts.json'), 'utf8')).provinces;
+/* V6.0.2c: verified urban rail in a province that is otherwise built from OpenStreetMap or as a shell, so it keeps its stations,
+   terminals, weather and notes: Adana M1 and Sakarya ADARAY with their operators' timetables (rail-timing.cjs), Eskişehir's nine
+   EsTram lines with estimated times and EsTram's fare. The list is rail-provinces.cjs; the files the build reads through it (data.test
+   holds each to provenance.json): 'adana-lines.json' 'adana-timing.json' 'sakarya-lines.json' 'sakarya-timing.json' 'eskisehir-lines.json' */
+const { RAIL_PROV } = require('./rail-provinces.cjs');
+const railJson = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+const railFares = JSON.parse(fs.readFileSync(path.join(DIR, 'feed-fares.json'), 'utf8'));
+const railDates = JSON.parse(fs.readFileSync(path.join(DIR, 'provenance.json'), 'utf8')).datasets;
 for (const id of shellIds) {
   const p = provOf[id], k = provPois[id];
   /* V6.0 Wave 2: a province with OpenStreetMap lines is a full city: its buses and ferries, planned with estimated times (or, with
      fewer than two routable lines, drawn only: routingMode map_only), its stations and terminals still marked, no fare (not checked
      yet), weather for each district, and "Data as of <fetch date> · OpenStreetMap" (24c provNoteFor kind osm) */
-  const o = osmProv[id];
+  const rp = RAIL_PROV[id];
+  const o = osmProv[id] || (rp && { bus: { dir: [] }, lines: [], routingMode: 'estimated', fetchedAt: rp.osmAsOf,
+    counts: { bus: 0, trolleybus: 0, ferry: 0, drawable: 0, routable: 0, dolmus: 0, cable: 0, railUnchecked: 0 } });
   if (o) {
     const busOps = {}; for (const d of o.bus.dir) if (d.op) busOps[d.op] = (busOps[d.op] || 0) + 1;
     const op = Object.keys(busOps).sort((a, b) => busOps[b] - busOps[a])[0] || 'OpenStreetMap';
@@ -218,6 +228,20 @@ for (const id of shellIds) {
       dataSource: { asOf: o.fetchedAt, label: 'OpenStreetMap (ODbL)' },
     };
     if (o.bus.dir.length) city.busSource = 'osm';
+    if (rp) {
+      const rail = liveOnly(railJson(rp.lines));
+      const taken = new Set((busDirs[id] || []).map(d => String(d.ref)).concat(o.lines.map(l => String(l.ref))));
+      const clash = rail.filter(l => taken.has(String(l.ref))).map(l => l.ref);
+      if (clash.length) { console.error('build: ' + id + ': rail line ' + clash.join(', ') + ' has the ref of one of its bus or OSM lines'); process.exit(1); }
+      city.lines = o.lines.concat(rail);
+      if (rp.timing) { city.timing = railJson(rp.timing); city.has = Object.assign({}, city.has, { lineTiming: true }); }
+      if (city.routingMode !== 'estimated') city.routingMode = 'estimated';   // its rail can be planned on, whatever its buses allow
+      city.rail = rp.timing ? { line: rail[0].official.split(' · ')[0], src: rp.src, asOf: railDates[rp.timing].publishedAt, timed: true, works: !!rp.works }
+                            : { n: rail.length, src: rp.src, timed: false };
+      if (!o.bus.dir.length && rp.operator) city.operator = rp.operator;
+      if (rp.card) city.card = rp.card;
+      if (railFares[id]) { city.fare = railFares[id]; delete city.noFare; }
+    }
     /* V6.0.2b: lines from the province's own open data: whose, how old, how many, and how their stops were placed (24c, 16) */
     const od = odProv[id];
     if (od) {

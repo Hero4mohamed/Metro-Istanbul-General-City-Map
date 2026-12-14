@@ -1,5 +1,5 @@
 {
- "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1a (fetch-provinces.cjs, 2026-12-12): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table.",
+ "source": "Map Building/Ai opinions/All-Turkey/Neon-Province-Table-2026-12-10.csv (owner + Gemini Neon), checked 10 Dec 2026; names as OpenStreetMap spells them. Wave 1a (fetch-provinces.cjs, 2026-12-12): OSM ids, names in four languages (OSM name:en/ar/fr, else the Turkish name), centres, boxes; tier from the 10 Dec 2026 healthy-lines table. V6.0.2c (14 Dec 2026): Eskişehir (EsTram) and Sakarya (ADARAY) tier 2, estimated.",
  "regions": [
   "marmara",
   "ege",
@@ -764,8 +764,8 @@
     "w": 29.988367,
     "e": 32.011542
    },
-   "tier": 4,
-   "routingMode": "none",
+   "tier": 2,
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {
@@ -1588,8 +1588,8 @@
     "w": 29.966982,
     "e": 31.012666
    },
-   "tier": 3,
-   "routingMode": "map_only",
+   "tier": 2,
+   "routingMode": "estimated",
    "noticesMode": "none"
   },
   {

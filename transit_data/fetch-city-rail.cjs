@@ -13,14 +13,27 @@ const { execFileSync } = require('child_process');
 const { MIRRORS, classifyReply } = require('./overpass.cjs');
 const { CITY_LINES } = require('./process-city.cjs');
 
-/* Eskişehir and Adana are in CITY_LINES but not fetched or shipped in Wave 1b: see process-city.cjs */
-const CITIES = ['kayseri', 'samsun', 'bilecik'];
+/* V6.0.2c: a set of cities per raw file, chosen on the command line (default wave1b):
+ *   node transit_data/fetch-city-rail.cjs v602c      then   node transit_data/process-city.cjs adana sakarya eskisehir
+ * stopBox: every OSM tram stop point in that box (s,w,n,e), the pool a `stops:'near'` line takes its stops from (EsTram) */
+const SETS = {
+  wave1b: { cities: ['kayseri', 'samsun', 'bilecik'], out: 'rail-geom-wave1b.json' },
+  v602c:  { cities: ['adana', 'sakarya', 'eskisehir'], out: 'rail-geom-v602c.json', stopBox: [39.70, 30.40, 39.85, 30.65],
+            /* railBox: every OSM railway=rail way in that box (ADARAY's relation lacks its track at Mithatpaşa; process-city routes over these) */
+            railBox: [40.70, 30.33, 40.79, 30.42] },
+};
+const SET = SETS[process.argv[2] || 'wave1b'];
+if (!SET) { console.error('unknown set ' + process.argv[2] + ' (one of ' + Object.keys(SETS).join(', ') + ')'); process.exit(1); }
+const CITIES = SET.cities;
 const rels = CITIES.flatMap(c => CITY_LINES[c].map(l => l.rel));
-/* V6.0.2a: plus the extra stops a line config names (a stop OSM maps but leaves out of the relation) */
-const extra = CITIES.flatMap(c => CITY_LINES[c].flatMap(l => l.extraStops || []));
+/* V6.0.2a: plus the extra stops a line config names (a stop OSM maps but leaves out of the relation); V6.0.2c: and the OSM nodes
+   an official stop list places its stops at */
+const extra = CITIES.flatMap(c => CITY_LINES[c].flatMap(l => (l.extraStops || []).concat((Array.isArray(l.officialStops) ? l.officialStops : []).map(s => s.node).filter(Boolean))));
 const q = '[out:json][timeout:240];(' + rels.map(r => 'relation(' + r + ');').join('') + ')->.r;.r out geom;node(r.r);out;' +
-  (extra.length ? 'node(id:' + extra.join(',') + ');out;' : '');
-const out = path.join(__dirname, 'raw', 'rail-geom-wave1b.json');
+  (extra.length ? 'node(id:' + extra.join(',') + ');out;' : '') +
+  (SET.stopBox ? '(node["railway"="tram_stop"](' + SET.stopBox.join(',') + ');node["public_transport"="stop_position"]["tram"="yes"](' + SET.stopBox.join(',') + '););out;' : '') +
+  (SET.railBox ? 'way["railway"="rail"](' + SET.railBox.join(',') + ');out geom;' : '');
+const out = path.join(__dirname, 'raw', SET.out);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const qf = path.join(os.tmpdir(), 'tm-rail-' + process.pid + '.overpassql');
 fs.writeFileSync(qf, q);
