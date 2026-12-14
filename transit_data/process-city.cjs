@@ -306,6 +306,11 @@ for (const city of Object.keys(CITY_LINES).filter(c => !ONLY.length || ONLY.incl
         }
         catch (e) { console.error('  ! ' + cfg.ref + ': ' + e.message); process.exit(1); }
       }
+      /* an official list runs in its own order: the track is turned to run the same way (the app measures rides along it) */
+      if (cfg.officialStops && paths2.length === 1 && stations.length > 1) {
+        const sA = RL.project(paths2[0], [stations[0].lat, stations[0].lng]).s, sB = RL.project(paths2[0], [stations[stations.length - 1].lat, stations[stations.length - 1].lng]).s;
+        if (sA > sB) paths2 = [paths2[0].slice().reverse()];
+      }
       if (cfg.ends) { try { RL.checkEnds(cfg.ref, stations, cfg.ends, !!cfg.ring); } catch (e) { console.error('  ! ' + e.message); process.exit(1); } }
       if (cfg.track === 'railBox') {   // the track: the way over OSM's railway lines from the first stop to the last, past every stop
         try {

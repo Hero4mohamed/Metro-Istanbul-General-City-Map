@@ -82,6 +82,12 @@ test('v602c: a ring line goes out to its far end and comes back round the other 
   assert.strictEqual(r[0], 'Start');
   assert.strictEqual(r.length, 4);
   assert.ok(r.indexOf('Far') === 2 && r.includes('North') && r.includes('South'), r.join());
+  /* the track ends at the ring's last stop: drawn back along the trunk, the trunk's stops would sit on the way back too */
+  const rl = RL.routeLine(ways, pool, ['Start', 'Far'], { maxM: 30, ring: true }), last = pool.find(s => s.name === r[3]);
+  assert.ok(RL.meters(rl.track[rl.track.length - 1], [last.lat, last.lng]) < 30, 'ends at ' + r[3]);
+  /* a ring whose way back meets no new stop is drawn the way out only */
+  const ring2 = RL.routeLine(ways, pool.filter(s => s.name !== 'South' && s.name !== 'North'), ['Start', 'Far'], { maxM: 30, ring: true });
+  assert.ok(RL.meters(ring2.track[ring2.track.length - 1], P(2000, 0)) < 1, 'ends at Far');
 });
 test('v602c: a stop beside the line’s track that the route does not pass stops the build', () => {
   // a spur the line owns but never rides between its ends
@@ -163,6 +169,10 @@ test('v602c: the nine EsTram lines carry the operator’s numbers and ends', () 
     assert.strictEqual(l.paths.length, 1, l.ref + ' is drawn as the one route it rides');
     assert.strictEqual(new Set(l.stations.map(s => s.name)).size, l.stations.length, l.ref + ': one stop per name');
     for (const s of l.stations) assert.ok(RL.project(l.paths[0], [s.lat, s.lng]).d <= 30, l.ref + ': ' + s.name + ' is on its route');
+    /* the app places a station at its nearest point on paths[0] (04-preprocess project()): in station order those points must run
+       forward, or a ride between two neighbours is measured the long way round (a ring drawn out and back sent line 8 round its loop) */
+    const ss = l.stations.map(s => RL.project(l.paths[0], [s.lat, s.lng]).s);
+    for (let i = 1; i < ss.length; i++) assert.ok(ss[i] > ss[i - 1], l.ref + ': ' + l.stations[i].name + ' lies before ' + l.stations[i - 1].name + ' on its track');
   }
 });
 test('v602c: the timing rows: Adana from its timetable, ADARAY with an estimated speed', () => {
@@ -247,4 +257,17 @@ test('v602c: every new string is in all four languages, with the same placeholde
     for (const l of ['tr', 'ar', 'fr']) { const v = H.i18nValues()[l][k]; assert.ok(v && v !== en, l + '.' + k); assert.strictEqual(ph(v), ph(en), l + '.' + k); }
   }
   for (const l of ['en', 'tr', 'ar', 'fr']) for (const n of ['40', '20', '2', '50', '2027']) assert.ok(H.i18nValues()[l].fareNoteEsk.includes(n), l + ' fare note has ' + n);
+});
+test('v602c: the province screen hands the note every word it uses (a missing one threw in the app)', () => {
+  const used = [...new Set([...fnOf('24c-province-search.js', 'provNoteLine').matchAll(/\bW\.([A-Za-z0-9]+)/g)].map(m => m[1]))];
+  const src = H.read('transit_data/src/24e-province-shell.js'), m = /const W = \{\}; for \(const k of \[([^\]]*)\]\) W\[k\] = t\(k\);/.exec(src);
+  assert.ok(m, 'the word list of 24e-province-shell.js was not found');
+  const given = [...m[1].matchAll(/'([A-Za-z0-9]+)'/g)].map(x => x[1]);
+  assert.deepStrictEqual(used.filter(k => !given.includes(k)), []);
+});
+test('v602c: on every new line the stations run forward along its track (M1 is listed Hastane first, its OSM track ran the other way)', () => {
+  for (const f of ['adana', 'sakarya', 'eskisehir']) for (const l of H.json(f + '-lines.json')) {
+    const ss = l.stations.map(s => RL.project(l.paths[0], [s.lat, s.lng]).s);
+    for (let i = 1; i < ss.length; i++) assert.ok(ss[i] > ss[i - 1], f + ' ' + l.ref + ': ' + l.stations[i].name + ' lies before ' + l.stations[i - 1].name);
+  }
 });

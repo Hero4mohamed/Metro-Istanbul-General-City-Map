@@ -103,7 +103,14 @@ function routeLine(ways, pool, ends, opt) {
   if (ring) {
     const back = shortest(B, A, out.edges);
     const seen = new Set(stations.map(s => lc(s.name)));
-    if (back && back.path.length > 1) { stations = stations.concat(nearStops(back.path, pool.filter(s => !seen.has(lc(s.name))), maxM)); track = out.path.concat(back.path.slice(1)); }
+    const extra = back && back.path.length > 1 ? nearStops(back.path, pool.filter(s => !seen.has(lc(s.name))), maxM) : [];
+    if (extra.length) {
+      /* the way back is drawn only as far as the ring's last stop: drawn on along the trunk, the trunk's stops would also sit on
+         the way back, and the app (which places a stop at its nearest point on the track) could measure a ride the long way round */
+      const last = extra[extra.length - 1], pr = project(back.path, [last.lat, last.lng]);
+      stations = stations.concat(extra);
+      track = out.path.concat(back.path.slice(1, pr.i + 1), [pr.at]);
+    }
   }
   const on = new Set(stations.map(s => lc(s.name)));
   const ok = new Set((opt.allowOff || []).map(lc));

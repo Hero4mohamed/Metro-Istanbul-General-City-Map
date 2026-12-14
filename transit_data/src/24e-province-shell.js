@@ -44,7 +44,7 @@ let provPoiLayer = null;
   if (!n || seen) return;
   const box = document.createElement('div');
   box.className = 'prov-note glass'; box.id = 'provNote'; box.setAttribute('role', 'status');
-  const W = {}; for (const k of ['provDataAsOf', 'provNoteEstimated', 'provNoBusMapped', 'provNoteOpenData', 'provNoteLater', 'provOsmBus1', 'provOsmBusN', 'provOsmTrolley1', 'provOsmTrolleyN', 'provOsmFerry1', 'provOsmFerryN', 'provOsmNoBus', 'provOsmEstimated', 'provMapOnly', 'provOdBusN', 'provOdPosition', 'provOdNamed', 'provOdEstimated', 'poiRailN', 'poiAirN', 'poiPierN', 'poiTermN', 'provNoteShowsList']) W[k] = t(k);
+  const W = {}; for (const k of ['provDataAsOf', 'provNoteEstimated', 'provNoBusMapped', 'provNoteOpenData', 'provNoteLater', 'provOsmBus1', 'provOsmBusN', 'provOsmTrolley1', 'provOsmTrolleyN', 'provOsmFerry1', 'provOsmFerryN', 'provOsmNoBus', 'provOsmEstimated', 'provMapOnly', 'provOdBusN', 'provOdPosition', 'provOdNamed', 'provOdEstimated', 'provRailTimed', 'provRailChecked', 'provRailAdaray', 'poiRailN', 'poiAirN', 'poiPierN', 'poiTermN', 'provNoteShowsList']) W[k] = t(k);
   const msg = provNoteLine(n, CITY.label, W, lang);
   box.innerHTML = '<p>' + svgEsc(msg) + (CITY.shell ? ' ' + svgEsc(provShowsLine(CITY, W, lang)) : '') + '</p>' +
     (n.kind === 'opendata' ? '<a href="' + n.osmUrl + '" target="_blank" rel="noopener">' + svgEsc(t('provImproveOsm')) + ' ↗</a>' : '') +
