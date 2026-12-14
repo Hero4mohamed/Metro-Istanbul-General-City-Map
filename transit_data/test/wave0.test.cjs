@@ -117,8 +117,9 @@ test('page: no city data is built into index.html', () => {
   const now = Buffer.byteLength(page.split("\r\n").join("\n"));   // git show is LF; a Windows build writes CRLF
   /* 750 KB at Wave 0; Wave 1a adds the Türkiye picker (about 25 KB), Wave 1b five cities' menu entries and fare notes, V6.0.1 its
      fixes (borders, airports, picker polish: code, not city data), and V6.0.2b the open-data bus notes in four languages (about
-     5 KB: words and code, no city data), so the bar is 630 KB */
-  assert.ok(v52 - now >= 630000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+     5 KB: words and code, no city data), and V6.0.2c the verified-rail notes and the EsTram fare note in four languages (about
+     4 KB: words and code; the rail itself is in the city files), so the bar is 625 KB */
+  assert.ok(v52 - now >= 625000, 'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {
@@ -225,7 +226,8 @@ test('status page: city coverage is counted from the city files', () => {
   const { coverage } = require('../gen-status.cjs');
   const c = coverage();
   const osm = require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5));
-  assert.strictEqual(c.totals.cities, 11 + osm.length, 'cities with networks counted (the six + five from Wave 1b + the OpenStreetMap provinces): ' + c.totals.cities);
+  const railOnly = Object.keys(require('../rail-provinces.cjs').RAIL_PROV).filter(id => !osm.includes(id));   // V6.0.2c: Eskişehir
+  assert.strictEqual(c.totals.cities, 11 + osm.length + railOnly.length, 'cities with networks counted (the six + five from Wave 1b + the OpenStreetMap provinces + rail-only provinces): ' + c.totals.cities);
   assert.strictEqual(c.totals.provinces, 81, 'provinces counted: ' + c.totals.provinces);
   let lines = 0, stations = 0;
   for (const id of Object.keys(H.bootFiles().cities).filter(x => !cityFile(x).city.shell)) {

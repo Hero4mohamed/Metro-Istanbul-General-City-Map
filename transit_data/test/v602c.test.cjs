@@ -4,7 +4,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const H = require('../testkit/helpers.cjs');
 /* loaded through H.read, so the break-check (verify-suite.cjs, RAYNET_FILES) can hand the suite a broken copy */
-const load = f => { const m = { exports: {} }; new Function('module', 'exports', 'require', H.read(f))(m, m.exports, require); return m.exports; };
+const path = require('node:path');
+const load = f => {   // a module's own relative requires and __dirname resolve beside it, as they would for node
+  const dir = path.join(__dirname, '..', '..', path.dirname(f)), req = m => require(m.startsWith('.') ? path.join(dir, m) : m);
+  const m = { exports: {} }; new Function('module', 'exports', 'require', '__dirname', H.read(f))(m, m.exports, req, dir); return m.exports;
+};
 const RL = load('transit_data/rail-lines.cjs');
 
 /* a point `east`/`north` metres from (lat0, lng0) */
@@ -164,4 +168,83 @@ test('v602c: the nine EsTram lines carry the operator’s numbers and ends', () 
 test('v602c: the timing rows: Adana from its timetable, ADARAY with an estimated speed', () => {
   assert.deepStrictEqual(H.json('adana-timing.json'), { M1: { spd: 32.5, peak: 10, off: 15, hours: '06:00 – 23:00' } });
   assert.deepStrictEqual(H.json('sakarya-timing.json'), { A1: { spd: 45, peak: 40, off: 60, hours: '07:11 – 22:40' } });
+});
+
+/* ---- Task 3: the provinces ---- */
+test('v602c: the monthly OSM refresh keeps a province with verified rail plannable (tier 2 at most, estimated)', () => {
+  const POT = load('transit_data/process-osm-transit.cjs');
+  const reg = { provinces: [{ slug: 'sakarya', tier: 2, routingMode: 'estimated' }, { slug: 'eskisehir', tier: 2, routingMode: 'estimated' }, { slug: 'bolu', tier: 3, routingMode: 'estimated' }] };
+  const summary = { sakarya: { tier: 3, routingMode: 'map_only' }, eskisehir: { tier: 4, routingMode: 'none' }, bolu: { tier: 3, routingMode: 'map_only' } };
+  POT.applySummary(reg, summary, ['adana', 'sakarya', 'eskisehir']);
+  assert.deepStrictEqual(reg.provinces.map(p => [p.slug, p.tier, p.routingMode]), [['sakarya', 2, 'estimated'], ['eskisehir', 2, 'estimated'], ['bolu', 3, 'map_only']]);
+});
+const cityOf = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
+test('v602c: the three provinces keep their stations, terminals, weather and buses, and gain their rail', () => {
+  const a = cityOf('adana'), s = cityOf('sakarya'), e = cityOf('eskisehir');
+  for (const [f, refs] of [[a, ['M1']], [s, ['A1']], [e, ['1', '3', '4', '7', '8', '9', '10', '12', '36']]]) {
+    const c = f.city;
+    assert.deepStrictEqual(c.lines.filter(l => l.scope === 'active').map(l => l.ref), refs, c.label);
+    assert.ok(!c.shell && c.osm, c.label + ' is a full province');
+    assert.ok(c.pois.rail.length && c.pois.terminals.length, c.label + ' keeps its stations and terminals');
+    assert.ok(c.districts.length >= 10, c.label + ' keeps weather by district');
+    assert.strictEqual(c.routingMode, 'estimated', c.label + ' can be planned on');
+    const busRefs = new Set(f.bus.map(d => String(d.ref)));
+    for (const r of refs) assert.ok(!busRefs.has(r), c.label + ': rail ' + r + ' shares a bus ref');
+  }
+  assert.ok(a.bus.length >= 15 && s.bus.length >= 2, 'the OSM buses stay');
+  assert.deepStrictEqual(a.city.timing, { M1: { spd: 32.5, peak: 10, off: 15, hours: '06:00 – 23:00' } });
+  assert.strictEqual(a.city.has.lineTiming, true);
+  assert.strictEqual(e.city.has.lineTiming, false, 'EsTram times are estimates');
+  for (const id of ['eskisehir', 'sakarya']) assert.strictEqual(H.json('provinces.json').provinces.find(p => p.slug === id).tier, 2);
+});
+test('v602c: EsTram’s fare is the operator’s: 40 ₺ a boarding, 20 ₺ reduced, 2.50 ₺ a transfer; Adana and Sakarya stay unpriced', () => {
+  const e = cityOf('eskisehir').city;
+  assert.strictEqual(e.noFare, undefined);
+  assert.deepStrictEqual([e.fare.base, e.fare.xfer], [40, [2.5]]);
+  assert.deepStrictEqual([e.fare.cards.indirimli.base, e.fare.cards.indirimli.xfer], [20, [2.5]]);
+  assert.strictEqual(e.fare.noteKey, 'fareNoteEsk');
+  assert.strictEqual(e.fare.source, 'https://www.estram.com.tr/sayfalar.php?sayfalar_id=6');
+  assert.strictEqual(e.card, 'EsKart');
+  for (const id of ['adana', 'sakarya']) { const c = cityOf(id).city; assert.strictEqual(c.noFare, 'unchecked', id); assert.strictEqual(c.fare, undefined, id); }
+});
+const vm = require('node:vm');
+function fnOf(file, name) {
+  const s = H.read('transit_data/src/' + file), at = s.search(new RegExp('function ' + name + '\\('));
+  assert.ok(at >= 0, name + ' not in ' + file);
+  let i = s.indexOf('{', at), d = 0;
+  for (; i < s.length; i++) { if (s[i] === '{') d++; else if (s[i] === '}' && --d === 0) break; }
+  return s.slice(at, i + 1);
+}
+function noteFor(id, lang) {
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(['provFmtDate', 'provNoteFor', 'provNoteLine'].map(n => fnOf('24c-province-search.js', n)).join('\n') +
+    '\nthis.provNoteFor = provNoteFor; this.provNoteLine = provNoteLine;', ctx);
+  const c = cityOf(id).city;
+  return ctx.provNoteLine(ctx.provNoteFor(c), c.label, H.i18nValues()[lang], lang);
+}
+test('v602c: Adana’s note keeps its buses’ estimate and names M1’s timetable and its source', () => {
+  const s = noteFor('adana', 'en'), V = H.i18nValues().en;
+  assert.ok(s.includes(V.provOsmEstimated), 'the buses are still called estimates: ' + s);
+  assert.ok(s.endsWith(' Adana Metro M1: stations and timetable from Adana Büyükşehir Belediyesi (30 Oct 2026).'), s);
+  assert.ok(s.indexOf(V.provOsmEstimated) < s.indexOf('Adana Metro M1'), 'the bus estimate is said before the rail');
+});
+test('v602c: Sakarya’s note is plannable now, names ADARAY’s timetable and the works', () => {
+  const s = noteFor('sakarya', 'en'), V = H.i18nValues().en;
+  assert.ok(!s.includes(V.provMapOnly), 'still says trips cannot be planned: ' + s);
+  assert.ok(s.includes('ADARAY A1: stations and timetable from Sakarya Büyükşehir Belediyesi (13 Dec 2026).'), s);
+  assert.ok(s.endsWith(V.provRailAdaray), s);
+});
+test('v602c: Eskişehir’s note: no buses, nine tram lines checked against EsTram, stops by position', () => {
+  const s = noteFor('eskisehir', 'en'), V = H.i18nValues().en;
+  assert.ok(s.startsWith('Data as of 14 Dec 2026 · OpenStreetMap (ODbL). ' + V.provOsmNoBus), s);
+  assert.ok(s.endsWith(' 9 tram lines, each checked against EsTram’s list of lines; their stops are matched by position.'), s);
+});
+test('v602c: every new string is in all four languages, with the same placeholders', () => {
+  const ph = v => (v.match(/\{[a-z]+\}/g) || []).sort().join();
+  for (const k of ['provRailTimed', 'provRailChecked', 'provRailAdaray', 'fareNoteEsk']) {
+    const en = H.i18nValues().en[k];
+    assert.ok(en, 'en.' + k);
+    for (const l of ['tr', 'ar', 'fr']) { const v = H.i18nValues()[l][k]; assert.ok(v && v !== en, l + '.' + k); assert.strictEqual(ph(v), ph(en), l + '.' + k); }
+  }
+  for (const l of ['en', 'tr', 'ar', 'fr']) for (const n of ['40', '20', '2', '50', '2027']) assert.ok(H.i18nValues()[l].fareNoteEsk.includes(n), l + ' fare note has ' + n);
 });

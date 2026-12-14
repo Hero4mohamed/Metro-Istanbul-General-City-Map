@@ -203,7 +203,7 @@ test('v601: picker — the region view records its level before it resets the zo
 /* ---- Task 6: the province screen (Neon's audit, section 1C) ---- */
 const PS6 = () => new Function(SRC('24c-province-search.js') + '\nreturn { provHubStats, provHubKinds, provShowsLine };')();
 test('v601: a shell province\'s stats card counts its hubs (train stations, bus terminals, airports), never 0 / 0 / 0', () => {
-  const P = PS6(), e = cityFile('eskisehir').city;
+  const P = PS6(), e = cityFile('kutahya').city;   // V6.0.2c: Eskişehir has its trams now
   const s = P.provHubStats(e);
   assert.deepStrictEqual(s.map(x => x[0]), ['hubRail', 'hubTerm', 'hubAir']);
   assert.deepStrictEqual(s.map(x => x[1]), [e.pois.rail.length, e.pois.terminals.length, e.airports.length]);
@@ -255,13 +255,16 @@ test('v601: Samsun — 30 ₺ up to 24 stations, 39 ₺ beyond; a transfer withi
   assert.ok(F.xferDiff === true);
 });
 test('v601: the trip strip says "estimated: no published timetable" where a city has none, "from published frequencies" only where it has them', () => {
-  assert.match(SRC('13-planner.js'), /: t\(HAS\.lineTiming \? 'ttEst' : 'ttEstNone'\);/);
+  /* V6.0.2c: in a province whose rail has a timetable and whose buses have none, only when every leg rides a timetabled line */
+  assert.match(SRC('13-planner.js'), /: t\(HAS\.lineTiming && !\(CITY\.rail && c\.level === 'low'\) \? 'ttEst' : 'ttEstNone'\);/);
   for (const l of ['en', 'tr', 'ar', 'fr']) assert.ok(H.i18nValues()[l].ttEstNone, l);
 });
-test('v601: a coverage dot reflects shipped lines only (unchecked OSM rail no longer lifts the tier): Eskişehir is grey', () => {
+test('v601: a coverage dot reflects shipped lines only (unchecked OSM rail no longer lifts the tier): Eskişehir only with its checked trams', () => {
   const O = require('../osm-transit.cjs');
   assert.strictEqual(O.tierFor({ drawable: 0, routable: 0, railUnchecked: 3 }), 4);
-  assert.strictEqual(H.json('provinces.json').provinces.find(p => p.slug === 'eskisehir').tier, 4);
+  /* V6.0.2c: EsTram ships (checked against the operator's line list), so Eskişehir is tier 2 by its shipped lines, not OSM's counts */
+  assert.strictEqual(H.json('osm-summary.json').eskisehir.tier, 4, 'OSM alone still leaves it grey');
+  assert.strictEqual(H.json('provinces.json').provinces.find(p => p.slug === 'eskisehir').tier, 2);
 });
 test('v601: Konya\'s bus list has no route without trips (no empty from/to rows)', () => {
   const dir = H.json('konya-bus-directory.json'), graph = H.json('konya-bus-graph.json');

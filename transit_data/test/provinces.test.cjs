@@ -92,7 +92,13 @@ test('provinces: plates match OSM\'s ISO codes', () => {
    8 / 14 / 18 / 41 measured on 10 Dec 2026 */
 test('provinces: tier 1 is the eight timetable cities, and every OSM province\'s tier and mode follow its counts', () => {
   const p = REG().provinces, S = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'osm-summary.json'), 'utf8')), O = require('../osm-transit.cjs');
-  for (const r of p) if (S[r.slug]) { assert.strictEqual(r.tier, O.tierFor(S[r.slug].counts), r.slug); assert.strictEqual(r.routingMode, O.modeFor(S[r.slug].counts), r.slug); }
+  /* V6.0.2c: a province with verified rail (rail-provinces.cjs) stays plannable whatever its OSM counts: tier 2 at most, estimated */
+  const RAIL = Object.keys(require('../rail-provinces.cjs').RAIL_PROV);
+  for (const r of p) if (S[r.slug]) {
+    const rail = RAIL.includes(r.slug);
+    assert.strictEqual(r.tier, rail ? Math.min(2, O.tierFor(S[r.slug].counts)) : O.tierFor(S[r.slug].counts), r.slug);
+    assert.strictEqual(r.routingMode, rail ? 'estimated' : O.modeFor(S[r.slug].counts), r.slug);
+  }
   assert.deepStrictEqual(p.filter(r => r.tier === 1).map(r => r.slug).sort(), ['ankara', 'antalya', 'bursa', 'gaziantep', 'istanbul', 'izmir', 'kocaeli', 'konya']);
 });
 

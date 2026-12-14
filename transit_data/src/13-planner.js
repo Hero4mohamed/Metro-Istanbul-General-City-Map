@@ -1027,7 +1027,7 @@ function timetableHTML(it){
   const c = p.conf || { level:'low', exactLegs:0, legs:0, allExact:false };
   const basis = c.allExact ? t('ttConfHigh')
               : c.exactLegs ? t('ttConfMixed').replace('{n}', c.exactLegs).replace('{m}', c.legs)
-              : t(HAS.lineTiming ? 'ttEst' : 'ttEstNone');   // V6.0.1: "published frequencies" only where there are some
+              : t(HAS.lineTiming && !(CITY.rail && c.level === 'low') ? 'ttEst' : 'ttEstNone');   // V6.0.1: "published frequencies" only where there are some; V6.0.2c: in a province whose rail has a timetable and whose buses have none, only when every leg rides a timetabled line
   /* An overnight gap is not "waiting". Once exact timetables arrived, a plan made at 01:42
      could read "Depart 01:42 → Arrive 06:41 incl. ~274 min waiting" — truthful arithmetic that
      buries the only fact that matters, which is that nothing runs for another four hours. Say

@@ -15,7 +15,9 @@ const cityFile = id => JSON.parse(H.read('transit_data/city-' + id + '.json'));
 
 /* V6.0 Wave 1b: five provinces became full cities, so 70 shells are left */
 /* V6.0 Wave 2: and the provinces with OpenStreetMap lines (transit_data/osm/<id>.json) */
-const FULL = SIX.concat(['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik'], require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5)));
+/* V6.0.2c: and the provinces with verified rail (rail-provinces.cjs), Eskişehir among them with no OSM buses */
+const FULL = [...new Set(SIX.concat(['konya', 'gaziantep', 'kayseri', 'samsun', 'bilecik'], require('fs').readdirSync(require('path').join(__dirname, '..', 'osm')).filter(f => /^[a-z]+\.json$/.test(f)).map(f => f.slice(0, -5)),
+  Object.keys(require('../rail-provinces.cjs').RAIL_PROV)))];
 test('shells: 70 city files, one per province without lines yet, each with lines [] and shell: true', () => {
   const shells = REG().filter(r => !FULL.includes(r.slug));
   assert.strictEqual(shells.length, 81 - FULL.length);

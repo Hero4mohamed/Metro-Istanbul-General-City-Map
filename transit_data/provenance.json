@@ -583,12 +583,12 @@
     },
     "feed-fares.json": {
       "kind": "operator",
-      "source": "KONYAKART (konyakart.konya.bel.tr), Gaziulaş (gaziulas.com.tr), Kayseri Ulaşım (kayseriulasim.com) and SAMULAŞ (samulas.com.tr) fare pages, read 12 Dec 2026",
+      "source": "KONYAKART (konyakart.konya.bel.tr), Gaziulaş (gaziulas.com.tr), Kayseri Ulaşım (kayseriulasim.com) and SAMULAŞ (samulas.com.tr) fare pages, read 12 Dec 2026; EsTram (estram.com.tr), read 14 Dec 2026",
       "licence": "facts from the operators’ public fare pages",
-      "covers": "Konya, Gaziantep, Kayseri and Samsun fares (Bozüyük publishes none)",
-      "covers_tr": "Konya, Gaziantep, Kayseri ve Samsun ücretleri (Bozüyük yayımlamıyor)",
-      "covers_ar": "أجرة قونية وغازي عنتاب وقيصري وسامسون (بوزويوك لا تنشر أجرة)",
-      "covers_fr": "Tarifs de Konya, Gaziantep, Kayseri et Samsun (Bozüyük n’en publie pas)"
+      "covers": "Konya, Gaziantep, Kayseri and Samsun fares (Bozüyük publishes none); Eskişehir (EsTram)",
+      "covers_tr": "Konya, Gaziantep, Kayseri ve Samsun ücretleri (Bozüyük yayımlamıyor); Eskişehir (EsTram)",
+      "covers_ar": "أجرة قونية وغازي عنتاب وقيصري وسامسون (بوزويوك لا تنشر أجرة)؛ إسكي شهر (EsTram)",
+      "covers_fr": "Tarifs de Konya, Gaziantep, Kayseri et Samsun (Bozüyük n’en publie pas) ; Eskişehir (EsTram)"
     },
     "cities-feeds.json": {
       "kind": "curated",
@@ -634,6 +634,55 @@
       "covers_tr": "Trabzon’un 117 otobüs hattı (31 Mar 2026, duraklar her güzergâha konumlarına göre eşleştirildi) ve Balıkesir’in 52 kent içi ve ilçe hattı (8 Oca 2025, duraklar işletmecinin listelediği gibi)",
       "covers_ar": "117 خط حافلات في طرابزون (31 مارس 2026، رُبطت المواقف بكل مسار حسب موقعها) و52 خطاً في مدينة باليكسير وأقضيتها (8 يناير 2025، المواقف كما يذكرها المشغّل)",
       "covers_fr": "Les 117 lignes de bus de Trabzon (31 mars 2026, arrêts rattachés à chaque tracé selon leur position) et 52 lignes urbaines et de district de Balıkesir (8 janv. 2025, arrêts tels que l’exploitant les liste)"
+    },
+    "adana-lines.json": {
+      "kind": "operator",
+      "source": "Adana Büyükşehir Belediyesi transport portal (ulasimbilgi.adana.bel.tr/api/metro): the 13 M1 stations, names and order; positions from the OSM relation 7838816 stops they pair with; track OpenStreetMap contributors",
+      "licence": "stations: no reuse licence stated (owner accepted use with credit, 14 Dec 2026); track: ODbL 1.0",
+      "covers": "Adana Metro M1",
+      "covers_tr": "Adana Metrosu M1",
+      "covers_ar": "مترو أضنة M1",
+      "covers_fr": "Métro d’Adana M1"
+    },
+    "adana-timing.json": {
+      "kind": "operator",
+      "source": "Adana Büyükşehir Belediyesi transport portal timetable (weekday departures from Hastane; Hastane -> Cumhuriyet ride time), processed by rail-timing.cjs",
+      "licence": "no reuse licence stated (owner accepted use with credit, 14 Dec 2026)",
+      "publishedAt": "2026-10-30",
+      "url": "https://ulasimbilgi.adana.bel.tr/metro",
+      "covers": "Adana M1 hours, gaps between trains and speed",
+      "covers_tr": "Adana M1 çalışma saatleri, sefer aralıkları ve hızı",
+      "covers_ar": "ساعات عمل M1 في أضنة والفواصل بين القطارات والسرعة",
+      "covers_fr": "Horaires, intervalles et vitesse du M1 d’Adana"
+    },
+    "sakarya-lines.json": {
+      "kind": "operator",
+      "source": "Sakarya Büyükşehir Belediyesi Ulaşım Portalı (ulasim.sakarya.bel.tr, A1 ADARAY › Güzergah, read 14 Dec 2026): the five stations; positions and track OpenStreetMap contributors (railway lines Mithatpaşa – Arifiye)",
+      "licence": "stations: facts from the operator’s public page; track: ODbL 1.0",
+      "covers": "ADARAY A1 Mithatpaşa – Arifiye",
+      "covers_tr": "ADARAY A1 Mithatpaşa – Arifiye",
+      "covers_ar": "ADARAY A1 بين Mithatpaşa وArifiye",
+      "covers_fr": "ADARAY A1 Mithatpaşa – Arifiye"
+    },
+    "sakarya-timing.json": {
+      "kind": "operator",
+      "source": "sakarya-adaray-timetable.json (the portal’s 13 Dec 2026 timetable), processed by rail-timing.cjs; the speed is the app’s suburban ESTIMATE (45 km/h): no ride time is published",
+      "licence": "facts from the operator’s public page",
+      "publishedAt": "2026-12-13",
+      "url": "https://ulasim.sakarya.bel.tr/ulasim/adaray/a1-adaray-51",
+      "covers": "ADARAY hours and gaps between trains",
+      "covers_tr": "ADARAY çalışma saatleri ve sefer aralıkları",
+      "covers_ar": "ساعات عمل ADARAY والفواصل بين القطارات",
+      "covers_fr": "Horaires et intervalles d’ADARAY"
+    },
+    "eskisehir-lines.json": {
+      "kind": "community",
+      "source": "OpenStreetMap contributors (Overpass, 14 Dec 2026): EsTram tracks and stop points, each line’s stops by position along its route between the two ends estram.com.tr names",
+      "licence": "ODbL 1.0",
+      "covers": "Eskişehir trams (EsTram, 9 lines)",
+      "covers_tr": "Eskişehir tramvay hatları (EsTram, 9 hat)",
+      "covers_ar": "ترام إسكي شهر (EsTram، 9 خطوط)",
+      "covers_fr": "Trams d’Eskişehir (EsTram, 9 lignes)"
     }
   }
 }

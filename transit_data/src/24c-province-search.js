@@ -205,7 +205,8 @@ function provNoteFor(city) {
   if (!city.shell) {
     /* V6.0 Wave 2: a province whose lines come from OpenStreetMap: its date and source, what it has, and how far it can be planned */
     if (city.osm && city.dataSource) return { kind: 'osm', asOf: city.dataSource.asOf, source: city.dataSource.label, counts: city.osmCounts || {}, mode: city.routingMode,
-      od: city.openData || null };   // V6.0.2b: lines from the province's own open data, beside or instead of OSM's
+      od: city.openData || null,     // V6.0.2b: lines from the province's own open data, beside or instead of OSM's
+      rail: city.rail || null };     // V6.0.2c: verified urban rail (Adana M1, ADARAY, EsTram): where it comes from
     if (city.dataSource) return { kind: 'source', asOf: city.dataSource.asOf, source: city.dataSource.label };
     if (city.routingMode === 'estimated') return { kind: 'estimated', noBus: !(city.has && city.has.bus) };
     return null;
@@ -230,7 +231,12 @@ function provNoteLine(n, place, W, lang) {
     if (!c.bus && !c.trolleybus && !od) parts.push(W.provOsmNoBus);
     const how = od ? ' ' + (od.how === 'position' ? W.provOdPosition : W.provOdNamed) : '';
     const tail = n.mode === 'map_only' ? W.provMapOnly : (c.bus || c.trolleybus || !od) ? W.provOsmEstimated : W.provOdEstimated;
-    return asOf() + '. ' + parts.join(' · ') + '.' + how + ' ' + tail;
+    /* V6.0.2c: the rail after the buses, so "times are estimates" above stays about the buses; a timetable is claimed only for
+       the line that has one */
+    const r = n.rail;
+    const rail = !r ? '' : ' ' + (r.timed ? W.provRailTimed.replace('{line}', r.line).replace('{src}', r.src).replace('{d}', provFmtDate(r.asOf, lang))
+                                    : W.provRailChecked.replace('{n}', r.n).replace('{src}', r.src)) + (r.works ? ' ' + W.provRailAdaray : '');
+    return asOf() + '. ' + parts.join(' · ') + '.' + how + ' ' + tail + rail;
   }
   if (n.kind === 'estimated') return W.provNoteEstimated.replace('{p}', place) + (n.noBus ? ' ' + W.provNoBusMapped : '');
   return (n.kind === 'opendata' ? W.provNoteOpenData : W.provNoteLater).replace('{p}', place);
