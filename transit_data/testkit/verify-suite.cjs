@@ -4541,7 +4541,7 @@ const MUTATIONS = [
     name: "v601: the strip claims published frequencies everywhere",
     file: "transit_data/src/13-planner.js",
     expect: "v601: the trip strip says",
-    apply: h => h.replace("t(HAS.lineTiming ? 'ttEst' : 'ttEstNone')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "t('ttEst')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
+    apply: h => h.replace("t(HAS.lineTiming && !(CITY.rail && c.level === 'low') ? 'ttEst' : 'ttEstNone')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n"), "t('ttEst')".split("\n").join(h.includes("\r\n") ? "\r\n" : "\n")),
   },
   {
     name: "v601: zooming out opens the picker again",
