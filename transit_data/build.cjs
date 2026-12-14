@@ -65,6 +65,14 @@ const OSM_DIR = path.join(DIR, 'osm');
 const osmProv = Object.fromEntries((fs.existsSync(OSM_DIR) ? fs.readdirSync(OSM_DIR) : []).filter(f => /^[a-z]+\.json$/.test(f)).sort()
   .map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(OSM_DIR, f), 'utf8'))]));
 for (const [id, o] of Object.entries(osmProv)) if (o.bus.dir.length) busSets[id] = { dir: o.bus.dir, graph: o.bus.graph, sched: {}, geom: o.bus.geom };
+/* V6.0.2b: buses from municipal open data (process-opendata-bus.cjs → opendata/<slug>.json): Trabzon's replace its OSM buses,
+   Balıkesir's are added to Bandırma's OSM lines. mergeBus stops the build if a ref would be used twice. */
+const OD_SOURCES = JSON.parse(fs.readFileSync(path.join(DIR, 'opendata-sources.json'), 'utf8')).sources;
+const odProv = Object.fromEntries(OD_SOURCES.map(s => [s.slug, JSON.parse(fs.readFileSync(path.join(DIR, 'opendata', s.slug + '.json'), 'utf8'))]));
+for (const [id, od] of Object.entries(odProv)) {
+  try { busSets[id] = require('./opendata-bus.cjs').mergeBus(busSets[id] || null, od); }
+  catch (e) { console.error('build: ' + id + ': ' + e.message); process.exit(1); }
+}
 /* İETT's timetable feed writes the Ş of ten line codes as "Ş" followed by a stray, invisible control character (U+009E): the code
    reads "29Ş" on screen and is really four characters. Nothing else spells it that way (İETT's own line list, its notices, its
    live-position service), so those ten lines never matched: found when the live-bus relay refused them (V4.5.1). Cleaned here, in
@@ -210,6 +218,14 @@ for (const id of shellIds) {
       dataSource: { asOf: o.fetchedAt, label: 'OpenStreetMap (ODbL)' },
     };
     if (o.bus.dir.length) city.busSource = 'osm';
+    /* V6.0.2b: lines from the province's own open data: whose, how old, how many, and how their stops were placed (24c, 16) */
+    const od = odProv[id];
+    if (od) {
+      const s = od.source;
+      city.openData = { label: s.label, asOf: s.publishedAt, lines: od.bus.dir.length, how: s.how, licenceUrl: s.licenceUrl };
+      city.has = Object.assign({}, city.has, { bus: true });
+      if (od.mode === 'replace') { city.busSource = 'od'; city.osmCounts = Object.assign({}, city.osmCounts, { bus: 0, dolmus: 0 }); }
+    }
     for (const l of o.lines) for (const s of l.stations) {   // a ferry whose far pier is in the next province
       const b = city.box = Object.assign({}, city.box);
       b.s = Math.min(b.s, s.lat - 0.02); b.n = Math.max(b.n, s.lat + 0.02); b.w = Math.min(b.w, s.lng - 0.02); b.e = Math.max(b.e, s.lng + 0.02);

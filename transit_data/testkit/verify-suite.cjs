@@ -4328,7 +4328,7 @@ const MUTATIONS = [
     name: "wave2: a map-only province's note promises trips",
     file: "transit_data/src/24c-province-search.js",
     expect: "labels: an OpenStreetMap province says",
-    apply: h => h.replace("(n.mode === 'map_only' ? W.provMapOnly : W.provOsmEstimated)", "W.provOsmEstimated"),
+    apply: h => h.replace("n.mode === 'map_only' ? W.provMapOnly : (c.bus", "(c.bus"),   // V6.0.2b: the tail now also covers open-data lines
   },
   {
     name: "wave2: a map-only province plans trips anyway",
@@ -4681,6 +4681,91 @@ const MUTATIONS = [
     file: "transit_data/src/14-alerts.js",
     expect: "v602a: (review) the multi-stop plan",
     apply: h => h.replace("(f.unpriced||[]).forEach(r=>{ if(!unpriced.includes(r)) unpriced.push(r); });", ""),
+  },
+  /* ---- V6.0.2b: buses from Trabzon and Balıkesir open data. Run: MUT_ONLY="v602b:" ---- */
+  {
+    name: "v602b: a stop on the left-hand side is matched too",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: a stop is matched to a route only within 20 m",
+    apply: h => h.replace("(side === 'right' && !p.right)", "false"),
+  },
+  {
+    name: "v602b: a stop far from the route is matched",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: a stop is matched to a route only within 20 m",
+    apply: h => h.replace("if (p.dist > maxM || ", "if ("),
+  },
+  {
+    name: "v602b: matched stops are left in file order, not ride order",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: a stop is matched to a route only within 20 m",
+    apply: h => h.replace("return hits.sort((a, b) => a.along - b.along || a.i - b.i).map(h => h.stop);", "return hits.map(h => h.stop);"),
+  },
+  {
+    name: "v602b: HATTI / GİDİŞ / DÖNÜŞ make two names different lines",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: line names compare equal",
+    apply: h => h.replace(".replace(/_/g, ' ').replace(WORDS, '$1').replace(/[()]/g, ' ')", ".replace(/_/g, ' ').replace(/[()]/g, ' ')"),
+  },
+  {
+    name: "v602b: Bandırma's open-data routes are used",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: Balıkesir keeps only the lines its stop file names",
+    apply: h => h.replace("p.lines.length && !p.path.some(isBandirma) && !isBandirma(p.name)", "p.lines.length"),
+  },
+  {
+    name: "v602b: a line code joins a route that has a name of its own",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: Balıkesir keeps only the lines its stop file names",
+    apply: h => h.replace("if (only && only.bare) {", "if (r && r.size >= 1) { const only = [...r.values()][0];"),
+  },
+  {
+    name: "v602b: Trabzon stop names keep their numeric code",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: Trabzon directions come from G / D features",
+    apply: h => h.replace(".trim().replace(/^\\d+\\s+/, '')", ".trim()"),
+  },
+  {
+    name: "v602b: a Trabzon direction with fewer than two stops enters the graph",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: Trabzon directions come from G / D features",
+    apply: h => h.replace("if (s.stops.length < 2) { dirsNoStops++; continue; }", "if (!s.stops.length) { dirsNoStops++; continue; }"),
+  },
+  {
+    name: "v602b: an open-data ref already used by OSM is merged silently",
+    file: "transit_data/opendata-bus.cjs",
+    expect: "v602b: mergeBus replaces, adds, and refuses a ref used twice",
+    apply: h => h.replace("if (clash.length) throw", "if (false) throw"),
+  },
+  {
+    name: "v602b: Trabzon's note calls the official lines community-mapped",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v602b: Trabzon's note names the open data",
+    apply: h => h.replace("(c.bus || c.trolleybus || !od) ? W.provOsmEstimated : W.provOdEstimated", "W.provOsmEstimated"),
+  },
+  {
+    name: "v602b: Trabzon's note says no buses are mapped",
+    file: "transit_data/src/24c-province-search.js",
+    expect: "v602b: Trabzon's note names the open data",
+    apply: h => h.replace("if (!c.bus && !c.trolleybus && !od) parts.push(W.provOsmNoBus);", "if (!c.bus && !c.trolleybus) parts.push(W.provOsmNoBus);"),
+  },
+  {
+    name: "v602b: the bus list drops the open-data note",
+    file: "transit_data/src/16-intercity.js",
+    expect: "v602b: the bus list says where open-data lines come from",
+    apply: h => h.replace("if (od) out.push(t('busOdNote')", "if (false) out.push(t('busOdNote')"),
+  },
+  {
+    name: "v602b: Trabzon's built city loses its open-data source",
+    file: "transit_data/city-trabzon.json",
+    expect: "v602b: Trabzon's built city has the 117 official lines",
+    apply: h => { const F = JSON.parse(h); delete F.city.openData; return JSON.stringify(F); },
+  },
+  {
+    name: "v602b: a Bandırma stop slips into Balıkesir's open data",
+    file: "transit_data/opendata/balikesir.json",
+    expect: "v602b: Balıkesir adds city and district lines",
+    apply: h => { const O = JSON.parse(h); O.bus.graph[0].stops.push([40.35, 27.97, 'LİMAN']); return JSON.stringify(O); },
   },
 ];
 

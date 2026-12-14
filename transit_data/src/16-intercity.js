@@ -170,6 +170,16 @@ document.getElementById('icModeSeg').addEventListener('click', e=>{
 /* The Weather tab lives in 16a-weather.js. */
 
 /* ---- Bus directory (855 İETT lines; geometry fetched from OSM on click) ---- */
+/* what the bus list says about where its lines come from: OpenStreetMap's community note while the city still has OSM lines,
+   and (V6.0.2b) a note for lines from the province's own open data, with its source, date and how the stops were placed */
+function busSourceNotes(city, t, lang) {
+  const out = [];
+  if (city.busSource === 'osm') out.push(t(city.osm ? 'busOsmNoteProv' : 'busOsmNote'));
+  const od = city.openData;
+  if (od) out.push(t('busOdNote').replace('{n}', od.lines).replace('{src}', od.label).replace('{d}', provFmtDate(od.asOf, lang)) + ' ' +
+    t(od.how === 'position' ? 'busOdPosition' : 'busOdNamed'));
+  return out;
+}
 function renderBusList(q){
   q = fold(q||'');
   let res = BUS_DIR;
@@ -187,8 +197,7 @@ function renderBusList(q){
            (res.length>shown.length ? ' · '+t('showingFirst')+' '+shown.length : '')) +
     /* Ankara and İzmir routes are community-mapped in OpenStreetMap, not an operator feed.
        Say so, rather than let a partial directory read as the whole network. */
-    (CITY.busSource === 'osm'
-      ? '<div class="sp-note" style="margin-top:5px">' + svgEsc(t(CITY.osm ? 'busOsmNoteProv' : 'busOsmNote')) + '</div>' : '');
+    busSourceNotes(CITY, t, lang).map(s => '<div class="sp-note" style="margin-top:5px">' + svgEsc(s) + '</div>').join('');
   // each line's notices, for the coloured pill on its row (12b-line-notices.js)
   const noticesBy = {};
   activeDisruptions().forEach(x => { if(x.mode === 'bus') (noticesBy[x.ref] = noticesBy[x.ref] || []).push(x); });
