@@ -41,6 +41,8 @@ test('v602c: stops are taken by position within 30 m of the track, one per name,
     st('Past the end', off(A[0], A[1], 1060, 0)),   // beyond the track's end
   ];
   assert.deepStrictEqual(RL.nearStops(track, pool, 30).map(s => s.name), ['Early', 'Late']);
+  /* names that sort the other way round: the order is the track's, not the alphabet's */
+  assert.deepStrictEqual(RL.nearStops(track, [st('Akasya', off(A[0], A[1], 900, 5)), st('Zeytin', off(A[0], A[1], 50, 5))], 30).map(s => s.name), ['Zeytin', 'Akasya']);
 });
 test('v602c: a stop of a parallel line 40 m away is not taken', () => {
   const track = [A, off(A[0], A[1], 1000, 0)];
@@ -113,6 +115,7 @@ test('v602c: an operator end with no stop near the track stops the build', () =>
 const RT = load('transit_data/rail-timing.cjs');
 test('v602c: a timing row from departures: shortest gap, usual gap, first – last, speed from the ride time', () => {
   assert.deepStrictEqual(RT.timingFrom(['06:00', '06:10', '06:25', '06:40', '06:55'], 22, 11), { spd: 30, peak: 10, off: 15, hours: '06:00 – 06:55' });
+  assert.strictEqual(RT.timingFrom(['06:00', '06:10', '06:25', '06:40', '07:10'], null, null).off, 15, 'the usual gap, not the longest (30)');
   assert.deepStrictEqual(RT.timingFrom(['06:40', '06:00', '06:25', '06:10', '06:55', '06:25'], null, null), { peak: 10, off: 15, hours: '06:00 – 06:55' }, 'sorted, repeats dropped, no speed without a ride time');
 });
 test('v602c: ADARAY’s official 13 Dec 2026 timetable gives every 40–60 min, 07:11 – 22:40', () => {
