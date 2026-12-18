@@ -139,35 +139,37 @@
       "e": 33.35
     },
     "operator": "EGO Genel Müdürlüğü · TCDD (Başkentray)",
-    "card": "AnkaraKart",
+    "card": "Başkent Kart Ulaşım",
     "fare": {
-      "base": 35,
+      "base": 40,
       "xfer": [
-        17
+        20
       ],
       "noteKey": "fareNoteAnk",
+      "source": "https://www.ego.gov.tr/sayfa/2098/tasima-ucretleri",
+      "checkedAt": "2026-12-18",
+      "validFrom": "2026-08-23",
       "cards": {
         "tam": {
-          "label": "AnkaraKart · Tam",
-          "base": 35,
+          "label": "Başkent Kart · Tam",
+          "base": 40,
           "xfer": [
-            17
+            20
           ]
         },
         "ogrenci": {
-          "label": "AnkaraKart · Öğrenci",
-          "base": 17,
+          "label": "Başkent Kart · İndirimli (öğrenci)",
+          "base": 20,
           "xfer": [
-            10
+            12
           ]
         },
-        "indirimli": {
-          "label": "AnkaraKart · İndirimli",
-          "base": 25,
+        "ogretmen": {
+          "label": "Başkent Kart · Öğretmen",
+          "base": 30,
           "xfer": [
-            17
-          ],
-          "derived": "xfer"
+            15
+          ]
         },
         "abonman": {
           "label": "Öğrenci Abonman",
@@ -176,7 +178,13 @@
             0
           ],
           "unlimited": true,
-          "monthly": 450
+          "monthly": 650
+        },
+        "bank": {
+          "label": "Banka kartı / NFC",
+          "base": 46,
+          "xfer": null,
+          "noXfer": true
         }
       }
     },
@@ -444,32 +452,34 @@
     "operator": "Burulaş · BursaRay",
     "card": "Bursakart",
     "fare": {
-      "base": 40,
+      "base": 50,
       "xfer": [
-        23
+        28.5
       ],
       "noteKey": "fareNoteBur",
+      "source": "https://www.burulas.com.tr/bilgi-merkezi/fiyat-tarifeleri",
+      "checkedAt": "2026-12-18",
       "cards": {
         "tam": {
           "label": "Bursakart · Tam",
-          "base": 40,
+          "base": 50,
           "xfer": [
-            23
+            28.5
           ]
         },
         "ogrenci": {
           "label": "Bursakart · Öğrenci",
-          "base": 12,
+          "base": 12.5,
           "xfer": [
-            12
+            12.5
           ],
           "derived": "xfer"
         },
         "indirimli": {
           "label": "Bursakart · İndirimli",
-          "base": 35.6,
+          "base": 44.5,
           "xfer": [
-            22.6
+            28.25
           ]
         }
       },
@@ -702,40 +712,42 @@
     "operator": "Antalya BB · AntRay",
     "card": "AntalyaKart",
     "fare": {
-      "base": 35,
+      "base": 42,
       "xfer": [
         0,
-        35
+        42
       ],
       "noteKey": "fareNoteAnt",
+      "source": "https://www.antalyakart.com.tr/Page/Faqs",
+      "checkedAt": "2026-12-18",
       "cards": {
         "tam": {
           "label": "AntalyaKart · Tam",
-          "base": 35,
+          "base": 42,
           "xfer": [
             0,
-            35
+            42
           ]
         },
         "ogrenci": {
           "label": "AntalyaKart · Öğrenci",
-          "base": 15,
+          "base": 20,
           "xfer": [
             0,
-            15
+            20
           ]
         },
         "indirimli": {
-          "label": "AntalyaKart · İndirimli",
-          "base": 33,
+          "label": "AntalyaKart · Emekli / Öğretmen",
+          "base": 40,
           "xfer": [
             0,
-            33
+            40
           ]
         },
         "bank": {
           "label": "Banka / kredi kartı",
-          "base": 41,
+          "base": 50,
           "xfer": null,
           "noXfer": true
         }

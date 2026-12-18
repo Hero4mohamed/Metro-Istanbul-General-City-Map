@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GdZOE4B0iIqh38jUbrottT5JPVdrPiNUBF2jcTVmEfU=' 'sha256-JyxYayhstXxBu+pMka7MWxBgikS2VUfq3/GaDAyt6D4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Feb6/WXBysoS72TJ7GC5s34AFPPUlHP+lcgnOtfmm5k=' 'sha256-6UZw4Gb/mU+Wq0beaGPxJmoNvJGsciwPTrdkbTx4ykw='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2864,7 +2864,7 @@ body.reduce-motion .pp-ro{animation:none}
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261214180648";
+const BUILD = "20261218004904";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -3105,12 +3105,12 @@ const I18N = {
     compareCards:"Compare cards", cardYours:"yours", compareNote:"Tap a card to switch. Prices are for this trip only; passes show as included.",
     refundHint:"{c}₺ taken at the turnstile — tap the refund machine on exit to get {r}₺ back",
     printSrc:"Fares are estimates from the operator's published tariff. Times are typical; check live departures before travelling.",
-    fareNoteBur:"Bursakart estimate — Burulaş tariff of 3 Feb 2026: 40₺ per boarding; transfers get 17₺ off (23₺) within 90 minutes. BursaRay also refunds up to 9.50₺ on short trips if you tap out. The Uludağ Teleferik is ticketed separately, not on Bursakart: 625₺ return, 315₺ student (bursateleferik.com.tr, 13 Dec 2026).",
+    fareNoteBur:"Bursakart estimate — Burulaş tariff (burulas.com.tr, checked 18 Dec 2026): 50₺ per boarding (the BursaRay rate; trams 40.75₺, short bus lines 47₺); transfers get 21.50₺ off (28.50₺) within 90 minutes. Reduced 44.50₺, student 12.50₺. BursaRay also refunds up to 12₺ on short trips if you tap out. The Uludağ Teleferik is ticketed separately, not on Bursakart: 625₺ return, 315₺ student (bursateleferik.com.tr, 13 Dec 2026).",
     fareNoteKoc:"Kocaelikart estimate — UlaşımPark tariff (council decision 248, 14 May 2026). Tram T1/T2/T3: 36₺ per boarding, reduced 20.50₺, Abonman İndirimli 14.50₺, 7/24 smart paper ticket 45₺. Ferries are priced separately: half price while the D-130 roadworks last — 25.25₺ / 19.25₺ / 12₺ / 30₺ — then 50.50₺ / 38.50₺ / 24₺ / 60₺. The Kartepe Teleferik is NOT on Kocaelikart: it sells its own ticket at the station and publishes no price, so a trip on it leaves that ticket out of the total. No transfer discount is published for Kocaelikart, so every boarding is charged in full.",
     fareUnpriced:"{l}: ticket bought at the station; its price is not published, so it is not in this total",
     fareUnpricedLeg:"ticket at the station",
-    fareNoteAnt:"AntalyaKart estimate — Antalya BB tariff: 35₺ per boarding, with ONE free transfer per trip (5 min–1 h on buses, up to 2 h between tram lines). Credit-card and single-use tickets get no transfer right.",
-    fareNoteAnk:"AnkaraKart estimate — EGO tariff 2026: 35₺ per boarding + 17₺ per transfer. Valid on metro, Ankaray, Başkentray and EGO buses.",
+    fareNoteAnt:"AntalyaKart estimate — AntalyaKart tariff (antalyakart.com.tr, checked 18 Dec 2026): 42₺ per boarding (student 20₺, retired/teacher 40₺), with ONE free transfer per trip (5 min–1 h on buses, up to 2 h between tram lines). A bank card (50₺) and single-use tickets (46₺) get no transfer right.",
+    fareNoteAnk:"Başkent Kart Ulaşım (formerly AnkaraKart) estimate — EGO tariff from 23 Aug 2026: 40₺ per boarding + 20₺ per transfer; reduced (student) 20₺ + 12₺, teacher 30₺ + 15₺; at most 2 transfers within 75 minutes. Bank card 46₺ and phone (NFC) 45₺, with no transfer. Valid on metro, Ankaray, Başkentray and EGO buses.",
     fareNoteIzm:"İzmirim Kart estimate — tariff of 1 Apr 2026: 35₺ first boarding, then transfers are free within 90 minutes. İZBAN is charged separately (40₺) and grants no transfer right.",
     placesAddr:"Places & addresses", searchingPlace:"Searching places…", noPlaceMatch:"No match — try a landmark, area or address", landmarkWord:"Landmark", placeWord:"Place", placeNotFound:"Couldn’t find that place",
     journeyWord:"Journey",
@@ -3347,12 +3347,12 @@ const I18N = {
     compareCards:"Kartları karşılaştır", cardYours:"sizin", compareNote:"Değiştirmek için dokunun. Fiyatlar yalnızca bu yolculuk içindir; abonmanlar dahil görünür.",
     refundHint:"Turnikede {c}₺ alınır — çıkışta iade cihazına okutup {r}₺ geri alın",
     printSrc:"Ücretler işletmecinin yayımlanan tarifesine göre tahminidir. Süreler tipiktir; yola çıkmadan canlı sefer saatlerini kontrol edin.",
-    fareNoteBur:"Bursakart tahmini — 3 Şub 2026 Burulaş tarifesi: biniş 40₺, 90 dakika içinde aktarmalarda 17₺ indirim (23₺). BursaRay'de kısa yolculuklarda çıkışta kart okutunca 9,50₺'ye kadar iade var. Uludağ Teleferik Bursakart kapsamında değildir, ayrı biletlidir: gidiş-dönüş tam 625₺, öğrenci 315₺ (bursateleferik.com.tr, 13 Ara 2026).",
+    fareNoteBur:"Bursakart tahmini — Burulaş tarifesi (burulas.com.tr, 18 Ara 2026'da bakıldı): biniş 50₺ (BursaRay ücreti; tramvay 40,75₺, kısa hat 47₺), 90 dakika içinde aktarmalarda 21,50₺ indirim (28,50₺). İndirimli 44,50₺, öğrenci 12,50₺. BursaRay'de kısa yolculuklarda çıkışta kart okutunca 12₺'ye kadar iade var. Uludağ Teleferik Bursakart kapsamında değildir, ayrı biletlidir: gidiş-dönüş tam 625₺, öğrenci 315₺ (bursateleferik.com.tr, 13 Ara 2026).",
     fareNoteKoc:"Kocaelikart tahmini — UlaşımPark tarifesi (14 Mayıs 2026 tarihli 248 sayılı meclis kararı). Tramvay T1/T2/T3: biniş 36₺, indirimli 20,50₺, abonman indirimli 14,50₺, 7/24 akıllı kağıt bilet 45₺. Deniz ulaşımı ayrı tarifelidir: D-130 çalışmaları sürdükçe yarı fiyat — 25,25₺ / 19,25₺ / 12₺ / 30₺ — sonrasında 50,50₺ / 38,50₺ / 24₺ / 60₺. Kartepe Teleferik Kocaelikart kapsamında DEĞİLDİR; bileti istasyonda satılır ve fiyatı yayımlanmamıştır, bu yüzden toplam ücrete katılmaz. Yayımlanmış aktarma indirimi yok; her biniş tam ücretlendirilir.",
     fareUnpriced:"{l}: bilet istasyonda alınır; fiyatı yayımlanmadığı için bu toplamda yok",
     fareUnpricedLeg:"bilet istasyonda",
-    fareNoteAnt:"AntalyaKart tahmini — Antalya BB tarifesi: biniş 35₺, yolculuk başına BİR ücretsiz aktarma (otobüste 5 dk–1 saat, tramvay hatları arasında 2 saate kadar). Kredi kartı ve kullan-at biletlerde aktarma hakkı yoktur.",
-    fareNoteAnk:"AnkaraKart tahmini — 2026 EGO tarifesi: biniş 35₺ + aktarma 17₺. Metro, Ankaray, Başkentray ve EGO otobüslerinde geçerli.",
+    fareNoteAnt:"AntalyaKart tahmini — AntalyaKart tarifesi (antalyakart.com.tr, 18 Ara 2026'da bakıldı): biniş 42₺ (öğrenci 20₺, emekli/öğretmen 40₺), yolculuk başına BİR ücretsiz aktarma (otobüste 5 dk–1 saat, tramvay hatları arasında 2 saate kadar). Banka kartı (50₺) ve kullan-at biletlerde (46₺) aktarma hakkı yoktur.",
+    fareNoteAnk:"Başkent Kart Ulaşım (eski adıyla AnkaraKart) tahmini — 23 Ağu 2026 EGO tarifesi: biniş 40₺ + aktarma 20₺; indirimli (öğrenci) 20₺ + 12₺, öğretmen 30₺ + 15₺; 75 dakika içinde en fazla 2 aktarma. Banka kartı 46₺, NFC (telefon) 45₺, aktarmasız. Metro, Ankaray, Başkentray ve EGO otobüslerinde geçerli.",
     fareNoteIzm:"İzmirim Kart tahmini — 1 Nis 2026 tarifesi: ilk biniş 35₺, 90 dakika içinde aktarmalar ücretsiz. İZBAN ayrı ücretlidir (40₺) ve aktarma hakkı vermez.",
     placesAddr:"Yerler ve adresler", searchingPlace:"Yerler aranıyor…", noPlaceMatch:"Eşleşme yok — bir mekân, semt veya adres deneyin", landmarkWord:"Mekân", placeWord:"Yer", placeNotFound:"Bu yer bulunamadı",
     journeyWord:"Yolculuk",
@@ -3532,12 +3532,12 @@ const I18N = {
     compareCards:"قارن البطاقات", cardYours:"بطاقتك", compareNote:"انقر للتبديل. الأسعار لهذه الرحلة فقط؛ الاشتراكات تظهر مشمولة.",
     refundHint:"يُخصم {c}₺ عند البوابة — امسح البطاقة على جهاز الاسترداد عند الخروج لتسترد {r}₺",
     printSrc:"الأسعار تقديرية وفق التعرفة المنشورة للمشغّل. الأوقات تقريبية؛ تحقّق من المواعيد المباشرة قبل السفر.",
-    fareNoteBur:"تقدير Bursakart — تعرفة ٣ فبراير ٢٠٢٦: ٤٠₺ للركوب، وخصم ١٧₺ على التبديل (٢٣₺) خلال ٩٠ دقيقة. تلفريك أولوداغ خارج بطاقة Bursakart وتذكرته منفصلة: ذهاب وإياب ٦٢٥₺، طلاب ٣١٥₺.",
+    fareNoteBur:"تقدير Bursakart — تعرفة Burulaş (burulas.com.tr، تحقّق ١٨ ديسمبر ٢٠٢٦): ٥٠₺ للركوب (سعر BursaRay؛ الترام ٤٠٫٧٥₺)، وخصم ٢١٫٥٠₺ على التبديل (٢٨٫٥٠₺) خلال ٩٠ دقيقة. المخفّض ٤٤٫٥٠₺، الطلاب ١٢٫٥٠₺. تلفريك أولوداغ خارج بطاقة Bursakart وتذكرته منفصلة: ذهاب وإياب ٦٢٥₺، طلاب ٣١٥₺.",
     fareNoteKoc:"تقدير Kocaelikart — تعرفة UlaşımPark (قرار المجلس 248، ١٤ مايو ٢٠٢٦). الترام T1/T2/T3: ٣٦₺ لكل ركوب، مخفّض ٢٠٫٥₺، اشتراك مخفّض ١٤٫٥₺، تذكرة ورقية ٤٥₺. العبّارات بتعرفة منفصلة: بنصف السعر طوال أعمال طريق D-130 — ٢٥٫٢٥₺ / ١٩٫٢٥₺ / ١٢₺ / ٣٠₺ — ثم ٥٠٫٥٠₺ / ٣٨٫٥٠₺ / ٢٤₺ / ٦٠₺. تلفريك كارتبه خارج بطاقة Kocaelikart: تُباع تذكرته في المحطة ولا يُنشر سعرها، فلا تدخل في المجموع. لا يوجد خصم تبديل منشور.",
     fareUnpriced:"{l}: تُشترى التذكرة في المحطة؛ سعرها غير منشور فهو غير محسوب في هذا المجموع",
     fareUnpricedLeg:"التذكرة في المحطة",
-    fareNoteAnt:"تقدير AntalyaKart — ٣٥₺ للركوب، مع تبديل مجاني واحد لكل رحلة (٥ دقائق–ساعة للحافلات، حتى ساعتين بين خطوط الترام).",
-    fareNoteAnk:"تقدير AnkaraKart — تعرفة EGO ٢٠٢٦: ٣٥₺ للركوب + ١٧₺ للتبديل. صالحة في المترو وأنكاراي وباشكنتراي وحافلات EGO.",
+    fareNoteAnt:"تقدير AntalyaKart — تعرفة AntalyaKart (تحقّق ١٨ ديسمبر ٢٠٢٦): ٤٢₺ للركوب (الطلاب ٢٠₺، المتقاعدون والمعلّمون ٤٠₺)، مع تبديل مجاني واحد لكل رحلة (٥ دقائق–ساعة للحافلات، حتى ساعتين بين خطوط الترام). البطاقة المصرفية (٥٠₺) والتذاكر الأحادية (٤٦₺) بلا حق تبديل.",
+    fareNoteAnk:"تقدير Başkent Kart Ulaşım (AnkaraKart سابقًا) — تعرفة EGO منذ ٢٣ أغسطس ٢٠٢٦: ٤٠₺ للركوب + ٢٠₺ للتبديل؛ المخفّض (الطلاب) ٢٠₺ + ١٢₺، المعلّمون ٣٠₺ + ١٥₺؛ تبديلان كحدّ أقصى خلال ٧٥ دقيقة. البطاقة المصرفية ٤٦₺ والهاتف (NFC) ٤٥₺، بلا تبديل. صالحة في المترو وأنكاراي وباشكنتراي وحافلات EGO.",
     fareNoteIzm:"تقدير İzmirim Kart — تعرفة ١ أبريل ٢٠٢٦: ٣٥₺ لأول ركوب، ثم التبديلات مجانية خلال ٩٠ دقيقة. إزبان يُحتسب منفصلًا (٤٠₺) دون حق تبديل.",
     placesAddr:"أماكن وعناوين", searchingPlace:"جارٍ البحث…", noPlaceMatch:"لا نتائج — جرّب معلمًا أو حيًا أو عنوانًا", landmarkWord:"معلم", placeWord:"مكان", placeNotFound:"تعذّر العثور على المكان",
     journeyWord:"الرحلة",
@@ -3785,12 +3785,12 @@ const I18N = {
     compareCards:"Comparer les cartes", cardYours:"la vôtre", compareNote:"Touchez pour changer. Prix pour ce trajet uniquement ; les abonnements sont inclus.",
     refundHint:"{c}₺ prélevés au tourniquet — passez la carte à la borne de remboursement pour récupérer {r}₺",
     printSrc:"Tarifs estimés d'après la grille publiée par l'exploitant. Durées typiques ; vérifiez les départs en direct avant de partir.",
-    fareNoteBur:"Estimation Bursakart — tarif Burulaş du 3 févr. 2026 : 40₺ par montée, correspondance remisée de 17₺ (23₺) sous 90 min. Le téléphérique d'Uludağ n'est pas sur la Bursakart : aller-retour 625₺, étudiant 315₺ (bursateleferik.com.tr, 13 déc. 2026).",
+    fareNoteBur:"Estimation Bursakart — tarif Burulaş (burulas.com.tr, vérifié le 18 déc. 2026) : 50₺ par montée (tarif BursaRay ; tram 40,75₺), correspondance remisée de 21,50₺ (28,50₺) sous 90 min. Réduit 44,50₺, étudiant 12,50₺. Le téléphérique d'Uludağ n'est pas sur la Bursakart : aller-retour 625₺, étudiant 315₺ (bursateleferik.com.tr, 13 déc. 2026).",
     fareNoteKoc:"Estimation Kocaelikart — tarif UlaşımPark (décision du conseil 248, 14 mai 2026). Tram T1/T2/T3 : 36₺ par montée, réduit 20,50₺, abonnement remisé 14,50₺, ticket papier 45₺. Les bateaux ont un tarif distinct : moitié prix pendant les travaux de la D-130 — 25,25₺ / 19,25₺ / 12₺ / 30₺ — puis 50,50₺ / 38,50₺ / 24₺ / 60₺. Le téléphérique de Kartepe n'est PAS sur la Kocaelikart : billet vendu à la station, prix non publié, donc absent du total. Aucune correspondance remisée n'est publiée.",
     fareUnpriced:"{l} : billet acheté à la station ; son prix n'est pas publié, il n'est donc pas compris dans ce total",
     fareUnpricedLeg:"billet à la station",
-    fareNoteAnt:"Estimation AntalyaKart — 35₺ par montée, avec UNE correspondance gratuite par trajet (5 min–1 h en bus, jusqu'à 2 h entre lignes de tram).",
-    fareNoteAnk:"Estimation AnkaraKart — tarif EGO 2026 : 35₺ par montée + 17₺ par correspondance. Valable métro, Ankaray, Başkentray et bus EGO.",
+    fareNoteAnt:"Estimation AntalyaKart — tarif AntalyaKart (antalyakart.com.tr, vérifié le 18 déc. 2026) : 42₺ par montée (étudiant 20₺, retraité/enseignant 40₺), avec UNE correspondance gratuite par trajet (5 min–1 h en bus, jusqu'à 2 h entre lignes de tram). Carte bancaire (50₺) et ticket à usage unique (46₺) sans correspondance.",
+    fareNoteAnk:"Estimation Başkent Kart Ulaşım (ex-AnkaraKart) — tarif EGO depuis le 23 août 2026 : 40₺ par montée + 20₺ par correspondance ; réduit (étudiant) 20₺ + 12₺, enseignant 30₺ + 15₺ ; 2 correspondances au plus en 75 min. Carte bancaire 46₺, téléphone (NFC) 45₺, sans correspondance. Valable métro, Ankaray, Başkentray et bus EGO.",
     fareNoteIzm:"Estimation İzmirim Kart — tarif du 1er avr. 2026 : 35₺ à la première montée, correspondances gratuites sous 90 min. L'İZBAN est facturé à part (40₺), sans correspondance.",
     placesAddr:"Lieux et adresses", searchingPlace:"Recherche de lieux…", noPlaceMatch:"Aucun résultat — essayez un lieu, un quartier ou une adresse", landmarkWord:"Lieu", placeWord:"Lieu", placeNotFound:"Lieu introuvable",
     journeyWord:"Trajet",
@@ -4501,11 +4501,20 @@ function setStepFree(on, rerun){ stepFreePref=!!on; try{localStorage.setItem('ir
 /* Fares come from the ACTIVE CITY's tariff, and the three cities genuinely price differently:
      İstanbul (İstanbulkart) — base + decreasing aktarma tiers, distance bands on Marmaray/
                                Metrobüs, ferries on their own tariff.
-     Ankara   (AnkaraKart)   — flat base + one flat transfer price.
+     Ankara   (Başkent Kart) — flat base + one flat transfer price.
      İzmir    (İzmirim Kart) — base, then transfers FREE inside the 90-min window (xfer:[0]);
                                İZBAN is charged separately and grants no transfer right.
    The generic walker below covers all three: any field a city omits is simply skipped. */
-const FARE = CITY.fare || {};   // V6.0 Wave 1a: a shell province has no fare table yet (no lines of its own)
+/* V6.0.2d: a tariff approved ahead of time travels with the current one as fare.next = { from:'YYYY-MM-DD', …the whole new
+   table }. From that day, by the clock in Türkiye (UTC+3 all year), it is the table; before it, the current one is. */
+function fareInForce(f, now){
+  if(!f) return {};                                  // V6.0 Wave 1a: a shell province has no fare table yet (no lines of its own)
+  if(!f.next || !f.next.from) return f;
+  const day = new Date(now.getTime() + 3*3600e3).toISOString().slice(0, 10);
+  if(day < f.next.from) return f;
+  const n = Object.assign({}, f.next); delete n.from; return n;
+}
+const FARE = fareInForce(CITY.fare, new Date());
 function bandFare(b,n){
   let i=b.bands.findIndex(x=>n<=x); if(i<0) i=b.bands.length-1;
   return b.min + (b.max-b.min)*(i/(b.bands.length-1));
@@ -20915,7 +20924,7 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
    ========================================================================== */
 (function(){
   'use strict';
-  const BUILD = "20261214180648";
+  const BUILD = "20261218004904";
   const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","konya":"transit_data/city-konya.json","gaziantep":"transit_data/city-gaziantep.json","kayseri":"transit_data/city-kayseri.json","samsun":"transit_data/city-samsun.json","bilecik":"transit_data/city-bilecik.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json"]};
 
   /* ==TMPICK-PURE-START== */
