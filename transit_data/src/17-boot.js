@@ -370,7 +370,7 @@ function renderAnnouncements(){
         <span class="ann-sev ann-soon">${t('openSoon')}</span>
         <span class="ann-ttl">🚈 ${t('openTtl')}</span>
       </div>
-      <div class="ann-msg">${[o.name, o.km ? o.km+' '+t('kmU') : '', o.stations ? o.stations+' '+t('stnU') : ''].filter(Boolean).join(' · ')}</div>
+      <div class="ann-msg">${[o.name, o.km ? fmtNum(o.km)+' '+t('kmU') : '', o.stations ? fmtNum(o.stations)+' '+tn('stnU', o.stations) : ''].filter(Boolean).join(' · ')}</div>
       <div class="ann-until">🗓 ${t('opensOn')} ${o.disp}${rel?' · '+rel:''}</div></div>`;
   }).join('');
   const nothing = !rail.length && !ferry.length && !groups.length;

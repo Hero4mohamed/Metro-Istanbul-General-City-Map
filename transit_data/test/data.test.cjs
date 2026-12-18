@@ -52,14 +52,26 @@ test('every language covers the keys English defines', () => {
    looks like a translation bug from the outside, which is what makes it worth a check. */
 test('a translated string keeps every placeholder its English original has', () => {
   const V = H.i18nValues();
-  const marks = s => (String(s).match(/\{[A-Za-z]+\}/g) || []).sort().join(',');
+  const marksOf = s => (String(s).match(/\{[A-Za-z]+\}/g) || []).sort();
+  const marks = s => marksOf(s).join(',');
+  /* One exception, and only for {n}, and only in the three plural categories that name a small
+     count: a language that inflects for them usually says the number in words rather than
+     digits. Arabic's liveBus_one is "مباشر: حافلة واحدة على هذا الخط" — "one bus", not "1 bus";
+     printing the digit as well would read as "1 one bus". Every other category still has to
+     carry {n}, because 3 and 47 are never spelled out, and every other placeholder still has to
+     match everywhere: a missing {time} is a sentence with a hole in it whatever the language. */
+  const SMALL_COUNT = /_(zero|one|two)$/;
   const bad = [];
   for (const lang of ['tr', 'ar', 'fr']) {
     for (const k of Object.keys(V.en)) {
       if (V[lang][k] === undefined) continue;         // absence is the previous test's business
-      if (marks(V[lang][k]) !== marks(V.en[k]))
-        bad.push(lang + '.' + k + ': en has [' + marks(V.en[k]) + '], ' +
-                 lang + ' has [' + marks(V[lang][k]) + ']');
+      if (marks(V[lang][k]) === marks(V.en[k])) continue;
+      if (SMALL_COUNT.test(k)) {
+        const drop = s => marksOf(s).filter(p => p !== '{n}').join(',');
+        if (drop(V[lang][k]) === drop(V.en[k]) && !marksOf(V[lang][k]).includes('{n}')) continue;
+      }
+      bad.push(lang + '.' + k + ': en has [' + marks(V.en[k]) + '], ' +
+               lang + ' has [' + marks(V[lang][k]) + ']');
     }
   }
   assert.deepStrictEqual(bad, [], bad.join(' | '));
@@ -87,6 +99,107 @@ test('the Arabic dictionary is in Arabic', () => {
    base direction from exactly this attribute, so mixed runs like "M2 إلى Kadıköy" came out with
    their parts in the wrong order. The behaviour is checked in the browser suite, where there is
    a document to set it on; this only catches the line being deleted. */
+/* --- a language change has to reach every panel -------------------------------------------
+ * relocalise repaints the panels that render functions wrote, because applyI18n only reaches
+ * the fixed text in the markup. It used to name those functions in a hand-written list, and the
+ * list fell behind: 35 zero-argument render functions existed and 17 were named, so switching to
+ * Arabic left 68 pieces of English on screen — the sign-in form, the reminders list, the travel
+ * passport, the friends card, every ferry route's "2 piers". Reloading in Arabic showed all of
+ * it correctly, which is what makes the gap so quiet: the strings were translated and only the
+ * repaint was missing.
+ *
+ * The list is now a sweep, so a new panel is reached without anyone remembering it. The two ways
+ * that can still break are a function dropping out of the sweep, and the opt-out list rotting,
+ * and this holds both. */
+test('every panel that paints translated text is reached when the language changes', () => {
+  const app = H.appScript();
+  const reloc = /function relocalise\(\)\{[\s\S]*?\n\}/.exec(app);
+  assert.ok(reloc, 'relocalise is not in the shipped page');
+  assert.ok(/languageRenderers\(\)/.test(reloc[0]),
+    'relocalise no longer sweeps the render functions — every panel added from now on will keep the old language');
+
+  const zeroArg = [...app.matchAll(/\bfunction (render[A-Z]\w*)\(\s*\)/g)].map(m => m[1]);
+  assert.ok(zeroArg.length > 20, 'found only ' + zeroArg.length + ' zero-argument render functions; the scan is wrong');
+
+  const skipBlock = /const RELOCALISE_SKIP = new Set\(\[([\s\S]*?)\]\);/.exec(app);
+  assert.ok(skipBlock, 'the sweep has no opt-out list');
+  // comments first: the reasons in that list are prose, and prose has apostrophes in it
+  const skipped = [...skipBlock[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+                     .matchAll(/'([^']+)'/g)].map(m => m[1]);
+
+  /* Every opt-out has to be a real zero-argument render function — otherwise the list is naming
+     something that no longer exists and is quietly protecting nothing — and it has to be called
+     somewhere in relocalise under whatever condition made it an exception, or the panel it draws
+     simply never follows the language. */
+  for (const name of skipped) {
+    assert.ok(zeroArg.includes(name),
+      'RELOCALISE_SKIP names ' + name + ', which is not a zero-argument render function any more');
+    assert.ok(reloc[0].includes(name + '('),
+      'RELOCALISE_SKIP skips ' + name + ' but relocalise never calls it under a condition either, so its panel keeps the old language');
+  }
+});
+
+/* --- counted things ------------------------------------------------------------------------
+ * "{n} lines" is one string per plural category, and which categories a language has is a fact
+ * about the language. The dictionary used to carry one form per key, so each was right for one
+ * count and wrong for the rest — and the keys disagreed with each other about which count that
+ * was: boatCount said "{n} خطًّا" (the 11-and-up form) while provOsmBusN said "{n} خطوط حافلات"
+ * (the 3-to-10 form) for the same noun. French shipped "1 embarcadères".
+ *
+ * tn() asks Intl.PluralRules which category a number falls into and looks up key_<category>,
+ * falling back to key_other. The fallback is what makes a missing form invisible: Arabic would
+ * quietly print the wrong grammar rather than fail. So the forms are checked here instead. */
+const LOCALES = { en: 'en-GB', tr: 'tr-TR', ar: 'ar-u-nu-latn', fr: 'fr-FR' };
+/* The categories a language really uses for the counts this app can show. Bounded deliberately:
+   French has a `many` category, but it needs numbers in the millions, and no panel here counts
+   piers in millions. Arabic's six all fire inside this range — 0, 1, 2, 3, 11, 100 — which is
+   exactly why Arabic is the language a single form fails hardest. */
+const catsUpTo200 = loc => {
+  const pr = new Intl.PluralRules(loc), s = new Set();
+  for (let n = 0; n <= 200; n++) s.add(pr.select(n));
+  return [...s];
+};
+test('every plural family covers the categories its language really uses', () => {
+  const V = H.i18nValues();
+  const seen = new Map();
+  for (const k of Object.keys(V.en)) {
+    const m = /^(.+)_(zero|one|two|few|many|other)$/.exec(k);
+    if (m) seen.set(m[1], (seen.get(m[1]) || 0) + 1);
+  }
+  /* One form is not a family: gt_other is the gazetteer's word for a place, not the `other`
+     form of anything. A family is a key that carries at least two categories. */
+  const families = new Set([...seen].filter(([, n]) => n > 1).map(([f]) => f));
+  assert.ok(families.size >= 5, 'found only ' + families.size + ' plural families; the scan is wrong');
+
+  const gaps = [];
+  for (const lang of Object.keys(LOCALES)) {
+    const need = catsUpTo200(LOCALES[lang]);
+    for (const fam of families) {
+      for (const cat of need) {
+        if (V[lang][fam + '_' + cat] === undefined) gaps.push(lang + ': ' + fam + '_' + cat);
+      }
+    }
+  }
+  assert.deepStrictEqual(gaps, [], gaps.length + ' plural form(s) missing, so those counts fall back to the wrong grammar: ' + gaps.slice(0, 8).join(', '));
+});
+
+test('the counted strings are picked by CLDR, not by a hand-written one-or-many test', () => {
+  const app = H.appScript();
+  assert.ok(/new Intl\.PluralRules\(/.test(app), 'nothing asks Intl.PluralRules which plural form to use');
+  assert.ok(/function tn\(/.test(app), 'there is no tn() to look up a counted string');
+  /* The shape that was wrong everywhere: a ternary on the count choosing between two keys. It
+     cannot be right in Arabic, which needs six forms, and it is wrong in French at zero. */
+  /* Two counted strings have not been converted yet. They are listed, not excluded by a
+     pattern, so this reads as the work that is left: both are wrong in Arabic for 3-10 and for
+     11 and up, in the same way every other one was before tn(). geoDenied/geoUnavailable is not
+     a count at all — it branches on a geolocation error code that happens to be 1. */
+  const NOT_YET = ['lineNotice1/lineNoticeN', 'direction1/directionN', 'geoDenied/geoUnavailable'];
+  const handRolled = [...app.matchAll(/===\s*1\s*\?\s*t\('(\w+)'\)\s*:\s*t\('(\w+)'\)/g)]
+    .map(m => m[1] + '/' + m[2]).filter(p => !NOT_YET.includes(p));
+  assert.deepStrictEqual(handRolled, [],
+    'a counted string picks its form with a one-or-many ternary instead of tn(): ' + handRolled.join(', '));
+});
+
 test('the page sets a text direction, not just a language', () => {
   const script = H.codeOnly(H.appScript());
   assert.ok(/documentElement\s*\.\s*dir\s*=/.test(script),

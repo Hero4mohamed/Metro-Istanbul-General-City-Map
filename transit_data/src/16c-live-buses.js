@@ -190,7 +190,7 @@ function liveBusShow(){
   else if(me.status === 'off') text = t('liveBusOff');
   else if(me.status === 'busy' || me.status === 'error') text = t(me.status === 'busy' ? 'liveBusBusy' : 'liveBusError') + (n ? ' · ' + t('liveBusKept').replace('{n}', n) : '');
   else if(me.status === 'empty') text = t('liveBusNone');
-  else text = (n === 1 ? t('liveBusOne') : t('liveBusMany').replace('{n}', n))
+  else text = tn('liveBus', n)
             + (standing ? ' · ' + t(me.src.kind === 'relay' ? 'liveBusQuietN' : 'liveBusStanding').replace('{n}', standing) : '')
             + (me.unplaced ? ' · ' + t('liveBusUnplaced').replace('{n}', me.unplaced) : '');
   if(me.status === 'ok' || me.status === 'busy' || me.status === 'error') text += liveBusAgeText(me.src.kind, me.last, now);   // V4.9: how fresh, on screen (it was only in a tooltip, which a phone never shows)

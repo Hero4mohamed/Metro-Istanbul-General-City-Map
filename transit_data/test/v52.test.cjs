@@ -101,7 +101,9 @@ test('v5.2: the Turkish walk card says Yürüyerek', () => {
    stubbed and everything else relocalise calls left undefined (it wraps each call in its own try). A search is: two cards open. */
 function langKit() {
   const els = {}, el = () => ({ classList: { add() {}, remove() {}, toggle() {} }, style: {}, innerHTML: '' });
-  const ctx = { optsGen: 0, currentOpts: [], currentOptIdx: 0, routeToken: 0, goState: null, chips: 0, shown: [], focus: 0,
+  // relocalise sweeps the zero-argument render* functions; RELOCALISE_SKIP is the app's opt-out list
+  const RELOCALISE_SKIP = new Set(['renderOptChips']);
+  const ctx = { RELOCALISE_SKIP, optsGen: 0, currentOpts: [], currentOptIdx: 0, routeToken: 0, goState: null, chips: 0, shown: [], focus: 0,
     routeLayer: { clearLayers() {} }, clearRouteFocus() {}, setPoint() {}, setRouteFocus() { ctx.focus++; },
     renderOptChips() { ctx.chips++; }, showItinerary(res, it) { ctx.shown.push(it); ctx.goCurrent = { res, it }; }, goCurrent: null,
     plannerMode: 'trip', endpointLayer: { clearLayers() {} }, routeToken: 0, pickMode: null, renderEndpoints() {}, rebuildAdvRows() {}, drawAdvMarkers() {}, itinRefs: () => new Set(),
@@ -113,7 +115,7 @@ function langKit() {
     assert.ok(m, 'the ' + id + ' handler is found'); return /^\w+$/.test(m[1]) ? m[1] + '();' : m[1]; };
   const rf = /const reflow = \(\) => \{ if\(goCurrent\) showItinerary\(goCurrent\.res, goCurrent\.it\); \};/.exec(APP);
   assert.ok(rf, 'the Now/Depart/Arrive reflow is found');
-  vm.runInContext([fnSrc('abandonSearch'), ...(APP.includes('function dropTrip(') ? [fnSrc('dropTrip')] : []), ...(APP.includes('function clearTrip(') ? [fnSrc('clearTrip')] : []), fnSrc('setPlannerTab'), fnSrc('selectOption'), fnSrc('relocalise'), rf[0] + ' this.reflow = reflow;',
+  vm.runInContext([fnSrc('abandonSearch'), ...(APP.includes('function dropTrip(') ? [fnSrc('dropTrip')] : []), ...(APP.includes('function clearTrip(') ? [fnSrc('clearTrip')] : []), fnSrc('setPlannerTab'), fnSrc('selectOption'), fnSrc('i18nRoot'), fnSrc('languageRenderers'), fnSrc('relocalise'), rf[0] + ' this.reflow = reflow;',
     'this.clearClick = () => {' + handler('clear') + '};', 'this.clearRouteClick = () => {' + handler('clearRouteBtn') + '};'].join('\n'), ctx);
   ctx.search = () => { ctx.currentOpts = [{ res: {}, it: { n: 1 } }, { res: {}, it: { n: 2 } }]; ctx.currentOptIdx = 0; ++ctx.optsGen; };
   ctx.reset = () => { ctx.chips = 0; ctx.shown.length = 0; ctx.focus = 0; };
