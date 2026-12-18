@@ -2501,7 +2501,7 @@ const MUTATIONS = [
   {
     name: 'on a phone the pressed line is fitted under the panel',
     expect: 'pressing a line fits the whole line into the part of the map nothing covers',
-    apply: h => h.replace('br = [24, pr ? Math.max(40, Hh - pr.top + 12) : 100];', 'br = [24, 24];'),
+    apply: h => h.replace('br = [24, pr ? Math.max(40, (settled ? settled + (parseFloat(getComputedStyle(p).bottom) || 0) : Hh - pr.top) + 12) : 100];', 'br = [24, 24];'),
   },
   {
     name: 'a reminder\'s heads-up is given again and again',
