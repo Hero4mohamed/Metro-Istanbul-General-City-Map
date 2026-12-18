@@ -470,11 +470,20 @@ function setStepFree(on, rerun){ stepFreePref=!!on; try{localStorage.setItem('ir
 /* Fares come from the ACTIVE CITY's tariff, and the three cities genuinely price differently:
      İstanbul (İstanbulkart) — base + decreasing aktarma tiers, distance bands on Marmaray/
                                Metrobüs, ferries on their own tariff.
-     Ankara   (AnkaraKart)   — flat base + one flat transfer price.
+     Ankara   (Başkent Kart) — flat base + one flat transfer price.
      İzmir    (İzmirim Kart) — base, then transfers FREE inside the 90-min window (xfer:[0]);
                                İZBAN is charged separately and grants no transfer right.
    The generic walker below covers all three: any field a city omits is simply skipped. */
-const FARE = CITY.fare || {};   // V6.0 Wave 1a: a shell province has no fare table yet (no lines of its own)
+/* V6.0.2d: a tariff approved ahead of time travels with the current one as fare.next = { from:'YYYY-MM-DD', …the whole new
+   table }. From that day, by the clock in Türkiye (UTC+3 all year), it is the table; before it, the current one is. */
+function fareInForce(f, now){
+  if(!f) return {};                                  // V6.0 Wave 1a: a shell province has no fare table yet (no lines of its own)
+  if(!f.next || !f.next.from) return f;
+  const day = new Date(now.getTime() + 3*3600e3).toISOString().slice(0, 10);
+  if(day < f.next.from) return f;
+  const n = Object.assign({}, f.next); delete n.from; return n;
+}
+const FARE = fareInForce(CITY.fare, new Date());
 function bandFare(b,n){
   let i=b.bands.findIndex(x=>n<=x); if(i<0) i=b.bands.length-1;
   return b.min + (b.max-b.min)*(i/(b.bands.length-1));

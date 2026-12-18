@@ -113,7 +113,9 @@ test('worker: install keeps the six, intercity and the province map, and no shel
 test('shells: the app does not need a fare table (a shell province has none)', () => {
   assert.ok(!('fare' in cityFile('bayburt').city), 'shells carry no fare table');
   /* 02-settings.js read CITY.fare.cards at start-up: every shell province threw there (found by the Edge check, 11 Dec) */
-  assert.match(H.appScript(), /const FARE = CITY\.fare \|\| \{\};/);
+  /* V6.0.2d: through fareInForce, which gives a missing table back as {} (v602d.test.cjs runs it) */
+  assert.match(H.appScript(), /const FARE = (CITY\.fare \|\| \{\}|fareInForce\(CITY\.fare, new Date\(\)\));/);
+  assert.match(H.appScript(), /if\(!f\) return \{\};/);
 });
 
 /* ---------- Task 4: the worker keeps recently opened provinces (raynet-recent-v1) ---------- */
