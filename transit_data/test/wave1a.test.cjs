@@ -94,9 +94,10 @@ test('loader: ?city=konya opens Konya\'s shell', async () => {
   assert.strictEqual(ctx.__TM.id, 'konya');
 });
 
-test('page: index.html stays under 1.65 MB with 81 stubs', () => {
+test('page: index.html stays under 1.7 MB with 81 stubs', () => {
+  /* 1.65 MB until V6.0.3: V6.0.2d's fare notes, #64's plural forms and V6.0.3's plan-card words put it 2 KB over (words and code, no city data) */
   const n = Buffer.byteLength(H.read('index.html').split('\r\n').join('\n'));   // V6.0.2b: counted as deployed (LF); a Windows checkout adds a CR per line, 21 KB
-  assert.ok(n < 1.65 * 1024 * 1024, 'index.html is ' + (n / 1048576).toFixed(2) + ' MB');
+  assert.ok(n < 1.7 * 1024 * 1024, 'index.html is ' + (n / 1048576).toFixed(2) + ' MB');
 });
 
 test('worker: install keeps the six, intercity and the province map, and no shell', () => {
