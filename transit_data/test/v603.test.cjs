@@ -111,7 +111,11 @@ test('v603: the line is framed above the card where the card WILL be, not where 
 /* ---- Task 4: a language change redraws everything already on screen ---- */
 test('v603: a language change redraws Settings, Friends, the account box, the province picker and an open line card', () => {
   const r = fnOf('01-i18n.js', 'relocalise');
-  for (const fn of ['offRender', 'renderRemList', 'refreshInstallRow', 'refreshDiagRow', 'renderAccount', 'renderFriends', 'ppRelocalise', 'refreshOpenLine'])
+  /* the sweep (languageRenderers) reaches every zero-argument render*; the rest are called by name */
+  assert.match(r, /languageRenderers\(\)/, 'relocalise sweeps the render functions');
+  for (const [fn, file] of [['renderRemList', '22b-reminders.js'], ['renderAccount', '22c-account.js'], ['renderFriends', '22d-friends.js']])
+    assert.match(SRC(file), new RegExp('function ' + fn + '\\(\\)'), fn + ' takes no argument, so the sweep reaches it');
+  for (const fn of ['offRender', 'refreshInstallRow', 'refreshDiagRow', 'ppRelocalise', 'refreshOpenLine'])
     assert.ok(new RegExp('\\b' + fn + '\\(').test(r), 'relocalise calls ' + fn);
 });
 test('v603: an open picker redraws its words, names, chips, region strip and region crumb', () => {

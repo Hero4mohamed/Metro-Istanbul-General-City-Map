@@ -127,7 +127,7 @@ function _psRows(it, fare){
       const hw=s.bus?busHeadway(s.ref):null;
       return '<div class="ps-step"><span class="ps-dot" style="background:'+col+'"></span><div class="ps-b">'+
         '<div class="ps-t"><span class="ps-badge" style="background:'+col+';color:'+inkOn(col)+'">'+svgEsc(s.ref)+'</span>'+label+'</div>'+
-        '<div class="ps-m">'+svgEsc(s.from)+' → '+svgEsc(s.to)+' · '+s.stops+' '+(s.stops===1?t('stop_one'):t('stop_many'))+
+        '<div class="ps-m">'+svgEsc(s.from)+' → '+svgEsc(s.to)+' · '+fmtNum(s.stops)+' '+tn('stop', s.stops)+
         (hw?' · '+t('busEvery')+' ~'+hw+' '+t('minUnit'):'')+'</div></div>'+
         '<div class="ps-f">'+(fl?(lb => lb.cls?'<span class="'+lb.cls+'">'+svgEsc(lb.text)+'</span>':lb.text)(fareLegLabel(fl, _psFmtTL)):'')+'</div></div>';
     }
@@ -229,7 +229,7 @@ function stepsHTML(it){
       const fare = fl ? (lb => `<span class="st-fare${lb.cls?' '+lb.cls:''}">🎫 ${svgEsc(lb.text)}</span>`)(fareLegLabel(fl, fmtTL)) : '';
       return `<div class="step"><div class="rail"><span class="nd" style="border-color:${c}"></span><span class="pipe" style="background:${c}"></span></div>
         <div class="tx"><div class="nm"><span class="badge" style="background:${c};color:${inkOn(c)}">${s.bus?'🚌 '+s.ref:s.ref}</span>${label}${fare}<button class="st-avoid" data-ref="${attrEsc(s.ref)}" title="${attrEsc(t('avoidThis'))}">⊘</button></div>
-        <div class="mt">${s.from} → ${s.to} · ${s.stops} ${s.stops===1?t('stop_one'):t('stop_many')}${freq}</div>${alt}</div></div>`;
+        <div class="mt">${s.from} → ${s.to} · ${fmtNum(s.stops)} ${tn('stop', s.stops)}${freq}</div>${alt}</div></div>`;
     } else {
       const c = s.bus ? BUS_COLOR : colorForLine(s.ref);
       const x = xferFor(ix);
