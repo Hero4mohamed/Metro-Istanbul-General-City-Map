@@ -486,9 +486,12 @@ test('review: in the name dialog Enter saves only from the name box, and Tab sta
   assert.match(f, /e\.key === 'Tab'/, 'Tab leaves the dialog for the page behind it');
 });
 test('review: a language switch redraws the favourites list and the profile button', () => {
-  const r = fnSrc('relocalise');
-  assert.match(r, /renderFavs\(\)/, 'the favourites list stays in the old language');
-  assert.match(r, /renderProfileBtn\(\)/, 'the profile button keeps the old language');
+  /* Named in relocalise until the list was replaced by a sweep of every zero-argument render*.
+     Reachability is the thing to hold: both must still take no arguments. */
+  const r = fnSrc('relocalise'), s = APP();
+  assert.match(r, /languageRenderers\(\)/, 'relocalise no longer sweeps the render functions');
+  assert.match(s, /\bfunction renderFavs\(\)/, 'renderFavs takes an argument now, so the favourites list will stay in the old language');
+  assert.match(s, /\bfunction renderProfileBtn\(\)/, 'renderProfileBtn takes an argument now, so the profile button will keep the old language');
 });
 test('review: the empty favourites hint tells a computer user how to drop a pin too', () => {
   const s = APP();

@@ -100,5 +100,10 @@ test('airports: every language has every line, with the places for the site and 
   for (const k of keys) assert.strictEqual((APP.match(new RegExp('[ ,{]' + k + ':"', 'g')) || []).length, 4, k + ' is not in all four languages');
   assert.strictEqual((APP.match(/airOpen:"[^"]*\{site\}/g) || []).length, 4, 'a language has no place for the site in "Open the live board on …"');
   assert.strictEqual((APP.match(/airPick:"[^"]*\{name\}/g) || []).length, 4, 'a language has no place for the airport name');
-  assert.ok(/currentTab==='airport'\) renderAirports\(\)/.test(fnSource(APP, 'relocalise')), 'changing the language leaves the Airports card in the old one');
+  /* relocalise used to name renderAirports; it now sweeps every zero-argument render* instead,
+     because the hand-written list fell 18 functions behind and a switch to Arabic left 68 pieces
+     of English on screen. What must stay true is that renderAirports is still REACHABLE by the
+     sweep: a render function that grows a parameter drops out of it without a word. */
+  assert.ok(/languageRenderers\(\)/.test(fnSource(APP, 'relocalise')), 'relocalise no longer sweeps the render functions');
+  assert.ok(/\bfunction renderAirports\(\)/.test(APP), 'renderAirports takes an argument now, so the language sweep cannot reach it and the Airports card will keep the old language');
 });

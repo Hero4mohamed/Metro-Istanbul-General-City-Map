@@ -193,7 +193,7 @@ function renderBusList(q){
   }
   const shown = res.slice(0, 150);
   document.getElementById('busCount').innerHTML =
-    svgEsc(res.length + ' ' + (res.length!==1?t('busLinesMany'):t('busLines')) +
+    svgEsc(fmtNum(res.length) + ' ' + tn('busLine', res.length) +
            (res.length>shown.length ? ' · '+t('showingFirst')+' '+shown.length : '')) +
     /* Ankara and İzmir routes are community-mapped in OpenStreetMap, not an operator feed.
        Say so, rather than let a partial directory read as the whole network. */

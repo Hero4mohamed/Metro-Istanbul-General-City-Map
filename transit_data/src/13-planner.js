@@ -1287,7 +1287,7 @@ function renderGo(){
     col = st.bus?BUS_COLOR:colorForLine(st.ref);
     icon = st.bus?'🚌':mGlyph(lineByRef[st.ref]&&lineByRef[st.ref].kind, false);
     const remaining=Math.max(0,(st.stops.length-1)-goState.stopIdx);
-    big = remaining>0 ? `${t('getOffIn')} ${remaining} ${remaining===1?t('stop_one'):t('stop_many')}` : `${t('getOffNow')} · ${st.to}`;
+    big = remaining>0 ? `${t('getOffIn')} ${fmtNum(remaining)} ${tn('stop', remaining)}` : `${t('getOffNow')} · ${st.to}`;
     sub = `→ ${st.to}`; badge=st.ref;
   } else if(st.type==='transfer'){ icon='⇄'; col='var(--gold)'; big=`${t('transferAt')} ${st.at}`; sub=`${t('take')} ${st.ref}`; badge=st.ref; }
   else {
@@ -1352,7 +1352,7 @@ function renderPassport(){
   const grid=lines.map(l=>{ const on=rideRidden.has(l.ref); return `<span class="pp-badge ${on?'on':''}" style="${on?`background:${l.color};color:${inkOn(l.color)}`:''}">${svgEsc(l.ref)}</span>`; }).join('');
   document.getElementById('passBody').innerHTML =
     `<div class="pp-stats"><div class="pp-stat"><b>${rideRidden.size}</b><span>/ ${lines.length} ${t('linesRidden')}</span></div>`
-    +`<div class="pp-stat"><b>${rideTrips}</b><span>${rideTrips===1?t('tripOne'):t('tripMany')}</span></div>`
+    +`<div class="pp-stat"><b>${fmtNum(rideTrips)}</b><span>${tn('trip', rideTrips)}</span></div>`
     +`<div class="pp-stat"><b>${Math.round(rideKm)}</b><span>km</span></div></div>`
     +`<div class="pp-grid">${grid}</div><div class="pp-note">${t('passportNote')}</div>`;
 }

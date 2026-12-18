@@ -115,7 +115,7 @@ function journeySVG(it,res){
     } else {
       P.push(`<rect x="${x0}" y="${TY-4}" width="${(x1-x0).toFixed(1)}" height="8" rx="4" fill="${sg.color}"/>`);
       const lab=(sg.bus?'🚌 ':mGlyph(sg.kind)+' ')+sg.ref;
-      const sub=sg.stops!=null?('  ·  '+sg.stops+' '+(sg.stops===1?t('stop_one'):t('stop_many'))):'';
+      const sub=sg.stops!=null?('  ·  '+fmtNum(sg.stops)+' '+tn('stop', sg.stops)):'';
       P.push(svgPill(mx, TY-13, lab+sub, sg.color, inkOn(sg.color)));
     }
   });
