@@ -110,7 +110,9 @@ function fitLineInView(line){
   if(IS_MOBILE){
     const tb = document.querySelector('.topbar');
     tl = [24, (tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 60) + 12];
-    br = [24, pr ? Math.max(40, Hh - pr.top + 12) : 100];
+    /* V6.0.3: where the card will settle */
+    const settled = pr && typeof dragHeights === 'function' ? Math.min(p.scrollHeight, dragHeights(p).low) : 0;
+    br = [24, pr ? Math.max(40, (settled ? settled + (parseFloat(getComputedStyle(p).bottom) || 0) : Hh - pr.top) + 12) : 100];
   } else {
     const c = document.querySelector('.controls'), cr = c ? c.getBoundingClientRect() : null;
     tl = [pr ? pr.right + 24 : 30, 30];

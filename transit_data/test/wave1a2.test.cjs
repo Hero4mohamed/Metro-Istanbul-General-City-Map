@@ -63,7 +63,8 @@ test('zoom: a new level starts from the whole view again', () => {
     const body = s.slice(s.indexOf('function ' + fn + '('), s.indexOf('\n}', s.indexOf('function ' + fn + '(')));
     assert.match(body, /ppUserReset\(\)/, fn + ' keeps the old zoom');
   }
-  assert.match(H.read('transit_data/app.template.html'), /\.pp-pl\{[^}]*calc\(11px \/ var\(--pp-s,1\) \/ var\(--pp-z,1\)\)/, 'names grow with the zoom instead of staying readable');
+  /* V6.0.3: in screen pixels (--pp-u), and against the label zoom (--pp-zl) so they grow a little as you zoom in, never shrink */
+  assert.match(H.read('transit_data/app.template.html'), /\.pp-pl\{[^}]*calc\(12px \* var\(--pp-u,1\) \/ var\(--pp-s,1\) \/ var\(--pp-zl,1\)\)/, 'names grow with the zoom instead of staying readable');
 });
 
 /* ---- small fixes from the Wave 1a final review ---- */

@@ -136,7 +136,8 @@ const PHASE_LOOK = {
   hold:         { dash:'3,7',  dw:-0.1, op:0.7  },
   /* round dots with no outline: a 1px butt-capped dot inside a pale halo was invisible, and the halo
      alone read as a white line */
-  vision:       { dash:'0.1,8', dw:0, op:0.8, cap:'round', bare:true },
+  /* V6.0.3: a thread under the dots */
+  vision:       { dash:'0.1,8', dw:0, op:0.8, cap:'round', bare:true, thread:true },
 };
 const lineLayers = {};      // ref -> {group, on, live}
 const lineByRef = {};
@@ -173,9 +174,9 @@ NETWORK.forEach(line => {
       linePolys.push({ pl:core, base:wt, baseOp:0.62, ref:line.ref });
       return;
     }
-    const gw = wt + (live?7:4);
+    const thread = !!(look && look.thread), gw = thread ? wt : wt + (live?7:4), gOp = thread ? 0.4 : (live?0.16:0.10);
     const glow = sharedPolyline(line, pi, path, { renderer:lineRenderer, color:line.color, weight:gw,
-                            opacity: live?0.16:0.10, lineCap:'round', lineJoin:'round' });
+                            opacity: gOp, lineCap:'round', lineJoin:'round' });
     const core = sharedPolyline(line, pi, path, { renderer:lineRenderer, color:line.color, weight:wt,
                             opacity: coreOp, lineCap:look ? (look.cap || 'butt') : 'round', lineJoin:'round', dashArray:dash });
     [glow,core].forEach(pl => {
@@ -188,8 +189,8 @@ NETWORK.forEach(line => {
        the entry remembers both widths and applyLineStyle() decides which this experience gets —
        no second polyline per path, which on 95 lines would have doubled the canvas work. */
     const coreE = { pl:core, base:wt, baseOp:coreOp, ref:line.ref };
-    const glowE = { pl:glow, base:gw, glow:true, baseOp:(live?0.16:0.10), ref:line.ref,
-                    color:line.color, glowBase:gw, coreBase:wt, pair:coreE, solidCasing:!live, bare:!!(look && look.bare) };
+    const glowE = { pl:glow, base:gw, glow:true, baseOp:gOp, ref:line.ref,
+                    color:line.color, glowBase:gw, coreBase:wt, pair:coreE, solidCasing:!live, bare:!!(look && look.bare), thread:!!(look && look.thread) };
     linePolys.push(glowE, coreE);
   });
   lineLayers[line.ref] = { group:grp, on:true, live };
@@ -328,6 +329,7 @@ function applyLineStyle(){
   const glowOp = (typeof uiStyle !== 'undefined') ? (uiStyle === 'calm' ? 0.07 : (uiStyle === 'paper' ? 0 : null)) : null;
   linePolys.forEach(o => {
     if(!o.glow) return;
+    if(o.thread){ o.base = o.glowBase; o.pl.setStyle({ color:o.color, opacity:o.baseOp, dashArray:null }); return; }
     if(atlas){
       o.base = o.coreBase + (o.solidCasing ? CASING_PAD_PLANNED : CASING_PAD);
       // a dashed line (planned, branch, suspended) gets a dashed outline, or the solid outline

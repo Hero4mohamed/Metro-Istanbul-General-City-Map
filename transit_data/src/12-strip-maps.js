@@ -131,7 +131,10 @@ function journeySVG(it,res){
 }
 function journeyHTML(it,res){ const s=journeySVG(it,res); return s ? `<div class="jmap-h">${t('journeyMap')}</div><div class="jmap-scroll">${s}</div>` : ''; }
 
-function openLine(line){
+let lastLine = null;
+function openLine(line, opts){
+  const keepView = !!(opts && opts.keepView);   // V6.0.3
+  lastLine = line;
   selected = null; document.getElementById('stn').classList.remove('show');
   const live = isLive(line);
   curLineRef = live ? line.ref : null;   // only live lines can be followed for alerts
@@ -176,7 +179,7 @@ function openLine(line){
     if(stripBt0) stripBt0.style.display = stripHTML0 ? '' : 'none';
     ['lpConnBt','lpConn','lpExpBt','lpExp','lpSrcNote'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
     document.getElementById('linp').classList.add('show');
-    showLineOnMap(line);
+    if(!keepView) showLineOnMap(line);
     return;
   }
   ['lpConnBt','lpConn','lpExpBt','lpExp','lpSrcNote'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=''; });
@@ -203,7 +206,7 @@ function openLine(line){
     ? `<div class="planned-banner">◷ ${line.status||'Planned'}${line.launch?(' · targeting '+fmtLaunch(line.launch)):''}<span>Excluded from live pathfinding &amp; carriage simulation until launch.${line.approx?' ⚠ Approximate alignment — hand-placed from the published station list.':''}</span></div>`
     : (conns.length
         ? conns.map(c=>`<div class="cn"><span class="at">${c.at}</span><span class="ls">${c.others.map(r=>`<span class="badge" style="background:${colorForLine(r)};color:${inkOn(colorForLine(r))}">${r}</span>`).join('')}</span></div>`).join('')
-        : '<div class="none">Terminus-to-terminus · no mid-line interchanges.</div>');
+        : `<div class="none">${t('lnNoConn')}</div>`);
   if(!live){
     document.getElementById('lpExp').innerHTML =
       `<div class="exp"><div class="exp-n">${official}</div><div class="exp-m"><span class="exp-s wip">${line.status||'Planned'}</span> · ${line.launch?fmtLaunch(line.launch):'date TBC'}</div></div>`;
@@ -212,11 +215,16 @@ function openLine(line){
     document.getElementById('lpExp').innerHTML = exp.length
       ? exp.map(e=>{ const cls=/oper/i.test(e.status)?'ok':(/constr|test/i.test(e.status)?'wip':'plan');
           return `<div class="exp"><div class="exp-n">${e.name}</div><div class="exp-m"><span class="exp-s ${cls}">${e.status}</span> · ${e.opening}</div></div>`; }).join('')
-      : '<div class="none">No active expansion projects on record.</div>';
+      : `<div class="none">${t('lnNoExp')}</div>`;
   }
   document.getElementById('linp').classList.add('show');
   if(typeof setLineGlow === 'function') setLineGlow(line);      // the line this panel is about glows on the map (12a-line-glow.js)
-  showLineOnMap(line);
+  if(!keepView) showLineOnMap(line);
+}
+/* V6.0.3 */
+function refreshOpenLine(){
+  const p = document.getElementById('linp');
+  if(lastLine && p && p.classList.contains('show')) openLine(lastLine, { keepView:true });
 }
 /* V4.6.2: opening a line also brings it into view, in the part of the map the panel does not cover; on a phone an open sheet steps
    aside first, so the panel and the line are seen together */

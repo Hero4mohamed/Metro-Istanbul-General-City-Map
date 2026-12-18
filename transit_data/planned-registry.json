@@ -302,7 +302,7 @@
     { "id": "m2-camlikule-fuar", "city": "izmir", "ref": "M2 Fuar İzmir", "partOf": "M2", "kind": "subway", "color": "#B8860B", "colorSource": "assigned", "driverless": true,
       "official": "M2 · Çamlıkule – Fuar İzmir (2nd stage)", "officialTr": "M2 · Çamlıkule – Fuar İzmir (2. Etap)",
       "status": "Under construction", "owner": "İzmir Büyükşehir Belediyesi", "operator": "İzmir Metro A.Ş.",
-      "target": { "text": "End of 2027 for the tunnels", "end": "2027-12-31", "asOf": "2026-06-01", "src": "ankahaber_buca" },
+      "target": { "text": "End of 2027 for the tunnels", "opening": false, "end": "2027-12-31", "asOf": "2026-06-01", "src": "ankahaber_buca" },
       "notes": ["Three more stations take the line to 14 (İzmir BB) or 15 (a June 2026 press report) and a total of 17.8 km; the tunnels were expected to reach Fuar İzmir by the end of 2027 — a date for the tunnels, not for opening."],
       "stations": 3,
       "osm": { "names": ["^Üçyol-Fuar İzmir Metro Hattı 2"], "status": "construction" },

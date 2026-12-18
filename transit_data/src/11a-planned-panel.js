@@ -34,8 +34,7 @@ function planFact(label, value){
 }
 function planMoney(v){ return v ? String(v).replace(/\s*\+\s*KDV/i, ' + VAT') : ''; }
 
-/* the station list: the OFFICIAL names when the operator published them, each marked if it can
-   be found on the mapped alignment; otherwise whatever stations were mapped */
+/* the station list: the operator's names if published, else the mapped ones; it agrees with the box (V6.0.3) */
 function planStations(line){
   const official = line.stationNames && line.stationNames.length ? line.stationNames : null;
   const mapped = line.stations || [];
@@ -50,10 +49,17 @@ function planStations(line){
     : mapped.map(s => ({ name:s.name, at:s }));
   if(!rows.length) return `<div class="pl-none">${svgEsc(t('vNoStations'))}</div>`;
   const on = rows.filter(r => r.at).length;
-  const head = official ? `${t('vOfficialStns')} · ${rows.length}` : `${t('vStations')} · ${rows.length}`;
+  const parent = line.partOf && typeof NETWORK !== 'undefined' ? NETWORK.filter(l => l.ref === line.partOf && l !== line) : [];
+  const parentKeys = new Set(parent.flatMap(l => (l.stations || []).map(s => key(s.name))));
+  rows.forEach(r => { r.joins = !official && parentKeys.has(key(r.name)); });
+  const own = rows.filter(r => !r.joins).length;
+  const head = official
+    ? `${t(line.stationCount && rows.length > line.stationCount ? 'vWholeStns' : 'vOfficialStns')} · ${rows.length}`
+    : `${t(line.stationCount ? 'vStations' : 'vMappedSoFar')} · ${own}`;
   const sub = official ? `<span>${on}/${rows.length} ${svgEsc(t('vMapped'))}</span>` : '';
+  const tag = r => r.joins ? ` <small class="pl-joins">${svgEsc(t('vJoinsLine').replace('{l}', line.partOf))}</small>` : '';
   return `<div class="pl-h">${svgEsc(head)}${sub}</div><ol class="pl-stns">` + rows.map(r =>
-    r.at ? `<li class="go" data-lat="${r.at.lat}" data-lng="${r.at.lng}" tabindex="0" role="button">${svgEsc(r.name)}</li>`
+    r.at ? `<li class="go${r.joins ? ' joins' : ''}" data-lat="${r.at.lat}" data-lng="${r.at.lng}" tabindex="0" role="button">${svgEsc(r.name)}${tag(r)}</li>`
          : `<li>${svgEsc(r.name)}</li>`).join('') + '</ol>';
 }
 
@@ -110,15 +116,15 @@ function wirePlannedPanel(root){
   });
 }
 
-/* the figures in the three stat cells: the OFFICIAL length and station count when the operator
-   published them (a straight count of what happens to be mapped would understate both) */
+/* the three boxes: only PUBLISHED counts and years, else — (V6.0.3); a mapped length says so */
 function plannedStats(line){
-  const km = line.km || (line.official_facts && line.official_facts.lengthKm) || (line._lenAll || line._len) / 1000;
-  const n = line.stationCount || (line.stationNames && line.stationNames.length) || line.stations.length || 0;
-  const yr = planYear(line.target);
-  return `<div class="c"><b>${distNum(km).toFixed(1)}</b><span>${distUnit()}</span></div>
+  const pub = line.km || (line.official_facts && line.official_facts.lengthKm);
+  const km = pub || (line._lenAll || line._len) / 1000;
+  const n = line.stationCount || (line.stationNames && line.stationNames.length) || 0;
+  const yr = line.target && line.target.opening === false ? '' : planYear(line.target);
+  return `<div class="c"><b>${distNum(km).toFixed(1)}</b><span>${pub ? distUnit() : t('vKmMapped').replace('{u}', distUnit())}</span></div>
      <div class="c"><b>${n || '—'}</b><span>${t('stationsLower')}</span></div>
-     <div class="c"><b style="font-size:${yr ? '15px' : '11px'}">${yr || t('soonWord')}</b><span>${t('targetOpen')}</span></div>`;
+     <div class="c"><b style="font-size:${yr ? '15px' : '11px'}">${yr || '—'}</b><span>${t('targetOpen')}</span></div>`;
 }
 
 /* the Vision legend: one group per stage, each chip a project. The header says how many and how
