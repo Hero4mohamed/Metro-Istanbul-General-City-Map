@@ -4216,7 +4216,7 @@ const MUTATIONS = [
   {
     name: "wave1a: a province with no fare table stops the app",
     expect: "shells: the app does not need a fare table",
-    apply: h => h.replace("const FARE = CITY.fare || {};", "const FARE = CITY.fare;"),
+    apply: h => h.replace("if(!f) return {};", "if(!f) return f;"),   // V6.0.2d: the {} now comes from fareInForce
   },
   /* the final review fixes (11 Dec 2026) */
   {
@@ -4875,6 +4875,60 @@ const MUTATIONS = [
     file: "transit_data/eskisehir-lines.json",
     expect: "v602c: the nine EsTram lines carry the operator’s numbers and ends",
     apply: h => { const L = JSON.parse(h), l = L.find(x => x.ref === '1'); l.stations.push({ name: 'Uluönder', lat: 39.78955, lng: 30.48509 }); return JSON.stringify(L); },
+  },
+  /* ---- V6.0.2d: fares up to the operators' tables (18 Dec 2026). Run: MUT_ONLY="v602d:" ---- */
+  {
+    name: "v602d: Ankara still charges the old 35 ₺",
+    file: "transit_data/city-ankara.json",
+    expect: "v602d: Ankara charges EGO",
+    apply: h => { const O = JSON.parse(h); O.city.fare.cards.tam.base = 35; return JSON.stringify(O); },
+  },
+  {
+    name: "v602d: Ankara's student transfer is the old 10 ₺",
+    file: "transit_data/city-ankara.json",
+    expect: "v602d: Ankara charges EGO",
+    apply: h => { const O = JSON.parse(h); O.city.fare.cards.ogrenci.xfer = [10]; return JSON.stringify(O); },
+  },
+  {
+    name: "v602d: Bursa's transfer is the old 23 ₺",
+    file: "transit_data/city-bursa.json",
+    expect: "v602d: Bursa charges Burulaş",
+    apply: h => { const O = JSON.parse(h); O.city.fare.cards.tam.xfer = [23]; return JSON.stringify(O); },
+  },
+  {
+    name: "v602d: Antalya's student fare is the old 15 ₺",
+    file: "transit_data/city-antalya.json",
+    expect: "v602d: Antalya charges AntalyaKart",
+    apply: h => { const O = JSON.parse(h); O.city.fare.cards.ogrenci.base = 15; return JSON.stringify(O); },
+  },
+  {
+    name: "v602d: Ankara's note still quotes 35 ₺ + 17 ₺",
+    expect: "v602d: the fare notes name the new tariffs",
+    apply: h => h.replace("40₺ per boarding + 20₺ per transfer", "35₺ per boarding + 17₺ per transfer"),
+  },
+  {
+    name: "v602d: a dated tariff switches on by UTC, three hours late",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602d: fare.next = { from",
+    apply: h => h.replace("new Date(now.getTime() + 3*3600e3)", "new Date(now.getTime())"),
+  },
+  {
+    name: "v602d: a dated tariff never switches on",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602d: fare.next = { from",
+    apply: h => h.replace("if(day < f.next.from) return f;", "if(day < f.next.from || true) return f;"),
+  },
+  {
+    name: "v602d: the switched-on table keeps its from date",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602d: fare.next = { from",
+    apply: h => h.replace("delete n.from; return n;", "return n;"),
+  },
+  {
+    name: "v602d: the app reads CITY.fare and skips the date switch",
+    file: "transit_data/src/02-settings.js",
+    expect: "v602d: the app takes its fare table through fareInForce",
+    apply: h => h.replace("const FARE = fareInForce(CITY.fare, new Date());", "const FARE = CITY.fare || {};"),
   },
 ];
 
