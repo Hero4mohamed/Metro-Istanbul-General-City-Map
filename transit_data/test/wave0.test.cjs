@@ -122,8 +122,9 @@ test('page: no city data is built into index.html', () => {
      CLDR helper in four languages (about 3 KB: words and code, no city data), and V6.0.2d the 2027-ready fare notes in four
      languages (about 2 KB: words and code), and V6.0.3 the plan-card words and the picker and language-switch code (about
      4 KB: words and code), and V6.0.4 the due-date and not-yet-open words in four languages, M12's source note and the
-     watcher's card code (about 2.5 KB; M12 itself is in the city file), so the bar is 612 KB */
-  assert.ok(v52 - now >= 612000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+     watcher's card code (about 2.5 KB; M12 itself is in the city file), and V6.1 the TurkMaps AI test switch in four
+     languages and the relay loop (about 4 KB; the AI itself runs on the relay), so the bar is 608 KB */
+  assert.ok(v52 - now >= 608000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {

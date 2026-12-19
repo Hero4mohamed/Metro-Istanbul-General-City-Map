@@ -1282,9 +1282,11 @@
   /* ---------- assistant orb + panel ---------- */
   /* the Android app (Google Play) has no Claude layer, so the box for the key is not shown (00a-play-build.js adds .play-app) */
   .play-app #aiKeyRow{display:none !important;}
+  .play-app #aiCloudRow{display:none !important;}
+  .ai-tag{font-size:var(--fs-5);color:var(--dim);margin-top:4px}
   /* V4.8.2: the owner's developer options (22g-devmode.js adds .dev-on): data sources, the key box and the assistant ("Ask the map",
      still being developed, and the pin's "Near here" that opens it) are hidden from everyone else */
-  html:not(.dev-on) #provRow, html:not(.dev-on) #aiKeyRow, html:not(.dev-on) #aiOrb, html:not(.dev-on) #aiPanel,
+  html:not(.dev-on) #provRow, html:not(.dev-on) #aiKeyRow, html:not(.dev-on) #aiCloudRow, html:not(.dev-on) #aiOrb, html:not(.dev-on) #aiPanel,
   html:not(.dev-on) [data-pin="N"]{display:none !important;}
   /* V4.8.2: the feedback form */
   .fb-kind{margin:6px 0;}
@@ -2497,6 +2499,11 @@ body.reduce-motion .pp-ro{animation:none}
           <button class="off-btn ghost" id="aiKeyClear" data-i18n="aiKeyClear">Clear</button>
         </div>
         <div class="sp-note" id="aiKeyNote"></div>
+      </div>
+      <!-- V6.1: TurkMaps AI through the relay's Workers AI, the owner's private test (19-assistant.js aiCloudOn) -->
+      <div class="sp-item sp-row sp-col" id="aiCloudRow"><span data-i18n="aiCloudLabel">TurkMaps AI (test)</span>
+        <div class="off-wrap"><button class="off-btn" id="aiCloudBtn"></button></div>
+        <div class="sp-note" id="aiCloudNote"></div>
       </div>
       <!-- V4.8.2: feedback by the person's own email app, to the app's contact address (it was a public GitHub page) -->
       <div class="sp-item sp-row sp-col" id="fbRow"><span data-i18n="fbLabel">Send feedback</span>

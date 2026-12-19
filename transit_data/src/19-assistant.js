@@ -941,8 +941,12 @@ function transportTool(name, args){
   }
 
   async function answer(q){
-    // A key in Settings routes the question through Claude first; no key, a failed call or an
-    // empty reply all fall through to the local parser, which needs no network at all.
+    // V6.1 Cloud AI test first, then a Claude key; anything else falls through to the local parser (no network).
+    if(aiCloudOn()){
+      const said = await aiRelayAsk(q, { city: CITY_ID, language: lang }, runAiTool,
+        b => fetch(LIVE_RELAY + "/ai/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(b) }).then(r => r.json()));
+      if(said){ aiSay(aiReplyHTML(said) + '<div class="ai-tag">' + svgEsc(t("aiTestTag")) + "</div>"); return; }
+    }
     if(aiKey()){
       try{
         const said = await aiLLM(q);
@@ -1306,6 +1310,39 @@ function refreshDiagRow(){
    your own key it is written to localStorage on this device and sent to api.anthropic.com and
    nowhere else — it is never committed, never bundled, and never reaches this repo. */
 function aiKey(){ if(PLAY_APP) return ""; try{ return localStorage.getItem("irn_ai_key") || ""; }catch(e){ return ""; } }   // the Android app has no Claude layer (see 00a-play-build.js)
+/* V6.1 TurkMaps AI test: the relay's Workers AI (relay/src/ai.mjs); developer options only */
+function aiCloudOn(){ return !PLAY_APP && devOn() && lsStr('irn_ai_cloud') === '1'; }
+/* the relay names tools, the phone runs them; the reply, or null so the phone answers itself */
+async function aiRelayAsk(q, where, run, post){
+  const rounds = [];
+  for(let i = 0; i < 5; i++){
+    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds }); }catch(e){ return null; }
+    if(!r || r.status !== 'needs_tools') return r && r.status === 'final' && r.reply ? String(r.reply) : null;
+    if(!Array.isArray(r.calls) || !r.calls.length) return null;
+    const results = [];
+    for(const c of r.calls){
+      let o; try{ o = await run(c.name, c.arguments || {}); }catch(e){ o = { error: String((e && e.message) || e) }; }
+      results.push({ id: c.id, name: c.name, content: JSON.stringify(o).slice(0, 4000) });
+    }
+    rounds.push({ calls: r.calls, results });
+  }
+  return null;
+}
+/* escaped first; then only the model's **bold** and line breaks become markup */
+function aiReplyHTML(s){ return svgEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
+function refreshAiCloudRow(){
+  const b = document.getElementById('aiCloudBtn'), n = document.getElementById('aiCloudNote'), on = lsStr('irn_ai_cloud') === '1';
+  if(b) b.textContent = t(on ? 'aiCloudTurnOff' : 'aiCloudTurnOn');
+  if(n) n.textContent = t(on ? 'aiCloudNoteOn' : 'aiCloudNoteOff');
+}
+(function(){
+  const b = document.getElementById('aiCloudBtn'); if(!b) return;
+  b.addEventListener('click', () => {
+    try{ if(lsStr('irn_ai_cloud') === '1') localStorage.removeItem('irn_ai_cloud'); else localStorage.setItem('irn_ai_cloud', '1'); }catch(e){}
+    refreshAiCloudRow();
+  });
+  refreshAiCloudRow();
+})();
 function refreshAiKeyRow(){
   const inp=document.getElementById("aiKeyIn"), note=document.getElementById("aiKeyNote");
   if(!inp || !note) return;
