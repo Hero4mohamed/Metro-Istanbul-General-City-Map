@@ -131,6 +131,13 @@ function journeySVG(it,res){
 }
 function journeyHTML(it,res){ const s=journeySVG(it,res); return s ? `<div class="jmap-h">${t('journeyMap')}</div><div class="jmap-scroll">${s}</div>` : ''; }
 
+/* V6.0.4: stations not open yet */
+function notYetOpenHTML(line){
+  const n = line.notYetOpen;
+  if(!n || !n.stations || !n.stations.length) return '';
+  return '<div class="ln-box" style="--sc:#8A8F98"><div class="ln-head"><span class="ln-mark" aria-hidden="true">◷</span>'
+    + svgEsc(t('lnNotYetOpen').replace('{s}', n.stations.join(', ')).replace('{y}', String(n.year))) + '</div></div>';
+}
 let lastLine = null;
 function openLine(line, opts){
   const keepView = !!(opts && opts.keepView);   // V6.0.3
@@ -161,7 +168,7 @@ function openLine(line, opts){
   /* the line's own notices, first thing under its name (V4.6, 12b-line-notices.js); a boat line also shows the ferry notices
      that name no line. A line that is not running yet has none. */
   { const ferry = line.kind === 'ferry', box = document.getElementById('lpNotices');
-    if(box) box.innerHTML = live ? lineNoticesHTML(lineNotices(line.ref, ferry ? 'ferry' : ''), ferry ? ferryGeneralNotices() : null) : '';
+    if(box) box.innerHTML = live ? notYetOpenHTML(line) + lineNoticesHTML(lineNotices(line.ref, ferry ? 'ferry' : ''), ferry ? ferryGeneralNotices() : null) : '';
     /* V4.6.2: a reminder for a stop on this line (22b-reminders.js); a line that is not running yet has no stops to be at */
     const rb = document.getElementById('lpRemind');
     if(rb){ rb.style.display = live && (line.stations || []).length >= 2 ? '' : 'none'; rb.dataset.ref = line.ref; rb.dataset.mode = ferry ? 'ferry' : 'rail'; } }

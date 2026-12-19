@@ -22,6 +22,7 @@ on:
 permissions:
   contents: write
   actions:  write               # lets it dispatch pages.yml - see the publish step
+  issues:   write               # V6.0.4: the opening watcher writes its one issue (see openings-watch.yml)
 
 concurrency:
   group: planned
@@ -83,7 +84,7 @@ jobs:
             const fs = require("fs");
             const r = JSON.parse(fs.readFileSync("transit_data/planned-report.json", "utf8"));
             const out = ["## Vision refresh", ""];
-            for (const k of ["unmatchedRegistry", "clipErrors", "statusDisagreements", "lengthDisagreements", "missingSources", "stale"]) {
+            for (const k of ["lostMatch", "unmatchedRegistry", "clipErrors", "statusDisagreements", "lengthDisagreements", "missingSources", "stale"]) {
               const v = r[k] || [];
               out.push("- **" + k + "**: " + v.length);
               for (const x of v) { out.push("  - " + x); console.log("::warning title=Vision " + k + "::" + x); }
@@ -135,3 +136,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --ref main
+
+      # V6.0.4: a project OpenStreetMap stopped matching (lostMatch above; process-planned.cjs kept its alignment) may have
+      # opened, as M12 had when it was retagged on 19 Dec 2026. Tell a person the same week instead of waiting for the daily watcher.
+      - name: Tell the opening watcher
+        if: steps.fetch.outputs.reached != 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node transit_data/check-openings.cjs --issue

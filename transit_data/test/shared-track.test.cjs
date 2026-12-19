@@ -271,7 +271,7 @@ test('the shifting Leaflet line moves its projected points by the shared info, a
 /* ---- the data: no train runs out and back over its own path (M1A, İZBAN and Kocaeli T3 did until 18 Nov 2026) ---- */
 test('data: no live line\'s train path runs out and back over itself', () => {
   const { repair } = require('../fix-backtracks.cjs');
-  for (const f of ['lines.json', 'ankara-lines.json', 'izmir-lines.json', 'bursa-lines.json', 'antalya-lines.json', 'kocaeli-lines.json', 'cable-lines.json', 't6-line.json', 'b2-line.json']) {
+  for (const f of ['lines.json', 'ankara-lines.json', 'izmir-lines.json', 'bursa-lines.json', 'antalya-lines.json', 'kocaeli-lines.json', 'cable-lines.json', 't6-line.json', 'm12-line.json', 'b2-line.json']) {
     for (const l of require(path.join(DATA, f))) {
       if (l.scope === 'planned' || l.scope === 'intercity' || !l.paths || !l.paths[0]) continue;
       const r = repair(l.paths[0], l.stations);

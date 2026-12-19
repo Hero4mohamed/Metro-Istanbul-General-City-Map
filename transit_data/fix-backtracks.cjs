@@ -16,7 +16,7 @@
 //   node transit_data/fix-backtracks.cjs --check   report only, write nothing (exit 1 if anything would change)
 const fs = require('fs'); const path = require('path');
 const DIR = __dirname;
-const CITY_FILES = ['lines.json', 'ankara-lines.json', 'izmir-lines.json', 'bursa-lines.json', 'antalya-lines.json', 'kocaeli-lines.json', 'cable-lines.json', 't6-line.json', 'b2-line.json'];
+const CITY_FILES = ['lines.json', 'ankara-lines.json', 'izmir-lines.json', 'bursa-lines.json', 'antalya-lines.json', 'kocaeli-lines.json', 'cable-lines.json', 't6-line.json', 'm12-line.json', 'b2-line.json'];
 const TOL = 12, BACK = 300, STEP = 10, MIN_DOUBLE = 200;
 const Rm = 6371000, toRad = d => d * Math.PI / 180;
 function meters(a, b) {

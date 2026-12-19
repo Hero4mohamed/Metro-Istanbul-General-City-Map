@@ -1,0 +1,35 @@
+name: Watch for line openings
+
+# V6.0.4. M12 opened on 19 Dec 2026 and the app went on showing it as "under construction": a line's status is set by a
+# person on purpose (planned-registry.json), and nothing told one to look. Once a day this lists what needs a look in ONE
+# GitHub issue, "Line openings to check" (GitHub emails the owner when it opens or changes), and closes it when the list
+# is empty: an opening date that has passed, and a project OpenStreetMap no longer matches (the weekly Vision job keeps
+# its alignment and marks it). It changes no data and commits nothing.
+# Metro İstanbul's own list of running lines is NOT read here: GitHub's servers cannot reach metro.istanbul (connection
+# timeouts since Oct 2026). The A02 phone reads it from a Turkish connection (Map Building\A02-Server, notices-dryrun.sh).
+
+on:
+  schedule:
+    - cron: '17 6 * * *'        # 09:17 in İstanbul
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: openings-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: List what needs a look, in one issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node transit_data/check-openings.cjs --issue

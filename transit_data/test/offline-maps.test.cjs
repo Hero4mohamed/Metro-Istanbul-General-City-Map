@@ -190,11 +190,13 @@ test('offline maps: every city has a pack, the list says what the files are, and
 test('offline maps: a pack holds the whole city at overview zooms and street detail at every station, and its tiles are real', () => {
   for (const id of Object.keys(manifest.packs)) {
     const p = packOf(id), lines = H.cities()[id].lines, have = new Set(Object.keys(p.meta.tiles));
-    const want = P.tilesFor(lines), got = want.filter(k => have.has(k)).length;
+    /* V6.0.4: judged on the running lines. Planned routes change every week (planned.yml), and counting them made each
+       refresh "out of date" a pack nobody could rebuild from GitHub; the packs still hold the planned lines they were built with. */
+    const want = P.tilesFor(lines.filter(l => l.scope !== 'planned')), got = want.filter(k => have.has(k)).length;
     assert.ok(got >= want.length * 0.97, id + ': the pack holds ' + got + ' of the ' + want.length + ' tiles the lines need now: rebuild it (node transit_data/build-offline-packs.cjs ' + id + ')');
     for (let z = 0; z <= 14; z++) assert.ok([...have].some(k => k.startsWith(z + '/')), id + ': no tile at zoom ' + z);
     let stations = 0, covered = 0;
-    for (const l of lines) { if (l.scope === 'intercity') continue; for (const s of l.stations || []) { stations++; if (have.has(xy(s.lat, s.lng, 14))) covered++; } }
+    for (const l of lines) { if (l.scope === 'intercity' || l.scope === 'planned') continue; for (const s of l.stations || []) { stations++; if (have.has(xy(s.lat, s.lng, 14))) covered++; } }
     assert.ok(covered >= stations * 0.99, id + ': only ' + covered + ' of ' + stations + ' stations have street detail (zoom 14) offline');
     // three tiles really are gzipped vector tiles
     for (const k of [[...have][0], [...have][Math.floor(have.size / 2)], [...have][have.size - 1]]) {
