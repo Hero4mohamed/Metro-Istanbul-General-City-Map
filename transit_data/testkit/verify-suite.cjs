@@ -2496,7 +2496,7 @@ const MUTATIONS = [
   {
     name: 'a pressed line is only highlighted, the map does not move to it',
     expect: 'pressing a line fits the whole line into the part of the map nothing covers',
-    apply: h => h.replace(/\n {2,4}showLineOnMap\(line\);/g, '\n'),
+    apply: h => h.replace(/if\(!keepView\) showLineOnMap\(line\);/g, ''),
   },
   {
     name: 'on a phone the pressed line is fitted under the panel',
