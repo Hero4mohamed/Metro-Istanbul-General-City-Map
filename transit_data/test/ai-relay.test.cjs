@@ -11,7 +11,16 @@ const { pathToFileURL } = require('node:url');
 const H = require('../testkit/helpers.cjs');
 
 const RELAY = path.join(H.ROOT, 'relay', 'src');
-const loadAi = () => import(pathToFileURL(path.join(RELAY, 'ai.mjs')).href);
+/* ai.mjs is read through H.read, so the break-check (testkit/verify-suite.cjs) can hand the tests a broken copy; the copy is
+   imported from a temporary file, with its one relative import made absolute */
+let _ai = null;
+const loadAi = () => (_ai ??= (() => {
+  const os = require('node:os');
+  const src = H.read('relay/src/ai.mjs').replace('"./ai-tools.mjs"', JSON.stringify(pathToFileURL(path.join(RELAY, 'ai-tools.mjs')).href));
+  const tmp = path.join(os.tmpdir(), 'turkmaps-ai-' + process.pid + '.mjs');
+  fs.writeFileSync(tmp, src);
+  return import(pathToFileURL(tmp).href);
+})());
 const loadWorker = () => import(pathToFileURL(path.join(RELAY, 'worker.mjs')).href);
 
 /* the D1 table the cap lives in: one row per UTC day */
