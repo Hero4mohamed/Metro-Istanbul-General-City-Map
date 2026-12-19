@@ -5,3 +5,6 @@ CREATE TABLE IF NOT EXISTS wanted (line TEXT PRIMARY KEY, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS snap (line TEXT PRIMARY KEY, at INTEGER NOT NULL, ok INTEGER NOT NULL, body TEXT NOT NULL);
 -- meta: one row, when the feeder was last heard from
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL);
+-- V6.1 TurkMaps AI: the day's total Workers AI use across all riders, against the 9,000-Neuron cap. Nothing per rider:
+-- no messages, places, locations or addresses (the burst limit is Cloudflare's rate limiter, which stores nothing here).
+CREATE TABLE IF NOT EXISTS ai_daily_neurons (utc_day TEXT PRIMARY KEY, neurons_used REAL NOT NULL DEFAULT 0, requests_count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL);

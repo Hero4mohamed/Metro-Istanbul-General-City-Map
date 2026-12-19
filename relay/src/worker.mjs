@@ -25,6 +25,7 @@
  *
  * The functions above the handler are pure and are tested by transit_data/test/relay.test.cjs with real recorded answers.
  */
+import { handleAiRequest } from './ai.mjs';
 export const VERSION = '4';
 /* the pages allowed to read the answers in a browser. Anything else still gets the answer if it asks directly (it is open data),
    but a browser will not hand it to another website's script. */
@@ -97,6 +98,8 @@ let swept = 0;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url), origin = request.headers.get('Origin'), now = Date.now(), db = env.turkmaps_relay;
+    /* V6.1: TurkMaps AI (private test), its own CORS (POST) and rules: ai.mjs */
+    if (url.pathname.startsWith('/ai/')) return handleAiRequest(request, env, { allowedOrigins: ALLOWED_ORIGINS });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
     if (url.pathname === '/iett/buses') {
@@ -164,7 +167,7 @@ export default {
       return new Response(text, { status: r.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     }
 
-    if (url.pathname === '/') return json({ relay: 'turkmaps', version: VERSION, endpoints: ['/iett/buses?line=34G', '/health'] }, 200, origin);
+    if (url.pathname === '/') return json({ relay: 'turkmaps', version: VERSION, endpoints: ['/iett/buses?line=34G', '/health', '/ai/health'] }, 200, origin);
     return json({ error: 'not found' }, 404, origin);
   },
 };
