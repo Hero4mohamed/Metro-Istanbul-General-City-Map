@@ -187,9 +187,11 @@ test('v604: the daily watcher job runs on GitHub and writes one issue, with no s
   assert.ok(!/secrets\.(?!GITHUB_TOKEN)/.test(y), 'only GITHUB_TOKEN');
   assert.ok(!/--mi\b/.test(y), 'GitHub cannot reach metro.istanbul: the phone reads it');
 });
-test('v604: the phone runs the watcher with Metro İstanbul\'s list after the notices, and only logs it', () => {
-  const k = fs.readFileSync(path.join(H.ROOT, '..', 'Career building', 'Project Sectors', 'Map Building', 'A02-Server', 'kit', 'notices-dryrun.sh'), 'utf8');
+const KIT = path.join(H.ROOT, '..', 'Career building', 'Project Sectors', 'Map Building', 'A02-Server', 'kit', 'notices-dryrun.sh');
+/* the kit lives in the owner's records folder, outside the repository: checked where it exists, skipped on GitHub */
+test('v604: the phone runs the watcher with Metro İstanbul\'s list after the notices, and only logs it', { skip: !fs.existsSync(KIT) && 'the kit lives outside the repository' }, () => {
+  const k = fs.readFileSync(KIT, 'utf8');
   assert.match(k, /check-openings\.cjs --mi/);
   assert.match(k, /openings\.log/);
   assert.ok(!/--issue/.test(k), 'the phone publishes nothing');
-}, { skip: !fs.existsSync(path.join(H.ROOT, '..', 'Career building')) && 'the kit lives outside the repository' });
+});
