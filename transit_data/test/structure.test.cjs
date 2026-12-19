@@ -637,7 +637,7 @@ test('line outlines replace the glow, and the glow comes back for the other expe
   const src = H.appScript();
   assert.ok(/function applyLineStyle\(\)/.test(src), 'applyLineStyle is gone');
   assert.ok(/o\.base = o\.coreBase \+ \(o\.solidCasing \? CASING_PAD_PLANNED : CASING_PAD\);/.test(src), 'Atlas no longer sizes the outline from the core');
-  assert.ok(/o\.base = o\.glowBase;/.test(src),
+  assert.ok(/\} else \{\s+o\.base = o\.glowBase;/.test(src),
     'the other experiences no longer get their glow width back — switching away from Atlas would leave outlines behind');
   // the outline is the glow polyline repurposed: a second polyline per path would double the canvas work
   assert.ok(/linePolys\.push\(glowE, coreE\)/.test(src), 'each path no longer shares one polyline between glow and outline');

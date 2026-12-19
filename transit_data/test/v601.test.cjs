@@ -183,7 +183,9 @@ test('v601: picker — overlapping names: the more important stays, the other hi
 test('v601: picker — a status line, a coverage legend, a clearer search box, region colour dots, a fading pill strip', () => {
   const d = SRC('24d-province-picker.js'), css = H.appStyle();
   assert.match(d, /id="ppSub"/); assert.match(d, /id="ppLegend"/);
-  assert.match(fnOf('24d-province-picker.js', 'ppShowCountry'), /class="pp-rdot"/);
+  /* V6.0.3: the region strip is its own function (so a language change can rebuild it); ppShowCountry calls it */
+  assert.match(fnOf('24d-province-picker.js', 'ppRegionStrip'), /class="pp-rdot"/);
+  assert.match(fnOf('24d-province-picker.js', 'ppShowCountry'), /ppRegionStrip\(\)/);
   assert.match(css, /\.pp-strip\{[^}]*mask-image/);
   assert.match(css, /\.pp-search input\{[^}]*padding-inline-start:40px/);
   for (const l of ['en', 'tr', 'ar', 'fr']) { const V = H.i18nValues()[l]; for (const k of ['ppSubFirst', 'ppSubCurrent', 'ppLegend1', 'ppLegend2', 'ppLegend3', 'ppLegend4']) assert.ok(V[k], l + '.' + k); assert.ok(V.ppSubCurrent.includes('{p}'), l); }

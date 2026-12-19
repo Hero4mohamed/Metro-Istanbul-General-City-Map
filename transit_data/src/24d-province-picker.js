@@ -148,6 +148,7 @@ function ppFitView() {
   const svg = ppEl('ppSvg'), b = svg.getBoundingClientRect();
   const h = b.width > 0 && b.height > 0 ? Math.round(1000 * b.height / b.width) : 427;
   svg.setAttribute('viewBox', '0 0 1000 ' + h);
+  if (b.width > 0) svg.style.setProperty('--pp-u', (1000 / b.width).toFixed(4));
   ppBox = [0, 0, 1000, h];
 }
 /* one transform on the map group: the whole country, or a region's box with a little room around it */
@@ -160,7 +161,7 @@ function ppZoomTo(box, ms) {
   const tx = W / 2 - cx * s, ty = H / 2 - cy * s;
   const to = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
   world.style.setProperty('--pp-s', s.toFixed(4));
-  world.style.transition = ppMotionTransition(ms);
+  world.style.transition = ppMotionTransition(ms) + (ppReduce() ? '' : ', --pp-s ' + ms + 'ms cubic-bezier(.2,.7,.2,1)');
   if (ppReduce() && ms > 0) {            // a short cross-fade instead of a zoom: fade out, jump, fade in
     world.style.opacity = '0';
     requestAnimationFrame(() => { world.style.transform = to; world.style.opacity = '1'; });
@@ -178,10 +179,20 @@ function ppShowCountry() {
   ppEl('ppCrumbReg').textContent = '';
   if (ppExtent) ppZoomTo(ppExtent, 500);
   document.querySelectorAll('#ppProv .pp-p').forEach(el => el.setAttribute('tabindex', '-1'));
-  /* the regions as a list too: the keyboard and screen-reader way in, and the way in when the map could not load */
+  ppRegionStrip();
+  ppChips();
+}
+/* the regions as a list too: the keyboard and screen-reader way in, and the way in when the map could not load */
+function ppRegionStrip() {
   ppEl('ppStrip').innerHTML = PROV_REGIONS.map(r => '<button type="button" class="pp-chip pp-reg" role="listitem" data-region-pick="' + r + '" style="' + ppColours(r) + '">' +
     '<span class="pp-rdot" aria-hidden="true"></span>' + svgEsc(t(PROV_REGION_KEY[r])) + '</button>').join('');
-  ppChips();
+}
+/* V6.0.3: an open picker follows a language change */
+function ppRelocalise() {
+  if (!ppEl('ppTitle')) return;
+  ppWords(); ppLabelWords(); ppChips();
+  if (ppLevel === 'country') ppRegionStrip();
+  else if (ppLevel === 'region') ppEl('ppCrumbReg').textContent = t(PROV_REGION_KEY[ppRegion]);
 }
 function ppShowRegion(region) {
   const root = ppEl('provPicker');
@@ -277,9 +288,10 @@ window.addEventListener('pageshow', e => {
 function ppUserApply(ms) {
   const g = ppEl('ppUser');
   if (!g) return;
-  g.style.transition = ms && !ppReduce() ? 'transform ' + ms + 'ms ease-out' : 'none';
+  g.style.transition = ms && !ppReduce() ? ['transform', '--pp-z', '--pp-zl'].map(p => p + ' ' + ms + 'ms ease-out').join(', ') : 'none';
   g.style.transform = 'translate(' + ppZ.x.toFixed(2) + 'px,' + ppZ.y.toFixed(2) + 'px) scale(' + ppZ.k.toFixed(4) + ')';
   g.style.setProperty('--pp-z', ppZ.k.toFixed(4));
+  g.style.setProperty('--pp-zl', provLabelZoom(ppZ.k).toFixed(4));
   /* V6.0.1: at region level − and ⤢ stay usable: they step back out to the whole of Türkiye */
   const r = ppEl('ppZreset'); if (r) r.disabled = ppZ.k <= 1 && ppLevel !== 'region';
   const o = ppEl('ppZout'); if (o) o.disabled = ppZ.k <= 1 && ppLevel !== 'region';

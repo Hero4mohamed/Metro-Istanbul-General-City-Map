@@ -193,6 +193,8 @@ function provFirstRun(search, hash, seen) {
   return true;
 }
 /* how the map moves: a zoom of `ms`, or under reduce-motion a 120 ms cross-fade */
+/* V6.0.3: names grow √k on screen, at most 1.6× */
+function provLabelZoom(k) { return k / Math.min(Math.sqrt(Math.max(1, k)), 1.6); }
 function provTransition(ms, reduce) { return reduce ? 'opacity 120ms ease-out' : 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)'; }
 /* Back: region -> country -> closed */
 function provBackStep(level) { return level === 'region' ? 'country' : 'closed'; }
