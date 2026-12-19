@@ -26,6 +26,14 @@ function planYear(tg){
   const d = tg && (tg.date || tg.end);
   return d ? d.slice(0, 4) : '';
 }
+/* V6.0.4: an opening date passed, line not running yet */
+function planOverdue(tg){
+  const d = tg && tg.opening !== false && (tg.date || tg.end);
+  if(!d) return false;
+  const y = +d.slice(0, 4), m = +d.slice(5, 7);
+  const next = d.length === 4 ? (y + 1) + '-01-01' : d.length === 7 ? (m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0')) + '-01' : null;
+  return (next ? Date.parse(next + 'T00:00:00') : Date.parse(d.slice(0, 10) + 'T23:59:59')) < Date.now();
+}
 function planAsOf(d){ return d ? fmtLaunch(d.length === 7 ? d + '-01' : d) : ''; }
 
 function planFact(label, value){
@@ -87,7 +95,8 @@ function plannedPanelHTML(line){
   const ph = phaseOf(line), tg = line.target, pr = line.progress, of = line.official_facts || {};
   const tgText = planTargetText(tg);
   let h = `<div class="pl-top"><span class="pl-chip ph-${ph}" title="${attrEsc(t('vPhaseTip'))}">${svgEsc(phaseLabel(ph))}</span>`
-        + `<span class="pl-tgt"><small>${svgEsc(t('vTarget'))}</small> ${svgEsc(tgText || t('vNoTarget'))}`
+        + `<span class="pl-tgt"><small>${svgEsc(planOverdue(tg) ? t('vWasDue') : t('vTarget'))}</small> ${svgEsc(tgText || t('vNoTarget'))}`
+        + (planOverdue(tg) ? ` · ${svgEsc(t('vNotConfirmed'))}` : '')
         + (tg && tg.asOf ? ` <i>${svgEsc(t('vAsOf'))} ${svgEsc(planAsOf(tg.asOf))}</i>` : '') + `</span></div>`;
   if(pr && typeof pr.pct === 'number'){
     h += `<div class="pl-prog" role="img" aria-label="${attrEsc(t('vProgress') + ' ' + pr.pct + '%')}"><div class="pl-bar"><i style="width:${Math.max(2, Math.min(100, pr.pct))}%"></i></div>`

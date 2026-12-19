@@ -2,32 +2,32 @@
   "from": "f8fa22dad7d4e3fb272db502de9ba34edcec4d49",
   "cities": {
     "istanbul": {
-      "city": "02983f44b8acdbedc1b5dede730ef3f2959006c5689883d6002a929197e5b6a2",
+      "city": "8f0c8b2ac7b4deff66a7ce15c2019c7dc6c5681f66f2ef9eea78388744dcb766",
       "bus": "69da2a3ad543cb28d7b33288df9414ce1035035a79850333e847b21e80c14612",
       "card": "c367a3df858cd11f18e364e66cc1e16d62ac5ae1495fbe201cb5e7df688905d6"
     },
     "ankara": {
-      "city": "34e095b4039784b1844e7e073facb84307d4cf34f9863ba415c660a3b274a5b6",
+      "city": "487746b5fa625833802e3698b25b78e1d3cbd987068519e13f44af189d14b4af",
       "bus": "5e950bfef3be7e98ec4b6c066548e99a11eece387a6dd4f176282341614e38d7",
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "bursa": {
-      "city": "c8582b95f8215b30a61f369aac911dc3f0c20dc836cfd244fd5da76386f82663",
+      "city": "79f01af4daafc467d46a501ad4cb706aaba3d5580162f496a123aacf251ca61a",
       "bus": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "card": "b715fce1c68051d28bb5e07e643eceaec93ca2aeaef17d5ea1427e94e9a71b97"
     },
     "antalya": {
-      "city": "179a9b6dc5a56e30ecdd4151bc8b123381a960bb8b505d3c1f73bf491ade11c1",
+      "city": "87e9f49da93dad3de5a4da112e2c74e8d19bc80f590a7326f3f7fd53640b1705",
       "bus": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "izmir": {
-      "city": "194db9bfc46a494e09052d259ddc85f361ef12a6e5abad439c67fc783ddce68a",
+      "city": "145bb54846c3e3b429ab48b0fa3990f55da2fa1cf6ad40277e9b8e5033c9e053",
       "bus": "5b9fefe46287979acb028c317c6b894168ae63f9fefd21d3754b244570e85fac",
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "kocaeli": {
-      "city": "20fa2dd65f35c2b6093c99082a0be2f37b21d1a10b1e8912e07d8ec3ff7bc6d6",
+      "city": "22a89405a7bcfab74c6bf1746c95ed0ce5d41a8f89753cf9e6225dd4a3787d63",
       "bus": "85e6bb4ef943b2b2b1dad7057c7e9d3ea12e0daa24a0be3182c76a2878728008",
       "card": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     }
@@ -84,8 +84,9 @@
     "landuse-izmir.json": "7f6dd343d16f146202f56c3230adf58882006f93fb50783e1d68916fdc0f2edf",
     "landuse-kocaeli.json": "27c97ac2c790f5122d9060f1e6b2d104ae7f7a7040dac060c14df3df9c833ced",
     "lines.json": "caf0f7686dfc61963ef66a02663d40567b4e9080afd51e1e935f8eac6a574513",
+    "m12-line.json": "a6ad93c027ebba2d9d71b7938d71a7bbf41fc4ab15c78be504b2635c170b8994",
     "mi-stations.json": "d0f5a1a484a1c80babcbc3559b663daf39d4b9fa2b0ec20c0f2368bfc0c1815f",
-    "openings.json": "c6183c36c882e888bf92213f0b2201a8e1517b466f1641e40eec4c4ccf672483",
+    "openings.json": "b1ae9eb35544c6661837cf05ba9d7fb2d24bcdb7c374a2b24308ebb3a2afd737",
     "places-ankara.json": "8caefb1167eabb644292c0bf91ea58465f26259cd137196bd14048dacfa88032",
     "places-antalya.json": "0aaa818eb6e8a8662bb2cc245c88b03bf158b70ac0f87f758a275ded3fab26be",
     "places-bursa.json": "6e235a25e0511523d9aaaf17d69d49f4a928f5892cf45c8e3fe08d7ae9aa1303",
@@ -93,8 +94,8 @@
     "places-izmir.json": "4334d1a2bfd31d70ca6f8a66222ea840bf7a6b7390a87c93c9528d2575d25af8",
     "places-kocaeli.json": "26442c3c17a733b9da3f2adc5103c703ffa65ee89fa1863a402082a16caaf942",
     "planned-facts-mi.json": "bdc09984ddab8dc14525a1326ec02e8f60a2213b221cb9f879538bd72461a78d",
-    "planned-lines.json": "e579cbddd122a164f3e8b41708313387e3dc1eb98321bf49686e342d14b752a2",
-    "planned-registry.json": "1e5899ed6ddac413776e5d017512d38dbbb65894ea9cbd24b777477ebe08dd1c",
+    "planned-lines.json": "b1aee784106448a04b3267b829eb1a1dd9db5ec1b066381318caa68f7381bf85",
+    "planned-registry.json": "1629c3d3e1adde8316941f6342fa391026b22d6169bb616b37bea52fa1d17a0d",
     "roadmap.json": "a4ea21f9eab5955419a19db2a54fc9c70bcb68754de48457b0550ad86e6ac514",
     "t6-line.json": "c6c7b48890613d68f7626f7b775b95591e7665f57505ea8311476f66dcb20e1e",
     "water-mask.json": "0e9962bb8f3bdeeb03a8bf976e7b58a178d2e804b244e2a82e2c96002f958d37"
@@ -114,6 +115,22 @@
         "planned-lines.json",
         "planned-registry.json",
         "city-izmir.json"
+      ]
+    },
+    {
+      "at": "2026-12-19",
+      "why": "V6.0.4: M12 opened (m12-line.json, out of the registry); the Vision refresh of 19 Dec (renamed OpenStreetMap ways, railway=planned)",
+      "inputs": [
+        "openings.json",
+        "planned-lines.json",
+        "planned-registry.json",
+        "m12-line.json",
+        "city-istanbul.json",
+        "city-ankara.json",
+        "city-bursa.json",
+        "city-antalya.json",
+        "city-izmir.json",
+        "city-kocaeli.json"
       ]
     }
   ]

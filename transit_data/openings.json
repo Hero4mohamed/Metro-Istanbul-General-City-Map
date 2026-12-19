@@ -1,14 +1,5 @@
 [
  {
-  "ref": "M12",
-  "name": "60. Yıl Parkı – Kazım Karabekir",
-  "color": "#C8CB2D",
-  "open": "2026-12-19",
-  "disp": "19 Dec 2026",
-  "km": 13,
-  "stations": 11
- },
- {
   "ref": "M13",
   "name": "Emek – Yenidoğan",
   "color": "#FF4B58",

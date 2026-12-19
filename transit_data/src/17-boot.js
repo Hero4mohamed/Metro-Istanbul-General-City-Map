@@ -363,15 +363,15 @@ function renderAnnouncements(){
   const busNew = groups.filter(g => g.items.some(annIsNew)).length;   // the header beside it counts groups, so "N new" does too
   const opRows = ops.map((o,i)=>{
     const col = o.color || colorForLine(o.ref);
-    const rel = opensRel(o);
+    const rel = opensRel(o), due = !rel && Date.parse(openIso(o)+'T23:59:59') < Date.now();
     return `<div class="ann-item ann-open" data-open="${i}">
       <div class="ann-row1">
         <span class="ann-line" style="background:${col};color:${inkOn(col)}">${o.ref}</span>
-        <span class="ann-sev ann-soon">${t('openSoon')}</span>
+        <span class="ann-sev ann-soon">${due ? t('vNotConfirmed') : t('openSoon')}</span>
         <span class="ann-ttl">🚈 ${t('openTtl')}</span>
       </div>
       <div class="ann-msg">${[o.name, o.km ? fmtNum(o.km)+' '+t('kmU') : '', o.stations ? fmtNum(o.stations)+' '+tn('stnU', o.stations) : ''].filter(Boolean).join(' · ')}</div>
-      <div class="ann-until">🗓 ${t('opensOn')} ${o.disp}${rel?' · '+rel:''}</div></div>`;
+      <div class="ann-until">🗓 ${due ? t('vWasDue') : t('opensOn')} ${o.disp}${rel?' · '+rel:''}</div></div>`;
   }).join('');
   const nothing = !rail.length && !ferry.length && !groups.length;
   const body = document.getElementById('annBody');

@@ -323,6 +323,15 @@
       "covers_ar": "ترام T6 سيركجي–قازليتشيشمه (قيد التشغيل منذ 26 فبراير 2024)",
       "covers_fr": "Tramway T6 Sirkeci–Kazlıçeşme (en service depuis le 26 février 2024)"
     },
+    "m12-line.json": {
+      "kind": "community",
+      "source": "OpenStreetMap via Overpass (alignment and stations); station names from Metro İstanbul's project page",
+      "licence": "ODbL 1.0",
+      "covers": "M12 60. Yıl Parkı–Kazım Karabekir metro (opened 19 Dec 2026; 9 of its 11 stations open)",
+      "covers_tr": "M12 60. Yıl Parkı–Kazım Karabekir metrosu (19 Aralık 2026’da açıldı; 11 istasyonun 9’u açık)",
+      "covers_ar": "مترو M12 بارك السنة الستين–كاظم قره بكير (افتُتح في 19 ديسمبر 2026؛ 9 من محطاته الـ11 مفتوحة)",
+      "covers_fr": "Métro M12 60. Yıl Parkı–Kazım Karabekir (ouvert le 19 décembre 2026 ; 9 de ses 11 stations ouvertes)"
+    },
     "places-istanbul.json": {
       "kind": "community",
       "source": "OpenStreetMap contributors (Overpass)",

@@ -125,7 +125,7 @@ test('notices: each kind of line gets its own notices, worst first, and a boat l
 test('notices: the line panel opens with them, the Buses and Boats rows carry the pill, the bus panel shows them in both views', () => {
   assert.ok(/<div class="lp-kind" id="lpKind"><\/div>\n  <div class="lp-notices" id="lpNotices"><\/div>/.test(HTML), 'the line panel has no place for its notices under its name');
   const open = fnSource(APP, 'openLine');
-  assert.ok(/box\.innerHTML = live \? lineNoticesHTML\(lineNotices\(line\.ref, ferry \? 'ferry' : ''\), ferry \? ferryGeneralNotices\(\) : null\) : '';/.test(open), 'openLine does not fill the notices');
+  assert.ok(/box\.innerHTML = live \? notYetOpenHTML\(line\) \+ lineNoticesHTML\(lineNotices\(line\.ref, ferry \? 'ferry' : ''\), ferry \? ferryGeneralNotices\(\) : null\) : '';/.test(open), 'openLine does not fill the notices');
   assert.ok(open.indexOf('lpNotices') < open.indexOf('if(!live){'), 'a line that is not running keeps the last line\'s notices');
   assert.ok(/noticePillHTML\(lineNotices\(l\.ref, 'ferry'\)\)/.test(fnSource(APP, 'renderBoatList')), 'a boat row does not show its notices');
   assert.ok(/noticePillHTML\(noticesBy\[d\.ref\], 'bn-warn'\)/.test(fnSource(APP, 'renderBusList')), 'a bus row does not show its notices');

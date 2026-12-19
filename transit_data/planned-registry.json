@@ -76,14 +76,6 @@
 
   "projects": [
 
-    { "id": "m12", "city": "istanbul", "ref": "M12", "kind": "subway", "color": "#C8CB2D", "colorSource": "Wikipedia infobox",
-      "official": "M12 · 60. Yıl Parkı – Kazım Karabekir", "officialTr": "M12 · Göztepe – Ümraniye Metro Hattı",
-      "status": "Under construction", "owner": "İBB", "operator": "Metro İstanbul", "driverless": true,
-      "target": { "date": "2026-12-19", "text": "19 Dec 2026", "asOf": "2026-10-02", "src": "haberturk_m12" },
-      "km": 13, "stations": 11, "mi": 7,
-      "osm": { "names": ["^M12 Göztepe"], "status": "construction" },
-      "sources": ["wiki_m12", "haberturk_m12"], "verified": "2026-10-02" },
-
     { "id": "m13-emek-yenidogan", "city": "istanbul", "ref": "M13", "kind": "subway", "color": "#FF4B58", "colorSource": "Wikipedia infobox",
       "official": "M13 · Emek – Yenidoğan", "officialTr": "M13 · Emek – Yenidoğan Metro Hattı",
       "status": "Under construction", "owner": "İBB", "operator": "Metro İstanbul",
@@ -123,7 +115,7 @@
       "status": "Under construction", "owner": "İBB", "operator": "Metro İstanbul",
       "target": { "text": "Q1 2027 (İBB: 'end of 2026 or first half of 2027')", "end": "2027-03-31", "asOf": "2026-06-24", "src": "gazetekalem_m10" },
       "km": 3.9, "stations": 2, "mi": 10,
-      "osm": { "names": ["^M10 Pendik - Sabiha"], "status": "construction" },
+      "osm": { "names": ["^M10 Pendik ?- ?Sabiha"], "status": "construction" },
       "sources": ["wiki_m10", "gazetekalem_m10"], "verified": "2026-10-02" },
 
     { "id": "m4-kaynarca", "city": "istanbul", "ref": "M4 Kaynarca", "partOf": "M4", "kind": "subway", "color": "#E81E77",
@@ -136,7 +128,7 @@
     { "id": "m4-tuzla", "city": "istanbul", "ref": "M4 Tuzla", "partOf": "M4", "kind": "subway", "color": "#E81E77",
       "official": "M4 · Kaynarca Merkez – Tuzla", "status": "On hold", "owner": "İBB", "operator": "Metro İstanbul",
       "notes": ["Wikipedia lists the section beyond Kaynarca Merkez as on hold."],
-      "osm": { "names": ["^M4B Tavşantepe"], "status": "construction", "clip": { "from": "Kaynarca Merkez", "to": "@end" } },
+      "osm": { "names": ["^M4B Kaynarca - (İçmeler|Tuzla)"] },
       "sources": ["wiki_ist_metro"], "verified": "2026-10-02" },
 
     { "id": "m7-kabatas", "city": "istanbul", "ref": "M7 Kabataş", "partOf": "M7", "kind": "subway", "color": "#F490B3",
@@ -154,14 +146,14 @@
       "target": { "text": "2027 (İBB; 'end of 2027')", "end": "2027-12-31", "asOf": "2026-04-15", "src": "sondakika_m7" },
       "km": 6.8, "stations": 5, "mi": 35,
       "stationNames": ["Mahmutbey", "Bölge Parkı", "Atatürk Mahallesi", "Toplu Konut", "Hastane"],
-      "osm": { "names": ["^M7 Mahmutbey - Esenyurt"], "status": "construction", "clip": { "from": "@start", "to": "Hastane" } },
+      "osm": { "names": ["^M7 Mahmutbey - (Esenyurt|Hastane)"], "status": "construction", "clip": { "from": "@start", "to": "Hastane" } },
       "sources": ["sondakika_m7", "wiki_ist_metro"], "verified": "2026-10-02" },
 
     { "id": "m7-esenyurt", "city": "istanbul", "ref": "M7 Esenyurt", "partOf": "M7", "kind": "subway", "color": "#F490B3",
       "official": "M7 · Hastane – Esenyurt", "officialTr": "M7 · Mahmutbey – Esenyurt Metro Hattı, 2. Etap",
       "status": "On hold", "owner": "İBB", "operator": "Metro İstanbul",
       "notes": ["İBB says planning for this second stage is continuing."],
-      "osm": { "names": ["^M7 Mahmutbey - Esenyurt"], "status": "construction", "clip": { "from": "Hastane", "to": "@end" } },
+      "osm": { "names": ["^M7 (Mahmutbey|Hastane) - Esenyurt"], "clip": { "from": "Hastane", "to": "@end" } },
       "sources": ["sondakika_m7", "wiki_ist_metro"], "verified": "2026-10-02" },
 
     { "id": "m1b-halkali-uni", "city": "istanbul", "ref": "M1B Halkalı", "partOf": "M1B", "kind": "subway", "color": "#EE2229",
@@ -231,7 +223,7 @@
     { "id": "m-sgh-kurtkoy", "city": "istanbul", "ref": "SGH–Kurtköy", "kind": "subway", "color": "#4C956C", "colorSource": "assigned",
       "official": "Sabiha Gökçen Havalimanı – Kurtköy", "officialTr": "Sabiha Gökçen Havalimanı – Kurtköy Kavşağı Uzatma Hattı",
       "status": "Planned", "owner": "İBB", "operator": "Metro İstanbul", "km": 6, "stations": 4, "mi": 19,
-      "osm": { "names": ["^M4A M10 Sabiha Gökçen Havalimanı - Viaport"] },
+      "osm": { "names": ["^M4A[ -]M10 Sabiha Gökçen Havalimanı - (Kurtköy/)?Viaport"] },
       "sources": ["wiki_ist_metro"], "verified": "2026-10-02" },
 
     { "id": "t-esenler-davutpasa", "city": "istanbul", "ref": "Esenler–Davutpaşa", "kind": "tram", "color": "#C77DAE", "colorSource": "assigned",
@@ -374,7 +366,7 @@
       "notes": ["Construction contract signed 21 Aug 2024 but the project missed the 2024, 2025 and (initially) 2026 investment programmes; it was added to the 2026 programme in mid-January 2026. In September 2026 the council approved external financing and was still negotiating with lenders, so ground has not been confirmed broken.",
                 "18 stations, 5 of them underground; cost about 23.4 billion TL."],
       "km": 18, "stations": 18,
-      "osm": { "names": ["^4\\. Etap Varsak"], "status": "construction" },
+      "osm": { "names": ["^4\\. Etap Varsak"] },
       "sources": ["rayhaber_antalya_feb26", "rayhaber_antalya_sep26", "antalyakorfez_nov25"], "verified": "2026-10-02" },
 
     { "id": "m1-gebze-darica", "city": "kocaeli", "ref": "M1", "kind": "subway", "color": "#C2185B", "colorSource": "assigned", "driverless": true,
@@ -385,7 +377,7 @@
       "notes": ["Ministry officials said in April 2026 that all of it would open by the end of 2026, possibly in sections (Gebze OSB–Gebze station first). An earlier target of 30 Jun 2026 (May 2025 report) has passed.",
                 "Fully driverless; the Kocaeli municipality quotes a design capacity of 193,000 passengers a day."],
       "km": 15.4, "stations": 11,
-      "osm": { "names": ["^Gebze - Darıca Metrosu"], "status": "construction" },
+      "osm": { "names": ["^(M1 )?Gebze - Darıca Metro"], "status": "construction" },
       "sources": ["karar_gebze", "daricagazetesi_gebze", "kocaeli_bb_metro"], "verified": "2026-10-02" },
 
     { "id": "m2-korfezray", "city": "kocaeli", "ref": "M2", "kind": "subway", "color": "#7E57C2", "colorSource": "assigned",

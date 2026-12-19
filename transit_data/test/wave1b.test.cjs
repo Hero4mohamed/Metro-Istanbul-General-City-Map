@@ -219,7 +219,11 @@ test('cities: Kayseri, Samsun and Bozüyük have their trams and estimated times
 test('cities: the six original cities\' files are untouched (the V5.2 pin still runs, not skipped)', () => {
   const { pinVerdict, inputHashes } = require('../testkit/wave0-snapshot.cjs');
   const FIX = H.json('test/fixtures/wave0-data-hashes.json');
-  assert.strictEqual(pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs))).check, true, 'an input of the six cities changed');
+  /* V6.0.4: the Vision data the weekly job refreshes (planned.yml) is not part of the pin: it changes by design, and with it
+     counted every refresh failed here and nothing was published (16 Nov - 14 Dec 2026). planned.test.cjs guards that data. */
+  const VISION_INPUTS = new Set(['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json']);
+  const changed = pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs))).changed.filter(f => !VISION_INPUTS.has(f));
+  assert.deepStrictEqual(changed, [], 'an input of the six cities changed');
 });
 
 test('provinces: routing modes - the six and Konya/Gaziantep scheduled, Kayseri/Samsun/Bilecik estimated, the rest none', () => {

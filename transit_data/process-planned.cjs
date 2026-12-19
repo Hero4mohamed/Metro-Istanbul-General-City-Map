@@ -180,7 +180,8 @@ function isServiceWay(t) {
       || /^(yard|crossover|siding|spur|depot)$/.test(t.service || '');
 }
 function wayMode(t) { return t['construction:railway'] || t['proposed:railway'] || t.construction || t.proposed || ''; }
-function wayStatus(t) { return t.railway === 'construction' ? 'construction' : (t.railway === 'proposed' ? 'proposed' : null); }
+// V6.0.4: some mappers write railway=planned (Antalya's 4th stage, Dec 2026); it means the same as proposed
+function wayStatus(t) { return t.railway === 'construction' ? 'construction' : (/^(proposed|planned)$/.test(t.railway) ? 'proposed' : null); }
 
 /* ---------- loading ----------------------------------------------------------------------- */
 const rd = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
@@ -341,15 +342,31 @@ function autoRef(name) {
   return out || name;
 }
 
+/* V6.0.4: a curated project that OpenStreetMap no longer matches keeps the alignment it last had, dated to when that was true,
+   and is reported for a person. Mappers rename a line, or retag it once it opens (M12 went railway=subway the day it opened);
+   either way dropping it from the map was wrong, and the tests that refused to publish a map with projects missing failed
+   the weekly job five weeks running (16 Nov - 14 Dec 2026). Nothing is invented: no earlier alignment, nothing kept. */
+function keepLastKnown(out, prev, report) {
+  if (!prev || !prev.paths || !prev.paths.length || !prev.geometry || prev.geometry.kind === 'none') return false;
+  out.paths = prev.paths;
+  out.stations = prev.stations || [];
+  out.geometry = Object.assign({}, prev.geometry, { kept: true });
+  report.lostMatch.push(out.id + ': OpenStreetMap no longer matches it; kept the alignment mapped as of '
+    + String(prev.geometry.osmBase || '?').slice(0, 10) + ' (renamed in OpenStreetMap, or has it opened?)');
+  return true;
+}
+
 function build(opts) {
   opts = Object.assign({ tubeTol: 100, stitchTol: 120, snap: 120, sparsePerKm: 4.5, now: new Date() }, opts || {});
   const registry = rd('planned-registry.json');
+  const prevById = new Map();
+  if (exists('planned-lines.json')) for (const ls of Object.values(rd('planned-lines.json').cities || {})) for (const l of ls) if (l.id) prevById.set(l.id, l);
   const facts = exists('planned-facts-mi.json') ? rd('planned-facts-mi.json') : { projects: [] };
   const miById = new Map(facts.projects.map(p => [p.id, p]));
   const cities = rd('cities.json');
   const sources = registry.sources || {};
   const report = { generated: opts.now.toISOString(), unmatchedRegistry: [], clipErrors: [], statusDisagreements: [],
-                   lengthDisagreements: [], missingSources: [], noOsmCity: [], osmNotInRegistry: [], autoEntries: [], stale: [] };
+                   lengthDisagreements: [], missingSources: [], noOsmCity: [], osmNotInRegistry: [], autoEntries: [], stale: [], lostMatch: [] };
   const lines = [], osmByCity = {};
   for (const city of Object.keys(cities)) {
     const o = loadOsm(city);
@@ -423,7 +440,7 @@ function build(opts) {
       const refKm = p.km || (mi && mi.lengthKm);
       if (refKm && Math.abs(refKm - g.mappedKm) / refKm > 0.25)
         report.lengthDisagreements.push(p.id + ': published ' + refKm + ' km vs ' + g.mappedKm.toFixed(1) + ' km mapped');
-    } else {
+    } else if (!(p.osm && osm && keepLastKnown(out, prevById.get(p.id), report))) {
       out.paths = []; out.stations = []; out.geometry = { kind: 'none' };
     }
 
@@ -581,5 +598,5 @@ function main() {
 }
 
 module.exports = { meters, chainLen, nearestOn, simplify, chainPaths, dedupTubes, clipPath, chaikin, fold, cleanStationName,
-                   isServiceWay, wayMode, wayStatus, STATION_TAG, loadOsm, shapeOf, isSchematic, autoRef, build, openingsFrom, STATUS, PHASE };
+                   isServiceWay, wayMode, wayStatus, STATION_TAG, loadOsm, shapeOf, isSchematic, autoRef, build, openingsFrom, keepLastKnown, STATUS, PHASE };
 if (require.main === module) main();
