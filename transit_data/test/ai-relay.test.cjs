@@ -149,6 +149,14 @@ test('ai relay: an answer cut off by the length limit is not shown (half a route
   assert.ok(ai.calls[0].payload.max_tokens >= 800, 'max_tokens ' + ai.calls[0].payload.max_tokens);
 });
 
+test('ai relay: the model is told to ask for a missing start, never to guess a price or timetable, and to decline taxis without tools', async () => {
+  const A = await loadAi();
+  /* benchmark part 1 (19 Dec 2026): GLM searched instead of asking in 19 of 19 "where from?" cases, and looked things up for taxi questions */
+  assert.match(A.SYSTEM_PROMPT, /no starting point[^.]*ask/i);
+  assert.match(A.SYSTEM_PROMPT, /never guess a (price|fare)/i);
+  assert.match(A.SYSTEM_PROMPT, /taxi[^.]*without (calling )?(any )?tools/i);
+});
+
 test('ai relay: after four rounds of tools the model must answer (no tools offered)', async () => {
   const A = await loadAi();
   const ai = fakeAi({ response: 'Bulamadım.' });
