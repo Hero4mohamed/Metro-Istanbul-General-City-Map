@@ -113,7 +113,7 @@ test('ai relay: the model\'s tool calls go back to the phone, only for the app\'
   assert.strictEqual(b.status, 'needs_tools');
   assert.deepStrictEqual(b.calls.map(c => c.name), ['search_place']);
   assert.deepStrictEqual(b.calls[0].arguments, { query: 'Kadıköy' });
-  assert.strictEqual(ai.calls[0].payload.tools.length, 14, 'the app\'s 14 tools are offered');
+  assert.strictEqual(ai.calls[0].payload.tools.length, 15, 'the app\'s 15 tools are offered (V6.1.1: transit_facts)');
   const day = [...db.rows.values()][0];
   assert.ok(day.neurons_used > 0 && day.requests_count === 1);
 });
@@ -228,4 +228,78 @@ test('ai relay: wrangler.toml binds Workers AI and the rate limiter, and logging
   assert.match(w, /\[\[ratelimits\]\]\s*\nname = "AI_RATE_LIMITER"/);
   assert.match(w, /\[observability\]\s*\nenabled = false/);
   assert.match(fs.readFileSync(path.join(H.ROOT, 'relay', 'schema.sql'), 'utf8'), /CREATE TABLE IF NOT EXISTS ai_daily_neurons/);
+});
+
+/* ---------------- V6.1.1 (owner, 21 Dec 2026): memory, "like this", the airport rule, the facts Q&A ---------------- */
+test('ai relay v6.1.1: the conversation so far goes to the model as earlier turns, and what is on screen with the question', async () => {
+  const A = await loadAi();
+  const ai = fakeAi({ response: 'Hangi durak?' });
+  const history = [{ q: 'how can I go to taksim', a: 'Where are you starting from?' }];
+  const screen = { open_line: { ref: 'M2', name: 'Yenikapı – Hacıosman' } };
+  await ask(A.handleAiRequest, Object.assign({}, Q, { message: 'Kadıköy', history, screen }), { AI: ai, AI_RATE_LIMITER: limiter(true), turkmaps_relay: fakeDb() });
+  const m = ai.calls[0].payload.messages;
+  assert.strictEqual(m[1].role, 'user'); assert.strictEqual(m[1].content, 'how can I go to taksim');
+  assert.strictEqual(m[2].role, 'assistant'); assert.strictEqual(m[2].content, 'Where are you starting from?');
+  assert.strictEqual(m[3].role, 'user');
+  assert.match(m[3].content, /On screen: \{"open_line":\{"ref":"M2"/);
+  assert.match(m[3].content, /Question: Kadıköy$/);
+});
+
+test('ai relay v6.1.1: history is cut to four turns and screen to 1500 characters; junk in either is ignored', async () => {
+  const A = await loadAi();
+  const ai = fakeAi({ response: 'ok' });
+  const history = Array.from({ length: 9 }, (_, i) => ({ q: 'q' + i + 'x'.repeat(900), a: 'a' + i }));
+  history.push({ q: 5 }, null, 'text');
+  const screen = { pin: 'p'.repeat(5000) };
+  const r = await ask(A.handleAiRequest, Object.assign({}, Q, { history, screen }), { AI: ai, AI_RATE_LIMITER: limiter(true), turkmaps_relay: fakeDb() });
+  assert.strictEqual(r.status, 200);
+  const m = ai.calls[0].payload.messages;
+  const turns = m.filter(x => x.role === 'assistant');
+  assert.deepStrictEqual(turns.map(x => x.content), ['a5', 'a6', 'a7', 'a8']);
+  assert.ok(m[1].content.length <= 500);
+  assert.ok(m[m.length - 1].content.length < 1500 + 300, 'the screen was not cut');
+  const bad = await ask(A.handleAiRequest, Object.assign({}, Q, { history: 'nope', screen: 'nope' }), { AI: fakeAi({ response: 'ok' }), AI_RATE_LIMITER: limiter(true), turkmaps_relay: fakeDb() });
+  assert.strictEqual(bad.status, 200, 'a history that is not a list is ignored, not an error');
+});
+
+test('ai relay v6.1.1: a number from an earlier answer or from the screen may be repeated; one from the rider\'s own question may not', async () => {
+  const A = await loadAi();
+  const env = reply => ({ AI: fakeAi({ response: reply }), AI_RATE_LIMITER: limiter(true), turkmaps_relay: fakeDb() });
+  const history = [{ q: 'does M2 cost 99 TL?', a: 'The M4 then the M2 takes 34 minutes; the fare is 27 TL.' }];
+  let b = await (await ask(A.handleAiRequest, Object.assign({}, Q, { history }), env('Yes, 34 minutes and 27 TL.'))).json();
+  assert.strictEqual(b.status, 'final', JSON.stringify(b));
+  b = await (await ask(A.handleAiRequest, Object.assign({}, Q, { history }), env('It is 99 TL.'))).json();
+  assert.strictEqual(b.status, 'fallback_to_device', 'a number the rider typed was let through');
+  const screen = { route: { from: 'Kadıköy', to: 'Taksim', depart: '19:58', arrive: '20:32', travel_minutes: 34, transfers: 1, lines: ['M4', 'M2'] } };
+  b = await (await ask(A.handleAiRequest, Object.assign({}, Q, { screen }), env('Like this you arrive at 20:32 after 34 minutes.'))).json();
+  assert.strictEqual(b.status, 'final', JSON.stringify(b));
+});
+
+test('ai relay v6.1.1: big official numbers written with thousands separators are the same numbers', async () => {
+  const A = await loadAi();
+  const R = [{ id: 'f', content: JSON.stringify({ official: { daily_passengers: 500000, length_km: 23.49, istanbul_urban_rail_km: 415.6 }, projects: [{ contract_value_try: 2469924400 }] }) }];
+  const ok = x => A.verifyReplyNumbers(x, R).ok;
+  assert.strictEqual(ok('About 500,000 riders a day.'), true);
+  assert.strictEqual(ok('Günde 500.000 yolcu.'), true);
+  assert.strictEqual(ok('The contract was 2,469,924,400 TL.'), true);
+  assert.strictEqual(ok('Sözleşme bedeli 2.469.924.400 TL.'), true);
+  assert.strictEqual(ok('The M2 is 23.49 km long; İstanbul has 415.6 km of urban rail.'), true);
+  assert.strictEqual(ok('Hat 23,49 km.'), true);
+  assert.strictEqual(ok('About 600,000 riders a day.'), false);
+  assert.strictEqual(ok('The contract was 2,500,000,000 TL.'), false);
+});
+
+test('ai relay v6.1.1: the model is told to use the history, the screen, the airport choice and the official facts', async () => {
+  const A = await loadAi();
+  const p = A.SYSTEM_PROMPT;
+  assert.match(p, /earlier messages/i);
+  assert.match(p, /On screen[^.]*this/i);
+  assert.match(p, /nothing is on screen[^.]*ask/i);
+  assert.match(p, /ambiguous[^.]*ask[^.]*which/i);
+  assert.match(p, /transit_facts/);
+  assert.match(p, /according to/i);
+  assert.match(p, /no official figure/i);
+  assert.match(p, /contract value[^.]*not[^.]*total cost/i);
+  const h = await (await ask(A.handleAiRequest, null, { turkmaps_relay: fakeDb() }, { method: 'GET', path: '/ai/health' })).json();
+  assert.strictEqual(h.version, '6.1.1');
 });

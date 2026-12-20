@@ -1,0 +1,1153 @@
+{
+ "fetched": "2026-12-20T22:24:40.590Z",
+ "rule": "Official sources only (operators, the Ministry of Transport, municipalities). No news or Wikipedia figures. A fact not here is not published officially as far as TurkMaps knows.",
+ "cities": {
+  "istanbul": {
+   "network": {
+    "istanbul_urban_rail_km": 415.6,
+    "metro_istanbul_km": 258.75,
+    "metro_istanbul_lines": 19,
+    "text": "İstanbul genelinde 415,60 km. uzunluğunda kent içi raylı sistem işletmesi bulunmaktadır. Toplam sistem içerisinde 258,75 km. uzunluğundaki 19 hat ile her gün 3 milyonun üzerinde yolcuya hizmet veren Metro İstanbul, hizmet kalitesi ile de dünyada örnek gösterilen markalar arasındadır.",
+    "source": "https://www.metro.istanbul/icerik/hakkimizda",
+    "note": "as stated on the page when read; the page carries no date of its own"
+   },
+   "lines": [
+    {
+     "ref": "F1",
+     "title": "Taksim-Kabataş Füniküler Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=F1",
+     "about": "İstanbul şehir içi ulaşımında entegrasyonu sağlamak ve ulaşım sürelerini kısaltabilmek için pek çok noktada aktarma merkezleri oluşturulmaktadır. Kabataş bölgesi de farklı ulaşım modlarının birbiri ile entegre edildiği noktalardan biridir. Deniz, kara ve raylı ulaşımı entegre etmek amacıyla Taksim - Kabataş Füniküler Projesi planlanmış ve 29 Haziran 2006 tarihinde sistemin açılışı yapılmıştır.",
+     "milestones": [
+      {
+       "date": "2006-06-29",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 0,64 Km.",
+      "İstasyon Sayısı: 2",
+      "Araç Sayısı: 4",
+      "Sefer Süresi: 2,5 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 35.000",
+      "Günlük Sefer Sayısı: 195 (Tek Yönde)",
+      "Sefer Sıklığı: 5 Dakika (Pik Saatte)"
+     ],
+     "length_km": 0.64,
+     "stations": 2,
+     "vehicles": 4,
+     "end_to_end_minutes": 2.5,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 35000,
+     "daily_trips": "195 (Tek Yönde)",
+     "frequency": [
+      "5 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Taksim İstasyonu'nda M2 Yenikapı-Hacıosman Metro Hattı ve T2 Taksim-Tünel Nostaljik Tramvayı'na,",
+      "Kabataş İstasyonu'nda T1 Kabataş-Bağcılar Tramvay Hattı, şehir hatları, İDO, BUDO ve deniz motorlarına aktarma yapılabilir.",
+      "F1 Taksim - Kabataş Füniküler Hattı'nın devreye girmesi ile M2 Hattı'nı kullanan yolcuların Kabataş Deniz İskelesi'ne ve Atatürk Havalimanı'na gelen yolcuların da Taksim bölgesine raylı sistem ile erişimi sağlanmıştır."
+     ],
+     "first_section_opened": "2006-06-29"
+    },
+    {
+     "ref": "F4",
+     "title": "Boğaziçi Üniversitesi | Hisarüstü-Aşiyan Füniküler Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=F4",
+     "about": "Rumeli Hisarüstü bölgesi ile boğaz sahilinde yer alan Aşiyan Parkı arasında inşa edilen F4 Boğaziçi Üniversitesi/Hisarüstü-Aşiyan Füniküler Hattı, M6 hattı entegrasyonu ile boğaz sahili ve Büyükdere caddesi arasında erişimi kolaylaştırmaktadır.",
+     "milestones": [
+      {
+       "date": "2022-10-28",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 0,8 km",
+      "İstasyon Sayısı: 2",
+      "Sefer Süresi: 2,5 Dk",
+      "Günlük Yolcu Sayısı: 3.000"
+     ],
+     "length_km": 0.8,
+     "stations": 2,
+     "end_to_end_minutes": 2.5,
+     "daily_passengers": 3000,
+     "interchanges": [
+      "Boğaziçi Ü./Hisarüstü İstasyonu'nda M6 Levent- Boğaziçi Üniversitesi/Hisarüstü Hattı'na,",
+      "Aşiyan İstasyonu'ndan Şehir Hatları, İDO ve deniz motorlarına aktarma yapılabilir."
+     ],
+     "first_section_opened": "2022-10-28"
+    },
+    {
+     "ref": "M12",
+     "title": "60. Yıl Parkı-Kazım Karabekir Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M12",
+     "about": "M12 60. Yıl Parkı-Kazım Karabekir Metro Hattı Anadolu Yakası'nda doğu–batı yönlü toplu taşıma koridorlarını kuzey–güney doğrultusunda birbirine bağlayan, hızlı- sürücüsüz raylı sistem hattıdır. 11 istasyonlu hat, 60. Yıl Parkı İstasyonu'ndan başlar; işletmedeki hatlar ile aktarma yapacak şekilde ilerleyerek Kazım Karabekir İstasyonu'nda son bulur. Metro ve Marmara'ya üç noktada entegrasyon sağlar. Hattın ilk etapta 9 istasyonu hizmete açılmış olup, SBÜ Ümraniye Eğitim Araştırma Hastanesi İstasyonu ve Atakent İstasyonu 2027 yılında hizmete açılacaktır.",
+     "milestones": [
+      {
+       "date": "2026-12-19",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "• Hat Uzunluğu: 13 km",
+      "• İstasyon Sayısı: 11",
+      "• Araç Sayısı: 40",
+      "• Sefer Süresi: 21 dakika (tek yönde)",
+      "• Hafta İçi İşletme Saatleri: 06.00-00.00",
+      "• Günlük Yolcu Sayısı: 44.000",
+      "• Günlük Sefer Sayısı: 290 (çift yönde)",
+      "• Sefer Sıklığı: 7,5 dakika (pik saatte)"
+     ],
+     "length_km": 13,
+     "stations": 11,
+     "vehicles": 40,
+     "end_to_end_minutes": 21,
+     "operating_hours": "06.00-00.00",
+     "daily_passengers": 44000,
+     "daily_trips": "290 (çift yönde)",
+     "frequency": [
+      "7,5 dakika (pik saatte)"
+     ],
+     "interchanges": [
+      "• Tütüncü Mehmet Efendi İstasyonu'ndan B1 Halkalı-Gebze Marmaray Hattı'na,",
+      "• Yenisahra İstasyonu'ndan M4 Kadıköy-M4 Sabiha Gökçen Havalimanı Metro Hattı'na,",
+      "• Çarşı İstasyonu'ndan M5 Üsküdar-Sultanbeyli Metro Hattı'na aktarma yapılmaktadır."
+     ],
+     "first_section_opened": "2026-12-19"
+    },
+    {
+     "ref": "M1A",
+     "title": "Yenikapı-Atatürk Havalimanı Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1A",
+     "about": "M1A Yenikapı - Atatürk Havalimanı, Metro İstanbul'un ilk raylı sistem işletmesidir. M1 işletmesinin ilk bölümünü oluşturan hat, Yenikapı entegrasyon bölgesinden başlar, Bayrampaşa bölgesinden geçerek Otogar İstasyonu'na ulaşır. Merter istikametini takip ederek Zeytinburnu'ndan geçen ve Atatürk Havalimanı'na kadar uzanan M1A Hattı, Suriçi bölgesini Bakırköy bölgesine bağlar.",
+     "milestones": [
+      {
+       "date": "1989-03-11",
+       "what": "1. Etap Emniyet-Fatih - Kartaltepe-Kocatepe"
+      },
+      {
+       "date": "1989-09-03",
+       "what": "1. Etap Aksaray İstasyonu"
+      },
+      {
+       "date": "1994-01-31",
+       "what": "2. Etap Kartaltepe-Kocatepe - Zeytinburnu"
+      },
+      {
+       "date": "1994-03-07",
+       "what": "2. Etap Zeytinburnu - Bakırköy"
+      },
+      {
+       "date": "1995-07-26",
+       "what": "3. Etap Bakırköy - Ataköy"
+      },
+      {
+       "date": "1995-08-25",
+       "what": "3. Etap Ataköy - Yenibosna"
+      },
+      {
+       "date": "1999-01-15",
+       "what": "3. Etap Bahçelievler İstasyonu"
+      },
+      {
+       "date": "2002-12-20",
+       "what": "3. Etap DTM-İstanbul Fuar Merkezi ve Atatürk Havalimanı"
+      },
+      {
+       "date": "2013-06-14",
+       "what": "4. Etap Otogar - Kirazlı Uzatmasının Tamamlanması ve M1B Aksaray-Kirazlı İşletmesinin Açılması"
+      },
+      {
+       "date": "2014-11-09",
+       "what": "4. Etap Yenikapı İstasyonu Açılması"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 26,8 Km. (Yenikapı-Otogar-Atatürk Havalimanı ve Otogar-Kirazlı arası sistemin toplam km verisi)",
+      "İstasyon Sayısı: 18",
+      "Araç Sayısı: 105",
+      "Sefer Süresi: 35 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 400.000",
+      "Günlük Sefer Sayısı: 169 (Tek Yönde)",
+      "Sefer Sıklığı: 6 Dakika (Pik Saatte)"
+     ],
+     "length_km": 26.8,
+     "stations": 18,
+     "vehicles": 105,
+     "end_to_end_minutes": 35,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 400000,
+     "daily_trips": "169 (Tek Yönde)",
+     "frequency": [
+      "6 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Yenikapı İstasyonu'nda M1B Yenikapı-Kirazlı Metro Hattı, M2 Yenikapı-Hacıosman Metro Hattı, T6 Sirkeci-Kazlıçeşme Tramvay Hattı ve Marmaray işletmesine,",
+      "İncirli İstasyonu'nda M3 Bakırköy-Kayaşehir Metro Hattı ve Metrobüs Hattı'na,",
+      "Merter, Zeytinburnu, Bahçelievler ve Ataköy-Şirinevler istasyonlarında metrobüs işletmesine,",
+      "Yenibosna istasyonu'da M9 Ataköy-Olimpiyat Metro Hattı ve Metrobüs hattına işletmesine,",
+      "Aksaray ve Zeytinburnu istasyonlarında T1 Kabataş-Bağcılar Tramvay Hattı'na aktarma yapılabilir."
+     ],
+     "first_section_opened": "1989-03-11"
+    },
+    {
+     "ref": "M1B",
+     "title": "Yenikapı-Kirazlı Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1B",
+     "about": "M1B işletmesi, Yenikapı ile Otogar istasyonları arasında M1A hattı ile ortak yapılmaktadır. Otogar İstasyonu'ndan sonra ayrılan hat, Esenler ve Bağcılar Meydan'dan geçerek Kirazlı bölgesinde M3 Kirazlı-Kayaşehir Merkez metro hattı ile entegre olarak sonlanmaktadır.",
+     "milestones": [
+      {
+       "date": "1989-03-11",
+       "what": "1. Etap Emniyet-Fatih - Kartaltepe-Kocatepe"
+      },
+      {
+       "date": "1989-09-03",
+       "what": "1. Etap Aksaray İstasyonu"
+      },
+      {
+       "date": "2013-06-14",
+       "what": "Otogar-Kirazlı Uzatmasının Tamamlanması ve M1B Aksaray-Kirazlı İşletmesinin Açılması"
+      },
+      {
+       "date": "2014-11-09",
+       "what": "Yenikapı İstasyonu Açılması"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 26,8 Km. (Yenikapı-Otogar-Atatürk Havalimanı ve Otogar-Kirazlı arası sistemin toplam km verisi)",
+      "İstasyon Sayısı: 13",
+      "Araç Sayısı: 105",
+      "Sefer Süresi: 25 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 400.000",
+      "Günlük Sefer Sayısı: 168 (Tek Yönde)",
+      "Sefer Sıklığı: 4 Dakika (Pik Saatte)"
+     ],
+     "length_km": 26.8,
+     "stations": 13,
+     "vehicles": 105,
+     "end_to_end_minutes": 25,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 400000,
+     "daily_trips": "168 (Tek Yönde)",
+     "frequency": [
+      "4 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Yenikapı İstasyonu'nda M1A Yenikapı-Atatürk Havalimanı Metro Hattı, M2 Yenikapı-Hacıosman Metro Hattı, T6 Sirkeci-Kazlıçeşme Tramvay Hattı ve Marmaray işletmesine,",
+      "Topkapı-Ulubatlı İstasyonu'nda T4 Topkapı-Mescid-i Selam Tramvay Hattı'na,",
+      "Aksaray ve Bağcılar Meydan istasyonlarında T1 Kabataş-Bağcılar Tramvay Hattı'na,",
+      "Kirazlı-Bağcılar İstasyonu'nda M3 Bakırköy-Kayaşehir Metro Hattı'na aktarma yapılabilir."
+     ],
+     "first_section_opened": "1989-03-11"
+    },
+    {
+     "ref": "M2",
+     "title": "Yenikapı-Seyrantepe-Hacıosman Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M2",
+     "about": "Seyrantepe yönüne gidecek yolcularımızın Sanayi Mahallesi istasyonundan aktarma yapmaları gerekmektedir! Yapımına 1992 yılında başlanan ve Yenikapı ile Hacıosman arasında hizmet veren hattın ilk etabı, 16 Eylül 2000 tarihinde hizmete girmiştir. Günlük, ortalama 500.000 yolcuya hizmet veren hatta, Sanayi Mahallesi İstasyonu'ndan Seyrantepe Mekik İşletmesi'ne aktarma yapılmaktadır.",
+     "milestones": [
+      {
+       "date": "1992-08-19",
+       "what": "Temel Atma"
+      },
+      {
+       "date": "1994-06-12",
+       "what": "Taksim - Şişli Tünellerinin Birleşmesi"
+      },
+      {
+       "date": "1994-07-08",
+       "what": "Şişli - 4. Levent Tünellerinin Birleşmesi"
+      },
+      {
+       "date": "1995-04-30",
+       "what": "Taksim - Şişli ve 4. Levent Tünellerinin Birleşmesi"
+      },
+      {
+       "date": "1999-01-11",
+       "what": "Araçların Tünele İndirilmesi"
+      },
+      {
+       "date": "1999-03-25",
+       "what": "Deneme Seferleri Başlatılması"
+      },
+      {
+       "date": "2000-09-16",
+       "what": "1. Etap Taksim - Levent Arasının Hizmete Açılması"
+      },
+      {
+       "date": "2000-10-31",
+       "what": "1. Etap Levent - 4. Levent Arasının Hizmete Açılması"
+      },
+      {
+       "date": "2009-01-30",
+       "what": "2. Etap Taksim - Şişhane ve 4. Levent - Atatürk Oto Sanayi Bölümünün Açılması"
+      },
+      {
+       "date": "2010-09-02",
+       "what": "2. Etap Darüşşafaka İstasyonu'nun Hizmete Açılması"
+      },
+      {
+       "date": "2010-11-11",
+       "what": "2. Etap Seyrantepe İstasyonu'nun Hizmete Açılması"
+      },
+      {
+       "date": "2011-07-09",
+       "what": "2. Etap Hacıosman İstasyonu'nun Hizmete Açılması"
+      },
+      {
+       "date": "2014-02-15",
+       "what": "3. Etap Yenikapı Uzatmasının Açılması"
+      },
+      {
+       "date": "2014-03-16",
+       "what": "3. Etap Vezneciler - İstanbul Üniversitesi İstasyonu'nun Hizmete Açılması"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 23,49 Km.",
+      "İstasyon Sayısı: 16",
+      "Araç Sayısı: 192",
+      "Sefer Süresi: 32 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 500.000",
+      "Günlük Sefer Sayısı: 219 (Tek Yönde)",
+      "Sefer Sıklığı: Yenikapı - Hacıosman Arası 3 dk. 55 sn.",
+      "Sefer Sıklığı: Sanayi Mahallesi - Seyrantepe Arası 8,5 dk. (Gün boyu)"
+     ],
+     "length_km": 23.49,
+     "stations": 16,
+     "vehicles": 192,
+     "end_to_end_minutes": 32,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 500000,
+     "daily_trips": "219 (Tek Yönde)",
+     "frequency": [
+      "Yenikapı - Hacıosman Arası 3 dk. 55 sn.",
+      "Sanayi Mahallesi - Seyrantepe Arası 8,5 dk. (Gün boyu)"
+     ],
+     "interchanges": [
+      "Yenikapı İstasyonu'nda M1A Atatürk Havalimanı Metro Hattı, M1B Yenikapı-Kirazlı Metro Hattı, T6 Sirkeci-Kazlıçeşme Tramvay Hattı ve Marmaray işletmesine,",
+      "Vezneciler-İstanbul Üniversitesi İstasyonu'nda T1 Kabataş-Bağcılar Tramvay Hattı'na,",
+      "Haliç İstasyonu'nda T5 Eminönü-Alibeyköy Tramvay Hattı'na,",
+      "Şişhane İstasyonu'nda T2 İstiklal Caddesi Tramvay Hattı ve F2 Karaköy-Beyoğlu Tarihi Tünel Hattı'na,",
+      "Taksim İstasyonu'nda T2 İstiklal Caddesi Tramvay Hattı ve F1 Taksim-Kabataş Füniküleri'ne,",
+      "Şişli-Mecidiyeköy İstasyonu'nda M7 Yıldız-Mahmutbey Metro Hattı'na,",
+      "Şişli-Mecidiyeköy ve Gayrettepe istasyonlarında metrobüs işletmesine,",
+      "Gayrettepe İstasyonu'nda M11 Gayrettepe-İstanbul Havalimanı-Halkalı Metro Hattı'na,",
+      "Levent İstasyonu'nda M6 Levent-Boğaziçi Ü./Hisarüstü Metro Hattı'na",
+      "Sanayi Mahallesi İstasyonu'nda (sistem değiştirmeden, ayrı bir peron bölgesine geçerek) Seyrantepe Mekik İşletmesi'ne aktarma yapılabilir."
+     ],
+     "first_section_opened": "2000-09-16"
+    },
+    {
+     "ref": "M3",
+     "title": "Bakırköy-Kayaşehir Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M3",
+     "about": "Bakırköy Sahil ve Kayaşehir Merkez istasyonları arasında hizmet veren 26,7 km uzunluğundaki hattın 20 istasyonu bulunmaktadır. Hattın depo sahası ve atölye binası Olimpiyat Yerleşkesi'nde bulunmaktadır. Hattın ilk etabı 2013 yılında hizmete alınmıştır. Ana hat işletmesi dışında İkitelli Sanayi ve Olimpiyat istasyonları arasında mekik işletme yapılmış olup, Ziya Gökalp Mahallesi ve Olimpiyat istasyonlarının M9 işletmesine dahil edilmesi ile bu mekik işletmeye son verilmiştir. 2023 yılında Çam ve Sakura Şehir Hastanesi ve Kayaşehir Merkez'e uzatılan hat, 2024 yılı Mart ayında güney uzatmasının tamamlanması ile birlikte Bakırköy Sahil-Kayaşehir Merkez arasında hizmet vermeye başlamıştır.",
+     "milestones": [
+      {
+       "date": "2013-06-14",
+       "what": "1. Etap Kirazlı-Başakşehir Metrokent Arasında İşletmeye Açılışı"
+      },
+      {
+       "date": "2013-11-22",
+       "what": "Olimpiyat İstasyonu'nun Hizmete Alınması"
+      },
+      {
+       "date": "2023-04-08",
+       "what": "2. Etap Onurkent, Şehir Hastanesi, Toplu Konutlar ve Kayaşehir Merkez İstasyonlarının Hizmete Açılması"
+      },
+      {
+       "date": "2024-03-10",
+       "what": "3. Etabın Hizmete Açılması"
+      },
+      {
+       "date": "2025-10-08",
+       "what": "Yıldıztepe İstasyonu Hizmete Açılması"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 26,7 Km.",
+      "İstasyon Sayısı: 20",
+      "Araç Sayısı : 20",
+      "Sefer Süresi: 44 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00-00.00",
+      "Günlük Yolcu Sayısı: 161.760",
+      "Günlük Sefer Sayısı: 270 (Tek Yönde)",
+      "Sefer Sıklığı: 7 Dakika (Pik Saatte)"
+     ],
+     "length_km": 26.7,
+     "stations": 20,
+     "vehicles": 20,
+     "end_to_end_minutes": 44,
+     "operating_hours": "06.00-00.00",
+     "daily_passengers": 161760,
+     "daily_trips": "270 (Tek Yönde)",
+     "frequency": [
+      "7 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Kayaşehir Merkez İstasyonu'nda M11 Gayrettepe-İstanbul Havalimanı-Halkalı Metro Hattı'na",
+      "İkitelli Sanayi İstasyonu'nda M9 Ataköy-Olimpiyat Hattı'na,",
+      "Mahmutbey İstasyonu'nda M7 Yıldız-Mahmutbey Hattı'na,",
+      "Kirazlı-Bağcılar İstasyonu'nda M1B Yenikapı-Kirazlı Bağcılar Hattı'na,",
+      "İncirli İstasyonu'nda M1A Yenikapı-Atatürk Havalimanı Hattı ve Metrobüs Hattı'na,",
+      "Özgürlük Meydanı İstasyonu'nda B1 Halkalı-Gebze Marmaray Hattı ve Bakırköy Hızlı Tren Garı'na aktarma yapılabilir.",
+      "Mevcut entegrasyon noktaları ile Kayaşehir ve Başakşehir bölgesindeki yerleşim alanlarının Ataköy sahil, Mecidiyeköy ve Suriçi bölgelerine erişimi sağlanmıştır."
+     ],
+     "first_section_opened": "2013-06-14"
+    },
+    {
+     "ref": "M4",
+     "title": "Kadıköy-Sabiha Gökçen Havalimanı Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M4",
+     "about": "Hattın 1. etabı 2012 yılında tamamlanmış ve Kadıköy ile Kartal arasındaki 21,7 km'lik bölümde, 16 istasyon ile hizmete açılmıştır. Hat 2. etabın açılışı ile Tavşantepe'ye uzatılmış, 2 Ekim 2022 tarihinde 3. etabın açılışı ile Sabiha Gökçen Havalimanına erişim sağlanmıştır. 3. etapla birlikte, hattın uzunluğu 33,5 km'ye, istasyon sayısı da 23'e çıkmıştır. Hat, Kadıköy'den başlayarak Acıbadem bölgesinde D100 güzerg&acirc;hına oturmakta ve Tavşantepe'ye kadar bu güzerg&acirc;hı takip etmektedir, buradan sonra D100 kuzeyindeki yerleşim alanlarından Sabiha Gökçen Havalimanı'na ulaşmaktadır. Hat üzerinde Maltepe ile Huzurevi istasyonları arasında ve Maltepe İstasyonu bölgesinde, 52 araç (13 tren) kapasiteli depo ve toplam 32 araç kapasiteli bakım atölyesi bulunmaktadır. Depo ve atölye sahaları d&acirc;hil olmak üzere, hattın tamamı yer altında inşa edilmiştir.",
+     "milestones": [
+      {
+       "date": "2008-01-14",
+       "what": "İhale Tarihi"
+      },
+      {
+       "date": "2008-03-06",
+       "what": "Sözleşme Tarihi"
+      },
+      {
+       "date": "2008-03-21",
+       "what": "İşe Başlama Tarihi"
+      },
+      {
+       "date": "2011-01-11",
+       "what": "İlk Aracın Teslim Alınması"
+      },
+      {
+       "date": "2011-01-27",
+       "what": "İlk Aracın Raya İndirilmesi"
+      },
+      {
+       "date": "2012-05-08",
+       "what": "Deneme Seferlerinin Başlaması"
+      },
+      {
+       "date": "2012-08-17",
+       "what": "1. Etap Kadıköy-Kartal Açılış Tarihi"
+      },
+      {
+       "date": "2013-10-29",
+       "what": "Ayrılık Çeşmesi İstasyonu'nun Açılışı"
+      },
+      {
+       "date": "2016-10-10",
+       "what": "2. Etap Kartal-Tavşantepe Açılış Tarihi"
+      },
+      {
+       "date": "2022-10-02",
+       "what": "3. Etap Tavşantepe-Sabiha Gökçen Havalimanı Açılış Tarihi"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 33,5 Km.",
+      "İstasyon Sayısı: 23",
+      "Araç Sayısı: 144 (36 adet 4'lü Tren)",
+      "Sefer Süresi: 52 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 300.000",
+      "Günlük Sefer Sayısı: 386 (Tek Yönde)",
+      "Sefer Sıklığı: 5 Dakika (Pik Saatte)"
+     ],
+     "length_km": 33.5,
+     "stations": 23,
+     "vehicles": 144,
+     "end_to_end_minutes": 52,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 300000,
+     "daily_trips": "386 (Tek Yönde)",
+     "frequency": [
+      "5 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Kadıköy İstasyonu'nda T3 Kadıköy - Moda Tramvay Hattı, şehir hatları, deniz otobüsleri ve deniz motorlarına,",
+      "Ayrılık Çeşmesi İstasyonu'nda Marmaray işletmesine,",
+      "Ünalan İstasyonu'nda metrobüs işletmesine,",
+      "Kozyatağı İstasyonu'nda M8 Bostancı-Parseller Metro Hattı'na,",
+      "Pendik İstasyonu'nda İETT otobüsleri aracılığı ile Pendik Yüksek Hızlı Tren Garı'na aktarma yapılabilir."
+     ],
+     "first_section_opened": "2012-08-17"
+    },
+    {
+     "ref": "M5",
+     "title": "Üsküdar-Sultanbeyli Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M5",
+     "about": "M5 Üsküdar-Sultanbeyli Metro Hattı, Anadolu Yakası'nın ikinci metro hattı olup Türkiye'nin ilk sürücüsüz metro hattıdır. Hat, Üsküdar Meydanı'ndan başlayarak Ümraniye ilçe merkezi ve Çekmeköy Meydanı'ndan geçerek Sancaktepe ilçesine ulaşmakta ve Sultanbeyli'de son bulmaktadır. Hattın tüm etapları tamamlandığında, Anadolu Yakası'nın kuzeyinde bulunan yerleşim alanlarının doğu-batı aksında Üsküdar bölgesine erişimi kolaylaşacak; bölgeyi kuzey-güney aksında kesen dikey hatlara entegrasyon sayesinde sahil şeridine, Marmaray, metrobüs ve deniz yolu bağlantılarıyla Avrupa Yakası'na erişim için alternatif ulaşım imkanları sağlanmış olacaktır.",
+     "milestones": [
+      {
+       "date": "2017-12-15",
+       "what": "1. Etap Üsküdar-Yamanevler"
+      },
+      {
+       "date": "2018-10-21",
+       "what": "2. Etap Yamanevler-Çekmeköy"
+      },
+      {
+       "date": "2024-03-16",
+       "what": "3. Etap Çekmeköy-Samandıra Merkez"
+      },
+      {
+       "date": "2026-05-22",
+       "what": "4. Etap Samandıra Merkez-Sultanbeyli"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 30,9 km",
+      "İstasyon Sayısı: 24",
+      "Araç Sayısı: 142",
+      "Sefer Süresi: 50 dakika (tek yönde)",
+      "Hafta İçi İşletme Saatleri: 06.00-24.00",
+      "Hafta Sonu İşletme Saatleri: Gece Metrosu uygulaması kapsamında, cuma günü 06.00 ile pazar günü 00.00 arasında kesintisiz 66 saat hizmet verilmektedir.",
+      "Günlük Yolcu Sayısı: 375.000",
+      "Günlük Sefer Sayısı: 354 (çift yönde)",
+      "Sefer Sıklığı: 5 Dakika (Pik Saatte)"
+     ],
+     "length_km": 30.9,
+     "stations": 24,
+     "vehicles": 142,
+     "end_to_end_minutes": 50,
+     "operating_hours": "Gece Metrosu uygulaması kapsamında, cuma günü 06.00 ile pazar günü 00.00 arasında kesintisiz 66 saat hizmet verilmektedir.",
+     "daily_passengers": 375000,
+     "daily_trips": "354 (çift yönde)",
+     "frequency": [
+      "5 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Üsküdar İstasyonu'nda Marmaray, İETT ve deniz iskelelerine,",
+      "Altunizade İstasyonu'nda metrobüs işletmesine,",
+      "Dudullu İstasyonu'nda M8 Bostancı-Parseller Metro Hattı'na aktarma yapılabilmektedir.",
+      "İlerleyen süreçte;",
+      "Çarşı İstasyonu'nda M12 Göztepe-Ümraniye Metro Hattı'na,",
+      "Altunizade İstasyonu'nda M14 Altunizade-Bosna Bulvarı Metro Hattı'na entegrasyon sağlanacaktır."
+     ],
+     "first_section_opened": "2017-12-15"
+    },
+    {
+     "ref": "M6",
+     "title": "Levent-Boğaziçi Ü. | Hisarüstü Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M6",
+     "about": "M6 Levent-Boğaziçi Ü. | Hisarüstü Metro Hattı, M2 Yenikapı - Hacıosman Metro Hattı ile gelen yolcuların Boğaziçi Üniversitesi ve Hisarüstü bölgesine erişimini sağlamaktadır. Yeni Avusturya Tünel Açma (NATM) yöntemiyle ve tek tüp tünel olarak inşa edilen M6 Metro Hattı bu yapısı ile diğer metro hatlarından farklıdır. Tek ray hattı üzerine inşa edilmiş olan sistemde trenler istasyon bölgelerinde geçişmekte, diğer alanlarda inşa tekniği nedeni ile aynı anda tek yönde sadece bir araç yol almaktadır.",
+     "milestones": [
+      {
+       "date": "2015-04-19",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 3,3 Km.",
+      "İstasyon Sayısı: 4",
+      "Araç Sayısı: 12",
+      "Sefer Süresi: 7 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 20.000",
+      "Günlük Sefer Sayısı: 156 (Tek Yönde)",
+      "Sefer Sıklığı: 5 Dakika (Pik Saatte)"
+     ],
+     "length_km": 3.3,
+     "stations": 4,
+     "vehicles": 12,
+     "end_to_end_minutes": 7,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 20000,
+     "daily_trips": "156 (Tek Yönde)",
+     "frequency": [
+      "5 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Levent İstasyonu'nda M2 Yenikapı - Hacıosman Metro Hattı'na,",
+      "Boğaziçi Ü./Hisarüstü İstasyonu'nda F4 Boğaziçi Ü./ Hisarüstü-Aşiyan Füniküler Hattı'na aktarma yapılabilir."
+     ],
+     "first_section_opened": "2015-04-19"
+    },
+    {
+     "ref": "M7",
+     "title": "Yıldız-Mahmutbey Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M7",
+     "operating": [
+      "Hat Uzunluğu: 20 Km.",
+      "İstasyon Sayısı: 17",
+      "Araç Sayısı: 80",
+      "Sefer Süresi: 36 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 80.000",
+      "Günlük Sefer Sayısı: 176 (Tek Yönde)",
+      "Sefer Sıklığı: 4 Dakika (Pik Saatte)"
+     ],
+     "length_km": 20,
+     "stations": 17,
+     "vehicles": 80,
+     "end_to_end_minutes": 36,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 80000,
+     "daily_trips": "176 (Tek Yönde)",
+     "frequency": [
+      "4 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Mecidiyeköy İstasyonu'nda M2 Yenikapı-Hacıosman Metro Hattı ve metrobüs işletmesine,",
+      "Alibeyköy İstasyonu'nda T5 Eminönü-Alibeyköy Tramvay Hattı'na,",
+      "Kağıthane İstasyonu'nda M11 Gayrettepe-İstanbul Havalimanı-Halkalı Metro Hattı'na,",
+      "Karadeniz Mahallesi İstasyonu'nda T4 Topkapı-Mescid-i Selam Tramvay Hattı'na,",
+      "Mahmutbey İstasyonu'nda M3 Bakırköy-Kayaşehir Metro Hattı ile aktarma yapılabilir."
+     ]
+    },
+    {
+     "ref": "M8",
+     "title": "Bostancı-Parseller Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M8",
+     "about": "Yapımına Şubat 2016'da İBB tarafından başlanan hat, Anadolu Yakası'nda doğu-batı aksındaki hatları kuzey-güney doğrultusunda bağlayacak şekilde planlanmış ve buna göre inşa edilmiştir.",
+     "milestones": [
+      {
+       "date": "2023-01-06",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 14,27 Km.",
+      "İstasyon Sayısı: 13",
+      "Araç Sayısı: 40 (10 adet 4'lü Tren)",
+      "Sefer Süresi: 26 Dk. tek yönde",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 85.000",
+      "Sefer Sıklığı: 7 Daika",
+      "Günlük Sefer Sayısı: 240 (Çift Yönde)"
+     ],
+     "length_km": 14.27,
+     "stations": 13,
+     "vehicles": 40,
+     "end_to_end_minutes": 26,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 85000,
+     "frequency": [
+      "7 Daika"
+     ],
+     "daily_trips": "240 (Çift Yönde)",
+     "interchanges": [
+      "Bostancı İstasyonu'nda Marmaray, hızlı tren garı ve şehir hatları ile deniz otobüslerine,",
+      "Kozyatağı İstasyonu'nda M4 Kadıköy-Sabiha Gökçen Havalimanı Metro Hattı'na,",
+      "Dudullu İstasyonu'nda M5 Üsküdar-Samandıra Metro Hattı'na aktarma yapılabilir."
+     ],
+     "first_section_opened": "2023-01-06"
+    },
+    {
+     "ref": "M9",
+     "title": "Ataköy-Olimpiyat Metro Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M9",
+     "about": "M9 Ataköy-Olimpiyat metro hattı şehrin kuzey batısında yer alan Atatürk Olimpiyat Stadı ve Başakşehir sanayi bölgeleri ile Halkalı ve İkitelli aksındaki yerleşim alanlarını doğu batı aksında omurga taşımacılık yapan M1A Yenikapı-Atatürk Havalimanı metro hattı, B1 Halkalı-Gebze banliyö hattı ve Metrobüs hattına ulaştırmaktadır. Güzergahı ve fonksiyonu itibari ile kuzey-güney aksında önemli bir dağıtıcı hat olarak konumlandırılmıştır. 1. etabı Bahariye ve Masko istasyonları 29 Mayıs 2021 tarihinde hizmete açılmıştır. M3 işletmesi içerisinde mekik işletme olarak hizmet veren İkitelli Sanayi, Ziya Gökalp ve Olimpiyat istasyonları ile birleştirilerek Bahariye-Olimpiyat istasyonları arasında yolculu işletmeye başlamıştır. 2. etabı Ataköy ile Bahariye arasında tek parça olarak 18 Mart 2024 tarihinde hizmete alınmıştır.",
+     "milestones": [
+      {
+       "date": "2021-05-29",
+       "what": "1.Etap Bahariye-Olimpiyat"
+      },
+      {
+       "date": "2024-03-18",
+       "what": "2.Etap Ataköy-Bahariye"
+      },
+      {
+       "date": "2024-08-30",
+       "what": "3.Mimar Sinan İstasyonu Hizmete Açılması"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 17,2 km",
+      "İstasyon Sayısı: 14",
+      "Araç Sayısı: 20",
+      "Tek Yönde Sefer Süresi: 26 dakika tek yön",
+      "İşletme Saatleri: 06.00 - 24.00",
+      "Sefer Sıklığı (pik saatte): 9 dakika"
+     ],
+     "length_km": 17.2,
+     "stations": 14,
+     "vehicles": 20,
+     "end_to_end_minutes": 26,
+     "operating_hours": "06.00 - 24.00",
+     "frequency": [
+      "9 dakika"
+     ],
+     "interchanges": [
+      "Olimpiyat İstasyonu'nda M11 Gayrettepe-İstanbul Havalimanı-Halkalı Metro Hattı'na,",
+      "İkitelli Sanayi İstasyonu'nda M3 Bakırköy-Kayaşehir Metro Hattı'na,",
+      "Yenibosna İstasyonu'nda M1A Yenikapı-Atatürk Havalimanı Metro Hattı ve metrobüs işletmesine,",
+      "Ataköy İstasyonu'nda B1 Halkalı-Gebze Marmaray Banliyö Hattı'na aktarma yapılabilir."
+     ],
+     "first_section_opened": "2021-05-29"
+    },
+    {
+     "ref": "T1",
+     "title": "Kabataş-Bağcılar Tramvay Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T1",
+     "about": "Hattın ilk etabı, Sirkeci ile Aksaray arasında inşa edilmiş ve 1992 yılında açılmıştır. Topkapı ve Zeytinburnu yönlerine bağlanan hat, daha sonra Eminönü İstasyonu'na kadar uzatılmıştır. 30 Ocak 2005 tarihinde de Galata Köprüsü üzerinden geçerek Fındıklı'ya bağlanmıştır. 29 Haziran 2006 tarihinde açılan Kabataş istasyonu ile, F1 Taksim - Kabataş Füniküler Hattı üzerinden M2 Yenikapı Hacıosman Metro Hattı ile bağlantısı kurulmuş ve bu şekilde 4. Levent ile Atatürk Havalimanı arasında raylı sistemler ile ulaşım imk&acirc;nı sağlanmıştır. 2006 yılında hizmete alınan ve yüksek tabanlı tramvay araçları ile işletilmekte olan T2 Zeytinburnu - Bağcılar Hattı'nın tüm istasyonları, sadece bir hafta sonunda alçak tabanlı tramvaylar ile uyumlu hale getirilmiş ve 3 Şubat 2011 tarihinde T1 Hattı ile birleştirilmiştir. Bu çalışma ile Bağcılar'dan Kabataş'a aktarmasız raylı ulaşım sağlanmıştır.",
+     "milestones": [
+      {
+       "date": "1992-06-13",
+       "what": "Aksaray - Beyazıt"
+      },
+      {
+       "date": "1992-07-10",
+       "what": "Sirkeci - Beyazıt"
+      },
+      {
+       "date": "1992-12-29",
+       "what": "Aksaray - Topkapı"
+      },
+      {
+       "date": "1994-03-10",
+       "what": "Topkapı - Zeytinburnu"
+      },
+      {
+       "date": "1996-04-20",
+       "what": "Sirkeci - Eminönü"
+      },
+      {
+       "date": "2005-01-30",
+       "what": "Eminönü - Fındıklı"
+      },
+      {
+       "date": "2006-06-29",
+       "what": "Fındıklı - Kabataş"
+      },
+      {
+       "date": "2006-09-14",
+       "what": "Zeytinburnu - Bağcılar:  (T2 Hattı)"
+      },
+      {
+       "date": "2011-02-03",
+       "what": "T1 - T2 Hatlarının Birleştirilmesi"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 19,3 Km.",
+      "İstasyon Sayısı: 31",
+      "Araç Sayısı: 92",
+      "Sefer Süresi: 65 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 370.000",
+      "Günlük Sefer Sayısı: 295 (Tek Yönde)",
+      "Sefer Sıklığı: 2 Dakika (Pik Saatte)",
+      "İstasyon Yapıları:"
+     ],
+     "length_km": 19.3,
+     "stations": 31,
+     "vehicles": 92,
+     "end_to_end_minutes": 65,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 370000,
+     "daily_trips": "295 (Tek Yönde)",
+     "frequency": [
+      "2 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "T1 tramvay hattı yüksek kapasitesi ve güzergahı ile omurga hatlarımızdan sayılmaktadır, bu sebeple güzergahı üzerinde pek çok noktada diğer toplu ulaşım araçlarına aktarma imkanı sağlamaktadır.",
+      "Bağcılar İstasyonu'nda M1B Yenikapı-Kirazlı Metro Hattı'na,",
+      "Zeytinburnu İstasyonu'nda M1A Yenikapı-Atatürk Havalimanı Metro Hattı ve Metrobüs Hattı'na,",
+      "Cevizlibağ-Atatürk Öğrenci Yurdu İstasyonu'nda Metrobüs Hattı'na,",
+      "Topkapı İstasyonu'nda T4 Topkapı–Mescid-i Selam Tramvay Hattı ve Metrobüs Hattı'na,",
+      "Yusufpaşa İstasyonu'nda M1A Yenikapı-Atatürk Havalimanı Metro Hattı ve M1B Yenikapı-Kirazlı Metro Hattı'na,",
+      "Aksaray İstasyonu'nda M2 Yenikapı-Hacıosman Metro Hattı ve Marmaray işletmesine,",
+      "Laleli-İstanbul Üniversitesi İstasyonu'nda M2 Yenikapı-Hacıosman Metro Hattı'na,",
+      "Sirkeci İstasyonu'nda T6 Sirkeci-Kazlıçeşme Tramvay Hattı, Marmaray işletmesine,",
+      "Eminönü İstasyonu'nda T5 Eminönü-Alibeyköy Tramvay Hattı, Şehir Hatları ve deniz yolu işletmelerine,",
+      "Karaköy İstasyonu'nda F2 Karaköy-Beyoğlu Tarihi Tünel Hattı, Şehir Hatları ve deniz yolu işletmelerine,",
+      "Kabataş İstasyonu'nda F1 Taksim-Kabataş Füniküler Hattı, Şehir Hatları ve deniz yolu işletmelerine aktarma yapılabilir."
+     ]
+    },
+    {
+     "ref": "T3",
+     "title": "Kadıköy-Moda Tramvay Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T3",
+     "about": "1 Kasım 2003 tarihinde hizmete giren Kadıköy - Moda Tramvay Hattı'nın uzunluğu 2,6 km'dir ve hatta toplam 11 istasyon yer almaktadır. 6 adet tramvay aracının çalıştığı Kadıköy - Moda Tramvay Hattı, Kadıköy Meydanı'ndan başlamakta ve otobüs özel yolu üzerinden Bahariye Caddesi'ne ulaşmaktadır. Bahariye Caddesi'ni takip ederek Moda'ya ulaşan hat, Moda Caddesi üzerinden tekrar Kadıköy Meydanı'na ulaşmaktadır.",
+     "milestones": [
+      {
+       "date": "2003-11-01",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 2,6 Km.",
+      "İstasyon Sayısı: 11",
+      "Araç Sayısı: 6",
+      "Sefer Süresi: 20 Dakika",
+      "İşletme Saatleri:",
+      "Hafta İçi : 06.55 – 21.00",
+      "Cumartesi : 08.30 – 21.00",
+      "Pazar: 10:00 – 20:00",
+      "Günlük Yolcu Sayısı: 4.000",
+      "Günlük Sefer Sayısı: 81",
+      "Sefer Sıklığı: 10 Dakika (Pik Saatte)"
+     ],
+     "length_km": 2.6,
+     "stations": 11,
+     "vehicles": 6,
+     "end_to_end_minutes": 20,
+     "operating_hours": "",
+     "daily_passengers": 4000,
+     "daily_trips": "81",
+     "frequency": [
+      "10 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Kadıköy İDO İstasyonu'nda İDO deniz işletmesine,",
+      "İskele Camii İstasyonu'nda M4 Kadıköy-Sabiha Gökçen Havalimanı Metro Hattı, otobüs hatları, Şehir Hatları, İDO ve deniz motorlarına aktarma yapılabilir."
+     ],
+     "first_section_opened": "2003-11-01"
+    },
+    {
+     "ref": "T4",
+     "title": "Topkapı-Mescid-i Selam Tramvay Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T4",
+     "about": "T4 Tramvay Hattı, Sultançiftliği ve Gaziosmanpaşa bölgesinin yolcu trafiğini önemli aktarma noktalarına taşımak ve bölge trafiğini rahatlatmak amacıyla kurulmuştur. 17 Eylül 2007 tarihinde Şehitlik ve Mescid-i Selam istasyonları arasında hizmete açılan hat, 2. etabında da Edirnekapı ve Vatan bölgesinden geçerek Topkapı'ya ulaşmıştır. 18 Mart 2009 tarihinde hizmete alınan Şehitlik - Topkapı etabı ile birlikte, hattın toplam uzunluğu 15,3 kilometreye ulaşmıştır. Yüksek tabanlı tramvay araçlarının kullanıldığı hat, Sultangazi, Gaziosmanpaşa, Bayrampaşa ve Eyüp Sultan ilçelerinden geçmektedir. Saatte, tek yönde 25.000 yolcu kapasitesi olan hattın istasyonları 3'lü diziler işletilecek şekilde tasarlanmıştır.",
+     "milestones": [
+      {
+       "date": "2007-09-17",
+       "what": "1. Etap Hizmete Açılış Tarihi"
+      },
+      {
+       "date": "2009-03-18",
+       "what": "2. Etap Hizmete Açılış Tarihi"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 15,3 Km.",
+      "İstasyon Sayısı: 22",
+      "Araç Sayısı: 83",
+      "Sefer Süresi: 45 Dakika (Tek Yönde)",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 190.000",
+      "Günlük Sefer Sayısı: 446 (Tek Yönde)",
+      "Sefer Sıklığı: 3 Dakika (Pik Saatte)"
+     ],
+     "length_km": 15.3,
+     "stations": 22,
+     "vehicles": 83,
+     "end_to_end_minutes": 45,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 190000,
+     "daily_trips": "446 (Tek Yönde)",
+     "frequency": [
+      "3 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Kiptaş-Venezia İstasyonu'nda M7 Yıldız-Mahmutbey Metro Hattı'na,",
+      "Şehitlik İstasyonu'nda metrobüs işletmesine,",
+      "Vatan İstasyonu'nda M1A Yenikapı-Atatürk Havalimanı Metro Hattı ve M1B Yenikapı-Kirazlı Metro Hattı'na,",
+      "Topkapı İstasyonu'nda T1 Kabataş-Bağcılar Tramvay Hattı ve metrobüs işletmesine aktarma yapılabilir."
+     ],
+     "first_section_opened": "2007-09-17"
+    },
+    {
+     "ref": "T5",
+     "title": "Eminönü-Alibeyköy Tramvay Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T5",
+     "about": "Yapımına 9 Kasım 2016 tarihinde başlanan hattın ilk etabı 1 Ocak 2021 tarihinde Cibali ve Alibeyköy istasyonları arasında, Küçükpazar ve Eminönü istasyonları ise 30 Ağustos 2023 tarihinde hizmete girmiştir. Tarihi Yarımada'nın uç noktasına bağlanan hat, Türkiye'de ilk defa uygulanan katenersiz sürekli CER gücü iletim sistemi ile yerden aldığı enerji sayesinde işletilmektedir. Kullanılan sistem, katenersiz tramvay işletmelerinde en güncel teknoloji olan Sürekli Yerden Besleme 3. Ray Sistemi'dir. Sistem araçlara enerji sağlamak için taşıyıcı raylar arasına yerleştirilmiş 11 metrelik ray segmentleri kullanmaktadır. Bu raylarda bulunan antenler vasıtasıyla araç algılanıp, otomatik olarak araç üzerinden geçtiği esnada raylar enerjilendirilir. Araç bulunmadığı durumda ilgili raylar enerjisiz konumda kalırlar. Son derece güvenli olan bu sistem, araç olmayan bölgelerde emniyetli şekilde yaya geçişine imk&acirc;n sağlamaktadır. Tarihi Yarımada ve kıyı şeridinin güzergahı ile paralel konumlanması nedeniyle tarihi dokuyu bozmadan ve herhangi bir tarihi yapıya zarar vermeden tasarlanan hat, katener direkleri ve tellerinin olmaması sayesinde tarihi manzaraya, doğal güzelliklere, ağaçlara zarar vermeyen, yaya ve park yolları ile tam erişime uyumludur.",
+     "milestones": [
+      {
+       "date": "2021-01-01",
+       "what": "Cibali - Alibeyköy"
+      },
+      {
+       "date": "2023-08-30",
+       "what": "Küçükpazar ve Eminönü İstasyonları"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 10,1 Km.",
+      "İstasyon Sayısı: 14",
+      "Araç Sayısı: 30 (15 adet 2'li Tren)",
+      "Sefer Süresi: 32 Dk.",
+      "İşletme Saatleri: 06.00 - 00.00",
+      "Günlük Yolcu Sayısı: 18.720",
+      "Sefer Sıklığı: 5 Dk. (Pik Saatte)"
+     ],
+     "length_km": 10.1,
+     "stations": 14,
+     "vehicles": 30,
+     "end_to_end_minutes": 32,
+     "operating_hours": "06.00 - 00.00",
+     "daily_passengers": 18720,
+     "frequency": [
+      "5 Dk. (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Alibeyköy Metro istasyonu'ndan M7 Yıldız-Mahmutbey Metro Hattı'na,",
+      "Eyüpsultan Teleferik istasyonu'ndan TF2 Eyüp-Piyer Loti Teleferik Hattı'na,",
+      "Feshane, Ayvansaray, Balat ve Fener istasyonlarından Şehir Hatları iskeleleri,",
+      "Küçükpazar İstasyonu'ndan M2 Yenikapı-Hacıosman Metro Hattı'na,",
+      "Eminönü İstasyonu'ndan T1 Kabataş-Bağcılar Tramvay Hattı ve Şehir Hatları iskeleleri ile aktarma yapılabilir."
+     ]
+    },
+    {
+     "ref": "TF1",
+     "title": "Maçka-Taşkışla Teleferik Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=TF1",
+     "about": "Taşkışla ile Maçka arasında hizmet veren hat, 11 Nisan 1993 tarihinde hizmete açılmıştır. Demokrasi Parkı ve Beyoğlu Evlendirme Dairesi arasındaki karayolu ve yaya ulaşımının zorluğunu ortadan kaldıran teleferik hattı, hem zaman tasarrufu sağlamakta hem de güzergahın eşsiz manzarası ile ayrı bir İstanbul keyfi sunmaktadır.",
+     "milestones": [
+      {
+       "date": "1993-04-11",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 0,3 km",
+      "İstasyon Sayısı: 2",
+      "Araç Sayısı: 4",
+      "Sefer Süresi: 3,5 Dk.",
+      "İşletme Saatleri:",
+      "Yaz Tarifesi: 08:00 - 20:00",
+      "Kış Tarifesi: 08:00 - 19:00"
+     ],
+     "length_km": 0.3,
+     "stations": 2,
+     "vehicles": 4,
+     "end_to_end_minutes": 3.5,
+     "operating_hours": "",
+     "first_section_opened": "1993-04-11"
+    },
+    {
+     "ref": "TF2",
+     "title": "Eyüp-Piyer Loti Teleferik Hattı",
+     "operator": "Metro İstanbul",
+     "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=TF2",
+     "about": "Hat, İBB tarafından İstanbul genelinde yapılan Kentsel Tasarım Projeleri kapsamında, Haliç bölgesinin ihyası için inşa edilmiştir. Proje ile bölgenin tarihi ve turistik yapısını desteklemek ve yerli ve yabancı turistlerin kentin önemli seyir terasları arasına yer alan Piyer Loti Tepesi'ne erişimini kolaylaştırmak amaçlanmıştır. İstasyon, dünyanın en bilinen turistik ziyaret noktaları arasında yer alan Piyer Loti Tepesi'ndedir. İstasyonun üst katında, bir de seyir dürbünü bulunmaktadır.",
+     "milestones": [
+      {
+       "date": "2005-11-01",
+       "what": "opened"
+      }
+     ],
+     "operating": [
+      "Hat Uzunluğu: 0,42 Km.",
+      "İstasyon Sayısı: 2",
+      "Araç Sayısı: 4",
+      "Sefer Süresi: 3,25 Dakika (Tek Yönde)",
+      "İşletme Saatleri:",
+      "Yaz Tarifesi: 08.00 – 23.00",
+      "Kış Tarifesi: 08.00 – 22.00",
+      "Günlük Yolcu Sayısı: 4.000",
+      "Günlük Sefer Sayısı: 200 (Tek Yönde)",
+      "Sefer Sıklığı: 5 Dakika (Pik Saatte)"
+     ],
+     "length_km": 0.42,
+     "stations": 2,
+     "vehicles": 4,
+     "end_to_end_minutes": 3.25,
+     "operating_hours": "",
+     "daily_passengers": 4000,
+     "daily_trips": "200 (Tek Yönde)",
+     "frequency": [
+      "5 Dakika (Pik Saatte)"
+     ],
+     "interchanges": [
+      "Eyüp İstasyonu'ndan T5 Eminönü-Alibeyköy Tramvay Hattı'na,",
+      "Eyüp İstasyonu'ndan Şehir Hatları, İDO ve deniz motorlarına aktarma yapılabilir."
+     ],
+     "first_section_opened": "2005-11-01"
+    }
+   ],
+   "ministry": [
+    {
+     "ref": "Marmaray",
+     "project": "Marmaray",
+     "owner": "T.C. Ulaştırma ve Altyapı Bakanlığı (AYGM)",
+     "location": "İstanbul/Kazlıçeşme Ayrılık Çeşmesi",
+     "status": "Vatandaşlarımızın hizmetine sunulmuştur.",
+     "completed": "2013-10-29",
+     "text": null,
+     "source": "https://aygm.uab.gov.tr/projeler/marmaray/"
+    },
+    {
+     "ref": "Marmaray",
+     "project": "Gebze-Halkalı Banliyö Hatlarının İyileştirilmesi",
+     "owner": "T.C. Ulaştırma ve Altyapı Bakanlığı (AYGM)",
+     "location": "Kocaeli-İstanbul Asya / Gebze-Ayrılık Çeşmesi ve İstanbul Avrupa / Kazlıçeşme-Halkalı",
+     "status": "Vatandaşlarımızın hizmetine sunulmuştur.",
+     "completed": "2019-03-13",
+     "text": "Proje, İstanbul’un omurgası niteliğindedir. 29 Ekim 2013 tarihinde hizmete açılan 13,6 kilometrelik Marmaray hattının Asya kıtasında Gebze’ye kadar, Avrupa kıtasında ise Halkalı’ya kadar devamı olan banliyö hattıdır. Eski banliyö hattının bir hattı Yüksek Hızlı Tren hattı, iki hattı banliyö hattı olacak şekilde modernize edilerek tasarlanan üç hatlı bir sistemdir. Proje sayesinde Yüksek Hızlı Tren hattının da İstanbul Avrupa yakasına geçişi sağlanmıştır. Kocaeli Gebze’den İstanbul Halkalı’ya kadar olan banliyö hattı ile 115 dakikada konforlu ve güvenli bir seyahat sağlanmakla birlikte planlanan ve mevcutta yer alan birçok hatta olan bağlantısı sayesinde günde 1.700.000 yolcuya hizmet edecek şekilde tasarlanmıştır.",
+     "source": "https://aygm.uab.gov.tr/projeler/gebze-halkali-banliyo-hatlarinin-iyilestirilmesi/"
+    }
+   ],
+   "projects": [
+    {
+     "title": "M12 Göztepe-Ümraniye Metro Hattı",
+     "phase": "construction",
+     "contractor": "Gülermak-Nurol-Makyol Metro Yapım Adi Ortaklığı",
+     "works_started": "2017-04-28",
+     "contract_value_try": 2469924400,
+     "contract_value_text": "2.469.924.400,00 TL",
+     "length_km": 13,
+     "stations": 11,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=0&q=7",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M10 Pendik-SGH Metro Hattı, Pendik-Fevzi Çakmak Etabı",
+     "phase": "construction",
+     "contractor": "Özgün İnşaat Taahhüt San. Ve Tic. A.Ş.",
+     "works_started": "2022-10-10",
+     "contract_value_try": 2896691026.14,
+     "contract_value_text": "2.896.691.026,14 ₺ + KDV TL",
+     "length_km": 3.9,
+     "stations": 2,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=0&q=10",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M7 Kabataş-Yıldız Metro Hattı",
+     "phase": "construction",
+     "contractor": "Alsim Alarko San. ve Tic. Tes. AŞ",
+     "works_started": "2015-05-27",
+     "contract_value_try": 369000000,
+     "contract_value_text": "369.000.000,00 € TL",
+     "length_km": 3.2,
+     "stations": 2,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=0&q=13",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "T7 Eyüpsultan-Bayrampaşa Tramvay Hattı",
+     "phase": "construction",
+     "contractor": "Antaş Altyapı Anonim Şirketi - Gelişim Yapı San. ve Tic. AŞ İş Ortaklığı",
+     "works_started": "2024-03-25",
+     "contract_value_try": 3278000,
+     "contract_value_text": "3.278.000,00 TL TL",
+     "length_km": 3.1,
+     "stations": 6,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=0&q=24",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M1B Kirazlı-Halkalı Metro Hattı",
+     "phase": "construction",
+     "contractor": "-",
+     "works_started": "2017-04-28",
+     "contract_value_try": 2414401632,
+     "contract_value_text": "2.414.401.632 ₺ TL",
+     "length_km": 9.7,
+     "stations": 10,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=0&q=32",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M7 Mahmutbey-Esenyurt Metro Hattı",
+     "phase": "construction",
+     "contractor": "IC İçtaş İnşaat San. ve Tic. AŞ.",
+     "works_started": "2017-08-21",
+     "contract_value_try": 3043994729,
+     "contract_value_text": "3.043.994.729,00 ₺ TL",
+     "length_km": 18.6,
+     "stations": 12,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=0&q=35",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M Vezneciler-Sultangazi Metro Hattı",
+     "phase": "project",
+     "contractor": "Idom Consulting Engıneering Architecture SAU",
+     "works_started": "2014-10-13",
+     "contract_value_try": 4539108.79,
+     "contract_value_text": "4.539.108,79 € TL",
+     "length_km": 17.35,
+     "stations": 15,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=16",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M Sultangazi-Arnavutköy Metro Hattı",
+     "phase": "project",
+     "contractor": "Metro İstanbul A.Ş.",
+     "works_started": "2016-01-19",
+     "contract_value_try": 6050000,
+     "contract_value_text": "6.050.000,00 TL TL",
+     "length_km": 15,
+     "stations": 5,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=17",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M İTÜ-Kağıthane Metro Hattı",
+     "phase": "project",
+     "contractor": "Tecnimont Civil Construction SPA",
+     "works_started": "2016-05-12",
+     "contract_value_try": 4500000,
+     "contract_value_text": "4.500.000,00 TL TL",
+     "length_km": 12,
+     "stations": 7,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=18",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M Sabiha Gökçen Havalimanı-Kurtköy Kavşağı Uzatma Hattı",
+     "phase": "project",
+     "contractor": "Yüksel Proje Uluslararası A.Ş.",
+     "works_started": "2016-08-08",
+     "contract_value_try": 2120000,
+     "contract_value_text": "2.120.000,00 TL TL",
+     "length_km": 6,
+     "stations": 4,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=19",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M Seyrantepe-Alibeyköy Metro Hattı",
+     "phase": "project",
+     "contractor": "Metro İstanbul A.Ş.",
+     "works_started": "2016-09-28",
+     "contract_value_try": 2199000,
+     "contract_value_text": "2.199.000,00 TL TL",
+     "length_km": 7,
+     "stations": 4,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=20",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "T Esenler-Davutpaşa Tramvay Hattı",
+     "phase": "project",
+     "contractor": "Ove Arup Partner Int. Ltd.",
+     "works_started": "2017-07-20",
+     "contract_value_try": 2950000,
+     "contract_value_text": "2.950.000,00 TL TL",
+     "length_km": 2.2,
+     "stations": 0,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=25",
+     "read": "2026-10-02T11:33:56.414Z"
+    },
+    {
+     "title": "M2 Yenikapı-Sefaköy Metro Hattı Uzatması",
+     "phase": "project",
+     "contractor": "-",
+     "works_started": "2018-03-01",
+     "contract_value_try": null,
+     "contract_value_text": "- TL",
+     "length_km": 14,
+     "stations": 11,
+     "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=27",
+     "read": "2026-10-02T11:33:56.414Z"
+    }
+   ]
+  }
+ }
+}

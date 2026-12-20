@@ -87,7 +87,7 @@ test('v61: the assistant asks the relay first when Cloud AI is on, then a Claude
   const a = fnOf('19-assistant.js', 'answer');
   const cloud = a.indexOf('aiCloudOn()'), key = a.indexOf('aiKey()'), local = a.indexOf('const f = foldQ(q);');
   assert.ok(cloud > 0 && cloud < key && key < local, 'order: Cloud AI, then the key, then the local parser');
-  assert.match(a, /aiRelayAsk\(q, \{ city: CITY_ID, language: lang \}, runAiTool,/);
+  assert.match(a, /aiRelayAsk\(q, \{ city: CITY_ID, language: lang[,}]/);   // V6.1.1 adds history and screen
   assert.match(SRC('19-assistant.js'), /LIVE_RELAY \+ ["']\/ai\/chat["']/);
   assert.match(a, /t\(["']aiTestTag["']\)/, 'a cloud answer is labelled as the test');
 });

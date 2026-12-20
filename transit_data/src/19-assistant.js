@@ -559,7 +559,9 @@ function transportTool(name, args){
     { name:"service_alerts", description:"Current service disruptions, closures and suspensions for this city.",
       input_schema:{ type:"object", properties:{} } },
     { name:"city_info", description:"Which city is loaded, what modes it has, how big the network is, and the CURRENT local date and time in that city. Call this whenever the question involves today, now, or the time.",
-      input_schema:{ type:"object", properties:{} } }
+      input_schema:{ type:"object", properties:{} } },
+    { name:"transit_facts", description:"Official facts about the transport system itself, each with its source: a line's length, stations, trains, opening dates and history, daily riders, end-to-end time, operating hours and interchanges; the province's totals such as km of rail; lines being built with their contract values. Also what TurkMaps' own map shows, labelled as such.",
+      input_schema:{ type:"object", properties:{ subject:{ type:"string", description:"a line ref (M2, Marmaray, T1), 'network' for the province's totals, or 'projects' for lines being built" } }, required:["subject"] } }
   ];
   /* Find a line ref inside a free-text question. Token-based rather than substring, so "29"
      cannot match inside "129"; two-token joins are tried first so "500 T" finds 500T. */
@@ -670,6 +672,8 @@ function transportTool(name, args){
   async function runAiTool(name, a){
     a = a || {};
     if(name === "search_place"){
+      const amb = aiAirportAmbiguity(a.query, airportsList(CITY_ID, CITY.airports || [], AIRPORTS_TR, CITY.center));
+      if(amb) return amb;                       // V6.1.1: "the airport" where there are two: ask which, never pick one
       const p = await resolve(a.query);
       if(!p) return { found:false };
       dropPin(p);
@@ -860,6 +864,14 @@ function transportTool(name, args){
                alerts:live.map(d => ({ line:d.ref, scope:d.scope, severity:d.severity,
                  title:d.title, detail:d.message, until:d.until || null })) };
     }
+    if(name === "transit_facts"){              // V6.1.1: official facts (transit-facts.json), loaded on first use
+      const doc = await aiFactsDoc();
+      if(!doc) return { error:"the fact sheet could not be loaded (offline?)" };
+      const map = { rail_lines:NETWORK.length, stations:stationList.length,
+        lines:NETWORK.map(l => { const st = l.stations || l.stops || [];
+          return { ref:l.ref, stations:st.length, from:st[0] && st[0].name, to:st[st.length-1] && st[st.length-1].name }; }) };
+      return aiFactsFor(doc, CITY_ID, a.subject, map);
+    }
     if(name === "city_info"){
       const now = new Date();
       const local = now.toLocaleString("en-GB", { timeZone:"Europe/Istanbul", weekday:"long",
@@ -940,11 +952,33 @@ function transportTool(name, args){
     return null;                                   // ran out of turns — fall back
   }
 
+  /* V6.1.1: the conversation so far, in memory only (never stored): the last four questions and answers, sent with the next
+     question so "Kadıköy" after "where are you starting from?" is understood. A new province starts a new conversation. */
+  let aiHist = [], aiHistCity = null, aiFacts = null;
+  async function aiFactsDoc(){
+    if(aiFacts) return aiFacts;
+    try{ const r = await fetch('transit_data/transit-facts.json?v=' + BUILD); aiFacts = r.ok ? await r.json() : null; }catch(e){ aiFacts = null; }
+    return aiFacts;
+  }
+  /* V6.1.1 "like this": what the rider is looking at: a planned route, an open line or station, a dropped pin */
+  function aiScreenNow(){
+    try{
+      const st = {};
+      if(goCurrent && goCurrent.it) st.route = Object.assign({ from: originPt && originPt.name, to: destPt && destPt.name }, planSummaryFor(goCurrent.it));
+      const lp = document.getElementById('linp'), sp = document.getElementById('stn');
+      if(lp && lp.classList.contains('show') && lastLine) st.line = { ref: lastLine.ref, name: lastLine.name || '' };
+      if(sp && sp.classList.contains('show') && selected) st.station = { name: selected.name, lines: [...selected.lines] };
+      if(pinPlace && pinPlace.name) st.pin = { name: pinPlace.name };
+      return aiScreenSummary(st);
+    }catch(e){ return null; }
+  }
   async function answer(q){
     // V6.1 Cloud AI test first, then a Claude key; anything else falls through to the local parser (no network).
     if(aiCloudOn()){
-      const said = await aiRelayAsk(q, { city: CITY_ID, language: lang }, runAiTool,
+      if(aiHistCity !== CITY_ID){ aiHist = []; aiHistCity = CITY_ID; }
+      const said = await aiRelayAsk(q, { city: CITY_ID, language: lang, history: aiHist, screen: aiScreenNow() }, runAiTool,
         b => fetch(LIVE_RELAY + "/ai/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(b) }).then(r => r.json()));
+      if(said) aiHist = aiHistPush(aiHist, q, said);
       if(said){ aiSay(aiReplyHTML(said) + '<div class="ai-tag">' + svgEsc(t("aiTestTag")) + "</div>"); return; }
     }
     if(aiKey()){
@@ -1316,7 +1350,7 @@ function aiCloudOn(){ return !PLAY_APP && devOn() && lsStr('irn_ai_cloud') === '
 async function aiRelayAsk(q, where, run, post){
   const rounds = [];
   for(let i = 0; i < 5; i++){
-    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds }); }catch(e){ return null; }
+    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds, history: where.history || [], screen: where.screen || null }); }catch(e){ return null; }
     if(!r || r.status !== 'needs_tools') return r && r.status === 'final' && r.reply ? String(r.reply) : null;
     if(!Array.isArray(r.calls) || !r.calls.length) return null;
     const results = [];
@@ -1327,6 +1361,68 @@ async function aiRelayAsk(q, where, run, post){
     rounds.push({ calls: r.calls, results });
   }
   return null;
+}
+/* V6.1.1: the last four exchanges, trimmed; an empty question is not remembered */
+function aiHistPush(h, q, a){
+  q = String(q || '').trim();
+  const prev = Array.isArray(h) ? h : [];
+  if(!q) return prev.slice(-4);
+  return prev.concat([{ q: q.slice(0, 500), a: String(a || '').slice(0, 800) }]).slice(-4);
+}
+/* V6.1.1: what is on screen, short enough to send with every question; null when nothing is */
+function aiScreenSummary(st){
+  st = st || {}; const o = {};
+  if(st.route){ const r = st.route;
+    o.route = { from: r.from, to: r.to, depart: r.depart, arrive: r.arrive, travel_minutes: r.travel_minutes, transfers: r.transfers, lines: r.lines }; }
+  if(st.line) o.open_line = { ref: st.line.ref, name: st.line.name };
+  if(st.station) o.open_station = { name: st.station.name, lines: st.station.lines };
+  if(st.pin && st.pin.name) o.pin = st.pin.name;
+  return Object.keys(o).length ? o : null;
+}
+/* V6.1.1 (owner, 21 Dec 2026: "add the airport rule now"): "the airport" in a province with two of its own is a question,
+   not a place: return the choice. A named airport (by code or a word of its name) or a one-airport province is no question. */
+function aiAirportAmbiguity(q, list){
+  const own = (list || []).filter(a => a && !a.nearest);
+  if(own.length < 2) return null;
+  const fold = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
+  const f = fold(q);
+  if(!/airport|havaliman|havaalan|a[eé]roport|مطار/.test(f)) return null;
+  for(const a of own){
+    if(new RegExp('(^|[^a-z])' + fold(a.code) + '([^a-z]|$)').test(f)) return null;
+    const words = fold(a.name).split(/\s+/).filter(w => w.length > 2 && !/havaliman|airport/.test(w));
+    if(words.some(w => f.includes(w))) return null;
+  }
+  return { found:false, ambiguous:true, options: own.map(a => a.name + ' (' + a.code + ')'),
+           ask:"this province has more than one airport: ask the rider which one they mean before planning anything" };
+}
+/* V6.1.1: one subject from the official fact sheet (transit-facts.json, official sources only: the owner's ruling of
+   21 Dec 2026), with what TurkMaps' own map shows beside it, labelled. Anything not there: "no official figure". */
+function aiFactsFor(doc, city, subject, map){
+  map = map || {};
+  const fold = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/[\s\-–.]/g, '');
+  const want = fold(subject);
+  const ml = (map.lines || []).find(l => fold(l.ref) === want);
+  const onMap = ml ? Object.assign({}, ml, { note: "from TurkMaps' own map, not an official figure" }) : null;
+  const c = doc && doc.cities && doc.cities[city];
+  if(!c) return { found: !!onMap, subject, official: null, on_turkmaps_map: onMap,
+    note: "no official facts have been collected for this province yet; only what TurkMaps' map shows. Say no official figure is published in TurkMaps' sources." };
+  if(/^(network|city|total|totals|all|rail|railway|system|ag|sistem)$/.test(want))
+    return { found: true, subject: 'network', official: c.network,
+      lines: c.lines.map(l => ({ ref: l.ref, title: l.title, length_km: l.length_km, stations: l.stations, first_section_opened: l.first_section_opened || null })),
+      on_turkmaps_map: map.rail_lines != null ? { rail_lines: map.rail_lines, stations: map.stations, note: "from TurkMaps' own map, not an official figure" } : null,
+      note: "official.istanbul_urban_rail_km is every urban rail line in the province (all operators); metro_istanbul_km is Metro İstanbul's own lines. lines lists Metro İstanbul's lines only. The page gives no date of its own." };
+  if(/^(projects?|construction|planned|future|cost|costs|contract|contracts)$/.test(want))
+    return { found: true, subject: 'projects', projects: c.projects,
+      note: "A contract value is the construction contract Metro İstanbul published for a line being built: it is not the total cost of the line. No official cost is published for lines already open." };
+  const line = c.lines.find(l => fold(l.ref) === want);
+  if(line) return { found: true, subject: line.ref, official: line, on_turkmaps_map: onMap,
+    note: "No official construction cost is published for lines already open." };
+  const min = c.ministry.filter(m => fold(m.ref) === want);
+  if(min.length) return { found: true, subject: min[0].ref, ministry: min, on_turkmaps_map: onMap,
+    note: "The ministry's pages give the dates, the end-to-end time and the design capacity, but not the length of the whole line or its station count; on_turkmaps_map is what TurkMaps' own map shows." };
+  return { found: false, subject, official: null, on_turkmaps_map: onMap,
+    subjects: c.lines.map(l => l.ref).concat([...new Set(c.ministry.map(m => m.ref))], ['network', 'projects']),
+    note: "no official figure for this in TurkMaps' sources (Metro İstanbul, the Ministry of Transport)" };
 }
 /* escaped first; then only the model's **bold** and line breaks become markup */
 function aiReplyHTML(s){ return svgEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }

@@ -262,5 +262,24 @@ export const AI_TOOL_SCHEMAS = Object.freeze([
     "properties": {}
    }
   }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "transit_facts",
+   "description": "Official facts about the transport system itself, each with its source: a line's length, stations, trains, opening dates and history, daily riders, end-to-end time, operating hours and interchanges; the province's totals such as km of rail; lines being built with their contract values. Also what TurkMaps' own map shows, labelled as such.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "description": "a line ref (M2, Marmaray, T1), 'network' for the province's totals, or 'projects' for lines being built"
+     }
+    },
+    "required": [
+     "subject"
+    ]
+   }
+  }
  }
 ]);
