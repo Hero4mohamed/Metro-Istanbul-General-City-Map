@@ -58,6 +58,19 @@ test('v611: the answer loop sends the history and the screen, remembers each ans
   assert.doesNotMatch(SRC('19-assistant.js'), /localStorage\.setItem\([^)]*aiHist/);
 });
 
+test('v611: the phone itself asks "which airport?" from the rider\'s own words, remembers it, and does not call the relay', () => {
+  /* live probe 21 Dec: GLM rewrote "the airport" as "Istanbul Airport" before searching; told to ask instead, it wrote "two
+     airports" and the number check (rightly) refused the words. So the phone asks, in the rider's language, and the question
+     goes into the chat so "Sabiha Gökçen" next continues the same trip. */
+  const a = fnOf('19-assistant.js', 'answer');
+  const amb = a.indexOf('const amb = aiAirportAmbiguity(q, airportsList('), relay = a.indexOf('aiRelayAsk(q,');
+  assert.ok(amb > 0 && amb < relay, 'checked before the relay is asked');
+  assert.match(a, /const ask = t\(["']aiWhichAirport["']\)\.replace\(["']\{list\}["'], amb\.options\.join\(["'] \/ ["']\)\);/);
+  assert.match(a, /aiHist = aiHistPush\(aiHist, q, ask\); aiSay\(svgEsc\(ask\)\); return;/);
+  const words = H.i18nValues();
+  for (const l of ['en', 'tr', 'ar', 'fr']) assert.match(words[l].aiWhichAirport || '', /\{list\}/, l);
+});
+
 test('v611: "like this": what is on screen is summarised (a planned route, an open line or station, a dropped pin), or nothing', () => {
   const ctx = load('aiScreenSummary');
   assert.strictEqual(ctx.aiScreenSummary({}), null);
@@ -113,7 +126,21 @@ test('v611: city totals, projects with contract values, and an honest "not publi
   assert.ok(net.lines.length >= 19 && net.lines.every(l => l.ref && l.length_km != null));
   const pr = ctx.aiFactsFor(FACTS, 'istanbul', 'projects', {});
   assert.ok(pr.projects.some(p => p.contract_value_try > 1e9));
+  /* live probe 21 Dec: the model said the M12 contract in billions and the number check (rightly) refused it; the short forms
+     are worked out here, by code, so a rounded figure the rider can read is also one that can be checked */
+  const m12 = pr.projects.find(p => /M12/.test(p.title));
+  assert.strictEqual(m12.contract_value_try_billions, 2.47);
+  assert.strictEqual(m12.contract_value_try_millions, 2469.9);
   assert.match(pr.note, /contract value[^.]*not[^.]*total cost/i);
+  /* live probe 21 Dec: asked "how much is the M12 contract?", the model looked up M12 as a line (it opened 19 Dec) and was told
+     no cost is published; the line now carries its own construction contract */
+  const m12line = J(ctx.aiFactsFor(FACTS, 'istanbul', 'M12', {}));
+  assert.strictEqual(m12line.official.stations, 11);
+  assert.strictEqual(m12line.contracts[0].contract_value_try_billions, 2.47);
+  assert.match(m12line.note, /not the total cost/);
+  const m2 = J(ctx.aiFactsFor(FACTS, 'istanbul', 'M2', {}));
+  assert.strictEqual(m2.contracts, undefined, 'the M2 has no published contract (its Sefaköy extension is not its cost)');
+  assert.ok(m2.planned_extensions.some(p => /Sefaköy/.test(p.title)), 'the planned extension is listed as one');
   const none = ctx.aiFactsFor(FACTS, 'istanbul', 'M99', {});
   assert.strictEqual(none.found, false);
   assert.ok(none.subjects.includes('M2') && none.subjects.includes('network'));
@@ -122,6 +149,20 @@ test('v611: city totals, projects with contract values, and an honest "not publi
   assert.strictEqual(other.official, null);
   assert.strictEqual(other.on_turkmaps_map.stations, 30);
   assert.match(other.note, /no official facts .*collected/i);
+});
+
+test('v611: every facts answer fits the 4000 characters the phone sends back, so it arrives whole and its numbers can be checked', () => {
+  /* live probe 21 Dec: the projects list (5873 characters) arrived cut off, so the relay could not read its fields and refused the
+     M12 contract value, and the M2's Sefaköy extension at its end was lost */
+  const ctx = load('aiFactsFor');
+  const ist = FACTS.cities.istanbul;
+  for (const s of ['network', 'projects', 'Marmaray', ...ist.lines.map(l => l.ref)]) {
+    const n = JSON.stringify(ctx.aiFactsFor(FACTS, 'istanbul', s, { lines: [{ ref: s, stations: 99, from: 'xxxxxxxxxxxx', to: 'yyyyyyyyyyyy' }], rail_lines: 40, stations: 400 })).length;
+    assert.ok(n <= 3800, s + ': ' + n + ' characters');
+  }
+  const pr = J(ctx.aiFactsFor(FACTS, 'istanbul', 'projects', {}));
+  assert.ok(pr.projects.some(p => /Sefaköy/.test(p.title)), 'every project is in the list');
+  assert.match(pr.source, /^https:\/\/www\.metro\.istanbul\//);
 });
 
 test('v611: the fact sheet is official sources only, each line with its source and the day it was read', () => {

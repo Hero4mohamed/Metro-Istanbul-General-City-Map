@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-20T22:24:40.590Z",
+ "fetched": "2026-12-20T23:14:09.442Z",
  "rule": "Official sources only (operators, the Ministry of Transport, municipalities). No news or Wikipedia figures. A fact not here is not published officially as far as TurkMaps knows.",
  "cities": {
   "istanbul": {
@@ -1141,7 +1141,7 @@
      "contractor": "-",
      "works_started": "2018-03-01",
      "contract_value_try": null,
-     "contract_value_text": "- TL",
+     "contract_value_text": null,
      "length_km": 14,
      "stations": 11,
      "source": "https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar?projeInsaat=1&q=27",

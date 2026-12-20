@@ -179,7 +179,7 @@ async function main() {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(DIR, 'planned-facts-mi.json'), 'utf8'));
     projects = (p.projects || []).map(x => ({ title: x.title, phase: x.phase, contractor: x.contractor || null, works_started: x.startDate || null,
-      contract_value_try: x.contractValue ? trNumber(x.contractValue) : null, contract_value_text: x.contractValue ? x.contractValue + ' TL' : null, length_km: x.lengthKm != null ? x.lengthKm : null,
+      contract_value_try: trNumber(x.contractValue), contract_value_text: trNumber(x.contractValue) ? x.contractValue + ' TL' : null, length_km: x.lengthKm != null ? x.lengthKm : null,
       stations: Array.isArray(x.stations) ? x.stations.length : null, source: x.url, read: p.fetched }));
   } catch (e) { console.warn('no planned-facts-mi.json', e.message); }
 

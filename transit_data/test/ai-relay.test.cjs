@@ -303,3 +303,8 @@ test('ai relay v6.1.1: the model is told to use the history, the screen, the air
   const h = await (await ask(A.handleAiRequest, null, { turkmaps_relay: fakeDb() }, { method: 'GET', path: '/ai/health' })).json();
   assert.strictEqual(h.version, '6.1.1');
 });
+
+test('ai relay v6.1.1: the model is told never to choose an airport the rider did not name', async () => {
+  const A = await loadAi();
+  assert.match(A.SYSTEM_PROMPT, /never choose an airport the rider did not name/i);
+});

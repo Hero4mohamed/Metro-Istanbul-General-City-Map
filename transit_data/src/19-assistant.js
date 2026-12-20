@@ -976,6 +976,11 @@ function transportTool(name, args){
     // V6.1 Cloud AI test first, then a Claude key; anything else falls through to the local parser (no network).
     if(aiCloudOn()){
       if(aiHistCity !== CITY_ID){ aiHist = []; aiHistCity = CITY_ID; }
+      /* "the airport" where there are two: the phone asks, from the rider's own words (the model rewrote them as "Istanbul
+         Airport", then wrote "two airports" in words: live probe, 21 Dec 2026); the question joins the chat for the reply */
+      const amb = aiAirportAmbiguity(q, airportsList(CITY_ID, CITY.airports || [], AIRPORTS_TR, CITY.center));
+      if(amb){ const ask = t('aiWhichAirport').replace('{list}', amb.options.join(' / '));
+        aiHist = aiHistPush(aiHist, q, ask); aiSay(svgEsc(ask)); return; }
       const said = await aiRelayAsk(q, { city: CITY_ID, language: lang, history: aiHist, screen: aiScreenNow() }, runAiTool,
         b => fetch(LIVE_RELAY + "/ai/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(b) }).then(r => r.json()));
       if(said) aiHist = aiHistPush(aiHist, q, said);
@@ -1411,12 +1416,35 @@ function aiFactsFor(doc, city, subject, map){
       lines: c.lines.map(l => ({ ref: l.ref, title: l.title, length_km: l.length_km, stations: l.stations, first_section_opened: l.first_section_opened || null })),
       on_turkmaps_map: map.rail_lines != null ? { rail_lines: map.rail_lines, stations: map.stations, note: "from TurkMaps' own map, not an official figure" } : null,
       note: "official.istanbul_urban_rail_km is every urban rail line in the province (all operators); metro_istanbul_km is Metro İstanbul's own lines. lines lists Metro İstanbul's lines only. The page gives no date of its own." };
+  /* short forms worked out here, so a figure said in billions or millions is one the relay can check (live probe, 21 Dec) */
+  /* kept short: a tool result is cut at 4000 characters, and a cut one cannot be checked (live probe, 21 Dec) */
+  const shortForms = p => { const o = { title: p.title, phase: p.phase, works_started: p.works_started, length_km: p.length_km, stations: p.stations };
+    if(p.contract_value_try){ o.contract_value_try = p.contract_value_try;
+      o.contract_value_try_billions = Math.round(p.contract_value_try / 1e7) / 100;
+      o.contract_value_try_millions = Math.round(p.contract_value_try / 1e5) / 10; }
+    return o; };
   if(/^(projects?|construction|planned|future|cost|costs|contract|contracts)$/.test(want))
-    return { found: true, subject: 'projects', projects: c.projects,
+    return { found: true, subject: 'projects', source: 'https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar', projects: c.projects.map(shortForms),
       note: "A contract value is the construction contract Metro İstanbul published for a line being built: it is not the total cost of the line. No official cost is published for lines already open." };
   const line = c.lines.find(l => fold(l.ref) === want);
-  if(line) return { found: true, subject: line.ref, official: line, on_turkmaps_map: onMap,
-    note: "No official construction cost is published for lines already open." };
+  /* a line that opened after Metro İstanbul listed it as a project (M12, 19 Dec 2026) keeps its construction contract */
+  const mine = c.projects.filter(p => fold(String(p.title || '').split(' ')[0]) === want);
+  const extension = p => /uzatma/i.test(p.title || '');
+  const contracts = mine.filter(p => !extension(p) && p.contract_value_try).map(shortForms);
+  const planned = mine.filter(extension).map(shortForms);
+  if(line){
+    /* the page's own lines repeat the fields above; only the ones with a note in brackets add anything ("(Tek Yönde)",
+       M1A/M1B's "(... sistemin toplam km verisi)"), and the whole answer has to stay under 4000 characters */
+    const official = Object.assign({}, line, { operating: undefined,
+      operating_notes: (line.operating || []).filter(l => /\(/.test(l)) });
+    const out = { found: true, subject: line.ref, official, on_turkmaps_map: onMap,
+      note: contracts.length ? "contracts is the construction contract Metro İstanbul published while the line was being built: it is not the total cost of the line."
+                             : "No official construction cost is published for this line." };
+    if(contracts.length) out.contracts = contracts;
+    if(planned.length){ out.planned_extensions = planned;
+      out.note += " planned_extensions are extensions Metro İstanbul lists as under construction or at project stage; a contract value there is that extension's contract, not the line's cost."; }
+    return out;
+  }
   const min = c.ministry.filter(m => fold(m.ref) === want);
   if(min.length) return { found: true, subject: min[0].ref, ministry: min, on_turkmaps_map: onMap,
     note: "The ministry's pages give the dates, the end-to-end time and the design capacity, but not the length of the whole line or its station count; on_turkmaps_map is what TurkMaps' own map shows." };
