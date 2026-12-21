@@ -5099,6 +5099,19 @@ const MUTATIONS = [
   { name: 'v611: thousands separators are not read', file: 'relay/src/ai.mjs',
     expect: 'ai relay v6.1.1: big official numbers written with thousands separators are the same numbers',
     apply: h => h.replace('export function ungroupThousands(text) {', 'export function ungroupThousands(text) { return String(text || "");') },
+  /* ---- the AI's fall-back note (owner, 21 Dec 2026: "yes add that note"). Run: MUT_ONLY="fallnote:" ---- */
+  { name: 'fallnote: the relay\'s reason is dropped', file: 'transit_data/src/19-assistant.js',
+    expect: 'fallnote: the phone learns why the AI did not answer (the relay\'s reason, or no connection)',
+    apply: h => h.replace("if(r && r.status === 'fallback_to_device') return fail(r.reason || null);", "if(r && r.status === 'fallback_to_device') return null;") },
+  { name: 'fallnote: every reason reads as "a problem"', file: 'transit_data/src/19-assistant.js',
+    expect: 'fallnote: the reason is said in plain words (limit, fact check, connection, other)',
+    apply: h => h.replace("const r = String(reason || '');", "const r = String(reason || ''); return 'aiWhyOther';") },
+  { name: 'fallnote: the note is shown to riders too', file: 'transit_data/src/19-assistant.js',
+    expect: 'fallnote: the chat says so before the map answers: AI gave up, or AI off on this device (owner only)',
+    apply: h => h.replace('}else if(!PLAY_APP && devOn()) note = t("aiCloudOffNote");', '}else note = t("aiCloudOffNote");') },
+  { name: 'fallnote: the note is never said', file: 'transit_data/src/19-assistant.js',
+    expect: 'fallnote: the chat says so before the map answers: AI gave up, or AI off on this device (owner only)',
+    apply: h => h.replace('if(note) aiSay(', 'if(false) aiSay(') },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');

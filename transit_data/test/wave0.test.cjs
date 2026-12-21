@@ -125,8 +125,9 @@ test('page: no city data is built into index.html', () => {
      watcher's card code (about 2.5 KB; M12 itself is in the city file), and V6.1 the TurkMaps AI test switch in four
      languages and the relay loop (about 4 KB; the AI itself runs on the relay), and V6.1.1 the AI's memory, screen summary,
      airport question in four languages and facts lookup (about 11 KB of code and words; the facts are in transit-facts.json,
-     fetched only when asked), so the bar is 597 KB */
-  assert.ok(v52 - now >= 597000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+     fetched only when asked), and the owner-only note when the map answers instead of the AI, with its reason, in four
+     languages (about 2.5 KB of words and code, 21 Dec 2026), so the bar is 594 KB */
+  assert.ok(v52 - now >= 594000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {
