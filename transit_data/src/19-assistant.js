@@ -974,6 +974,8 @@ function transportTool(name, args){
   }
   async function answer(q){
     // V6.1 Cloud AI test first, then a Claude key; anything else falls through to the local parser (no network).
+    /* owner only (developer switch): when the map answers instead of the AI, the chat says so, and why (21 Dec 2026) */
+    let note = null;
     if(aiCloudOn()){
       if(aiHistCity !== CITY_ID){ aiHist = []; aiHistCity = CITY_ID; }
       /* "the airport" where there are two: the phone asks, from the rider's own words (the model rewrote them as "Istanbul
@@ -981,11 +983,13 @@ function transportTool(name, args){
       const amb = aiAirportAmbiguity(q, airportsList(CITY_ID, CITY.airports || [], AIRPORTS_TR, CITY.center));
       if(amb){ const ask = t('aiWhichAirport').replace('{list}', amb.options.join(' / '));
         aiHist = aiHistPush(aiHist, q, ask); aiSay(svgEsc(ask)); return; }
+      let why = null;
       const said = await aiRelayAsk(q, { city: CITY_ID, language: lang, history: aiHist, screen: aiScreenNow() }, runAiTool,
-        b => fetch(LIVE_RELAY + "/ai/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(b) }).then(r => r.json()));
+        b => fetch(LIVE_RELAY + "/ai/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(b) }).then(r => r.json()), w => { why = w; });
       if(said) aiHist = aiHistPush(aiHist, q, said);
       if(said){ aiSay(aiReplyHTML(said) + '<div class="ai-tag">' + svgEsc(t("aiTestTag")) + "</div>"); return; }
-    }
+      note = t("aiFellBack").replace("{why}", t(aiFallWhy(why)));
+    }else if(!PLAY_APP && devOn()) note = t("aiCloudOffNote");
     if(aiKey()){
       try{
         const said = await aiLLM(q);
@@ -994,6 +998,7 @@ function transportTool(name, args){
         aiSay('<span style="color:var(--dim)">' + svgEsc(t("aiKeyFail")) + "</span>");
       }
     }
+    if(note) aiSay('<span style="color:var(--dim)">' + svgEsc(note) + "</span>");
     const f = foldQ(q);
 
     /* --- fares --- */
@@ -1352,12 +1357,14 @@ function aiKey(){ if(PLAY_APP) return ""; try{ return localStorage.getItem("irn_
 /* V6.1 TurkMaps AI test: the relay's Workers AI (relay/src/ai.mjs); developer options only */
 function aiCloudOn(){ return !PLAY_APP && devOn() && lsStr('irn_ai_cloud') === '1'; }
 /* the relay names tools, the phone runs them; the reply, or null so the phone answers itself */
-async function aiRelayAsk(q, where, run, post){
+async function aiRelayAsk(q, where, run, post, onFail){
   const rounds = [];
+  const fail = w => { if(typeof onFail === 'function') try{ onFail(w); }catch(e){} return null; };
   for(let i = 0; i < 5; i++){
-    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds, history: where.history || [], screen: where.screen || null }); }catch(e){ return null; }
-    if(!r || r.status !== 'needs_tools') return r && r.status === 'final' && r.reply ? String(r.reply) : null;
-    if(!Array.isArray(r.calls) || !r.calls.length) return null;
+    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds, history: where.history || [], screen: where.screen || null }); }catch(e){ return fail('network'); }
+    if(r && r.status === 'fallback_to_device') return fail(r.reason || null);
+    if(!r || r.status !== 'needs_tools') return r && r.status === 'final' && r.reply ? String(r.reply) : fail(null);
+    if(!Array.isArray(r.calls) || !r.calls.length) return fail(null);
     const results = [];
     for(const c of r.calls){
       let o; try{ o = await run(c.name, c.arguments || {}); }catch(e){ o = { error: String((e && e.message) || e) }; }
@@ -1365,7 +1372,15 @@ async function aiRelayAsk(q, where, run, post){
     }
     rounds.push({ calls: r.calls, results });
   }
-  return null;
+  return fail(null);
+}
+/* the owner's private test (21 Dec 2026, "yes add that note"): why the AI did not answer, as an i18n key in plain words */
+function aiFallWhy(reason){
+  const r = String(reason || '');
+  if(r === 'daily_neuron_cap_reached' || r === 'ip_rate_limit') return 'aiWhyLimit';
+  if(r.indexOf('numeric_guard') === 0 || r === 'cut_off' || r === 'empty_reply') return 'aiWhyCheck';
+  if(r === 'network') return 'aiWhyNet';
+  return 'aiWhyOther';
 }
 /* V6.1.1: the last four exchanges, trimmed; an empty question is not remembered */
 function aiHistPush(h, q, a){
