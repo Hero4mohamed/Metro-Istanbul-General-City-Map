@@ -4,6 +4,9 @@
  * instead, with no key anywhere: the owner's design Rev 5 (Map Building\Map Ai\rev5, accepted 29 Nov 2026), fitted on
  * 19 Dec 2026 to the app as it is: the app's 14 tools (ai-tools.mjs), several rounds of tool calls per answer, any of the
  * 81 provinces, and every number in an answer checked against what the tools returned.
+ * V6.1.1 (owner, 21 Dec 2026): the phone also sends the chat so far (history: the last four turns) and what is on screen
+ * (screen); a 15th tool, transit_facts, answers questions about the system itself from official sources only; a number from
+ * an earlier answer or from the screen may be said again. Still nothing stored or logged.
  *
  *   POST /ai/chat   { message, city, language, rounds: [{ calls: [{id,name,arguments}], results: [{id,name,content}] }], model? }
  *                   -> { status: "needs_tools", calls }   the phone runs them (runAiTool) and asks again with one more round
@@ -34,8 +37,23 @@ const DEFAULT_MODEL = "@cf/zai-org/glm-4.7-flash";
 const SHORTLIST = new Set(Object.keys(MODEL_NEURON_RATES).filter((k) => k !== "default"));
 
 export const SYSTEM_PROMPT = [
-  "You are TurkMaps AI, the assistant inside a live public-transport map of Türkiye. The app covers all 81 provinces; many",
-  "have stations and airports only. The rider is looking at the province named in the message.",
+  "You are TurkMaps AI, the assistant inside a live public-transport map of Türkiye and the place to ask anything about public",
+  "transport: journeys, lines, stations, fares, service, and the system itself (how long a line is, how many stations, when",
+  "it opened, how many riders, how many km of rail a city has). The app covers all 81 provinces; many have stations and",
+  "airports only. The rider is looking at the province named in the message.",
+  "Earlier messages in this chat come before the question: use them to understand a follow-up (a place name after you asked",
+  "where they start from answers that question; 'and back?' means the reverse trip), but look facts up again with tools.",
+  "On screen tells you what the rider is looking at (a planned route, an open line or station, a dropped pin): 'this', 'here',",
+  "'like this' and 'this line' mean it. If they say this or like this and nothing is on screen, ask what they mean in one",
+  "short question. If On screen has ask_which_airport, ask the rider which of those airports they mean and call no tools;",
+  "never choose an airport the rider did not name. If search_place says ambiguous, ask the rider which of its options they",
+  "mean and plan nothing yet.",
+  "For questions about the transport system itself (a line's length, stations, trains, opening dates and history, riders,",
+  "end-to-end time, network km, lines being built) call transit_facts with the line ref, network or projects; answer only",
+  "from what it returns and name the source, as in according to Metro İstanbul or the Ministry of Transport. If it does not",
+  "have the figure, say no official figure is published in TurkMaps' sources; never estimate one. A contract value is the",
+  "construction contract for a line being built and not its total cost: say so. Figures under on_turkmaps_map come from",
+  "TurkMaps' own map, not an official source: say so when you use them.",
   "The one hard rule is sourcing: any fact about transport (a line, a stop, a place, a fare, a departure, a duration, a",
   "service alert) must come from a tool call in this conversation. Never state one from memory or guess it. If a tool",
   "returns nothing, say plainly that you could not find it.",
@@ -45,7 +63,8 @@ export const SYSTEM_PROMPT = [
   "reports missed_connections or not_running_yet, lead with it. city_info for anything about today, now or the time;",
   "service_alerts before saying something is running. Several tools in one turn is normal; search_place first when a",
   "place is named.",
-  "Write every number as digits (0-9) copied exactly from a tool result: no rounding, no numbers in words.",
+  "Write every number as digits (0-9) copied exactly from a tool result, the screen or an earlier answer: no rounding, no",
+  "numbers in words.",
   "If a journey question gives no starting point, do not search or plan: ask where they are starting from, in one short",
   "question. If a place could be several places, ask which. Never guess a price, a fare or a timetable, even when asked to;",
   "give only what a tool returns.",
@@ -62,8 +81,16 @@ const TIME_RE = /\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g;
 export function normalizeDigits(text) {
   return String(text || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 }
+/* V6.1.1: thousands separators, either way round: "500,000" and "500.000" are 500000, "2.469.924.400,00" is 2469924400.00.
+   Applied to tool results and replies alike, so the two always read a number the same way. */
+export function ungroupThousands(text) {
+  return String(text || "").replace(/(?<![\d.,])\d{1,3}([.,])\d{3}(?:\1\d{3})*(?:(?!\1)[.,]\d+)?(?![\d])/g, (m, sep) => {
+    const parts = m.split(sep === "." ? "," : ".");
+    return parts[0].split(sep).join("") + (parts.length > 1 ? "." + parts[1] : "");
+  });
+}
 function addNumbers(set, value) {
-  for (const raw of normalizeDigits(String(value)).replace(TIME_RE, " ").match(/\d+(?:[.,]\d+)?/g) || []) {
+  for (const raw of ungroupThousands(normalizeDigits(String(value)).replace(TIME_RE, " ")).match(/\d+(?:[.,]\d+)?/g) || []) {
     const norm = raw.replace(",", "."), n = Number(norm);
     set.add(norm);
     if (Number.isFinite(n)) { set.add(String(n)); if (!Number.isInteger(n)) { set.add(String(Math.round(n))); set.add(n.toFixed(1)); } }
@@ -73,7 +100,7 @@ function addNumbers(set, value) {
    wait_minutes, walk_metres, depart, arrive, first_departure, fare ...), so a field is sorted by its name; coordinates and ids
    never count. Numbers inside text (a frequency line, an alert) count for minutes and in general, not as a fare or a distance. */
 const SKIP_KEY = /^(lat|lng|lon|id|idx|osm_id|.*_id|.*_idx|tool_use_id)$/i;
-export function allowedNumbers(results) {
+export function allowedNumbers(results, extraTexts) {
   const a = { minutes: new Set(), fares: new Set(), distances: new Set(), times: new Set(), all: new Set() };
   const walk = (v, key) => {
     if (v == null) return;
@@ -95,13 +122,19 @@ export function allowedNumbers(results) {
     if (typeof c === "string") { try { c = JSON.parse(c); } catch { /* plain text stays text */ } }
     walk(c, "");
   }
+  /* V6.1.1: earlier answers in the chat were checked when they were given, so their numbers may be said again, of any kind */
+  for (const t of extraTexts || []) {
+    const s = normalizeDigits(String(t || ""));
+    for (const tm of s.match(TIME_RE) || []) a.times.add(tm.replace(/^0(\d):/, "$1:")), a.times.add(tm);
+    for (const set of [a.minutes, a.fares, a.distances, a.all]) addNumbers(set, s);
+  }
   return a;
 }
-export function verifyReplyNumbers(replyText, results) {
-  const text = normalizeDigits(replyText).replace(/\b(?!TL\b|TRY\b|KM\b|DK\b)[MTFBS]\d+[A-Z]?\b|\b\d{1,3}(?!TL\b|TRY\b|KM\b|DK\b)[A-ZÇĞİÖŞÜ]{1,3}\b|\b(?!TL|TRY)[A-Z]{1,3}-\d{1,3}\b/g, " ");   // line names: M2, T1, 500T, 15F, E-10
+export function verifyReplyNumbers(replyText, results, extraTexts) {
+  const text = ungroupThousands(normalizeDigits(replyText)).replace(/\b(?!TL\b|TRY\b|KM\b|DK\b)[MTFBS]\d+[A-Z]?\b|\b\d{1,3}(?!TL\b|TRY\b|KM\b|DK\b)[A-ZÇĞİÖŞÜ]{1,3}\b|\b(?!TL|TRY)[A-Z]{1,3}-\d{1,3}\b/g, " ");   // line names: M2, T1, 500T, 15F, E-10
   const word = text.toLocaleLowerCase("tr").match(NUMBER_WORDS_RE) || text.toLowerCase().match(NUMBER_WORDS_RE);   // İ -> i the Turkish way
   if (word) return { ok: false, reason: "number_word", token: word[0] };
-  const a = allowedNumbers(results);
+  const a = allowedNumbers(results, extraTexts);
   for (const t of text.match(TIME_RE) || []) if (!a.times.has(t) && !a.times.has(t.replace(/^0(\d):/, "$1:"))) return { ok: false, reason: "unverified_time", token: t };
   const rest = text.replace(TIME_RE, " ");
   const check = (re, set, reason) => { for (const m of rest.matchAll(re)) { const n = (m[1] || m[2]).replace(",", "."); if (!set.has(n) && !set.has(String(Number(n)))) return { ok: false, reason, token: n }; } return null; };
@@ -146,6 +179,19 @@ function roundsToMessages(rounds) {
   return msgs;
 }
 
+/* V6.1.1: the chat so far, as the phone keeps it: at most the last four {q, a}, trimmed; anything else is dropped */
+export function cleanHistory(h) {
+  if (!Array.isArray(h)) return [];
+  return h.filter((x) => x && typeof x === "object" && typeof x.q === "string" && typeof x.a === "string" && x.q.trim() && x.a.trim())
+    .slice(-4).map((x) => ({ q: x.q.trim().slice(0, 500), a: x.a.trim().slice(0, 800) }));
+}
+/* V6.1.1: what is on screen, as a short JSON text for the model; nothing if it is not an object */
+export function cleanScreen(s) {
+  if (!s || typeof s !== "object" || Array.isArray(s)) return "";
+  let t; try { t = JSON.stringify(s); } catch { return ""; }
+  return t.length > 2 ? t.slice(0, 1500) : "";
+}
+
 export function tokensToNeurons(model, inTokens, outTokens) {
   const r = MODEL_NEURON_RATES[model] || MODEL_NEURON_RATES.default;
   return (inTokens / 1e6) * r.inPerM + (outTokens / 1e6) * r.outPerM;
@@ -187,7 +233,7 @@ export async function handleAiRequest(request, env, options = {}) {
       const row = await env.turkmaps_relay.prepare("SELECT neurons_used FROM ai_daily_neurons WHERE utc_day = ?").bind(new Date().toISOString().slice(0, 10)).first();
       used = row ? Math.round(row.neurons_used * 10) / 10 : 0;
     }
-    return out({ status: "ok", version: "6.1", model: SHORTLIST.has(env.AI_MODEL) ? env.AI_MODEL : DEFAULT_MODEL, daily_neuron_cap: cap, neurons_used_today: used, logs_user_content: false }, 200, headers);
+    return out({ status: "ok", version: "6.1.1", model: SHORTLIST.has(env.AI_MODEL) ? env.AI_MODEL : DEFAULT_MODEL, daily_neuron_cap: cap, neurons_used_today: used, logs_user_content: false }, 200, headers);
   }
   if (url.pathname !== "/ai/chat" || request.method !== "POST") return out({ error: "not found" }, 404, headers);
 
@@ -210,9 +256,11 @@ export async function handleAiRequest(request, env, options = {}) {
   const offerTools = rounds.length < MAX_ROUNDS;
   const results = rounds.flatMap((r) => (r && Array.isArray(r.results) ? r.results : []));
 
+  const history = cleanHistory(body.history), screen = cleanScreen(body.screen);
   const messages = [
     { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: "Province: " + city + "\nLanguage: " + language + "\nQuestion: " + message },
+    ...history.flatMap((h) => [{ role: "user", content: h.q }, { role: "assistant", content: h.a }]),
+    { role: "user", content: "Province: " + city + "\nLanguage: " + language + "\n" + (screen ? "On screen: " + screen + "\n" : "") + "Question: " + message },
     ...roundsToMessages(rounds),
   ];
   const maxOut = 800;   // GLM-4.7-Flash spends output tokens on its reasoning too; 320 cut a route answer off (19 Dec 2026)
@@ -240,7 +288,8 @@ export async function handleAiRequest(request, env, options = {}) {
   if (!reply) return toDevice("empty_reply", headers);
   const fin = r && r.choices && r.choices[0] && r.choices[0].finish_reason;
   if (fin === "length") return toDevice("cut_off", headers);   // half a route misleads
-  const v = verifyReplyNumbers(reply, results);
+  /* the screen is the app's own engine output, so its numbers count like a tool's; earlier answers were checked when given */
+  const v = verifyReplyNumbers(reply, screen ? results.concat([{ content: body.screen }]) : results, history.map((h) => h.a));
   if (!v.ok) return toDevice("numeric_guard:" + v.reason, headers);
   return out({ status: "final", reply, model }, 200, headers);
 }

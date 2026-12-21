@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oEICseJeYH5Fdxas6mcb85Ztti8hHiYkjneYmY4qA9A=' 'sha256-zd6pff3rggA1kajktN0KMjI+WFf0fm6lEGIc2eNUbAM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Lr+V6Lab5BDTFDQV9bmVoe9N2a+4RJUpSZzqfXg+kOs=' 'sha256-t+7cyMBBkWjWShJkR79gWzVPryZS2XOYP0D+feGN6lU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -2875,7 +2875,7 @@ body.reduce-motion .pp-ro{animation:none}
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261219143420";
+const BUILD = "20261220232914";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -3023,7 +3023,7 @@ const I18N = {
     devOnMsg:"Developer options on", devOffMsg:"Developer options off",
     aiKeyLabel:"Assistant AI (optional)", aiKeySave:"Save", aiKeyClear:"Clear",
     aiKeyOn:"Using your Anthropic key — stored only in this browser, sent only to Anthropic. The assistant still answers from this map's data.",
-    aiKeyOff:"Optional. Without a key the assistant works offline from this map's own data. Paste an Anthropic key to let it understand freer wording — it is kept only in this browser.", aiCloudLabel:"TurkMaps AI (test)", aiCloudTurnOn:"Turn on", aiCloudTurnOff:"Turn off", aiCloudNoteOff:"Off. On: your questions go to TurkMaps' relay and Cloudflare Workers AI; facts come from the map, nothing is stored.", aiCloudNoteOn:"On (test). Each number is checked against the map; if one fails, the map answers itself.", aiTestTag:"TurkMaps AI (test) · Cloudflare Workers AI",
+    aiKeyOff:"Optional. Without a key the assistant works offline from this map's own data. Paste an Anthropic key to let it understand freer wording — it is kept only in this browser.", aiCloudLabel:"TurkMaps AI (test)", aiCloudTurnOn:"Turn on", aiCloudTurnOff:"Turn off", aiCloudNoteOff:"Off. On: your questions go to TurkMaps' relay and Cloudflare Workers AI; facts come from the map, nothing is stored.", aiCloudNoteOn:"On (test). Each number is checked against the map; if one fails, the map answers itself.", aiTestTag:"TurkMaps AI (test) · Cloudflare Workers AI", aiWhichAirport:"Which airport do you mean: {list}?",
     aiKeyFail:"Your AI key could not be used — answering from the map instead.",
     busOsmNote:"Routes mapped by the OpenStreetMap community — no official open feed exists for this city, so coverage may be incomplete and no timetables are available.",
     lrToday:"Today ({d}) — first and last departure:", lrEvery:"about every {n} min",
@@ -3265,7 +3265,7 @@ const I18N = {
     devOnMsg:"Geliştirici seçenekleri açık", devOffMsg:"Geliştirici seçenekleri kapalı",
     aiKeyLabel:"Asistan yapay zekâsı (isteğe bağlı)", aiKeySave:"Kaydet", aiKeyClear:"Sil",
     aiKeyOn:"Kendi Anthropic anahtarınız kullanılıyor — yalnızca bu tarayıcıda saklanır ve yalnızca Anthropic'e gönderilir. Yanıtlar yine bu haritanın verisinden gelir.",
-    aiKeyOff:"İsteğe bağlı. Anahtarsız da asistan bu haritanın verisiyle çevrimdışı çalışır. Daha serbest ifadeleri anlaması için Anthropic anahtarı yapıştırın — yalnızca bu tarayıcıda tutulur.", aiCloudLabel:"TurkMaps AI (deneme)", aiCloudTurnOn:"Aç", aiCloudTurnOff:"Kapat", aiCloudNoteOff:"Kapalı. Açıkken sorular TurkMaps aktarıcısına ve Cloudflare Workers AI'a gider; bilgiler haritadan gelir, saklanmaz.", aiCloudNoteOn:"Açık (deneme). Her sayı haritayla karşılaştırılır; tutmazsa harita kendisi yanıtlar.", aiTestTag:"TurkMaps AI (deneme) · Cloudflare Workers AI",
+    aiKeyOff:"İsteğe bağlı. Anahtarsız da asistan bu haritanın verisiyle çevrimdışı çalışır. Daha serbest ifadeleri anlaması için Anthropic anahtarı yapıştırın — yalnızca bu tarayıcıda tutulur.", aiCloudLabel:"TurkMaps AI (deneme)", aiCloudTurnOn:"Aç", aiCloudTurnOff:"Kapat", aiCloudNoteOff:"Kapalı. Açıkken sorular TurkMaps aktarıcısına ve Cloudflare Workers AI'a gider; bilgiler haritadan gelir, saklanmaz.", aiCloudNoteOn:"Açık (deneme). Her sayı haritayla karşılaştırılır; tutmazsa harita kendisi yanıtlar.", aiTestTag:"TurkMaps AI (deneme) · Cloudflare Workers AI", aiWhichAirport:"Hangi havalimanını kastediyorsunuz: {list}?",
     aiKeyFail:"Yapay zekâ anahtarı kullanılamadı — harita verisinden yanıtlanıyor.",
     busOsmNote:"Güzergahlar OpenStreetMap topluluğu tarafından işlenmiştir — bu şehir için resmî açık veri yok; kapsam eksik olabilir ve sefer saati bulunmuyor.",
     lrToday:"Bugün ({d}) — ilk ve son sefer:", lrEvery:"yaklaşık her {n} dakikada bir",
@@ -3686,7 +3686,7 @@ const I18N = {
     devOnMsg:"خيارات المطوّر مفعّلة", devOffMsg:"خيارات المطوّر متوقفة",
     aiKeyLabel:"ذكاء المساعد (اختياري)", aiKeySave:"حفظ", aiKeyClear:"حذف",
     aiKeyOn:"يُستخدم مفتاح Anthropic الخاص بك — يُحفظ في هذا المتصفّح فقط ويُرسل إلى Anthropic فقط. ويظل المساعد يجيب من بيانات هذه الخريطة.",
-    aiKeyOff:"اختياري. يعمل المساعد دون مفتاح من بيانات هذه الخريطة نفسها دون اتصال. الصق مفتاح Anthropic ليفهم صياغات أكثر حرية — ويبقى محفوظًا في هذا المتصفّح وحده.", aiCloudLabel:"TurkMaps AI (تجربة)", aiCloudTurnOn:"تشغيل", aiCloudTurnOff:"إيقاف", aiCloudNoteOff:"متوقف. عند تشغيله تذهب أسئلتك إلى خادم TurkMaps الوسيط وCloudflare Workers AI؛ المعلومات من الخريطة ولا يُحفظ شيء.", aiCloudNoteOn:"مُشغَّل (تجربة). يُطابَق كل رقم مع الخريطة؛ وإلا تجيب الخريطة بنفسها.", aiTestTag:"TurkMaps AI (تجربة) · Cloudflare Workers AI",
+    aiKeyOff:"اختياري. يعمل المساعد دون مفتاح من بيانات هذه الخريطة نفسها دون اتصال. الصق مفتاح Anthropic ليفهم صياغات أكثر حرية — ويبقى محفوظًا في هذا المتصفّح وحده.", aiCloudLabel:"TurkMaps AI (تجربة)", aiCloudTurnOn:"تشغيل", aiCloudTurnOff:"إيقاف", aiCloudNoteOff:"متوقف. عند تشغيله تذهب أسئلتك إلى خادم TurkMaps الوسيط وCloudflare Workers AI؛ المعلومات من الخريطة ولا يُحفظ شيء.", aiCloudNoteOn:"مُشغَّل (تجربة). يُطابَق كل رقم مع الخريطة؛ وإلا تجيب الخريطة بنفسها.", aiTestTag:"TurkMaps AI (تجربة) · Cloudflare Workers AI", aiWhichAirport:"أي مطار تقصد: {list}؟",
     aiKeyFail:"تعذّر استخدام مفتاح الذكاء الاصطناعي — تتم الإجابة من بيانات الخريطة.",
     busOsmNote:"الخطوط رسمها متطوّعو OpenStreetMap — لا توجد بيانات رسمية مفتوحة لهذه المدينة، لذا قد تكون التغطية ناقصة ولا تتوفّر مواعيد.",
     lrToday:"اليوم ({d}) — أول وآخر رحلة:", lrEvery:"كل {n} د تقريبًا",
@@ -3942,7 +3942,7 @@ const I18N = {
     devOnMsg:"Options pour les développeurs activées", devOffMsg:"Options pour les développeurs désactivées",
     aiKeyLabel:"IA de l’assistant (facultatif)", aiKeySave:"Enregistrer", aiKeyClear:"Effacer",
     aiKeyOn:"Votre clé Anthropic est utilisée — conservée uniquement dans ce navigateur, envoyée uniquement à Anthropic. L’assistant répond toujours à partir des données de cette carte.",
-    aiKeyOff:"Facultatif. Sans clé, l’assistant fonctionne hors ligne à partir des données de cette carte. Collez une clé Anthropic pour qu’il comprenne des formulations plus libres — elle reste dans ce navigateur.", aiCloudLabel:"TurkMaps AI (essai)", aiCloudTurnOn:"Activer", aiCloudTurnOff:"Désactiver", aiCloudNoteOff:"Désactivé. Activé, vos questions vont au relais TurkMaps et à Cloudflare Workers AI ; les faits viennent de la carte, rien n’est conservé.", aiCloudNoteOn:"Activé (essai). Chaque nombre est vérifié sur la carte ; sinon, la carte répond elle-même.", aiTestTag:"TurkMaps AI (essai) · Cloudflare Workers AI",
+    aiKeyOff:"Facultatif. Sans clé, l’assistant fonctionne hors ligne à partir des données de cette carte. Collez une clé Anthropic pour qu’il comprenne des formulations plus libres — elle reste dans ce navigateur.", aiCloudLabel:"TurkMaps AI (essai)", aiCloudTurnOn:"Activer", aiCloudTurnOff:"Désactiver", aiCloudNoteOff:"Désactivé. Activé, vos questions vont au relais TurkMaps et à Cloudflare Workers AI ; les faits viennent de la carte, rien n’est conservé.", aiCloudNoteOn:"Activé (essai). Chaque nombre est vérifié sur la carte ; sinon, la carte répond elle-même.", aiTestTag:"TurkMaps AI (essai) · Cloudflare Workers AI", aiWhichAirport:"De quel aéroport parlez-vous : {list} ?",
     aiKeyFail:"Votre clé IA n’a pas pu être utilisée — réponse à partir de la carte.",
     busOsmNote:"Itinéraires cartographiés par la communauté OpenStreetMap — aucun flux ouvert officiel n’existe pour cette ville : la couverture peut être incomplète et aucun horaire n’est disponible.",
     lrToday:"Aujourd’hui ({d}) — premier et dernier départ :", lrEvery:"environ toutes les {n} min",
@@ -17460,7 +17460,9 @@ function transportTool(name, args){
     { name:"service_alerts", description:"Current service disruptions, closures and suspensions for this city.",
       input_schema:{ type:"object", properties:{} } },
     { name:"city_info", description:"Which city is loaded, what modes it has, how big the network is, and the CURRENT local date and time in that city. Call this whenever the question involves today, now, or the time.",
-      input_schema:{ type:"object", properties:{} } }
+      input_schema:{ type:"object", properties:{} } },
+    { name:"transit_facts", description:"Official facts about the transport system itself, each with its source: a line's length, stations, trains, opening dates and history, daily riders, end-to-end time, operating hours and interchanges; the province's totals such as km of rail; lines being built with their contract values. Also what TurkMaps' own map shows, labelled as such.",
+      input_schema:{ type:"object", properties:{ subject:{ type:"string", description:"a line ref (M2, Marmaray, T1), 'network' for the province's totals, or 'projects' for lines being built" } }, required:["subject"] } }
   ];
   /* Find a line ref inside a free-text question. Token-based rather than substring, so "29"
      cannot match inside "129"; two-token joins are tried first so "500 T" finds 500T. */
@@ -17571,6 +17573,8 @@ function transportTool(name, args){
   async function runAiTool(name, a){
     a = a || {};
     if(name === "search_place"){
+      const amb = aiAirportAmbiguity(a.query, airportsList(CITY_ID, CITY.airports || [], AIRPORTS_TR, CITY.center));
+      if(amb) return amb;                       // V6.1.1: "the airport" where there are two: ask which, never pick one
       const p = await resolve(a.query);
       if(!p) return { found:false };
       dropPin(p);
@@ -17761,6 +17765,14 @@ function transportTool(name, args){
                alerts:live.map(d => ({ line:d.ref, scope:d.scope, severity:d.severity,
                  title:d.title, detail:d.message, until:d.until || null })) };
     }
+    if(name === "transit_facts"){              // V6.1.1: official facts (transit-facts.json), loaded on first use
+      const doc = await aiFactsDoc();
+      if(!doc) return { error:"the fact sheet could not be loaded (offline?)" };
+      const map = { rail_lines:NETWORK.length, stations:stationList.length,
+        lines:NETWORK.map(l => { const st = l.stations || l.stops || [];
+          return { ref:l.ref, stations:st.length, from:st[0] && st[0].name, to:st[st.length-1] && st[st.length-1].name }; }) };
+      return aiFactsFor(doc, CITY_ID, a.subject, map);
+    }
     if(name === "city_info"){
       const now = new Date();
       const local = now.toLocaleString("en-GB", { timeZone:"Europe/Istanbul", weekday:"long",
@@ -17841,11 +17853,38 @@ function transportTool(name, args){
     return null;                                   // ran out of turns — fall back
   }
 
+  /* V6.1.1: the conversation so far, in memory only (never stored): the last four questions and answers, sent with the next
+     question so "Kadıköy" after "where are you starting from?" is understood. A new province starts a new conversation. */
+  let aiHist = [], aiHistCity = null, aiFacts = null;
+  async function aiFactsDoc(){
+    if(aiFacts) return aiFacts;
+    try{ const r = await fetch('transit_data/transit-facts.json?v=' + BUILD); aiFacts = r.ok ? await r.json() : null; }catch(e){ aiFacts = null; }
+    return aiFacts;
+  }
+  /* V6.1.1 "like this": what the rider is looking at: a planned route, an open line or station, a dropped pin */
+  function aiScreenNow(){
+    try{
+      const st = {};
+      if(goCurrent && goCurrent.it) st.route = Object.assign({ from: originPt && originPt.name, to: destPt && destPt.name }, planSummaryFor(goCurrent.it));
+      const lp = document.getElementById('linp'), sp = document.getElementById('stn');
+      if(lp && lp.classList.contains('show') && lastLine) st.line = { ref: lastLine.ref, name: lastLine.name || '' };
+      if(sp && sp.classList.contains('show') && selected) st.station = { name: selected.name, lines: [...selected.lines] };
+      if(pinPlace && pinPlace.name) st.pin = { name: pinPlace.name };
+      return aiScreenSummary(st);
+    }catch(e){ return null; }
+  }
   async function answer(q){
     // V6.1 Cloud AI test first, then a Claude key; anything else falls through to the local parser (no network).
     if(aiCloudOn()){
-      const said = await aiRelayAsk(q, { city: CITY_ID, language: lang }, runAiTool,
+      if(aiHistCity !== CITY_ID){ aiHist = []; aiHistCity = CITY_ID; }
+      /* "the airport" where there are two: the phone asks, from the rider's own words (the model rewrote them as "Istanbul
+         Airport", then wrote "two airports" in words: live probe, 21 Dec 2026); the question joins the chat for the reply */
+      const amb = aiAirportAmbiguity(q, airportsList(CITY_ID, CITY.airports || [], AIRPORTS_TR, CITY.center));
+      if(amb){ const ask = t('aiWhichAirport').replace('{list}', amb.options.join(' / '));
+        aiHist = aiHistPush(aiHist, q, ask); aiSay(svgEsc(ask)); return; }
+      const said = await aiRelayAsk(q, { city: CITY_ID, language: lang, history: aiHist, screen: aiScreenNow() }, runAiTool,
         b => fetch(LIVE_RELAY + "/ai/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(b) }).then(r => r.json()));
+      if(said) aiHist = aiHistPush(aiHist, q, said);
       if(said){ aiSay(aiReplyHTML(said) + '<div class="ai-tag">' + svgEsc(t("aiTestTag")) + "</div>"); return; }
     }
     if(aiKey()){
@@ -18217,7 +18256,7 @@ function aiCloudOn(){ return !PLAY_APP && devOn() && lsStr('irn_ai_cloud') === '
 async function aiRelayAsk(q, where, run, post){
   const rounds = [];
   for(let i = 0; i < 5; i++){
-    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds }); }catch(e){ return null; }
+    let r; try{ r = await post({ message: q, city: where.city, language: where.language, rounds, history: where.history || [], screen: where.screen || null }); }catch(e){ return null; }
     if(!r || r.status !== 'needs_tools') return r && r.status === 'final' && r.reply ? String(r.reply) : null;
     if(!Array.isArray(r.calls) || !r.calls.length) return null;
     const results = [];
@@ -18228,6 +18267,91 @@ async function aiRelayAsk(q, where, run, post){
     rounds.push({ calls: r.calls, results });
   }
   return null;
+}
+/* V6.1.1: the last four exchanges, trimmed; an empty question is not remembered */
+function aiHistPush(h, q, a){
+  q = String(q || '').trim();
+  const prev = Array.isArray(h) ? h : [];
+  if(!q) return prev.slice(-4);
+  return prev.concat([{ q: q.slice(0, 500), a: String(a || '').slice(0, 800) }]).slice(-4);
+}
+/* V6.1.1: what is on screen, short enough to send with every question; null when nothing is */
+function aiScreenSummary(st){
+  st = st || {}; const o = {};
+  if(st.route){ const r = st.route;
+    o.route = { from: r.from, to: r.to, depart: r.depart, arrive: r.arrive, travel_minutes: r.travel_minutes, transfers: r.transfers, lines: r.lines }; }
+  if(st.line) o.open_line = { ref: st.line.ref, name: st.line.name };
+  if(st.station) o.open_station = { name: st.station.name, lines: st.station.lines };
+  if(st.pin && st.pin.name) o.pin = st.pin.name;
+  return Object.keys(o).length ? o : null;
+}
+/* V6.1.1 (owner, 21 Dec 2026: "add the airport rule now"): "the airport" in a province with two of its own is a question,
+   not a place: return the choice. A named airport (by code or a word of its name) or a one-airport province is no question. */
+function aiAirportAmbiguity(q, list){
+  const own = (list || []).filter(a => a && !a.nearest);
+  if(own.length < 2) return null;
+  const fold = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
+  const f = fold(q);
+  if(!/airport|havaliman|havaalan|a[eé]roport|مطار/.test(f)) return null;
+  for(const a of own){
+    if(new RegExp('(^|[^a-z])' + fold(a.code) + '([^a-z]|$)').test(f)) return null;
+    const words = fold(a.name).split(/\s+/).filter(w => w.length > 2 && !/havaliman|airport/.test(w));
+    if(words.some(w => f.includes(w))) return null;
+  }
+  return { found:false, ambiguous:true, options: own.map(a => a.name + ' (' + a.code + ')'),
+           ask:"this province has more than one airport: ask the rider which one they mean before planning anything" };
+}
+/* V6.1.1: one subject from the official fact sheet (transit-facts.json, official sources only: the owner's ruling of
+   21 Dec 2026), with what TurkMaps' own map shows beside it, labelled. Anything not there: "no official figure". */
+function aiFactsFor(doc, city, subject, map){
+  map = map || {};
+  const fold = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/[\s\-–.]/g, '');
+  const want = fold(subject);
+  const ml = (map.lines || []).find(l => fold(l.ref) === want);
+  const onMap = ml ? Object.assign({}, ml, { note: "from TurkMaps' own map, not an official figure" }) : null;
+  const c = doc && doc.cities && doc.cities[city];
+  if(!c) return { found: !!onMap, subject, official: null, on_turkmaps_map: onMap,
+    note: "no official facts have been collected for this province yet; only what TurkMaps' map shows. Say no official figure is published in TurkMaps' sources." };
+  if(/^(network|city|total|totals|all|rail|railway|system|ag|sistem)$/.test(want))
+    return { found: true, subject: 'network', official: c.network,
+      lines: c.lines.map(l => ({ ref: l.ref, title: l.title, length_km: l.length_km, stations: l.stations, first_section_opened: l.first_section_opened || null })),
+      on_turkmaps_map: map.rail_lines != null ? { rail_lines: map.rail_lines, stations: map.stations, note: "from TurkMaps' own map, not an official figure" } : null,
+      note: "official.istanbul_urban_rail_km is every urban rail line in the province (all operators); metro_istanbul_km is Metro İstanbul's own lines. lines lists Metro İstanbul's lines only. The page gives no date of its own." };
+  /* short forms worked out here, so a figure said in billions or millions is one the relay can check (live probe, 21 Dec) */
+  /* kept short: a tool result is cut at 4000 characters, and a cut one cannot be checked (live probe, 21 Dec) */
+  const shortForms = p => { const o = { title: p.title, phase: p.phase, works_started: p.works_started, length_km: p.length_km, stations: p.stations };
+    if(p.contract_value_try){ o.contract_value_try = p.contract_value_try;
+      o.contract_value_try_billions = Math.round(p.contract_value_try / 1e7) / 100;
+      o.contract_value_try_millions = Math.round(p.contract_value_try / 1e5) / 10; }
+    return o; };
+  if(/^(projects?|construction|planned|future|cost|costs|contract|contracts)$/.test(want))
+    return { found: true, subject: 'projects', source: 'https://www.metro.istanbul/Hatlarimiz/ProjeHalindekiHatlar', projects: c.projects.map(shortForms),
+      note: "A contract value is the construction contract Metro İstanbul published for a line being built: it is not the total cost of the line. No official cost is published for lines already open." };
+  const line = c.lines.find(l => fold(l.ref) === want);
+  /* a line that opened after Metro İstanbul listed it as a project (M12, 19 Dec 2026) keeps its construction contract */
+  const mine = c.projects.filter(p => fold(String(p.title || '').split(' ')[0]) === want);
+  const extension = p => /uzatma/i.test(p.title || '');
+  const contracts = mine.filter(p => !extension(p) && p.contract_value_try).map(shortForms);
+  const planned = mine.filter(extension).map(shortForms);
+  if(line){
+    /* the page's own lines repeat the fields above; only the ones with a note in brackets add anything ("(Tek Yönde)",
+       M1A/M1B's "(... sistemin toplam km verisi)"), and the whole answer has to stay under 4000 characters */
+    const official = Object.assign({}, line, { operating: undefined,
+      operating_notes: (line.operating || []).filter(l => /\(/.test(l)) });
+    const out = { found: true, subject: line.ref, official, on_turkmaps_map: onMap,
+      note: contracts.length ? "contracts is the construction contract Metro İstanbul published while the line was being built: it is not the total cost of the line."
+                             : "No official construction cost is published for this line." };
+    if(contracts.length) out.contracts = contracts;
+    if(planned.length){ out.planned_extensions = planned;
+      out.note += " planned_extensions are extensions Metro İstanbul lists as under construction or at project stage; a contract value there is that extension's contract, not the line's cost."; }
+    return out;
+  }
+  const min = c.ministry.filter(m => fold(m.ref) === want);
+  if(min.length) return { found: true, subject: min[0].ref, ministry: min, on_turkmaps_map: onMap,
+    note: "The ministry's pages give the dates, the end-to-end time and the design capacity, but not the length of the whole line or its station count; on_turkmaps_map is what TurkMaps' own map shows." };
+  return { found: false, subject, official: null, on_turkmaps_map: onMap,
+    subjects: c.lines.map(l => l.ref).concat([...new Set(c.ministry.map(m => m.ref))], ['network', 'projects']),
+    note: "no official figure for this in TurkMaps' sources (Metro İstanbul, the Ministry of Transport)" };
 }
 /* escaped first; then only the model's **bold** and line breaks become markup */
 function aiReplyHTML(s){ return svgEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
@@ -21109,7 +21233,7 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
    ========================================================================== */
 (function(){
   'use strict';
-  const BUILD = "20261219143420";
+  const BUILD = "20261220232914";
   const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","konya":"transit_data/city-konya.json","gaziantep":"transit_data/city-gaziantep.json","kayseri":"transit_data/city-kayseri.json","samsun":"transit_data/city-samsun.json","bilecik":"transit_data/city-bilecik.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json"]};
 
   /* ==TMPICK-PURE-START== */
