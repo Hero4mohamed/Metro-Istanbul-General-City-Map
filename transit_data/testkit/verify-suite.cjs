@@ -4124,7 +4124,7 @@ const MUTATIONS = [
   {
     name: 'wave0: a city file loses its bus directory',
     file: 'transit_data/city-ankara.json',
-    expect: "wave0: each city file carries V5.2's data unchanged",
+    expect: 'wave0: a city that says it has buses carries its bus list, and one that does not carries none',
     apply: h => h.replace(/"bus":\[[^]*\],"card":/, '"bus":[],"card":'),
   },
   {
@@ -5112,6 +5112,22 @@ const MUTATIONS = [
   { name: 'fallnote: the note is never said', file: 'transit_data/src/19-assistant.js',
     expect: 'fallnote: the chat says so before the map answers: AI gave up, or AI off on this device (owner only)',
     apply: h => h.replace('if(note) aiSay(', 'if(false) aiSay(') },
+  /* ---- V6.1.1.2: old copies of the map are refused (23 Dec 2026). Run: MUT_ONLY="v6112:" ---- */
+  { name: 'v6112: a months-old copy is taken as data', file: 'transit_data/overpass.cjs',
+    expect: 'v6112: an answer from a months-old copy is not data, and the log says how old it was',
+    apply: h => h.replace("    if (old) return { ok: false, transient: true, reason: old };", "    if (false) return { ok: false, transient: true, reason: old };") },
+  { name: 'v6112: an undated answer is trusted', file: 'transit_data/overpass.cjs',
+    expect: 'v6112: an answer that does not say how old it is cannot be trusted either',
+    apply: h => h.replace("if (!Number.isFinite(t)) return 'an answer", "if (!Number.isFinite(t)) return null && 'an answer") },
+  { name: 'v6112: the limit is longer than the weekly jobs, so a refresh can go backwards', file: 'transit_data/overpass.cjs',
+    expect: 'v6112: a copy minutes or a day behind is fine; the limit is shorter than the weekly jobs, so a refresh cannot go backwards',
+    apply: h => h.replace('const MAX_COPY_AGE_DAYS = 3;', 'const MAX_COPY_AGE_DAYS = 30;') },
+  { name: 'v6112: an old copy fails the job instead of trying the next mirror', file: 'transit_data/overpass.cjs',
+    expect: 'v6112: askOverpass passes over an old copy and takes the up-to-date one',
+    apply: h => h.replace("if (old) return { ok: false, transient: true, reason: old };", "if (old) return { ok: false, transient: false, reason: old };") },
+  { name: 'v6112: one city of the planned lines comes from an old copy', file: 'transit_data/planned-lines.json',
+    expect: 'v6112: the planned lines on the map are not from an old copy (each city within 60 days of the newest)',
+    apply: h => { const P = JSON.parse(h); for (const l of P.cities.kocaeli) if (l.geometry) l.geometry.osmBase = '2026-06-01T08:52:28Z'; return JSON.stringify(P); } },
 ];
 
 const original = fs.readFileSync(SRC, 'utf8');
