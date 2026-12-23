@@ -53,13 +53,22 @@
       "noteKey": "fareNote",
       "cards": {
         "tam": {
-          "label": "İstanbulkart · Tam",
+          "label": "İstanbulkart · Kişisel Tam",
           "base": 46.2,
           "xfer": [
             34.4,
             26.42,
             17.18
-          ]
+          ],
+          "hintKey": "cardHintPers"
+        },
+        "anonim": {
+          "label": "İstanbulkart · Anonim",
+          "base": 46.2,
+          "xfer": null,
+          "noXfer": true,
+          "noRefund": true,
+          "hintKey": "cardHintAnon"
         },
         "ogrenci": {
           "label": "İstanbulkart · Öğrenci",
@@ -85,7 +94,8 @@
           "base": 66,
           "xfer": null,
           "noXfer": true,
-          "derived": "base"
+          "derived": "base",
+          "noRefund": true
         }
       },
       "refund": {

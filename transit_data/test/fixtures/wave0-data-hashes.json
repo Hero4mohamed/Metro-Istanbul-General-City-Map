@@ -2,7 +2,7 @@
   "from": "f8fa22dad7d4e3fb272db502de9ba34edcec4d49",
   "cities": {
     "istanbul": {
-      "city": "8f0c8b2ac7b4deff66a7ce15c2019c7dc6c5681f66f2ef9eea78388744dcb766",
+      "city": "23a6742428c111b3f6f14c1b3b5542dc8aa5399dda12aebb136abf20ed6029e8",
       "bus": "69da2a3ad543cb28d7b33288df9414ce1035035a79850333e847b21e80c14612",
       "card": "c367a3df858cd11f18e364e66cc1e16d62ac5ae1495fbe201cb5e7df688905d6"
     },
@@ -61,7 +61,7 @@
     "bus-schedules.json": "429444ee2c990e8dc7ad3d3447aa14e1be59a0d5917b534780c0db186e05e738",
     "cable-lines.json": "128ea93be95ad803ad88983547dd3bd7eac619731edf54760b2917bec96b8831",
     "card-images.json": "18db4d628dfd8995f4e570b0c710f85e0a23cdcc79b35ef74069971613b38291",
-    "cities.json": "6381e1ed862dd23c730c0a854c85831bba1084643202794c4fb3482224eab67b",
+    "cities.json": "cd1ee68f3a98cae075a5096da688fac03854acb7838c23aac3bdfa0a7777d766",
     "ferry-lines.json": "9692d55d819f79e73f2452e5028ad3a95ae72854195a46f9863e19c56a5ec526",
     "firebase-config.json": "706c21a3218024b300710dcd12adf2821572f8503f292d7b36c4320f97cb6b54",
     "intercity-lines.json": "5455cae46d66118bb9ed479fc6889beb660f3727ef7c3cfe3966e62ff55a2992",

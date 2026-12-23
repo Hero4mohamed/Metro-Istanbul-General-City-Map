@@ -78,7 +78,7 @@ const CARD_ART = {
   tam:      ['#0E7C9E','#0A5A7F'], ogrenci:  ['#1E9E63','#116B45'],
   genc:     ['#1E9E63','#116B45'], ogretmen: ['#7A5AC9','#553C9A'],
   indirimli:['#C98A2E','#96601A'], abonman:  ['#2563EB','#1D4ED8'],
-  bank:     ['#39414F','#222831']
+  bank:     ['#39414F','#222831'], anonim:   ['#D8392B','#A3201A']
 };
 function cardArtSVG(key, c){
   const g=CARD_ART[key]||CARD_ART.tam;
@@ -307,6 +307,7 @@ function renderCardSeg(){
   if(c.unlimited) bits.push(t('cardUnlimited').replace('{n}', c.monthly));
   else bits.push(t('cardPerRide').replace('{n}', c.base));
   if(c.noXfer) bits.push(t('cardNoXfer'));
+  if(c.hintKey) bits.push(t(c.hintKey));
   if(c.derived) bits.push(t('cardDerived'));
   note.textContent=bits.join(' · ');
 }
@@ -553,7 +554,9 @@ function estimateFare(it){
       // products, but never up: a bank card is charged the single-ride price, and inflating
       // the band past its published maximum would be an unsupported extrapolation.
       const bScale=Math.min(scale,1);
-      const actual=bandFare(band,n)*bScale, upfront=band.max*bScale;
+      const upfront=band.max*bScale;
+      /* İstanbul: İBB gives the distance refund to personalised İstanbulkarts only (since 1 Jan 2023): any other card pays the whole band */
+      const actual = card.noRefund ? upfront : bandFare(band,n)*bScale;
       const refundable = refundModes.indexOf(bandKey)>=0 ? Math.max(0, upfront-actual) : 0;
       push(actual, actual+refundable, refundable, 'band');
       chain++; continue;
@@ -637,6 +640,9 @@ function fareRowHTML(fe, cmpRows){
     html += `<div class="rf-refund">↩ ${t('refundHint').replace('{c}', fe.charged).replace('{r}', fe.refund)}`
           + `<span class="rf-net">${fe.tl} ₺</span></div>`;
   }
+  /* a card not registered to a name loses the transfer discounts and refunds: say what it pays, where the price is read */
+  const anon = cmpRows && fareCard==='tam' && cmpRows.find(r=>r.key==='anonim');
+  if(anon && anon.tl>fe.tl) html += `<button class="fc-row rf-anon" data-card="anonim"><span class="fc-nm">${t('cardAnonAsk')}</span><span class="fc-tl">${anon.tl} ₺</span></button>`;
   html += fareCompareHTML(cmpRows);
   return html;
 }
