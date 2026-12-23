@@ -718,7 +718,7 @@ function routeXY(o, d, penalty, startMin, near, dayType){
   // Settings → Prefer step-free: bias away from boarding/alighting/transferring at a
   // station we KNOW has no elevator (stepFree===false). A soft penalty, never a block.
   const SF_PEN = 10;
-  const sfBad = stepFreePref ? (name=>{ const r=accByStation.get(fold(name)); return !!(r && r.stepFree===false); }) : null;
+  const sfBad = stepFreePref ? (name=>{ const r=accFor(name); return !!(r && r.stepFree===false); }) : null;
   // ---- transfer cost. The graph only charges the WALK across an interchange (TRANSFER_MIN),
   // which made a change nearly free, so the router happily chained 4 vehicles to save a few
   // minutes. A real change also costs the WAIT for the next service (~half its headway), and

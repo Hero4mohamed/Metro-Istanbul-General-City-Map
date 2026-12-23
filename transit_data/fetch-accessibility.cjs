@@ -95,7 +95,9 @@ function parseOSM(j) {
     if (!name || !tg.wheelchair) continue;
     const key = fold(name);
     if (!wc.has(key)) wc.set(key, { name, wheelchair: tg.wheelchair });
+    else if (wc.get(key).wheelchair !== tg.wheelchair) wc.get(key).disagree = true;
   }
+  for (const [key, w] of wc) if (w.disagree) wc.delete(key);      // "yes" and "no" for one name: not known, so not said
   return wc;
 }
 
@@ -121,7 +123,7 @@ function merge(ibb, osm, prev) {
   for (const [key, w] of osm) {
     const r = out.get(key);
     if (r) r.wheelchair = w.wheelchair;
-    else out.set(key, { name: w.name, elevators: null, escalators: null, size: null, district: null, wheelchair: w.wheelchair, lines: [] });
+    else out.set(key, { name: w.name, wheelchair: w.wheelchair });   // a tag only; these records go into the page, so no empty fields
   }
   return [...out.values()].map(r => ({ ...r, stepFree: stepFreeOf(r.elevators, r.wheelchair) }))
                           .sort((a, b) => a.name.localeCompare(b.name, 'tr'));

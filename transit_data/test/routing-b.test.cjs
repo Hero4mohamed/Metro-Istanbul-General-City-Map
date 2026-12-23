@@ -127,7 +127,7 @@ function engineKit(graph) {
     },
     // V4.9 notice routing: nothing closed (routeXY reads .edges, .lines, .nodes)
     noticeRoutingNow: () => ({ edges: new Set(), lines: new Set(), nodes: new Set() }),
-    accByStation: new Map(), fold: s => s,
+    accFor: () => undefined, fold: s => s,
     // buildItinerary's helpers: not under test here
     siblingBuses: () => [], legTerminus: () => null,
   };
