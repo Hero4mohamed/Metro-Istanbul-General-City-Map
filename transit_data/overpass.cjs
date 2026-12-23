@@ -11,6 +11,9 @@
  * WHAT IT DOES
  *  - classifyReply() decides what an answer is: data, a transient server failure, or a genuine one (HTTP 400: Overpass
  *    could not parse our query — that is our bug and must still fail the job).
+ *    V6.1.1.2: an answer from an OLD COPY of the map is a transient failure too. On 21 Dec 2026 the main server was at
+ *    capacity and a mirror answered İstanbul with its data of 24 July and Kocaeli with 1 June: good JSON, five months out
+ *    of date, and the Vision job put it live over the data of 19 Dec. Every answer carries its date; it is now read.
  *  - askOverpass() tries each mirror in turn, in up to `rounds` rounds, backing off between rounds so a busy server gets
  *    a breather. When every try was transient it throws an "out of reach" error (exit 2 in the scripts: a warning, the
  *    existing files left untouched); a genuine failure is thrown at once.
@@ -36,8 +39,19 @@ function errorNote(text) {
 
 const SERVER_TROUBLE = /runtime error|out of memory|timed out|timeout|rate_limited|too busy/i;
 
+/* A healthy mirror is minutes behind OpenStreetMap. Three days leaves room for one catching up, and is shorter than the
+   weekly jobs' own rhythm, so a refresh can never put back data older than what the last one wrote. */
+const MAX_COPY_AGE_DAYS = 3;
+
+/* why this answer's copy of the map cannot be used, or null when it is recent enough */
+function oldCopy(j, now) {
+  const base = j.osm3s && j.osm3s.timestamp_osm_base, t = Date.parse(base || '');
+  if (!Number.isFinite(t)) return 'an answer that does not say how old its copy of the map is';
+  return now - t > MAX_COPY_AGE_DAYS * 864e5 ? 'an old copy of the map (as of ' + base + ')' : null;
+}
+
 /* -> { ok: true, json } | { ok: false, transient: boolean, reason } */
-function classifyReply(status, body) {
+function classifyReply(status, body, now = Date.now()) {
   const text = String(body == null ? '' : body);
   const head = text.trimStart();
   if (status === 200 && head[0] === '{') {
@@ -46,6 +60,8 @@ function classifyReply(status, body) {
     catch (e) { return { ok: false, transient: true, reason: 'a cut-off JSON answer (' + e.message + ')' }; }
     if (!j || !Array.isArray(j.elements)) return { ok: false, transient: true, reason: 'a JSON answer with no elements array' };
     if (j.remark && SERVER_TROUBLE.test(j.remark)) return { ok: false, transient: true, reason: 'server: ' + String(j.remark).trim().slice(0, 240) };
+    const old = oldCopy(j, now);
+    if (old) return { ok: false, transient: true, reason: old };
     return { ok: true, json: j };
   }
   const note = errorNote(text);
@@ -103,7 +119,7 @@ async function askOverpass(q, {
                          (tries.length ? ' (last: ' + tries[tries.length - 1] + ')' : ''));
       }
       let r;
-      try { const res = await post(m, q, timeoutMs, process.env.FETCH_USER_AGENT || ua); r = classifyReply(res.status, res.body); }
+      try { const res = await post(m, q, timeoutMs, process.env.FETCH_USER_AGENT || ua); r = classifyReply(res.status, res.body, now()); }
       catch (e) { r = { ok: false, transient: true, reason: netReason(e) }; }
       if (r.ok) return r.json;
       const line = m.host + ': ' + r.reason;
@@ -118,4 +134,4 @@ async function askOverpass(q, {
   throw e;
 }
 
-module.exports = { MIRRORS, classifyReply, askOverpass, errorNote };
+module.exports = { MIRRORS, MAX_COPY_AGE_DAYS, classifyReply, askOverpass, errorNote };

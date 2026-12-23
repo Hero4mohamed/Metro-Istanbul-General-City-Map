@@ -37,7 +37,7 @@ jobs:
           node transit_data/fetch-osm-transit.cjs
           code=$?
           if [ "$code" -eq 2 ]; then
-            echo "::warning title=OSM lines refresh skipped::some provinces could not be fetched from Overpass; the last good files were kept."
+            echo "::warning title=OSM lines refresh skipped::some provinces could not be fetched from Overpass (busy, or only old copies of the map); the last good files were kept."
             echo "reached=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

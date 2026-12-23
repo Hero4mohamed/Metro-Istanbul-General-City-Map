@@ -54,7 +54,7 @@ jobs:
           node transit_data/fetch-planned.cjs
           code=$?
           if [ "$code" -eq 2 ]; then
-            echo "::warning title=Vision refresh skipped::Overpass could not be reached after retries on every mirror; nothing was processed or committed, and the Vision data stays as it was. The next weekly run tries again."
+            echo "::warning title=Vision refresh skipped::Overpass could not be reached, or its mirrors only had old copies of the map, after retries on every mirror; nothing was processed or committed, and the Vision data stays as it was. The next weekly run tries again."
             echo "reached=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
