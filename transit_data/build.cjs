@@ -275,7 +275,7 @@ for (const id of shellIds) {
 const BOOT_FILES = {
   cities: Object.fromEntries(Object.keys(cities).concat(shellIds).map(id => [id, 'transit_data/city-' + id + '.json'])),
   intercity: 'transit_data/intercity-lines.json',
-  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json'),
+  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json', 'transit_data/updates.json'),
 };
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any
@@ -422,10 +422,13 @@ html = html.replace('__BUILD__', () => buildStamp)
 /* Who runs the app and how to reach them (V4.3). One file feeds the app (Settings > About & legal, the privacy notice) and the
    legal pages (legal/*.html, built below), so the two cannot say different things. */
 const LEGAL = JSON.parse(fs.readFileSync(path.join(DIR, 'legal-config.json'), 'utf8'));
+/* the app's version is the newest entry of the update notes (updates.json), so it cannot be forgotten */
+const UPDATES = JSON.parse(fs.readFileSync(path.join(DIR, 'updates.json'), 'utf8')).versions;
 html = html.replace(/__CONTACT_EMAIL__/g, () => LEGAL.contactEmail)
            .replace(/__REPO_URL__/g, () => LEGAL.repoUrl)
            .replace(/__POLICY_VERSION__/g, () => LEGAL.policyVersion)
-           .replace(/__APP_VERSION__/g, () => LEGAL.appVersion);
+           .replace(/__APP_VERSION__/g, () => UPDATES[0].v)
+           .replace(/__APP_PUBLIC_VERSION__/g, () => UPDATES.find(u => !u.dev).v);
 console.log('İSTANBUL:', cities.istanbul.lines.length, ' ANKARA:', ankara.length, ' İZMİR:', izmir.length, ' BURSA:', bursa.length, ' ANTALYA:', antalya.length, ' KOCAELİ:', kocaeli.length,
             ' INTERCITY:', intercity.length,
             ' BUSES:', Object.entries(busSets).map(([c, s]) => c + ':' + s.dir.length).join(' '),

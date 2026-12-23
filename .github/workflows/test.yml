@@ -34,6 +34,13 @@ jobs:
         with:
           node-version: '20'
 
+      # The app's version number is the newest entry of updates.json: a change to the app has to add one.
+      - name: A change to the app comes with an update note
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: node transit_data/testkit/check-update-note.cjs "origin/$BASE"
+
       # The suite reads the COMMITTED index.html, because that is what users receive.
       - name: Suite against the committed build
         run: npm test
