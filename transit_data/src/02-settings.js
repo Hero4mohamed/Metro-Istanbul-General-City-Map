@@ -520,8 +520,7 @@ function estimateFare(it){
     const n=Math.max(1,(r.stops||[]).length-1);
     const push=(tl,charged,refund,note)=>{ legs.push({ ref:r.ref, bus:!!r.bus,
       tl:+tl.toFixed(2), charged:+charged.toFixed(2), refund:+refund.toFixed(2), note }); };
-    /* İstanbul's boats: each line's published fare. A personalised card pays Şehir Hatları's transfer price after another kind of
-       transport (chain); not on the Adalar, nor on Dentur, which publishes none. A boat itself does not move the chain on. */
+    /* boats: the line's published fare, or Şehir Hatları's transfer price after another mode (none on the Adalar or Dentur) */
     const boat = kind==='ferry' && FARE.ferryFares && FARE.ferryFares[r.ref];
     if(boat){
       const fx = boat.xfer && chain>0 && !card.noXfer && FARE.ferryXfer[fareCard];
