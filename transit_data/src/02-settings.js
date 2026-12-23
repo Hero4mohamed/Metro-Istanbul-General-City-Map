@@ -463,8 +463,8 @@ function setStepFree(on, rerun){ stepFreePref=!!on; try{localStorage.setItem('ir
 
 /* ---- İstanbulkart fare estimate — İBB tariff effective 20 Jul 2026 (+10% council decision).
    Exact published figures: full boarding 46.20; Marmaray distance bands 37.40–82.17;
-   Metrobüs stop bands 33.08–68.59; Şehir Hatları 58.52 (short crossing) / 65.21 (Kadıköy
-   runs) / 171.89 (Adalar). Transfer tiers are the Feb tiers +10% (34.40/26.42/17.18) — the
+   Metrobüs stop bands 33.08–68.59; boats by line from Şehir Hatları's and Dentur's own
+   pages (ferryFares, read 23 Dec 2026). Transfer tiers are the Feb tiers +10% (34.40/26.42/17.18) — the
    exact post-hike tiers weren't published at ship time, hence the "≈" and the ⓘ note.
    Intermediate Marmaray/Metrobüs bands are interpolated between the published endpoints.
    Banded modes are charged full band fare even mid-chain (conservative: never under-quotes). */
@@ -520,9 +520,13 @@ function estimateFare(it){
     const n=Math.max(1,(r.stops||[]).length-1);
     const push=(tl,charged,refund,note)=>{ legs.push({ ref:r.ref, bus:!!r.bus,
       tl:+tl.toFixed(2), charged:+charged.toFixed(2), refund:+refund.toFixed(2), note }); };
-    if(kind==='ferry' && FARE.ferry){     // Şehir Hatları: own tariff, outside the aktarma chain
-      const f=(/ada/i.test(r.ref||'') ? FARE.adalar : (n<=1?FARE.ferryShort:FARE.ferry))*scale;
-      push(f,f,0,'ferry'); continue;
+    /* İstanbul's boats: each line's published fare. A personalised card pays Şehir Hatları's transfer price after another kind of
+       transport (chain); not on the Adalar, nor on Dentur, which publishes none. A boat itself does not move the chain on. */
+    const boat = kind==='ferry' && FARE.ferryFares && FARE.ferryFares[r.ref];
+    if(boat){
+      const fx = boat.xfer && chain>0 && !card.noXfer && FARE.ferryXfer[fareCard];
+      const f = fx ? fx[Math.min(chain, fx.length)-1] : (boat[fareCard]!=null ? boat[fareCard] : boat.tam*scale);
+      push(f,f,0,fx?'xfer':'ferry'); continue;
     }
     /* A line the city prices on its OWN tariff, keyed by ref. Two different reasons a line
        lands here, and a city can have both at once (Kocaeli does):

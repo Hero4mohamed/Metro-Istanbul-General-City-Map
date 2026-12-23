@@ -47,9 +47,81 @@
           43
         ]
       },
-      "ferry": 65.21,
-      "ferryShort": 58.52,
-      "adalar": 171.89,
+      "ferryFares": {
+        "Üsküdar–Eminönü": {
+          "tam": 58.52,
+          "ogrenci": 28.44,
+          "xfer": true
+        },
+        "Kadıköy–Eminönü": {
+          "tam": 65.21,
+          "ogrenci": 31.76,
+          "xfer": true
+        },
+        "Kadıköy–Karaköy": {
+          "tam": 65.21,
+          "ogrenci": 31.76,
+          "xfer": true
+        },
+        "Kadıköy–Beşiktaş": {
+          "tam": 65.21,
+          "ogrenci": 31.76,
+          "xfer": true
+        },
+        "Kadıköy–Kabataş": {
+          "tam": 62.7,
+          "ogrenci": 30.94,
+          "xfer": true
+        },
+        "Bostancı–Kadıköy": {
+          "tam": 76.9,
+          "ogrenci": 37.61,
+          "xfer": true
+        },
+        "Boğaz (Avrupa)": {
+          "tam": 76.9,
+          "ogrenci": 37.61,
+          "xfer": true
+        },
+        "Boğaz (Anadolu)": {
+          "tam": 76.9,
+          "ogrenci": 37.61,
+          "xfer": true
+        },
+        "Haliç Hattı": {
+          "tam": 76.9,
+          "ogrenci": 37.61,
+          "xfer": true
+        },
+        "Adalar (Kabataş)": {
+          "tam": 151.23,
+          "ogrenci": 75.64
+        },
+        "Adalar (Bostancı)": {
+          "tam": 151.23,
+          "ogrenci": 75.64
+        },
+        "Üsküdar–Beşiktaş": {
+          "tam": 50.15,
+          "ogrenci": 24.43
+        },
+        "Üsküdar–Kabataş": {
+          "tam": 51.81,
+          "ogrenci": 25.08
+        }
+      },
+      "ferryXfer": {
+        "tam": [
+          41.43,
+          34.28,
+          29.92
+        ],
+        "ogrenci": [
+          12.03,
+          11.42,
+          9.94
+        ]
+      },
       "noteKey": "fareNote",
       "cards": {
         "tam": {

@@ -4979,6 +4979,37 @@ const MUTATIONS = [
     expect: "anoncard: the fare row wraps",
     apply: h => h.replace(".rfare{display:flex;flex-wrap:wrap;", ".rfare{display:flex;"),
   },
+  /* ---- V6.2: İstanbul's boat fares by line (23 Dec 2026). Run: MUT_ONLY="ferryfare:" ---- */
+  {
+    name: "ferryfare: the Adalar cost the old 171.89",
+    file: "transit_data/city-istanbul.json",
+    expect: "ferryfare: every İstanbul boat line charges",
+    apply: h => { const O = JSON.parse(h); O.city.fare.ferryFares["Adalar (Bostancı)"].tam = 171.89; return JSON.stringify(O); },
+  },
+  {
+    name: "ferryfare: a boat line loses its fare",
+    file: "transit_data/city-istanbul.json",
+    expect: "ferryfare: every İstanbul boat line charges",
+    apply: h => { const O = JSON.parse(h); delete O.city.fare.ferryFares["Haliç Hattı"]; return JSON.stringify(O); },
+  },
+  {
+    name: "ferryfare: Dentur gets Şehir Hatları's transfer price",
+    file: "transit_data/city-istanbul.json",
+    expect: "ferryfare: no transfer price on the Adalar",
+    apply: h => { const O = JSON.parse(h); O.city.fare.ferryFares["Üsküdar–Beşiktaş"].xfer = true; return JSON.stringify(O); },
+  },
+  {
+    name: "ferryfare: the first boat transfer is charged as the second",
+    file: "transit_data/src/02-settings.js",
+    expect: "ferryfare: after a metro or bus",
+    apply: h => h.replace("fx[Math.min(chain, fx.length)-1]", "fx[Math.min(chain+1, fx.length)-1]"),
+  },
+  {
+    name: "ferryfare: an anonymous card gets the boat transfer price",
+    file: "transit_data/src/02-settings.js",
+    expect: "ferryfare: no transfer price on the Adalar",
+    apply: h => h.replace("chain>0 && !card.noXfer && FARE.ferryXfer[fareCard]", "chain>0 && (FARE.ferryXfer[fareCard] || FARE.ferryXfer.tam)"),
+  },
   /* ---- V6.0.3: honest plan cards, picker names, language switch. Run: MUT_ONLY="v603:" ---- */
   { name: "v603: a dateless line says soon again", file: "transit_data/src/11a-planned-panel.js",
     expect: "v603: a line with no date says so in the box",

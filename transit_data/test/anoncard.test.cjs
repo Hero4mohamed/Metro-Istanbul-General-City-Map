@@ -8,7 +8,7 @@ const assert = require('node:assert');
 const vm = require('node:vm');
 const H = require('../testkit/helpers.cjs');
 const SRC = f => H.read('transit_data/src/' + f);
-const F = JSON.parse(H.read('transit_data/city-istanbul.json')).city.fare;
+const CITY = JSON.parse(H.read('transit_data/city-istanbul.json')).city, F = CITY.fare;
 function fnOf(name) {
   const s = SRC('02-settings.js'), at = s.indexOf('function ' + name + '(');
   assert.ok(at >= 0, name + ' not in 02-settings.js');
@@ -17,7 +17,8 @@ function fnOf(name) {
   return s.slice(at, i + 1);
 }
 function ctxFor(fareCard) {
-  const kind = { M2: 'subway', T1: 'tram', Marmaray: 'marmaray', 'Metrobüs': 'metrobus', 'Kadıköy-Karaköy': 'ferry' };
+  const kind = { M2: 'subway', T1: 'tram', Marmaray: 'marmaray', 'Metrobüs': 'metrobus' };
+  for (const l of CITY.lines) if (l.kind === 'ferry') kind[l.ref] = 'ferry';
   const ctx = { FARE: F, fareCard, lineByRef: Object.fromEntries(Object.keys(kind).map(r => [r, { kind: kind[r] }])),
     t: k => k, svgEsc: String, attrEsc: String, trCmp: (a, b) => a.localeCompare(b, 'tr') };
   vm.createContext(ctx);
@@ -55,7 +56,7 @@ test('anoncard: a bank card is not a personalised İstanbulkart either: no dista
 
 test('anoncard: one ride costs the same on both cards, a ferry too', () => {
   assert.strictEqual(fare('anonim', ['M2']).tl, fare('tam', ['M2']).tl);
-  assert.strictEqual(fare('anonim', ['Kadıköy-Karaköy', 1]).tl, fare('tam', ['Kadıköy-Karaköy', 1]).tl);
+  assert.strictEqual(fare('anonim', ['Kadıköy–Karaköy', 1]).tl, fare('tam', ['Kadıköy–Karaköy', 1]).tl);
 });
 
 test('anoncard: the fare row tells a rider on the default card what an unregistered card pays, one tap to switch', () => {
@@ -84,4 +85,44 @@ test('anoncard: the fare row wraps, so the refund, the unregistered-card line an
   const css = H.read('transit_data/app.template.html');
   assert.match(css, /\.rfare\{[^}]*flex-wrap:wrap/);
   assert.match(css, /\.rfare > \.rf-refund, \.rfare > \.rf-anon, \.rfare > \.fare-cmp\{flex:1 0 100%;min-width:0;\}/);
+});
+
+/* Ferries (owner, 23 Dec 2026: "Yes fix those as well"). Şehir Hatları's table (sehirhatlari.istanbul/tr/ucret-tarifeleri/
+   vapur-hatlari-79) and Dentur Avrasya's line pages (denturavrasya.com/tr-TR/hatlarimiz), both read 23 Dec 2026: [full, student]. */
+const FERRY = { 'Üsküdar–Eminönü': [58.52, 28.44], 'Kadıköy–Eminönü': [65.21, 31.76], 'Kadıköy–Karaköy': [65.21, 31.76],
+  'Kadıköy–Beşiktaş': [65.21, 31.76], 'Kadıköy–Kabataş': [62.7, 30.94], 'Bostancı–Kadıköy': [76.9, 37.61],
+  'Boğaz (Avrupa)': [76.9, 37.61], 'Boğaz (Anadolu)': [76.9, 37.61], 'Haliç Hattı': [76.9, 37.61],
+  'Adalar (Kabataş)': [151.23, 75.64], 'Adalar (Bostancı)': [151.23, 75.64],
+  'Üsküdar–Beşiktaş': [50.15, 24.43], 'Üsküdar–Kabataş': [51.81, 25.08] };
+const DENTUR = ['Üsküdar–Beşiktaş', 'Üsküdar–Kabataş'];
+
+test('ferryfare: every İstanbul boat line charges its operator\'s published fare, however many piers are ridden', () => {
+  assert.deepStrictEqual(CITY.lines.filter(l => l.kind === 'ferry' && l.scope === 'active').map(l => l.ref).sort(), Object.keys(FERRY).sort());
+  for (const ref of Object.keys(FERRY)) for (const n of [1, 4]) {
+    assert.strictEqual(fare('tam', [ref, n]).legs[0].tl, FERRY[ref][0], ref);
+    assert.strictEqual(fare('anonim', [ref, n]).legs[0].tl, FERRY[ref][0], ref + ' anonymous');
+    assert.strictEqual(fare('ogrenci', [ref, n]).legs[0].tl, FERRY[ref][1], ref + ' student');
+    assert.strictEqual(fare('abonman', [ref, n]).legs[0].tl, 0, ref + ' pass');
+  }
+});
+
+test('ferryfare: after a metro or bus, a Şehir Hatları boat costs its transfer fare; the third is the lowest', () => {
+  const last = (card, ...legs) => fare(card, ...legs).legs.at(-1).tl, K = ['Kadıköy–Karaköy', 1];
+  assert.strictEqual(last('tam', ['M2'], K), 41.43);
+  assert.strictEqual(last('tam', ['M2'], ['T1'], K), 34.28);
+  assert.strictEqual(last('tam', ['M2'], ['T1'], ['M2'], K), 29.92);
+  assert.strictEqual(last('tam', ['M2'], ['T1'], ['M2'], ['T1'], K), 29.92);
+  assert.strictEqual(last('ogrenci', ['M2'], K), 12.03);
+  assert.strictEqual(last('tam', K, ['Üsküdar–Eminönü', 1]), 58.52, 'only after OTHER kinds of transport');
+});
+
+test('ferryfare: no transfer price on the Adalar, on Dentur (it publishes none), or without a personalised card', () => {
+  for (const ref of ['Adalar (Kabataş)', 'Adalar (Bostancı)', ...DENTUR]) assert.strictEqual(fare('tam', ['M2'], [ref, 1]).legs[1].tl, FERRY[ref][0], ref);
+  for (const c of ['anonim', 'bank']) assert.ok(fare(c, ['M2'], ['Kadıköy–Karaköy', 1]).legs[1].tl >= 65.21, c);
+});
+
+test('ferryfare: Kadıköy–Kabataş is a Şehir Hatları line, and the fare note names both ferry companies', () => {
+  assert.match(CITY.lines.find(l => l.ref === 'Kadıköy–Kabataş').official, /^Şehir Hatları/);
+  for (const r of DENTUR) assert.match(CITY.lines.find(l => l.ref === r).official, /^Dentur/, r);
+  for (const m of SRC('01-i18n.js').matchAll(/\bfareNote:"([^"]*)"/g)) assert.match(m[1], /Dentur/);
 });
