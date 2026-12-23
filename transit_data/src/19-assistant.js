@@ -847,12 +847,12 @@ function transportTool(name, args){
       if(!keys || !keys.length) return { found:false, name:a.name };
       const m0 = nodeMeta[keys[0]];
       const refs = [...new Set(keys.map(k => nodeMeta[k] && nodeMeta[k].ref).filter(Boolean))];
-      const acc = (ACCESS_RAW||[]).find(x => fold(x.name) === fold(m0.name));
+      const acc = accFor(m0.name);
       return { found:true, name:m0.name, lines:refs, interchange:refs.length > 1,
                lat:+m0.lat.toFixed(5), lng:+m0.lng.toFixed(5),
                step_free: acc ? acc.stepFree : null,
-               lifts: acc ? acc.elevators : null, escalators: acc ? acc.escalators : null,
-               district: acc ? acc.district : null,
+               lifts: acc?.elevators ?? null, escalators: acc?.escalators ?? null,
+               district: acc?.district ?? null,
                accessibility_known: !!acc };
     }
     if(name === "service_alerts"){
@@ -1065,7 +1065,8 @@ function transportTool(name, args){
       if(acc.elevators != null) bits.push(acc.elevators + " " + t("accLifts"));
       if(acc.escalators != null) bits.push(acc.escalators + " " + t("accEscalators"));
       aiSay("<b>" + svgEsc(st.name) + "</b><br>" +
-            (acc.stepFree ? "♿ " + svgEsc(t("aiAccStepFree")) : svgEsc(t("aiAccNot"))) +
+            (acc.stepFree ? "♿ " + svgEsc(t("aiAccStepFree")) : acc.stepFree === false ? svgEsc(t("aiAccNot"))
+              : acc.wheelchair === "limited" ? svgEsc(t("accLimited")) : svgEsc(t("aiAccUnknown"))) +
             (bits.length ? " · " + svgEsc(bits.join(" · ")) : "") +
             '<br><span style="font-size:9px;color:var(--dim)">' + svgEsc(t("accSource")) +
             " İBB + OpenStreetMap</span>");

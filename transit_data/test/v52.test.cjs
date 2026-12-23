@@ -533,7 +533,7 @@ function realKit(graph) {
     stepFreePref: false, routePref: 'fast', searchStartMin: () => 600, planDay: () => 'wd', searchDay: () => 'wd', useRouteDay: d => d,
     planWhen: { mode: 'now', min: null }, clearWaitCache() {}, waitAt: () => 5,
     closed: { edges: new Set(), lines: new Set(), nodes: new Set() },
-    accByStation: new Map(), fold: s => s, siblingBuses: () => [], legTerminus: () => null,
+    accFor: () => undefined, fold: s => s, siblingBuses: () => [], legTerminus: () => null,
     lineByRef: graph.lines,
   };
   ctx.noticeRoutingNow = () => ctx.closed;
