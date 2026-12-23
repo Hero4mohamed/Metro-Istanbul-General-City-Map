@@ -17,7 +17,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DIR = path.join(__dirname, '..');
-const { classifyReply, askOverpass, MIRRORS } = require('../overpass.cjs');
+const H = require('../testkit/helpers.cjs');
+const { createRequire } = require('node:module');
+/* through H.read(), so the break-check can hand these tests a broken copy of the client */
+const { classifyReply, askOverpass, MIRRORS, MAX_COPY_AGE_DAYS } = (() => {
+  const m = { exports: {} };
+  new Function('module', 'exports', 'require', H.read('transit_data/overpass.cjs'))(m, m.exports, createRequire(path.join(DIR, 'overpass.cjs')));
+  return m.exports;
+})();
 const { exitCodeFor, outOfReach, isOutOfReach, withRetry, netReason } = require('../source-reach.cjs');
 const gtfs = require('../fetch-bus-gtfs.cjs');
 
@@ -26,7 +33,8 @@ const XML_ERROR = `<?xml version="1.0" encoding="UTF-8"?>
 <meta osm_base=""/>
 <remark> runtime error: open64: 0 Success /osm3s_osm_base Dispatcher_Client::request_read_and_idx::timeout. The server is probably too busy to handle your request. </remark>
 </osm>`;
-const OK_JSON = JSON.stringify({ version: 0.6, osm3s: { timestamp_osm_base: '2026-12-07T17:18:21Z' }, elements: [{ type: 'way', id: 1 }] });
+const copyAsOf = iso => JSON.stringify({ version: 0.6, osm3s: { timestamp_osm_base: iso }, elements: [{ type: 'way', id: 1 }] });
+const OK_JSON = copyAsOf(new Date(Date.now() - 60000).toISOString());   // a mirror a minute behind OpenStreetMap
 const noSleep = async () => {};
 
 /* ---- what an Overpass reply is ---------------------------------------------------------------------------------- */
@@ -73,6 +81,64 @@ test('overpass: 429 and 5xx are transient; 400 (a broken query) is a genuine fai
 
 test('overpass: the mirror list is the one the other fetchers use (three mirrors, no mail.ru)', () => {
   assert.deepStrictEqual(MIRRORS.map(m => m.host), ['overpass-api.de', 'overpass.kumi.systems', 'overpass.private.coffee']);
+});
+
+/* ---- how old the mirror's copy is -------------------------------------------------------------------------------
+ * V6.1.1.2. On 21 Dec 2026 the main server was at capacity and the Vision job took İstanbul from a mirror whose copy was
+ * of 24 July and Kocaeli from one of 1 June: valid JSON, months out of date, and it went live over the data of 19 Dec
+ * (Gebze-Darıca lost its 11 stations). Every Overpass answer says how old it is; now that is read. */
+const AT = Date.parse('2026-12-21T13:30:00Z');
+
+test('v6112: an answer from a months-old copy is not data, and the log says how old it was', () => {
+  for (const iso of ['2026-07-24T11:04:51Z', '2026-06-01T08:52:28Z']) {
+    const r = classifyReply(200, copyAsOf(iso), AT);
+    assert.strictEqual(r.ok, false, iso + ' would put old lines on the map');
+    assert.strictEqual(r.transient, true, 'another mirror may be up to date, so it is tried next');
+    assert.ok(r.reason.includes(iso.slice(0, 10)), r.reason);
+  }
+});
+
+test('v6112: a copy minutes or a day behind is fine; the limit is shorter than the weekly jobs, so a refresh cannot go backwards', () => {
+  assert.strictEqual(classifyReply(200, copyAsOf('2026-12-21T13:19:29Z'), AT).ok, true);
+  assert.strictEqual(classifyReply(200, copyAsOf('2026-12-20T13:30:00Z'), AT).ok, true);
+  assert.ok(MAX_COPY_AGE_DAYS >= 1 && MAX_COPY_AGE_DAYS < 7, 'limit: ' + MAX_COPY_AGE_DAYS);
+  const edge = d => new Date(AT - d * 864e5).toISOString();
+  assert.strictEqual(classifyReply(200, copyAsOf(edge(MAX_COPY_AGE_DAYS - 0.01)), AT).ok, true);
+  assert.strictEqual(classifyReply(200, copyAsOf(edge(MAX_COPY_AGE_DAYS + 0.01)), AT).ok, false);
+});
+
+test('v6112: an answer that does not say how old it is cannot be trusted either', () => {
+  for (const body of ['{"elements":[]}', copyAsOf(''), copyAsOf('soon')]) {
+    const r = classifyReply(200, body, AT);
+    assert.strictEqual(r.ok, false, body); assert.strictEqual(r.transient, true); assert.ok(/how old/.test(r.reason), r.reason);
+  }
+});
+
+test('v6112: askOverpass passes over an old copy and takes the up-to-date one', async () => {
+  const seen = [], log = [], now = () => AT;
+  const j = await askOverpass('q', { now, sleep: noSleep, log: m => log.push(m),
+    post: async m => { seen.push(m.host); return { status: 200, body: copyAsOf(seen.length < 3 ? '2026-07-24T11:04:51Z' : '2026-12-21T13:29:00Z') }; } });
+  assert.strictEqual(j.osm3s.timestamp_osm_base, '2026-12-21T13:29:00Z');
+  assert.strictEqual(seen.length, 3);
+  assert.ok(/2026-07-24/.test(log[0]), log[0]);
+});
+
+test('v6112: when only old copies answer, the run ends as "out of reach": nothing is written, nothing emails', async () => {
+  await assert.rejects(askOverpass('q', { now: () => AT, rounds: 2, sleep: noSleep, post: async () => ({ status: 200, body: copyAsOf('2026-07-24T11:04:51Z') }) }),
+    e => isOutOfReach(e) && /2026-07-24/.test(e.message));
+});
+
+test('v6112: the Vision, places and all-provinces jobs read Overpass through the client that checks the age of the copy, and the two weekly warnings say so', () => {
+  const read = f => fs.readFileSync(path.join(DIR, f), 'utf8');
+  for (const f of ['fetch-planned.cjs', 'fetch-places.cjs']) assert.match(read(f), /askOverpass\(/, f);
+  assert.match(read('fetch-osm-transit.cjs'), /classifyReply\(status, body\)/);
+  for (const y of ['planned.yml', 'osm-transit.yml']) assert.match(read('../.github/workflows/' + y), /::warning[^\n]*old cop/, y);
+});
+
+test('v6112: the planned lines on the map are not from an old copy (each city within 60 days of the newest)', () => {
+  const P = JSON.parse(H.read('transit_data/planned-lines.json')), newest = Date.parse(P.osmBase), old = [];
+  for (const c in P.cities) for (const l of P.cities[c]) if (l.geometry && l.geometry.osmBase && !l.geometry.kept && newest - Date.parse(l.geometry.osmBase) > 60 * 864e5) old.push(c + ' ' + l.id + ' ' + l.geometry.osmBase.slice(0, 10));
+  assert.deepStrictEqual(old, []);
 });
 
 /* ---- asking, with retries across mirrors ------------------------------------------------------------------------ */

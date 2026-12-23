@@ -48,16 +48,23 @@ test('wave0: every bot that rebuilds the site also commits the city files', () =
 
 test('wave0: each city file carries V5.2\'s data unchanged', t => {
   const v = pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs || {})));
-  // the weekly Vision job feeds only a city's lines: its bus list and card art stay pinned (a refresh on 21 Dec 2026 had switched all of it off)
-  const vision = v.changed.every(f => ['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json'].includes(f));
-  if (!v.check && !vision) { t.skip('data inputs changed since the pin (' + v.changed.join(', ') + '); CI\'s rebuild check guards the files now'); return; }
+  if (!v.check) { t.skip('data inputs changed since the pin (' + v.changed.join(', ') + '); CI\'s rebuild check guards the files now'); return; }
   for (const id of SIX) {
     const f = cityFile(id);
-    if (v.check) assert.strictEqual(canonHash(f.city), FIX.cities[id].city, id + ': city data differs from V5.2');
+    assert.strictEqual(canonHash(f.city), FIX.cities[id].city, id + ': city data differs from V5.2');
     assert.strictEqual(canonHash(f.bus), FIX.cities[id].bus, id + ': bus list differs from V5.2');
     assert.strictEqual(canonHash(f.card), FIX.cities[id].card, id + ': card art differs from V5.2');
   }
   assert.strictEqual(canonHash(JSON.parse(H.readData('intercity-lines.json'))), FIX.intercity, 'intercity list differs from V5.2');
+});
+
+/* V6.1.1.2: this one never steps aside. The pin above does after every data refresh, and on 23 Dec 2026 that left a city file
+   that had lost its buses with nothing to notice it. */
+test('wave0: a city that says it has buses carries its bus list, and one that does not carries none', () => {
+  const ids = fs.readdirSync(path.join(__dirname, '..')).map(f => (/^city-(.+)\.json$/.exec(f) || [])[1]).filter(Boolean);
+  const cities = ids.map(id => [id, cityFile(id)]).filter(([, f]) => f.city);
+  assert.ok(cities.length >= SIX.length, 'only ' + cities.length + ' city files found');
+  for (const [id, f] of cities) assert.strictEqual((f.bus || []).length > 0, !!(f.city.has && f.city.has.bus), id + ': the bus list and "has buses" disagree');
 });
 
 /* ---------- Task 2: the stubs the page keeps ---------- */
