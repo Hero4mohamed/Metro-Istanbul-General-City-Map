@@ -75,7 +75,7 @@ test('the privacy notice names every host the app can contact, and no host the a
 
 test('every key the app writes to local storage has a row on the storage page, and no row describes a key that is gone', () => {
   const found = new Set();
-  for (const m of H.appScript().matchAll(/['"`](irn_[A-Za-z0-9_]*)/g)) {
+  for (const m of (H.appScript() + '\n' + H.read('transit_data/walk.js')).matchAll(/['"`](irn_[A-Za-z0-9_]*)/g)) {
     if (m[1] === 'irn_') continue;                    // the bare prefix the delete-all button filters on is not a key
     found.add(m[1].endsWith('_') ? m[1] + '*' : m[1]);
   }

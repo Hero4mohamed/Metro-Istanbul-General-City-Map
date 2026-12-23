@@ -11,7 +11,8 @@ function attrPopup(a,i){
   const chips = a.near ? a.near.lines.slice(0,4).map(r=>`<span class="badge" style="background:${colorForLine(r)};color:${inkOn(colorForLine(r))}">${svgEsc(r)}</span>`).join('') : '';
   return `<div class="ap"><div class="ap-nm">${ATTR_CAT[a.cat]||'📍'} ${svgEsc(a.name)}</div>`
     + (a.near?`<div class="ap-st">🚉 ${svgEsc(a.near.name)} · ${walk} ${t('walkAway')} ${chips}</div>`:'')
-    + `<button class="ap-go" data-attr-go="${i}">▸ ${t('goHere')}</button></div>`;
+    + `<button class="ap-go" data-attr-go="${i}">▸ ${t('goHere')}</button>`
+    + (TW_AT[a.name] && CITY_ID==='istanbul' ? `<button class="ap-go ap-walk" data-walk-at="${TW_AT[a.name]}">🚶 ${t('walkHere')}</button>` : '') + `</div>`;
 }
 function renderAttractions(){
   attractionLayer.clearLayers(); if(!attractionsOn) return;

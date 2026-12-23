@@ -152,7 +152,7 @@ function renderOverlay(now){
   const s = map.getSize();
   tctx.clearRect(0,0,s.x,s.y);
   if(hideTrainsZoom) return;
-  if(focusRefs) return;              // focused on one route: no other labels or carriages
+  if(focusRefs || twShown()) return; // focused on one route (or a tourist walk): no other labels or carriages
   drawLabels();
   if(showTrains && currentTab==='active') drawTrains(now);
   clearUnderBubbles();

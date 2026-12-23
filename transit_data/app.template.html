@@ -1291,6 +1291,12 @@
   /* the Updates page (22h-updates.js) */
   .upd-dot,.upd-tag{font:800 var(--fs-6) var(--font);letter-spacing:.5px;padding:2px 7px;border-radius:var(--r-pill);background:rgba(var(--ok-rgb),.16);color:var(--accent-ink);white-space:nowrap;}
   .upd-tag.dev{background:rgba(var(--warn-rgb),.16);color:var(--warn-ink);}
+  /* ---- Layers › Walks (V6.3): the row; the walk itself is styled by walk.css ---- */
+  #cardWalks{padding:0;}
+  .wk-entry{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:10px 13px;border:0;border-radius:inherit;background:none;color:var(--text);font-family:var(--font);text-align:start;cursor:pointer;}
+  .wk-entry i{font-style:normal;font-size:20px;}
+  .wk-entry span{flex:1;} .wk-entry b,.wk-entry small{display:block;} .wk-entry b{font-size:13.5px;} .wk-entry small{margin-top:2px;font-size:11.5px;color:var(--muted);}
+  [dir="rtl"] .wk-entry em{transform:scaleX(-1);}
   #updPanel{padding-top:0;}
   #updPanel .sp-head{position:sticky;top:0;z-index:2;margin:0 -18px 8px;padding:15px 18px 11px;background:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke);}
   .upd-v{margin:0 0 9px;padding:0 13px;border:1px solid var(--stroke);border-radius:14px;background:var(--surface);}
@@ -1479,6 +1485,9 @@
   .mnav[data-on="1"] .mnav-ind{transform:translateX(100%);}
   .mnav[data-on="2"] .mnav-ind{transform:translateX(200%);}
   .mnav[data-on="3"] .mnav-ind{transform:translateX(300%);}
+  /* Arabic: the buttons run from the right, so the marker does too (it lit the wrong button until V6.3) */
+  [dir="rtl"] .mnav-ind{left:auto;right:6px;} [dir="rtl"] .mnav[data-on="1"] .mnav-ind{transform:translateX(-100%);}
+  [dir="rtl"] .mnav[data-on="2"] .mnav-ind{transform:translateX(-200%);} [dir="rtl"] .mnav[data-on="3"] .mnav-ind{transform:translateX(-300%);}
   .mnav button{position:relative;flex:1;min-width:0;background:none;border:none;color:var(--muted);cursor:pointer;border-radius:18px;
     display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;transition:color .2s var(--ease),transform .15s var(--ease);
     -webkit-tap-highlight-color:transparent;}
@@ -2633,6 +2642,7 @@ body.reduce-motion .pp-ro{animation:none}
       <button data-tab="env" role="tab" aria-selected="false" data-i18n="tabEnv">⛰ Environment</button>
     </div>
   </div>
+  <div class="card glass" id="cardWalks"><button type="button" class="wk-entry" id="walkRow"><i aria-hidden="true">🚶</i><span><b data-i18n="walks">Walks</b><small data-i18n="walksSub">The Old City on foot, stop by stop</small></span><em aria-hidden="true">›</em></button></div>
   <div class="card glass" id="cardFriends">
     <div class="fr-head"><span aria-hidden="true">👥</span> <span data-i18n="frTitle">Friends</span></div>
     <div class="fr-share-box"></div>

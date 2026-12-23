@@ -28,6 +28,7 @@ const NAV_LAYERS = [
   { id:'linp',     open:() => navHas('linp','show'),          close:() => navClick('linpX') },
   { id:'near',     open:() => navHas('nearPanel','open'),     close:() => closeNearby() },
   { id:'pass',     open:() => navHas('passPanel','open'),     close:() => closePassport() },
+  { id:'walk',     open:() => !IS_MOBILE && twShown(),        close:() => twClose() },          // the tourist walk on a computer; on a phone it is a sheet (walk.js)
   { id:'updates',  open:() => navHas('updPanel','open'),      close:() => closeUpdates() },     // the update notes (22h-updates.js)
   { id:'remind',   open:() => navHas('remPanel','open'),      close:() => closeReminder() },
   { id:'invite',   open:() => navHas('inviteDlg','open'),     close:() => { declineInvite(); closeInviteDlg(); } },   // a friend request (22d-friends.js)       // a reminder being set (22b-reminders.js)
@@ -104,9 +105,18 @@ window.addEventListener('popstate', e => {
   NAV.depth = NAV.stack.length;
   if(last && last.returnTo && !document.querySelector('.msheet.open')) openSheet(last.returnTo);   // back from a panel opened out of a sheet: the sheet again
 });
+/* the address the app starts on. A link to a tourist walk (?walk=old-city, 22i-walk.js) is read and taken out here, in the step that Back
+   returns to: taken out later, it came back when the welcome closed, and every reload opened the walk again */
+function navStartUrl(href, city){
+  const u = new URL(href), walk = u.searchParams.get('walk'); if(walk === null) return { walk: null, url: '' };
+  u.searchParams.delete('walk'); u.searchParams.set('city', city);
+  return { walk: walk, url: u.toString() };
+}
+var twAsked = null;
 (function(){
+  const start = navStartUrl(location.href, CITY_ID); twAsked = start.walk;
   if(!window.history || !history.pushState || !history.replaceState) return;
-  try{ history.replaceState({ irnNav:true, d:0 }, ''); }catch(err){ return; }
+  try{ history.replaceState({ irnNav:true, d:0 }, '', start.url); }catch(err){ return; }
   NAV.ready = true;
   const mo = new MutationObserver(navReconcile);
   ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','updPanel','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel','provPicker'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });

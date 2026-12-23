@@ -11,6 +11,8 @@ function dragHeights(el){
   const vh = window.innerHeight, kind = el.dataset.dragKind, tb = document.querySelector('.topbar');
   const top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 60;
   if(kind === 'panel') return { low: Math.round(vh * 0.44), high: Math.max(Math.round(vh * 0.44) + 40, Math.round(vh - top - 104)) };
+  /* V6.3: the walk opens just high enough for the next stop and today's warnings */
+  if(kind === 'walk'){ const w = el.querySelector('.wk-low'); return { low: Math.min(Math.round(vh * 0.6), (w ? w.offsetHeight : 160) + 108), high: Math.round(vh * 0.86) }; }
   if(kind === 'modes') return { low: Math.round(vh * 0.46), high: Math.round(vh * 0.86) };
   return { low: Math.round(vh * 0.55), high: Math.round(vh * 0.86) };
 }

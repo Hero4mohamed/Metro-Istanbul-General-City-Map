@@ -140,8 +140,10 @@ test('page: no city data is built into index.html', () => {
      languages (about 2.5 KB of words and code, 21 Dec 2026), so the bar was 594 KB; the wheelchair tags of 104 stations İBB does
      not list and their matching rules (about 8 KB, 23 Dec 2026) made it 586 KB, and the anonymous İstanbulkart (card,
      two hints, the fare row's line, in four languages: about 2 KB, 23 Dec 2026) made it 584 KB, and the Updates page (its
-     code, styles and words in four languages: about 7 KB, 23 Dec 2026; the notes are in updates.json) makes it 576 KB */
-  assert.ok(v52 - now >= 576000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+     code, styles and words in four languages: about 7 KB, 23 Dec 2026; the notes are in updates.json) made it 576 KB, and
+     the tourist walk (its row, its link and the part that fetches it: about 6 KB, 23 Dec 2026; the walk itself is walk.js, walk.css
+     and walks.json, fetched only when one is opened) makes it 567 KB */
+  assert.ok(v52 - now >= 567000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {
@@ -275,7 +277,7 @@ test('sw: install pre-caches the six city files and intercity at this build\'s ?
   const shell = b.stores.get('raynet-shell-' + SWV());
   assert.ok(shell, 'no shell cache');
   const want = bootUrls(SWV()).map(u => SCOPE + u);
-  assert.strictEqual(want.length, 9, 'the six cities, intercity, the province map and the update notes');
+  assert.strictEqual(want.length, 12, 'the six cities, intercity, the province map and the update notes, and the tourist walk (3)');
   for (const u of want) assert.ok(shell.has(u), 'not kept at install: ' + u);
 });
 
