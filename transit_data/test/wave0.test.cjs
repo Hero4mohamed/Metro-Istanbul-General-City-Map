@@ -48,10 +48,12 @@ test('wave0: every bot that rebuilds the site also commits the city files', () =
 
 test('wave0: each city file carries V5.2\'s data unchanged', t => {
   const v = pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs || {})));
-  if (!v.check) { t.skip('data inputs changed since the pin (' + v.changed.join(', ') + '); CI\'s rebuild check guards the files now'); return; }
+  // the weekly Vision job feeds only a city's lines: its bus list and card art stay pinned (a refresh on 21 Dec 2026 had switched all of it off)
+  const vision = v.changed.every(f => ['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json'].includes(f));
+  if (!v.check && !vision) { t.skip('data inputs changed since the pin (' + v.changed.join(', ') + '); CI\'s rebuild check guards the files now'); return; }
   for (const id of SIX) {
     const f = cityFile(id);
-    assert.strictEqual(canonHash(f.city), FIX.cities[id].city, id + ': city data differs from V5.2');
+    if (v.check) assert.strictEqual(canonHash(f.city), FIX.cities[id].city, id + ': city data differs from V5.2');
     assert.strictEqual(canonHash(f.bus), FIX.cities[id].bus, id + ': bus list differs from V5.2');
     assert.strictEqual(canonHash(f.card), FIX.cities[id].card, id + ': card art differs from V5.2');
   }
