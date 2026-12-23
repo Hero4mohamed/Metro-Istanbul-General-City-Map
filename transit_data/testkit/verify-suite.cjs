@@ -4124,7 +4124,7 @@ const MUTATIONS = [
   {
     name: 'wave0: a city file loses its bus directory',
     file: 'transit_data/city-ankara.json',
-    expect: "wave0: each city file carries V5.2's data unchanged",
+    expect: 'wave0: a city that says it has buses carries its bus list, and one that does not carries none',
     apply: h => h.replace(/"bus":\[[^]*\],"card":/, '"bus":[],"card":'),
   },
   {

@@ -58,6 +58,15 @@ test('wave0: each city file carries V5.2\'s data unchanged', t => {
   assert.strictEqual(canonHash(JSON.parse(H.readData('intercity-lines.json'))), FIX.intercity, 'intercity list differs from V5.2');
 });
 
+/* V6.1.1.2: this one never steps aside. The pin above does after every data refresh, and on 23 Dec 2026 that left a city file
+   that had lost its buses with nothing to notice it. */
+test('wave0: a city that says it has buses carries its bus list, and one that does not carries none', () => {
+  const ids = fs.readdirSync(path.join(__dirname, '..')).map(f => (/^city-(.+)\.json$/.exec(f) || [])[1]).filter(Boolean);
+  const cities = ids.map(id => [id, cityFile(id)]).filter(([, f]) => f.city);
+  assert.ok(cities.length >= SIX.length, 'only ' + cities.length + ' city files found');
+  for (const [id, f] of cities) assert.strictEqual((f.bus || []).length > 0, !!(f.city.has && f.city.has.bus), id + ': the bus list and "has buses" disagree');
+});
+
 /* ---------- Task 2: the stubs the page keeps ---------- */
 
 const { cityStub } = require('../boot/stubs.cjs');
