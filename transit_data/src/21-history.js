@@ -28,6 +28,7 @@ const NAV_LAYERS = [
   { id:'linp',     open:() => navHas('linp','show'),          close:() => navClick('linpX') },
   { id:'near',     open:() => navHas('nearPanel','open'),     close:() => closeNearby() },
   { id:'pass',     open:() => navHas('passPanel','open'),     close:() => closePassport() },
+  { id:'updates',  open:() => navHas('updPanel','open'),      close:() => closeUpdates() },     // the update notes (22h-updates.js)
   { id:'remind',   open:() => navHas('remPanel','open'),      close:() => closeReminder() },
   { id:'invite',   open:() => navHas('inviteDlg','open'),     close:() => { declineInvite(); closeInviteDlg(); } },   // a friend request (22d-friends.js)       // a reminder being set (22b-reminders.js)
   { id:'favname',  open:() => !!document.getElementById('favNameDlg'), close:() => favNameCancel() },   // naming a favourite (22e-favourites.js; it tells navReconcile when it opens and closes)
@@ -108,7 +109,7 @@ window.addEventListener('popstate', e => {
   try{ history.replaceState({ irnNav:true, d:0 }, ''); }catch(err){ return; }
   NAV.ready = true;
   const mo = new MutationObserver(navReconcile);
-  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel','provPicker'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
+  ['stn','linp','nearPanel','passPanel','remPanel','stnFinder','updPanel','settingsPanel','omni','wcOverlay','inviteDlg','profilePanel','provPicker'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); });
   document.querySelectorAll('.msheet').forEach(e => mo.observe(e, { attributes:true, attributeFilter:['class'] }));
   mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
   navReconcile();

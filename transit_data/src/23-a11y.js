@@ -81,6 +81,7 @@ document.addEventListener('keydown', e => {
   if(open('profilePanel', 'open')){ closeProfile(); e.preventDefault(); return; }
   if(open('nearPanel', 'open')){ closeNearby(); e.preventDefault(); return; }
   if(open('passPanel', 'open')){ closePassport(); e.preventDefault(); return; }
+  if(open('updPanel', 'open')){ closeUpdates(); e.preventDefault(); return; }
   if(open('remPanel', 'open')){ closeReminder(); e.preventDefault(); return; }
   if(open('inviteDlg', 'open')){ declineInvite(); closeInviteDlg(); e.preventDefault(); return; }
   const top = NAV && NAV.stack && NAV.stack[NAV.stack.length - 1];
@@ -95,6 +96,7 @@ document.addEventListener('keydown', e => {
     { id: 'settingsPanel', cls: 'open', modal: true,  first: '#settingsX' },
     { id: 'profilePanel',  cls: 'open', modal: true,  first: '#profileX' },
     { id: 'passPanel',     cls: 'open', modal: true,  first: '#passX' },
+    { id: 'updPanel',      cls: 'open', modal: true,  first: '#updX' },
     { id: 'remPanel',      cls: 'open', modal: true,  first: '#remX' },
     { id: 'inviteDlg',     cls: 'open', modal: true,  first: '#inviteAccept' },
     { id: 'stnFinder',     cls: 'open', modal: true,  first: '#finderList button, #finderX' },     // the first of these that exists

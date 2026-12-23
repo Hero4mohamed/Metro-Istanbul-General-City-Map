@@ -1288,6 +1288,27 @@
      still being developed, and the pin's "Near here" that opens it) are hidden from everyone else */
   html:not(.dev-on) #provRow, html:not(.dev-on) #aiKeyRow, html:not(.dev-on) #aiCloudRow, html:not(.dev-on) #aiOrb, html:not(.dev-on) #aiPanel,
   html:not(.dev-on) [data-pin="N"]{display:none !important;}
+  /* the Updates page (22h-updates.js) */
+  .upd-dot,.upd-tag{font:800 var(--fs-6) var(--font);letter-spacing:.5px;padding:2px 7px;border-radius:var(--r-pill);background:rgba(var(--ok-rgb),.16);color:var(--accent-ink);white-space:nowrap;}
+  .upd-tag.dev{background:rgba(var(--warn-rgb),.16);color:var(--warn-ink);}
+  #updPanel{padding-top:0;}
+  #updPanel .sp-head{position:sticky;top:0;z-index:2;margin:0 -18px 8px;padding:15px 18px 11px;background:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke);}
+  .upd-v{margin:0 0 9px;padding:0 13px;border:1px solid var(--stroke);border-radius:14px;background:var(--surface);}
+  .upd-v[open]{border-color:var(--stroke-2);padding-bottom:12px;}
+  .upd-v>summary{list-style:none;cursor:pointer;padding:11px 0;}
+  .upd-v>summary::-webkit-details-marker{display:none;}
+  .upd-v>summary>b{display:block;margin-top:3px;font-size:13.5px;color:var(--text);}
+  .upd-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .upd-n{font:800 12px var(--mono);color:var(--accent-ink);}
+  .upd-d{margin-inline-start:auto;font-size:var(--fs-6);color:var(--muted);}
+  .upd-s{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted);}
+  .upd-k{margin:12px 0 5px;font-size:var(--fs-8);font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--accent-ink);}
+  [dir="rtl"] :is(.upd-k,.upd-tag,.upd-dot){letter-spacing:0;}
+  .upd-fixed,.upd-data{color:var(--warn-ink);}
+  .upd-removed{color:var(--danger-ink);}
+  .upd-v ul{margin:0;padding:0;list-style:none;}
+  .upd-v li{padding:7px 0;border-top:1px solid var(--stroke);font-size:12.5px;line-height:1.5;color:var(--muted);}
+  .upd-v li b{display:block;color:var(--text);}
   /* V4.8.2: the feedback form */
   .fb-kind{margin:6px 0;}
   .fb-text{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;margin:4px 0 6px;border:1px solid var(--stroke-2);background:var(--surface);
@@ -2482,8 +2503,12 @@ body.reduce-motion .pp-ro{animation:none}
     </div>
   </details>
   <details class="sp-sec" data-sec="app">
-    <summary><span class="sp-ico" aria-hidden="true">📲</span><span class="sp-st"><span data-i18n="secApp">App &amp; data</span><small data-i18n="secAppSub">Install, send feedback</small></span></summary>
+    <summary><span class="sp-ico" aria-hidden="true">📲</span><span class="sp-st"><span data-i18n="secApp">App &amp; data</span><small data-i18n="secAppSub">Updates, install, send feedback</small></span><span class="upd-dot" id="updDot" data-i18n="updNew" hidden>NEW</span></summary>
     <div class="sp-body">
+      <div class="sp-item sp-row sp-col" id="updRow"><span><span data-i18n="updTitle">Updates</span> <span class="upd-dot" id="updBadge" data-i18n="updNew" hidden>NEW</span></span>
+        <button class="off-btn" id="updOpen" data-i18n="updSee">See what's new</button>
+        <div class="sp-note" id="updNote"></div>
+      </div>
       <div class="sp-item sp-row sp-col" id="installRow"><span data-i18n="installTitle">App</span>
         <button class="off-btn" id="instBtn" data-i18n="installApp">Install app</button>
         <div class="sp-note" id="instNote"></div>
@@ -2564,6 +2589,11 @@ body.reduce-motion .pp-ro{animation:none}
 </div>
 
 <div class="settings-overlay" id="passOverlay"></div>
+<div class="settings-overlay" id="updOverlay"></div>
+<div class="settings-panel glass" id="updPanel" role="dialog" aria-modal="true" aria-labelledby="updTitle">
+  <div class="sp-head"><span id="updTitle" data-i18n="updTitle">Updates</span><button class="x" id="updX" aria-label="Close" data-i18n-aria="close">✕</button></div>
+  <div id="updBody"></div>
+</div>
 <div class="settings-overlay" id="finderOverlay"></div>
 <div class="settings-panel glass" id="stnFinder" role="dialog" aria-modal="true" aria-labelledby="finderTitle">
   <div class="sp-head"><span id="finderTitle" data-i18n="finderTitle">Stations in view</span><button class="x" id="finderX" aria-label="Close" data-i18n-aria="close">✕</button></div>
