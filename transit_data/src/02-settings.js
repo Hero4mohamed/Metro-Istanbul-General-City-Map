@@ -78,7 +78,7 @@ const CARD_ART = {
   tam:      ['#0E7C9E','#0A5A7F'], ogrenci:  ['#1E9E63','#116B45'],
   genc:     ['#1E9E63','#116B45'], ogretmen: ['#7A5AC9','#553C9A'],
   indirimli:['#C98A2E','#96601A'], abonman:  ['#2563EB','#1D4ED8'],
-  bank:     ['#39414F','#222831']
+  bank:     ['#39414F','#222831'], anonim:   ['#D8392B','#A3201A']
 };
 function cardArtSVG(key, c){
   const g=CARD_ART[key]||CARD_ART.tam;
@@ -307,6 +307,7 @@ function renderCardSeg(){
   if(c.unlimited) bits.push(t('cardUnlimited').replace('{n}', c.monthly));
   else bits.push(t('cardPerRide').replace('{n}', c.base));
   if(c.noXfer) bits.push(t('cardNoXfer'));
+  if(c.hintKey) bits.push(t(c.hintKey));
   if(c.derived) bits.push(t('cardDerived'));
   note.textContent=bits.join(' · ');
 }
@@ -462,8 +463,8 @@ function setStepFree(on, rerun){ stepFreePref=!!on; try{localStorage.setItem('ir
 
 /* ---- İstanbulkart fare estimate — İBB tariff effective 20 Jul 2026 (+10% council decision).
    Exact published figures: full boarding 46.20; Marmaray distance bands 37.40–82.17;
-   Metrobüs stop bands 33.08–68.59; Şehir Hatları 58.52 (short crossing) / 65.21 (Kadıköy
-   runs) / 171.89 (Adalar). Transfer tiers are the Feb tiers +10% (34.40/26.42/17.18) — the
+   Metrobüs stop bands 33.08–68.59; boats by line from Şehir Hatları's and Dentur's own
+   pages (ferryFares, read 23 Dec 2026). Transfer tiers are the Feb tiers +10% (34.40/26.42/17.18) — the
    exact post-hike tiers weren't published at ship time, hence the "≈" and the ⓘ note.
    Intermediate Marmaray/Metrobüs bands are interpolated between the published endpoints.
    Banded modes are charged full band fare even mid-chain (conservative: never under-quotes). */
@@ -519,9 +520,12 @@ function estimateFare(it){
     const n=Math.max(1,(r.stops||[]).length-1);
     const push=(tl,charged,refund,note)=>{ legs.push({ ref:r.ref, bus:!!r.bus,
       tl:+tl.toFixed(2), charged:+charged.toFixed(2), refund:+refund.toFixed(2), note }); };
-    if(kind==='ferry' && FARE.ferry){     // Şehir Hatları: own tariff, outside the aktarma chain
-      const f=(/ada/i.test(r.ref||'') ? FARE.adalar : (n<=1?FARE.ferryShort:FARE.ferry))*scale;
-      push(f,f,0,'ferry'); continue;
+    /* boats: the line's published fare, or Şehir Hatları's transfer price after another mode (none on the Adalar or Dentur) */
+    const boat = kind==='ferry' && FARE.ferryFares && FARE.ferryFares[r.ref];
+    if(boat){
+      const fx = boat.xfer && chain>0 && !card.noXfer && FARE.ferryXfer[fareCard];
+      const f = fx ? fx[Math.min(chain, fx.length)-1] : (boat[fareCard]!=null ? boat[fareCard] : boat.tam*scale);
+      push(f,f,0,fx?'xfer':'ferry'); continue;
     }
     /* A line the city prices on its OWN tariff, keyed by ref. Two different reasons a line
        lands here, and a city can have both at once (Kocaeli does):
@@ -553,7 +557,9 @@ function estimateFare(it){
       // products, but never up: a bank card is charged the single-ride price, and inflating
       // the band past its published maximum would be an unsupported extrapolation.
       const bScale=Math.min(scale,1);
-      const actual=bandFare(band,n)*bScale, upfront=band.max*bScale;
+      const upfront=band.max*bScale;
+      /* İstanbul: İBB gives the distance refund to personalised İstanbulkarts only (since 1 Jan 2023): any other card pays the whole band */
+      const actual = card.noRefund ? upfront : bandFare(band,n)*bScale;
       const refundable = refundModes.indexOf(bandKey)>=0 ? Math.max(0, upfront-actual) : 0;
       push(actual, actual+refundable, refundable, 'band');
       chain++; continue;
@@ -637,6 +643,9 @@ function fareRowHTML(fe, cmpRows){
     html += `<div class="rf-refund">↩ ${t('refundHint').replace('{c}', fe.charged).replace('{r}', fe.refund)}`
           + `<span class="rf-net">${fe.tl} ₺</span></div>`;
   }
+  /* a card not registered to a name loses the transfer discounts and refunds: say what it pays, where the price is read */
+  const anon = cmpRows && fareCard==='tam' && cmpRows.find(r=>r.key==='anonim');
+  if(anon && anon.tl>fe.tl) html += `<button class="fc-row rf-anon" data-card="anonim"><span class="fc-nm">${t('cardAnonAsk')}</span><span class="fc-tl">${anon.tl} ₺</span></button>`;
   html += fareCompareHTML(cmpRows);
   return html;
 }

@@ -1738,8 +1738,8 @@
   .sp-place .mini[data-act="clear"]{color:var(--muted);background:transparent;}
   .sp-place .mini[data-act="clear"]:hover{color:#ff7a7a;border-color:rgba(var(--danger-rgb),.5);}
   /* fare row */
-  .rfare{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:8px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--stroke);}
-  .rfare:empty{display:none;}
+  .rfare{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;padding:8px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--stroke);}
+  .rfare:empty{display:none;} .rfare > .rf-refund, .rfare > .rf-anon, .rfare > .fare-cmp{flex:1 0 100%;min-width:0;}
   /* service warnings on a planned route (last departure / line not running) */
   /* per-leg fare chip on a ride step */
   .st-fare{margin-left:auto;font-size:var(--fs-5);font-weight:800;color:var(--ok-ink);background:rgba(var(--ok-rgb),.12);
@@ -1933,6 +1933,7 @@
   body.calm .fc-row.on{background:rgba(59,130,246,.10);}
   .fc-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
   .fc-tl{font-family:var(--mono);font-weight:800;}
+  .rf-anon{border-top:none;padding-inline:0;color:var(--muted);} .rf-anon .fc-nm{white-space:normal;}
   .fc-you{font-size:var(--fs-3);font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-ink);}
   .fc-save{font-size:var(--fs-5);font-weight:800;color:var(--ok-ink);}
   .fc-more{font-size:var(--fs-5);font-weight:700;color:var(--dim);}
