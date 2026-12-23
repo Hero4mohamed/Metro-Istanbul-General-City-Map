@@ -245,7 +245,7 @@ test('provenance: the two feeds and the OSM rail are declared, with the feeds\' 
 
 test('worker: the new cities are kept when opened (recent), not at install', () => {
   const pre = H.bootFiles().precache;
-  assert.strictEqual(pre.length, 12, 'the six, intercity, the province map and the update notes, and the tourist walk (3)');
+  assert.strictEqual(pre.length, 13, 'the six, intercity, the province map and the update notes, and the tourist walk (4)');
   for (const id of NEW5) assert.ok(!pre.some(p => p.includes('city-' + id + '.json')), id);
 });
 

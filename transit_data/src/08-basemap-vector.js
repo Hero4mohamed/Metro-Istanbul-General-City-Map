@@ -33,7 +33,8 @@ const VEC_TILEJSON = 'https://tiles.openfreemap.org/planet';
 const VEC_GLYPHS = 'vendor/glyphs/{fontstack}/{range}.pbf';
 const VEC_ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' +
                         '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> ' +
-                        'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+                        'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ' +
+                        '<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fix the map</a>';
 const VEC_FONT = ['NotoSans-Regular'], VEC_BOLD = ['NotoSans-Bold'], VEC_ITALIC = ['NotoSans-Italic'];
 
 /* Zoom. The app's map (Leaflet) is one level ahead of MapLibre's — a 256-pixel tile against a 512-pixel one — so every

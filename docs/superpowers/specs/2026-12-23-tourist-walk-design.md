@@ -143,3 +143,12 @@ A second walk (Fener and Balat is the idea), museum pass calculator, taxi price 
 1. Your OK on this design, or what to change. That includes using the visitor entrances for Hagia Sophia and the Blue Mosque (section 7).
 2. A version name.
 3. Later, before update 3: a native Turkish speaker to read the phrases.
+
+## 11. Update 2 as built (V6.4, 23 Dec 2026)
+
+- **Back to the route** draws the real way on foot to the NEXT STOP, not to the nearest point of the line: the nearest point can lie behind a wall. It says after how many metres that way meets the route again. It uses the app's own `fetchFoot` (FOSSGIS OSRM).
+- It explains what is sent and asks before the first use in each session, whatever the Online look-ups setting. Nothing is sent when the location is weaker than 60 m, the stop is more than 3 km away, or the visitor is already at the stop or on the route.
+- **Day total** is `day-money.js`. It knows nothing about walks, so a Tourist mode screen can show it with other tickets.
+- **Currencies:** none until the visitor picks one of 40. IRR and DZD are left out (official rate far from the real one). A rate older than 30 days is not shown.
+- **Privacy notice** goes to version 4, so the app asks its question again.
+- **Open:** the full FOSSGIS rules page was not read (bot check); the owner is asked for its text.

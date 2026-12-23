@@ -1,8 +1,8 @@
 /* ==WALK-START== */
-/* The tourist walk (V6.3; Layers › Walks): the part the page always has. The walk itself is walk.js + walk.css + walks.json, fetched the
+/* The tourist walk (V6.3; Layers › Walks): the part the page always has. The walk itself is walk.js + walk.css + walks.json, with day-money.js, fetched the
    first time one is opened. `tourWalk` is a var and twShown() / twOff() are plain functions because openSheet(), setTab() and the map's
    labels ask about the walk while the app starts, before this file has run. */
-var tourWalk = { on: false, code: null, data: null, w: null, p: null, sel: null, armed: false, back: null, layer: null };
+var tourWalk = { on: false, code: null, data: null, w: null, p: null, sel: null, armed: false, back: null, layer: null, way: null };
 function twShown(){ return !!(tourWalk && tourWalk.on); }
 function twOff(byTab){ if(twShown()) twEnd(byTab); }
 function renderTourWalk(){ if(twShown()) twPaint(); }                 // called by a language or unit change
@@ -15,7 +15,7 @@ async function openTourWalk(id, stop){
     /* one load, however often it is tapped: a script that ran twice would stop on its own names */
     await (tourWalk.code = tourWalk.code || (async () => {
       const r = await fetch('transit_data/walks.json' + v); if(!r.ok) throw 0; tourWalk.data = await r.json();
-      await twPart('link', { rel:'stylesheet', href:'transit_data/walk.css' + v }); await twPart('script', { src:'transit_data/walk.js' + v });
+      await twPart('link', { rel:'stylesheet', href:'transit_data/walk.css' + v }); for(const f of ['day-money', 'walk']) await twPart('script', { src:'transit_data/' + f + '.js' + v });
     })());
   }catch(e){ tourWalk.code = null; showToast(t('walkFail'), 'err'); return; }
   twOpen(id, stop);

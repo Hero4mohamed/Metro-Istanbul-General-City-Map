@@ -1,5 +1,5 @@
 /* The tourist walk (V6.3, walk.js): the panel, the numbered dots and the line. Fetched with walk.js the first time a walk is opened. */
-body{--wk:#D62839;--wk-done:#1E8557;--wk-case:#FFFFFF;}      /* the same on every map */
+body{--wk:#D62839;--wk-done:#1E8557;--wk-case:#FFFFFF;--wk-way:#1765D8;}      /* the same on every map */
 .wk{color:var(--text);}
 body.mobile #walkPanel{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
 body:not(.mobile) .wk{display:none;position:fixed;left:14px;bottom:14px;width:340px;max-height:min(calc(100vh - 290px),640px);overflow:auto;z-index:1001;padding:14px;}
@@ -39,3 +39,18 @@ body.walk-on .leaflet-tile-pane,body.walk-on .leaflet-overlay-pane,body.walk-on 
 body.walk-on .leaflet-tile-pane{opacity:.62;}
 body.walk-on .leaflet-overlay-pane,body.walk-on .leaflet-station-pane{opacity:.22;pointer-events:none;} body.walk-on .leaflet-overlay-pane *,body.walk-on .leaflet-station-pane *{pointer-events:none !important;}
 body.walk-on .leaflet-marker-pane>:not(.geo-ic){display:none;}
+/* V6.4: the way back to the route */
+.wk-dots{fill:none;stroke:var(--wk-way);stroke-width:6px;stroke-linecap:round;stroke-dasharray:.1 11;}
+.wk-way{margin-top:9px;padding:10px 12px;border-radius:11px;border:1px solid var(--stroke-2);background:var(--surface);} .wk-way.on{border-inline-start:4px solid var(--wk-way);}
+.wk-way p{margin:0 0 6px;font-size:12.5px;line-height:1.5;} .wk-way .wk-src{margin:6px 0 0;}
+/* V6.4: the day total (day-money.js) */
+.dm{border-top:1px solid var(--stroke-2);margin-top:4px;}
+.dm-head{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 0;border:0;background:none;color:var(--text);font-family:var(--font);text-align:start;cursor:pointer;}
+.dm-head span{flex:1;min-width:0;} .dm-head b{display:block;font-size:14.5px;} .dm small{display:block;margin-top:2px;font-size:11.5px;line-height:1.4;font-weight:400;color:var(--muted);}
+.dm-head em{flex:none;font-style:normal;text-align:end;} .dm-head em bdi{display:block;font-size:12.5px;color:var(--muted);} .dm-head em bdi:first-child{font-size:15.5px;font-weight:800;color:var(--text);}
+.dm-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 0;border-top:1px solid var(--stroke);font-size:13px;} .dm-row>span:first-child{flex:1;min-width:0;} .dm-row bdi{font-weight:700;white-space:nowrap;}
+.dm-count{display:inline-flex;align-items:center;gap:4px;} .dm-count b{min-width:20px;text-align:center;}
+.dm-step{width:44px;height:44px;border:1px solid var(--stroke-2);border-radius:11px;background:var(--surface);color:var(--text);font-size:19px;cursor:pointer;} .dm-step:disabled{opacity:.4;cursor:default;}
+.dm-food{white-space:nowrap;} .dm-food input{width:88px;min-height:44px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--stroke-2);border-radius:11px;background:var(--track);color:var(--text);font:600 16px var(--font);text-align:end;}
+.dm-row select{flex:none;width:auto;max-width:55%;min-height:44px;font-size:16px;}
+.dm-note{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);} .dm-note .sp-link,.dm-again{display:inline-block;width:auto;min-height:0;margin:0;padding:6px 0;border:0;background:none;color:var(--text);font:inherit;text-decoration:underline;cursor:pointer;}
