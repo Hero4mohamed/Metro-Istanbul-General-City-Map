@@ -220,8 +220,9 @@ test('cities: the six original cities\' files are untouched (the V5.2 pin still 
   const { pinVerdict, inputHashes } = require('../testkit/wave0-snapshot.cjs');
   const FIX = H.json('test/fixtures/wave0-data-hashes.json');
   /* V6.0.4: the Vision data the weekly job refreshes (planned.yml) is not part of the pin: it changes by design, and with it
-     counted every refresh failed here and nothing was published (16 Nov - 14 Dec 2026). planned.test.cjs guards that data. */
-  const VISION_INPUTS = new Set(['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json']);
+     counted every refresh failed here and nothing was published (16 Nov - 14 Dec 2026). planned.test.cjs guards that data.
+     23 Dec 2026: the same for accessibility.json (accessibility.yml); step-free.test.cjs guards it. */
+  const VISION_INPUTS = new Set(['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json', 'accessibility.json']);
   const changed = pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs))).changed.filter(f => !VISION_INPUTS.has(f));
   assert.deepStrictEqual(changed, [], 'an input of the six cities changed');
 });

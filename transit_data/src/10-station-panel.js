@@ -89,7 +89,7 @@ function openStation(reg){
       const counts=[];
       if(acc.elevators!=null) counts.push(`🛗 ${acc.elevators} ${t('accLifts')}`);
       if(acc.escalators!=null) counts.push(`${acc.escalators} ${t('accEscalators')}`);
-      const src = acc.wheelchair!=null ? 'İBB · OSM' : 'İBB';
+      const src = [acc.elevators!=null && 'İBB', acc.wheelchair!=null && 'OpenStreetMap'].filter(Boolean).join(' · ');
       ael.innerHTML = `<div class="bt">${t('accessibility')}</div><div class="acc-row">${badge}`
         + (counts.length?`<span class="acc-counts">${counts.join(' · ')}</span>`:'')
         + `</div><div class="acc-src">${t('accSource')} ${src}</div>`;

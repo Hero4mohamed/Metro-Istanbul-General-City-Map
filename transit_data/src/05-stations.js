@@ -46,22 +46,33 @@ const ACC_GENERIC = new Set(['mahallesi','mah','istasyon','durağı','durağ','h
 // a is a *token-contiguous* substring of b ("emniyet" ⊂ "emniyet fatih", but "atatürk oto sanayi" ⊄ "atatürk havalimanı")
 const accContig = (a,b)=> a===b || b.startsWith(a+' ') || b.endsWith(' '+a) || b.includes(' '+a+' ');
 let accByStation = null;               // folded network station name -> accessibility record
+/* 23 Dec 2026: the records are İBB's (they count lifts) or OpenStreetMap's (a wheelchair tag only). İBB is asked first, by all
+   three ways. A tag counts only for the station with that very name (matched by part, "Sanayi" gave Haramidere Sanayi a tag from
+   28 km away), and changes an İBB record only where İBB counts no lift: a street-level stop. A match by part of an İBB name also
+   needs a line in common: the T3 stop "Kadıköy - İDO" had the M4 station's 6 lifts. İBB writes M1 for M1A and M1B. */
 function buildAccessIndex(){
   accByStation = new Map();
-  const byFold=new Map(), byNorm=new Map();
-  for(const r of ACCESS_RAW){ const f=fold(r.name); if(!byFold.has(f)) byFold.set(f,r);
-    const n=accNorm(r.name); if(!byNorm.has(n)) byNorm.set(n,r); }
-  const recs = ACCESS_RAW.map(r=>{ const n=accNorm(r.name);
+  const index = recs => { const byFold=new Map(), byNorm=new Map();
+    for(const r of recs){ const f=fold(r.name), n=accNorm(r.name); if(!byFold.has(f)) byFold.set(f,r); if(!byNorm.has(n)) byNorm.set(n,r); }
+    return name => byFold.get(fold(name)) || byNorm.get(accNorm(name)); };                 // exact, then punctuation-normalized
+  const official = ACCESS_RAW.filter(r=>r.elevators!=null);
+  const ibbNamed = index(official);
+  const tagNamed = index(ACCESS_RAW.filter(r=>r.elevators==null));
+  const recs = official.map(r=>{ const n=accNorm(r.name);
     return { r, n, spec:n.split(' ').some(t=>t && !ACC_GENERIC.has(t)) }; });   // spec=has a non-generic token
-  const seen=new Set();
   for(const c of stationList){
-    const f=fold(c.name); if(seen.has(f)) continue; seen.add(f);
-    if(byFold.has(f)){ accByStation.set(f, byFold.get(f)); continue; }          // exact
-    const nn=accNorm(c.name); if(byNorm.has(nn)){ accByStation.set(f, byNorm.get(nn)); continue; }  // punctuation-normalized
-    const cands=new Set();                                                       // one unambiguous contiguous-substring match
-    for(const {r,n,spec} of recs){ if(n.length<4 || !spec) continue;
-      if(accContig(n,nn) || accContig(nn,n)) cands.add(r); }
-    if(cands.size===1) accByStation.set(f, [...cands][0]);
+    const f=fold(c.name); if(accByStation.has(f)) continue;
+    let rec=ibbNamed(c.name);
+    if(!rec){                                                                    // one unambiguous contiguous-substring match
+      const nn=accNorm(c.name), cands=new Set();
+      for(const {r,n,spec} of recs){ if(n.length<4 || !spec) continue;
+        if(accContig(n,nn) || accContig(nn,n)) cands.add(r); }
+      const only = cands.size===1 ? [...cands][0] : null;
+      if(only && [...c.lines].some(l=>only.lines.includes(l.replace(/[AB]$/,'')))) rec=only;
+    }
+    const tag=tagNamed(c.name);
+    if(rec && tag && !(rec.elevators>0)) rec={ ...rec, wheelchair:tag.wheelchair, stepFree:tag.wheelchair==='yes' };
+    if(rec || tag) accByStation.set(f, rec || tag);
   }
 }
 function accFor(name){

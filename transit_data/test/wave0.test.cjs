@@ -49,7 +49,7 @@ test('wave0: every bot that rebuilds the site also commits the city files', () =
 test('wave0: each city file carries V5.2\'s data unchanged', t => {
   const v = pinVerdict(FIX, inputHashes(Object.keys(FIX.inputs || {})));
   // the weekly Vision job feeds only a city's lines: its bus list and card art stay pinned (a refresh on 21 Dec 2026 had switched all of it off)
-  const vision = v.changed.every(f => ['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json'].includes(f));
+  const vision = v.changed.every(f => ['planned-lines.json', 'planned-registry.json', 'planned-facts-mi.json', 'openings.json', 'accessibility.json'].includes(f));
   if (!v.check && !vision) { t.skip('data inputs changed since the pin (' + v.changed.join(', ') + '); CI\'s rebuild check guards the files now'); return; }
   for (const id of SIX) {
     const f = cityFile(id);
@@ -137,9 +137,10 @@ test('page: no city data is built into index.html', () => {
      languages and the relay loop (about 4 KB; the AI itself runs on the relay), and V6.1.1 the AI's memory, screen summary,
      airport question in four languages and facts lookup (about 11 KB of code and words; the facts are in transit-facts.json,
      fetched only when asked), and the owner-only note when the map answers instead of the AI, with its reason, in four
-     languages (about 2.5 KB of words and code, 21 Dec 2026), so the bar was 594 KB; the anonymous İstanbulkart (card,
-     two hints, the fare row's line, in four languages: about 2 KB, 23 Dec 2026) makes it 592 KB */
-  assert.ok(v52 - now >= 592000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+     languages (about 2.5 KB of words and code, 21 Dec 2026), so the bar was 594 KB; the wheelchair tags of 104 stations İBB does
+     not list and their matching rules (about 8 KB, 23 Dec 2026) made it 586 KB, and the anonymous İstanbulkart (card,
+     two hints, the fare row's line, in four languages: about 2 KB, 23 Dec 2026) makes it 584 KB */
+  assert.ok(v52 - now >= 584000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {
