@@ -275,7 +275,7 @@ for (const id of shellIds) {
 const BOOT_FILES = {
   cities: Object.fromEntries(Object.keys(cities).concat(shellIds).map(id => [id, 'transit_data/city-' + id + '.json'])),
   intercity: 'transit_data/intercity-lines.json',
-  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json', 'transit_data/updates.json', 'transit_data/walks.json', 'transit_data/walk.js', 'transit_data/walk.css'),
+  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json', 'transit_data/updates.json', 'transit_data/walks.json', 'transit_data/walk.js', 'transit_data/day-money.js', 'transit_data/walk.css'),
 };
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any
@@ -471,6 +471,7 @@ const CSP = [
    'https://server.arcgisonline.com', 'https://tiles.openfreemap.org',
    'https://photon.komoot.io', 'https://overpass-api.de', 'https://api.ibb.gov.tr', 'https://openapi.izmir.bel.tr', 'https://turkmaps-relay.turkmaps-relay.workers.dev',
    'https://api.open-meteo.com', 'https://air-quality-api.open-meteo.com', 'https://routing.openstreetmap.de',
+   'https://api.frankfurter.dev',                         // V6.4: exchange rates for the day total of the tourist walk (keyless)
    'https://elevation-tiles-prod.s3.amazonaws.com',      // V4.9: terrain tiles for the Environment tab (AWS Terrain Tiles, keyless)
    'https://api.anthropic.com',
    // V4.6.3: accounts (Identity Toolkit), keeping you signed in (Secure Token), friends and shared locations (Firestore)

@@ -48,6 +48,10 @@ test('with look-ups off, the walking-route, text-search and nearby-search calls 
   assert.strictEqual(JSON.stringify(await vm.runInContext("photonSearch('taksim square')", ctx)), '[]', 'a typed place was looked up while look-ups were off');
   assert.strictEqual(await vm.runInContext("poiNear(41.04, 28.98, 'amenity=pharmacy', 3, 10)", ctx), null, 'a nearby search left the device while look-ups were off');
   assert.deepStrictEqual(calls, [], 'the network was reached: ' + calls.join(', '));
+  // V6.4: the tourist walk's way back asks for itself, each time it is opened; only that one call may say it has a yes of its own
+  await vm.runInContext("fetchFoot([41.05, 28.98], [41.03, 28.99], true)", ctx); assert.strictEqual(calls.splice(0).length, 1);
+  const own = [...(s + H.read('transit_data/walk.js') + H.read('transit_data/day-money.js')).matchAll(/fetchFoot\(([^()]*)\)/g)].filter(m => /,\s*(?!asked)\w+\s*$/.test(m[1]) && m[1].split(',').length === 3);
+  assert.deepStrictEqual(own.map(m => m[1]), ['at, stop, true'], 'someone else skips the look-ups choice');
   // and the same functions DO ask once the person has said yes (so the test above is testing a gate, not a broken function)
   g.onlineSearchPref = true;
   await vm.runInContext("fetchFoot([41.04, 28.98], [41.03, 28.99])", ctx);

@@ -14,6 +14,7 @@ const LANGS = ['en', 'tr', 'ar', 'fr'];
 const DATA = () => JSON.parse(H.read('transit_data/walks.json'));
 const APP = () => H.appScript().replace(/\r\n/g, '\n');
 const CODE = () => H.read('transit_data/walk.js').replace(/\r\n/g, '\n');
+const MONEY = () => H.read('transit_data/day-money.js').replace(/\r\n/g, '\n');
 const plain = v => JSON.parse(JSON.stringify(v));
 const K = Math.cos(41.01 * Math.PI / 180) * 111195;
 const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * K);
@@ -24,6 +25,8 @@ test('walk data: every word is there in all four languages, and the Arabic is Ar
   const say = (what, o) => all.push([what, o]);
   for (const k of Object.keys(d.ui.en)) say('ui ' + k, Object.fromEntries(LANGS.map(l => [l, d.ui[l] && d.ui[l][k]])));
   for (const l of LANGS) assert.deepStrictEqual(Object.keys(d.ui[l]).sort(), Object.keys(d.ui.en).sort(), 'ui ' + l);
+  for (const k of Object.keys(d.money.ui.en)) if (k !== 'only') say('money ' + k, Object.fromEntries(LANGS.map(l => [l, d.money.ui[l][k]])));
+  for (const l of LANGS) assert.deepStrictEqual(Object.keys(d.money.ui[l]), Object.keys(d.money.ui.en), 'money ' + l);
   for (const [k, o] of Object.entries(d.holidays.names)) say('holiday ' + k, o);
   for (const w of d.walks) {
     say(w.id, w.name);
@@ -86,7 +89,7 @@ test('walk data: a walking line joins every stop to every later one, so any of t
 
 test('walk data: the file is kept for offline use, and the sights it covers point at it', () => {
   const boot = H.bootFiles(), kept = new RegExp(/const BOOT_FILE = \/(.*)\/;/.exec(H.read('sw.js'))[1]);
-  for (const f of ['walks.json', 'walk.js', 'walk.css']) {
+  for (const f of ['walks.json', 'walk.js', 'day-money.js', 'walk.css']) {
     assert.ok(boot.precache.includes('transit_data/' + f), f + ' is not kept for offline');
     assert.ok(kept.test('/x/transit_data/' + f), 'the kept copy of ' + f + ' is never read');
   }
@@ -102,7 +105,7 @@ function pure() {
   const s = CODE(), a = s.indexOf('/* ==WALK-PURE-START== */'), b = s.indexOf('/* ==WALK-PURE-END== */');
   assert.ok(a > 0 && b > a, 'the WALK-PURE block is missing');
   const c = { Intl, Date, JSON, Math }; vm.createContext(c);
-  vm.runInContext(s.slice(a, b) + '\nthis.api = { twClock, twFresh, twStop, twLoad, twNext, twSegs, twOther, twFriday };', c);
+  vm.runInContext(s.slice(a, b) + '\nthis.api = { twClock, twFresh, twStop, twLoad, twNext, twSegs, twOther, twFriday, twTickets, twM, twOff2, twWhere, twJoin };', c);
   return c.api;
 }
 /* a moment by İstanbul's clock (UTC+3 all year) */
@@ -196,23 +199,26 @@ test('walk rules: saved progress that is broken, foreign or half-written starts 
 
 /* ------------------------------------------------------------------ the screen ---- */
 /* the shipped file around a small page and a map that only remembers what was done to it */
-function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now = ist('2027-02-03', '10:00'), search = '', fail = false } = {}) {
+function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now = ist('2027-02-03', '10:00'), search = '', fail = false, at = [41.0098, 28.9779], acc = 15, geo = true, geoFail = 0, way = null, rates = 'ok', card = { base: 46.2, label: 'İstanbulkart · Anonim' } } = {}) {
   const s = APP(), a = s.indexOf('/* ==WALK-START== */'), b = s.indexOf('/* ==WALK-END== */');
   assert.ok(a > 0 && b > a, 'the WALK block is missing');
   const log = [], els = {}, bodyCls = new Set();
   const mk = (id, cls = new Set()) => ({ id, innerHTML: '', textContent: '', hidden: false, scrollTop: 0, offsetHeight: 200, style: { setProperty() {} }, on: {}, dataset: {},
     classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c), toggle: (c, v) => (v === undefined ? !cls.has(c) : v) ? cls.add(c) : cls.delete(c) },
-    addEventListener(t, f) { this.on[t] = f; }, querySelector: () => null, querySelectorAll: () => [], remove() { this.gone = true; }, setAttribute() {}, focus() {}, appendChild(x) { if (x.id) els[x.id] = x; }, getBoundingClientRect: () => ({ top: 0, bottom: 60, left: 0, right: 300, width: 300, height: 200 }) });
+    addEventListener(t, f) { const was = this.on[t]; this.on[t] = was ? e => { was(e); f(e); } : f; }, querySelector: () => null, querySelectorAll: () => [], remove() { this.gone = true; }, setAttribute() {}, focus() {}, appendChild(x) { if (x.id) els[x.id] = x; }, getBoundingClientRect: () => ({ top: 0, bottom: 60, left: 0, right: 300, width: 300, height: 200 }) });
   ['walkRow', 'cardWalks', 'wcOverlay'].forEach(i => { els[i] = mk(i); });
   const layer = () => { const x = { items: [], addTo(m) { m.items ? m.items.push(x) : log.push('layer on'); x.live = true; return x; }, clearLayers() { x.items = []; return x; }, on() { return x; }, remove() { x.live = false; }, getElement: () => null }; return x; };
   class RealDate extends Date { constructor(...q) { super(...(q.length ? q : [now])); } static now() { return +now; } }
   const ctx = {
     Intl, JSON, Math, Date: RealDate, console, URLSearchParams, URL, Promise, setTimeout: f => { f(); return 1; }, clearTimeout() {},
     location: { search, href: 'https://x.test/' + search, pathname: '/', hash: '' }, history: { state: null, replaceState: (_, __, u) => log.push('url ' + u) },
-    document: { getElementById: i => els[i] || null, querySelector: () => null, addEventListener(t, f) { (ctx.docOn[t] = ctx.docOn[t] || []).push(f); }, createElement: tag => mk('', new Set()), head: { appendChild(e) { log.push('load ' + (e.src || e.href)); if (fail === 'code' && e.src) return e.onerror(); if (e.src) vm.runInContext(CODE() + '\nthis.goff = twEnd;', ctx); e.onload(); } }, body: mk('body', bodyCls), activeElement: null, documentElement: mk('html') }, docOn: {},
+    document: { getElementById: i => els[i] || null, querySelector: () => null, addEventListener(t, f) { (ctx.docOn[t] = ctx.docOn[t] || []).push(f); }, createElement: tag => mk('', new Set()), head: { appendChild(e) { log.push('load ' + (e.src || e.href)); if (fail === 'code' && e.src) return e.onerror(); if (e.src) vm.runInContext(e.src.includes('day-money') ? MONEY() : CODE() + '\nthis.goff = twEnd;', ctx); e.onload(); } }, body: mk('body', bodyCls), activeElement: null, documentElement: mk('html') }, docOn: {},
     window: { innerWidth: 360, innerHeight: 740, addEventListener() {} }, matchMedia: () => ({ matches: false }),
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, lsStr: k => (k in store ? store[k] : null),
-    fetch: async u => { log.push('fetch ' + u); if (fail === true) throw new Error('offline'); return { ok: true, json: async () => DATA() }; },
+    AbortController, cardDef: () => card, footCache: {}, geoActive: false, geoPos: null, geoLayer: { clearLayers() { log.push('dot off'); } }, renderGeo: () => log.push('dot'), geoSupported: () => geo,
+    navigator: { geolocation: { getCurrentPosition: (ok, no) => { log.push('locate'); geoFail ? no({ code: geoFail }) : ok({ coords: { latitude: at[0], longitude: at[1], accuracy: acc } }); } } },
+    fetchFoot: async (a, b, asked) => { log.push('SENT ' + a + ' ' + b + ' ' + asked); return way ? way(a, b) : { pts: [a, [41.0090, 28.9779], b], dist: 260 }; },
+    fetch: async u => { log.push('fetch ' + u); if (u.includes('frankfurter')) { if (rates !== 'ok') throw new Error('offline'); return { ok: true, json: async () => [{ date: ctx.day || '2027-02-03', base: 'TRY', quote: 'EUR', rate: 0.018 }, { date: '2027-02-03', base: 'TRY', quote: 'KWD', rate: 0.006 }] }; } if (fail === true) throw new Error('offline'); return { ok: true, json: async () => DATA() }; },
     t: k => k, lang, LOCALE: { en: 'en-GB', tr: 'tr-TR', ar: 'ar-u-nu-latn', fr: 'fr-FR' }, svgEsc: v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), BUILD: '1', CITY_ID: city, IS_MOBILE: mobile, unitSystem: 'metric', timeOpts: o => Object.assign({ timeZone: 'Europe/Istanbul', hour12: false }, o),
     distStr: km => km.toFixed(1) + ' km', setInterval() {}, twAsked: null, currentTab: 'active', attractionsOn: false,
     setTab: x => { log.push('setTab ' + x); ctx.currentTab = x; ctx.twOff(true); }, leaveTrip: () => log.push('leaveTrip'), clearRouteFocus() {}, showToast: m => log.push('toast ' + m), switchCity: (id, x) => log.push('city ' + id + ' ' + JSON.stringify(x)),
@@ -223,7 +229,8 @@ function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now 
   };
   vm.createContext(ctx);
   vm.runInContext(s.slice(a, b) + '\nthis.W = () => tourWalk;', ctx);
-  return { ctx, els, log, store, body: bodyCls, html: () => els.walkPanel.innerHTML, click: (act, stop) => { const el = { getAttribute: k => (k === 'data-wk' ? act : k === 'data-wk-stop' ? stop : null), closest: () => el, hasAttribute: () => true }; ctx.document.activeElement = null; els.walkPanel.on.click({ target: el }); } };
+  return { ctx, els, log, store, body: bodyCls, html: () => els.walkPanel.innerHTML, click: (act, stop) => { const el = { getAttribute: k => (k === 'data-wk' ? act : k === 'data-wk-stop' ? stop : null), closest: () => el, hasAttribute: () => true }; ctx.document.activeElement = null; els.walkPanel.on.click({ target: el }); },
+    money: (act, value, type = 'click') => { const el = { value, getAttribute: k => (k === 'data-dm' ? act : null), closest: s => (s === '[data-dm]' ? el : null) }; ctx.document.activeElement = null; els.walkPanel.on[type]({ target: el }); } };
 }
 const settle = () => new Promise(r => setTimeout(r, 8));
 
@@ -323,6 +330,112 @@ test('walk screen: the panel reads in every language, with nothing left in Engli
   }
 });
 
+/* ------------------------------------------------------------------ V6.4: the day total and the way back ---- */
+test('day rules: the tickets are the stops they keep; a skipped or closed one is out, an unconfirmed price is named', () => {
+  const P = pure(), d = DATA(), w = d.walks[0], on = (day, p) => plain(P.twTickets(d, w, Object.assign({ route: 'main', done: [], skip: [] }, p), P.twClock(ist(day, '10:00')))).map(x => x.id + ' ' + x.tl);
+  assert.deepStrictEqual(on('2027-02-03'), ['cis 2250', 'hag null', 'top 2750']);
+  assert.deepStrictEqual(on('2027-02-03', { skip: ['top', 'hag'] }), ['cis 2250']);
+  assert.deepStrictEqual(on('2027-02-03', { done: ['cis'] }), ['cis 2250', 'hag null', 'top 2750'], 'a visited stop was paid for');
+  assert.deepStrictEqual(on('2027-02-02'), ['cis 2250', 'hag null'], 'Topkapı is closed on Tuesday');
+  assert.deepStrictEqual(on('2027-02-02', { done: ['top'] }), ['cis 2250', 'hag null', 'top 2750']);
+  assert.deepStrictEqual(on('2027-04-07'), ['cis null', 'hag null', 'top null'], 'a price past its date was added up');
+});
+
+test('way rules: nothing is asked for when the visitor is too far, badly located, at the stop or on the route', () => {
+  const P = pure(), w = DATA().walks[0], leg = w.legs['cis-hag'].p, hag = w.stops.hag.at, mid = leg[Math.floor(leg.length / 2)];
+  const north = (at, m) => [at[0] + m / 111195, at[1]];
+  assert.strictEqual(P.twWhere([41.05, 29.03], 20, hag, leg), 'far');
+  assert.strictEqual(P.twWhere([39.92, 32.85], 2000, hag, leg), 'far', 'in Ankara, even badly located');
+  for (const bad of [61, 3000, undefined, NaN]) assert.strictEqual(P.twWhere(north(hag, 200), bad, hag, leg), 'weak', String(bad));
+  assert.strictEqual(P.twWhere(north(hag, 39), 20, hag, leg), 'at');
+  assert.strictEqual(P.twWhere(mid, 15, hag, leg), 'on');
+  assert.strictEqual(P.twWhere(mid, 50, hag, leg), null, 'too weak to say they are on it');
+  assert.strictEqual(P.twWhere(north(hag, 200), 20, hag, leg), null);
+  assert.strictEqual(P.twWhere(north(hag, 200), 20, hag, null), null, 'the way to the first stop: there is no line yet');
+});
+
+test('way rules: how far until the way meets the route', () => {
+  const P = pure(), line = [[41.0100, 28.9700], [41.0100, 28.9800]], from = [41.0118, 28.9750];
+  assert.ok(Math.abs(P.twOff2(from, line) - 200) < 2);
+  assert.ok(Math.abs(P.twOff2([41.0100, 28.9820], line) - 168) < 3, 'past its end');
+  const j = P.twJoin([from, [41.0100, 28.9750], [41.0100, 28.9790]], line); assert.ok(j > 180 && j < 195, 'joined after ' + j);
+  assert.strictEqual(P.twJoin([from, [41.0118, 28.9790]], line), null);
+});
+
+test('day screen: the total, the rides and the food add up, and are kept', async () => {
+  const w = world(); await w.ctx.openTourWalk(); await settle();
+  assert.match(w.html(), /5,092\.40 ₺/); assert.match(w.html(), /no confirmed price: Hagia Sophia/);
+  assert.doesNotMatch(w.html(), /data-dm="food"/, 'it starts folded');
+  w.money('open'); w.money('more'); assert.match(w.html(), /5,138\.60 ₺/);
+  w.money('food', '1.250', 'input'); w.money('less'); assert.match(w.html(), /6,342\.40 ₺/);
+  w.click('open', 'top'); w.click('skip', 'top'); assert.match(w.html(), /3,592\.40 ₺/, 'the skipped ticket stayed in');
+  assert.deepStrictEqual(JSON.parse(w.store.irn_daymoney), { rides: 2, food: 1250, cur: '' });
+  assert.ok(!w.log.some(x => x.includes('frankfurter')), 'rates were fetched without a currency');
+  const free = world({ card: { base: 0, unlimited: true, label: 'Mavi Kart' } }); await free.ctx.openTourWalk(); await settle(); free.money('open');
+  assert.match(free.html(), /5,000 ₺/); assert.match(free.html(), /Covered by Mavi Kart/);
+});
+
+test('day screen: another currency is asked for once a day, with the same request for everyone, and carries its date', async () => {
+  const w = world(); await w.ctx.openTourWalk(); await settle(); w.money('open'); assert.ok(!w.log.some(x => x.includes('frankfurter')));
+  w.money('cur', 'EUR', 'change'); await settle();
+  assert.match(w.html(), /≈ €92/); assert.match(w.html(), /Reference rate of 3 Feb 2027/);
+  w.money('cur', 'KWD', 'change'); await settle(); w.money('open'); w.money('open'); await settle();
+  const asked = w.log.filter(x => x.includes('frankfurter')); assert.strictEqual(asked.length, 1);
+  assert.ok(DATA().money.currencies.every(c => asked[0].includes(c)) && !/5092|46/.test(asked[0]));
+  assert.match(w.html(), /KWD.31/);
+});
+
+test('day screen: no internet: the last rate with its date, an old one not at all, and ₺ always', async () => {
+  const saved = on => ({ irn_daymoney: '{"rides":2,"food":null,"cur":"EUR"}', irn_rates: JSON.stringify({ got: on, r: { EUR: [0.018, on] } }) });
+  let w = world({ rates: 'off', store: saved('2027-01-20') }); await w.ctx.openTourWalk(); await settle(); w.money('open'); await settle();
+  assert.match(w.html(), /≈ €92/); assert.match(w.html(), /20 Jan 2027/);
+  w = world({ rates: 'off', store: saved('2026-12-20') }); await w.ctx.openTourWalk(); await settle(); w.money('open'); await settle();
+  assert.doesNotMatch(w.html(), /≈/); assert.match(w.html(), /No recent exchange rate/); assert.match(w.html(), /5,092\.40 ₺/);
+  for (const broken of ['{oops', 'null', '7', '{"r":{"EUR":"x"}}', '{"r":{"EUR":[-1,"2027-02-03"]}}']) {
+    w = world({ rates: 'off', store: { irn_daymoney: '{"rides":-4,"food":"x","cur":"EUR"}', irn_rates: broken } }); await w.ctx.openTourWalk(); await settle(); w.money('open'); await settle();
+    assert.match(w.html(), /5,092\.40 ₺/, broken); assert.doesNotMatch(w.html(), /NaN|≈/, broken);
+  }
+});
+
+test('way screen: the location is asked for and sent only after they are told and agree; the way is then drawn', async () => {
+  const w = world({ store: { irn_tourwalk: JSON.stringify({ walk: 'old-city', route: 'main', day: '2027-02-03', done: ['hip', 'blue', 'cis'], skip: [] }) }, at: [41.0098, 28.9779] });
+  await w.ctx.openTourWalk(); await settle(); w.click('back'); await settle();
+  assert.match(w.html(), /Your location goes to a routing service/); assert.ok(!w.log.some(x => /^(locate|SENT)/.test(x)), 'before they agreed');
+  w.click('backoff'); await settle(); assert.ok(!w.log.some(x => /^(locate|SENT)/.test(x)));
+  w.click('back'); w.click('backgo'); await settle();
+  assert.deepStrictEqual(w.log.filter(x => /^SENT/.test(x)), ['SENT 41.0098,28.9779 41.00842,28.98085 true']);
+  assert.match(w.html(), /Hagia Sophia: 260 m on foot/); assert.match(w.html(), /fixthemap/); assert.match(w.html(), /OpenStreetMap contributors/);
+  w.click('been'); assert.doesNotMatch(w.html(), /on foot, along/, 'the way to the last stop stayed');
+  w.ctx.twClose(); assert.ok(w.log.includes('dot off')); assert.strictEqual(w.ctx.geoPos, null, 'the location was kept');
+});
+
+test('way screen: every way it can fail says so, and sends nothing it need not', async () => {
+  const day = { irn_tourwalk: JSON.stringify({ walk: 'old-city', route: 'main', day: '2027-02-03', done: ['hip', 'blue', 'cis'], skip: [] }) };
+  const run = async o => { const w = world(Object.assign({ store: Object.assign({}, day) }, o)); await w.ctx.openTourWalk(); await settle(); w.click('back'); w.click('backgo'); await settle(); return [w.html(), w.log.filter(x => /^SENT/.test(x)).length, w]; };
+  for (const [o, says, sent] of [
+    [{ geo: false }, /could not find your location/, 0], [{ geoFail: 1 }, /does not let this app/, 0], [{ geoFail: 3 }, /could not find your location/, 0],
+    [{ acc: 900 }, /only knows where you are to about/, 0], [{ at: [41.05, 29.03] }, /too far away to walk/, 0], [{ at: [41.00842, 28.9809] }, /already close to this stop/, 0],
+    [{ way: () => null }, /could not be loaded/, 1], [{ way: (a, b) => ({ pts: [[a[0] + .002, a[1]], b], dist: 300 }) }, /no footpath close to you/, 1]]) {
+    const [html, n] = await run(o); assert.match(html, says, JSON.stringify(o)); assert.strictEqual(n, sent, says + ' sent ' + n); assert.match(html, /google\.com\/maps\/dir\/\?api=1&amp;destination=41\.00842%2C28\.98085/);
+  }
+  const [, , w] = await run({ way: () => null }); w.ctx.footCache.x = null; w.ctx.footCache.y = { dist: 1 }; w.click('backgo'); await settle();
+  assert.deepStrictEqual(Object.keys(w.ctx.footCache), ['y'], 'a failed try would answer the next one');
+});
+
+test('way screen: an answer that comes after they moved on is dropped', async () => {
+  let ok; const w = world({ way: () => new Promise(r => { ok = r; }) }); w.ctx.setTimeout = () => 1; await w.ctx.openTourWalk(); await settle(); w.click('back'); w.click('backgo'); await settle();
+  assert.match(w.html(), /Finding you/); w.click('been'); ok({ pts: [[41, 28.97], [41.006, 28.9754]], dist: 700 }); await settle();
+  assert.doesNotMatch(w.html(), /on foot, along/); assert.strictEqual(w.ctx.W().way, null);
+});
+
+test('day and way: every language is complete on every one of their screens', async () => {
+  for (const lang of LANGS) for (const o of [{}, { acc: 900 }, { at: [41.05, 29.03] }, { geoFail: 1 }, { geoFail: 2 }, { way: () => null }]) {
+    const w = world(Object.assign({ lang, store: { irn_daymoney: '{"rides":3,"food":90,"cur":"EUR"}' } }, o)); await w.ctx.openTourWalk(); await settle();
+    w.money('open'); w.click('back'); const ask = w.html(); w.click('backgo'); const wait = w.html(); await settle();
+    for (const h of [ask, wait, w.html()]) { assert.doesNotMatch(h, /\{[a-z]\}|undefined|NaN|\[object/, lang + JSON.stringify(o)); if (lang !== 'en') assert.doesNotMatch(h, /Your day|Rides|routing service|Try again|Not now|Reference rate/, lang); }
+  }
+});
+
 test('walk wiring: the sheet, Back, the tab switch, the map labels and the storage list all know about it', () => {
   const s = APP(), fn = n => { const m = new RegExp('function ' + n + '\\([\\s\\S]*?\\n\\}').exec(s); assert.ok(m, n); return m[0]; };
   assert.match(fn('openSheet'), /name\s*!==\s*'walk'\)\s*twOff\(\)/);
@@ -342,7 +455,7 @@ test('walk wiring: the sheet, Back, the tab switch, the map labels and the stora
 
 test('walk wiring: none of its names is already taken in the app (one page, one scope: a second function of the same name replaces the first)', () => {
   const s = APP(), a = s.indexOf('/* ==WALK-START== */'), b = s.indexOf('/* ==WALK-END== */'), rest = s.slice(0, a) + s.slice(b);
-  const mine = [...(s.slice(a, b) + '\n' + CODE()).matchAll(/^(?:async )?(?:function|const|let|var) (\w+)/gm)].map(m => m[1]);
+  const mine = [...(s.slice(a, b) + '\n' + CODE() + '\n' + MONEY()).matchAll(/^(?:async )?(?:function|const|let|var) (\w+)/gm)].map(m => m[1]);
   assert.ok(mine.length > 20); assert.strictEqual(new Set(mine).size, mine.length, 'a name is used twice');
   for (const n of mine) assert.ok(!new RegExp('^\\s*(?:async )?(?:function|const|let|var) ' + n + '\\b', 'm').test(rest), n + ' already exists');
   assert.ok(!rest.replace(/tourwalk/g, '').includes("'irn_tour"), 'the storage key is used elsewhere');

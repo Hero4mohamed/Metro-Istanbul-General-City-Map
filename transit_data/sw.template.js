@@ -28,7 +28,7 @@ const APP_FILES = __APP_FILES__;
    and they are looked up by their exact address, so a page never reads another build's data. */
 const BOOT_FILES = __BOOT_FILES__;
 const BOOT_URLS = BOOT_FILES.precache.map(p => p + '?v=' + VERSION);
-const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines|province-map|updates|walks)\.json$|\/transit_data\/walk\.(?:js|css)$/;
+const BOOT_FILE = /\/transit_data\/(?:city-[a-z]+|intercity-lines|province-map|updates|walks)\.json$|\/transit_data\/(?:walk\.(?:js|css)|day-money\.js)$/;
 /* V6.0 Wave 1a: the 75 shell provinces are not kept at install. One the rider opens is kept in RECENT at its build's ?v=, and
    served from there by exact URL, so the last RECENT_MAX opened still open offline; a province the page pins (the Home
    province) is never dropped. At install the kept ones are fetched again at the new ?v=. */
@@ -334,7 +334,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // live data: always straight to the network (freshness is the product)
-  if (/api\.ibb|overpass|open-meteo|routing\.openstreetmap/.test(url.host)) return;
+  if (/api\.ibb|overpass|open-meteo|routing\.openstreetmap|frankfurter/.test(url.host)) return;
 
   /* V6.0: a city's data file (or the intercity file) the loader asks for. Its address carries the build, so the kept copy is always right:
      cache-first from SHELL by the exact address; on a miss, the network, and the answer is kept. Never another build's copy: with no

@@ -4,7 +4,10 @@
    src/22i-walk.js is the part the page always has: it opens this and knows whether a walk is on. This is a plain script on the same
    page, so it sees the app's own functions and must not reuse their names.
    Everything the walk says is in walks.json. The walk is on the map for as long as its panel is open: opening anything else, or another
-   tab, closes it and gives the map back. What the visitor ticked stays on this phone (irn_tourwalk). Nothing here uses their location.
+   tab, closes it and gives the map back. What the visitor ticked stays on this phone (irn_tourwalk).
+   V6.4: the day total (day-money.js) under the stops, and "back to the route": the real way on foot to the next stop. A straight line
+   pointed through the palace walls in up to half of a desk test, so there is none. The way needs the visitor's location at a routing
+   service: they are told so and asked first, and when the location is too weak, too far or already on the route nothing is sent.
    =========================================================================== */
 "use strict";
 /* ==WALK-PURE-START== */
@@ -51,6 +54,38 @@ function twOther(data, w, p, now){
   return Object.keys(w.routes).find(r => r !== p.route && shut(r) < shut(p.route)) || null;
 }
 const twFriday = (w, p, now) => now.dow === 5 && twAhead(w, p).some(x => w.stops[x].mosque);
+/* the day's tickets: every stop with one that is not skipped, and not closed today unless they have been in; tl null = no confirmed price */
+const twTickets = (data, w, p, now) => w.routes[p.route].stops.filter(id => p.skip.indexOf(id) < 0 && (w.stops[id].price || w.stops[id].ticket) && (p.done.indexOf(id) >= 0 || !twStop(w.stops[id], now, data).shut))
+  .map(id => ({ id: id, tl: twStop(w.stops[id], now, data).price }));
+/* metres between two points this close together, and from a point to a line */
+const twM = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos(a[0] * Math.PI / 180));
+function twOff2(at, line){
+  let best = Infinity;
+  for(let i = 1; i < line.length; i++){
+    const a = line[i - 1], b = line[i], k = Math.cos(at[0] * Math.PI / 180), x = (b[1] - a[1]) * k, y = b[0] - a[0], n = x * x + y * y;
+    const f = n ? Math.max(0, Math.min(1, ((at[1] - a[1]) * k * x + (at[0] - a[0]) * y) / n)) : 0;
+    best = Math.min(best, twM(at, [a[0] + y * f, a[1] + (b[1] - a[1]) * f]));
+  }
+  return best;
+}
+/* what can be said without sending anything: too far to walk, the location too weak, at the stop, on the route; null = ask for the way */
+function twWhere(at, acc, stop, line){
+  const d = twM(at, stop);
+  if(d - acc > 3000) return 'far';
+  if(!(acc <= 60)) return 'weak';
+  if(d <= 40) return 'at';
+  return line && acc <= 40 && twOff2(at, line) <= 25 ? 'on' : null;
+}
+/* how far along the way it first meets the route's line; null when it never does before the stop */
+function twJoin(way, line){
+  let gone = 0;
+  for(let i = 1; i < way.length; i++){
+    const a = way[i - 1], b = way[i], m = twM(a, b), n = Math.max(1, Math.ceil(m / 5));
+    for(let j = 0; j < n; j++) if(twOff2([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], line) <= 12) return gone + m * j / n;
+    gone += m;
+  }
+  return null;
+}
 /* ==WALK-PURE-END== */
 
 /* the panel (a sheet's content on a phone, a card on a computer) and the small map */
@@ -106,31 +141,70 @@ function twWarnings(now){
   if(now.day > data.holidays.to) out.push(svgEsc(twT('holOld', { d: twDay(data.holidays.to) })));
   return out.map(x => '<p class="wk-warn"><span aria-hidden="true">⚠</span><span>' + x + '</span></p>').join('') + (other ? '<div class="wk-acts">' + '<button type="button" class="btn ghost" data-wk="route" data-wk-stop="' + other + '">' + svgEsc(twSay(w.routes[other].use)) + '</button></div>' : '');
 }
+/* back to the route: `tourWalk.way` is null (a button), { k:'ask' } or what came of it */
+const twLine2 = () => { const s = twSegs(tourWalk.w, tourWalk.p).find(x => x.state === 'next'); return s ? tourWalk.w.legs[s.key].p : null; };
+function twWayHTML(next){
+  const way = tourWalk.way, s = tourWalk.w.stops[next], name = twSay(s.name);
+  if(!way) return '<div class="wk-acts">' + twBtn('back', '↩ ' + twT(twLine2() ? 'back' : 'toStart'), ' ghost') + '</div>';
+  const maps = '<p class="wk-src">' + twLink('https://www.google.com/maps/dir/?api=1&destination=' + s.at.join('%2C') + '&travelmode=walking', 'gmaps') + '</p>';
+  if(way.k === 'ask') return '<div class="wk-way"><p>' + svgEsc(twT('backAsk')) + '</p><div class="wk-acts">' + twBtn('backgo', twT('backYes')) + twBtn('backoff', twT('notnow'), ' ghost') + '</div>' + maps + '</div>';
+  const text = way.k === 'shown' ? twT(way.join > 20 && way.m - way.join > 50 ? 'shown' : 'shownTo', { s: name, d: twDist(way.m), j: twDist(way.join || 0) }) : twT(way.k, { s: name, d: twDist(way.d || 0) });
+  return '<div class="wk-way' + (way.k === 'shown' ? ' on' : '') + '"><p role="status">' + svgEsc(text) + '</p>' + (way.k === 'wait' ? '' : '<div class="wk-acts">' + twBtn('backgo', twT(way.k === 'shown' ? 'update' : 'retry'), ' ghost') + twBtn('backoff', twT('hide'), ' ghost') + '</div>' +
+    (way.k === 'shown' ? '<p class="wk-src">' + svgEsc(twT('by')) + ' · ' + twLink('https://www.openstreetmap.org/fixthemap', 'fix') + '</p>' : maps)) + '</div>';
+}
+function twWay(way){
+  tourWalk.way = way; twPaint();
+  if(way && way.k === 'shown') twFit();
+  if(IS_MOBILE) setDragDetent(mSheets.walk, 'low');
+}
+/* forget the way, and anything still on its way here */
+function twNoWay(){ tourWalk.way = null; tourWalk.run = (tourWalk.run || 0) + 1; }
+async function twBack(){
+  const { w, p } = tourWalk, id = twNext(w, p), stop = w.stops[id].at, line = twLine2();
+  twNoWay(); const run = tourWalk.run, still = () => twShown() && run === tourWalk.run, say = (k, v) => { if(still()) twWay(Object.assign({ k: k }, v)); };
+  if(!geoSupported()) return say('noloc');
+  say('wait');
+  const pos = await new Promise(ok => navigator.geolocation.getCurrentPosition(ok, e => ok({ no: e && e.code }), { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }));
+  if(!still()) return;
+  if(!pos.coords) return say(pos.no === 1 ? 'denied' : 'noloc');
+  const at = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy;
+  geoPos = { lat: at[0], lng: at[1], acc: acc }; renderGeo();
+  const here = twWhere(at, acc, stop, line);
+  if(here) return say(here, { d: here === 'far' ? twM(at, stop) : acc });
+  Object.keys(footCache).forEach(k => { if(!footCache[k]) delete footCache[k]; });          // a try that failed must not answer this one
+  const r = await Promise.race([fetchFoot(at, stop, true), new Promise(ok => setTimeout(ok, 15000))]);
+  if(!still()) return;
+  if(!r || r.pts.length < 2) return say('noway');
+  if(twM(at, r.pts[0]) > 80 || twM(stop, r.pts[r.pts.length - 1]) > 80) return say('offmap');
+  say('shown', { pts: r.pts, m: r.dist, join: line ? twJoin(r.pts, line) : null });
+}
 function twPaint(){
   const box = document.getElementById('walkPanel');
+  if(document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-dm') === 'food') return;      // the minute refresh waits while they type
   const { w, p } = tourWalk, now = twNow(), stops = w.routes[p.route].stops, next = twNext(w, p), segs = twSegs(w, p);
-  const act = document.activeElement, had = act && box.contains && box.contains(act) ? [act.getAttribute('data-wk'), act.getAttribute('data-wk-stop')] : null;
+  const act = document.activeElement, had = act && box.contains && box.contains(act) ? [act.getAttribute('data-wk'), act.getAttribute('data-wk-stop'), act.getAttribute('data-dm')] : null;
   let head;
   if(p.old) head = '<p class="wk-ask">' + svgEsc(twT('ask', { d: twDay(p.day) })) + '</p><div class="wk-acts">' + twBtn('carry', twT('carry')) + twBtn('fresh', twT('again'), ' ghost') + '</div>';
   else if(!next) head = '<p class="wk-ask">' + (p.done.length ? '🎉 ' : '') + svgEsc(twT(p.done.length ? 'finished' : 'none')) + '</p><div class="wk-acts">' + twBtn('fresh', twT('again'), ' ghost') + '</div>';
   else {
     const seg = segs.find(s => s.state === 'next'), line = twLine(w.stops[next], now);
     head = '<button type="button" class="wk-big" data-wk="show" data-wk-stop="' + next + '">' + twNum(next) + '<span><b>' + svgEsc(twSay(w.stops[next].name)) + '</b><small' + (line[1] ? ' class="hot"' : '') + '>' + svgEsc(line[0]) + '</small></span><em>' +
-      svgEsc(seg ? twT('about', { d: twDist(seg.m) }) : twT('start')) + '</em></button><div class="wk-acts">' + twBtn('been', '✓ ' + twT('been')) + twBtn('skip', twT('skip'), ' ghost') + '</div>' + twWarnings(now);
+      svgEsc(seg ? twT('about', { d: twDist(seg.m) }) : twT('start')) + '</em></button><div class="wk-acts">' + twBtn('been', '✓ ' + twT('been')) + twBtn('skip', twT('skip'), ' ghost') + '</div>' + twWayHTML(next) + twWarnings(now);
   }
   box.innerHTML = '<div class="wk-low"><div class="wk-top"><b id="walkTtl">' + svgEsc(twSay(w.name)) + '</b><span>' + svgEsc(next ? twT('count', { n: stops.indexOf(next) + 1, m: stops.length }) : twT('stops', { n: stops.length })) + '</span>' +
     '<button type="button" class="wk-x" data-wk="close" aria-label="' + svgEsc(twT('close')) + '">✕</button></div>' + head + '</div>' +
     '<p class="wk-sum">' + svgEsc(twT('stops', { n: stops.length - stops.filter(x => p.skip.indexOf(x) >= 0).length }) + ' · ' + twT('about', { d: twDist(segs.reduce((s, x) => s + x.m, 0)) })) + '</p>' +
     '<ol class="wk-list">' + stops.map(id => { const line = twLine(w.stops[id], now), open = tourWalk.sel === id, skip = p.skip.indexOf(id) >= 0, done = p.done.indexOf(id) >= 0;
       return '<li><button type="button" class="wk-row' + (skip ? ' skip' : '') + '" data-wk="open" data-wk-stop="' + id + '" aria-expanded="' + open + '">' + twNum(id) + '<span><b>' + svgEsc(twSay(w.stops[id].name)) + '</b><small' + (line[1] && !done && !skip ? ' class="hot"' : '') + '>' +
-        svgEsc(skip ? twT('skipped') : line[0]) + '</small></span></button>' + (open ? twDetail(id, now) : '') + '</li>'; }).join('') + '</ol>' +
+        svgEsc(skip ? twT('skipped') : line[0]) + '</small></span></button>' + (open ? twDetail(id, now) : '') + '</li>'; }).join('') + '</ol>' + dmHTML(twMoney()) +
     '<div class="wk-acts wk-foot">' + (p.route !== 'main' ? twBtn('route', twSay(w.routes.main.use), ' ghost', 'main') : '') + (p.done.length + p.skip.length ? twBtn('again', twT(tourWalk.armed ? 'sure' : 'again'), ' ghost') : '') + '</div>';
-  if(had){ const f = [...box.querySelectorAll('[data-wk]')].find(b => b.getAttribute('data-wk') === had[0] && b.getAttribute('data-wk-stop') === had[1]) || box.querySelector('.wk-low button'); if(f) f.focus({ preventScroll: true }); }
+  if(had){ const f = [...box.querySelectorAll('[data-wk],[data-dm]')].find(b => ['data-wk', 'data-wk-stop', 'data-dm'].every((k, i) => b.getAttribute(k) === had[i])) || box.querySelector('.wk-low button'); if(f) f.focus({ preventScroll: true }); }
   const m = document.getElementById('walkMini');
   if(m){ const a = w.mini.at; m.setAttribute('aria-label', twT('mini'));
     m.innerHTML = '<svg viewBox="0 0 ' + w.mini.w + ' ' + w.mini.h + '" aria-hidden="true"><path d="' + w.mini.d + '"/><rect x="' + (a[0] - 3) + '" y="' + (a[1] - 3) + '" width="' + (a[2] - a[0] + 6) + '" height="' + (a[3] - a[1] + 6) + '" rx="2"/></svg>'; }
   twDraw();
 }
+const twMoney = () => ({ tickets: twTickets(tourWalk.data, tourWalk.w, tourWalk.p, twNow()).map(x => ({ name: twSay(tourWalk.w.stops[x.id].name), tl: x.tl })), day: twNow().day });
 /* the line and the numbered dots, in a pane of their own above the faded map */
 function twDraw(){
   const { w, p } = tourWalk;
@@ -139,6 +213,7 @@ function twDraw(){
   tourWalk.layer.clearLayers();
   const segs = twSegs(w, p).sort((a, b) => (a.state === 'next') - (b.state === 'next'));
   ['wk-case', 'wk-ln'].forEach(c => segs.forEach(s => L.polyline(w.legs[s.key].p, { pane:'walkPane', renderer: tourWalk.rd, interactive: false, className: c + ' ' + s.state, weight: 5 }).addTo(tourWalk.layer)));
+  if(tourWalk.way && tourWalk.way.pts) ['wk-case', 'wk-dots'].forEach(c => L.polyline(tourWalk.way.pts, { pane:'walkPane', renderer: tourWalk.rd, interactive: false, className: c, weight: 5 }).addTo(tourWalk.layer));
   w.routes[p.route].stops.forEach(id => {
     const s = w.stops[id], name = twSay(s.name);
     L.marker(s.at, { pane:'walkPane', alt: name, zIndexOffset: twNext(w, p) === id ? 500 : 0, icon: L.divIcon({ className:'wk-ic', iconSize:[30, 30], iconAnchor:[15, 15],
@@ -147,7 +222,7 @@ function twDraw(){
 }
 /* the whole walk, or the part to the next stop once they are on their way, in the part of the map nothing covers */
 function twFit(){
-  const { w, p } = tourWalk, seg = twSegs(w, p).find(s => s.state === 'next'), pts = seg && p.done.length ? w.legs[seg.key].p : w.routes[p.route].stops.map(x => w.stops[x].at);
+  const { w, p, way } = tourWalk, seg = twSegs(w, p).find(s => s.state === 'next'), pts = way && way.pts ? way.pts : seg && p.done.length ? w.legs[seg.key].p : w.routes[p.route].stops.map(x => w.stops[x].at);
   const bar = document.querySelector('.topbar'), top = bar ? bar.getBoundingClientRect().bottom : 60, side = 92;
   document.documentElement.style.setProperty('--walk-top', Math.round(top) + 'px');
   const low = IS_MOBILE && typeof dragHeights === 'function' ? dragHeights(mSheets.walk).low : 0;
@@ -165,7 +240,7 @@ function twOpen(id, stop){
     if(currentTab !== 'active') setTab('active');
     leaveTrip(); closeAllPanels(); map.closePopup();
     const c = map.getCenter();
-    Object.assign(tourWalk, { on: true, w: w, p: twLoad(lsStr('irn_tourwalk'), w, twNow().day), sel: null, armed: false, back: { lat: c.lat, lng: c.lng, z: map.getZoom() } });
+    Object.assign(tourWalk, { on: true, w: w, p: twLoad(lsStr('irn_tourwalk'), w, twNow().day), sel: null, armed: false, way: null, back: { lat: c.lat, lng: c.lng, z: map.getZoom() } });
     document.body.classList.add('walk-on');
     twPaint(); tourWalk.layer.addTo(map);
     if(IS_MOBILE) openSheet('walk'); else document.getElementById('walkPanel').classList.add('show');
@@ -176,7 +251,8 @@ function twOpen(id, stop){
 }
 /* the map as it was. `byTab`: setTab() is already rebuilding it */
 function twEnd(byTab){
-  tourWalk.on = false;
+  tourWalk.on = false; twNoWay();
+  if(!geoActive){ geoPos = null; geoLayer.clearLayers(); }                    // the dot was only for the way back
   document.body.classList.remove('walk-on'); document.getElementById('walkPanel').classList.remove('show');
   map.removeLayer(tourWalk.layer); map.setView({ lat: tourWalk.back.lat, lng: tourWalk.back.lng }, tourWalk.back.z, { animate: false });
   if(!byTab) setTab(currentTab); else if(IS_MOBILE) openSheet(null);
@@ -187,9 +263,12 @@ twPanel.addEventListener('click', e => {
   const act = b.getAttribute('data-wk'), p = tourWalk.p, id = b.getAttribute('data-wk-stop') || twNext(tourWalk.w, p), off = k => { p[k] = p[k].filter(x => x !== id); };
   if(act === 'close'){ twClose(); return; }
   if(act === 'show'){ twPick(id); return; }
+  if(act === 'back'){ if(tourWalk.asked) twBack(); else twWay({ k:'ask' }); return; }
+  if(act === 'backgo'){ tourWalk.asked = true; twBack(); return; }
+  if(act === 'backoff'){ twNoWay(); twWay(null); twFit(); return; }
   if(act === 'open'){ tourWalk.sel = tourWalk.sel === id ? null : id; twPaint(); return; }
   if(act === 'again' && !tourWalk.armed){ tourWalk.armed = true; twPaint(); return; }
-  tourWalk.armed = false;
+  tourWalk.armed = false; twNoWay();
   if(act === 'been'){ off('skip'); off('done'); p.done.push(id); }
   if(act === 'notyet') off('done');
   if(act === 'skip'){ off('skip'); p.skip.push(id); }
@@ -201,3 +280,4 @@ twPanel.addEventListener('click', e => {
   twSave(); twPaint(); twFit();
   if(IS_MOBILE) setDragDetent(mSheets.walk, mSheets.walk.dataset.detent === 'high' && b.closest('.wk-list') ? 'high' : 'low');
 });
+dmBind(tourWalk.data.money, twPanel, twMoney, () => { if(twShown()) twPaint(); });
