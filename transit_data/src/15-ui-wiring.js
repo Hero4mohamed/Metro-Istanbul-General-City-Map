@@ -13,6 +13,7 @@ if(!visionLines.length){ const vt=document.querySelector('#tabs button[data-tab=
 /* V6.0.1: no ferry line, no Boats tab (Eskişehir is landlocked) */
 if(!(CITY.lines || []).some(l => l.kind === 'ferry')){ const bt=document.querySelector('#tabs button[data-tab="boat"]'); if(bt) bt.style.display='none'; }
 function setTab(t){
+  twOff(true);                // a tourist walk belongs to the map it was opened on (22i-walk.js)
   const prevTab = currentTab;
   currentTab = t;
   if(typeof navScope === 'function') navScope(prevTab, t);   // the back button treats a scope change as a step (21-history.js)

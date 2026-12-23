@@ -1,0 +1,557 @@
+{
+ "about": "The tourist walks (Layers > Walks), read by src/22i-walk.js and kept offline. A new walk is a new entry here, not new code. FACTS: prices, hours and closed days come only from official pages; each carries src (the page), on (the day it was read) and by (on + 90 days: after that the app says 'check at the door'). Nothing is called free unless an official page says so. shutDays: 0 = Sunday. shutHol: keys of holidays.days, with or without their number. at = the visitors' entrance (OpenStreetMap). legs and mini are made by walk-lines.cjs. The words are our own; the Arabic and French were not written by a native speaker.",
+ "holidays": {
+  "src": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=159",
+  "on": "2026-12-23",
+  "to": "2027-12-31",
+  "days": [
+   {
+    "d": "2027-01-01",
+    "k": "newyear"
+   },
+   {
+    "d": "2027-03-09",
+    "k": "ramazan1"
+   },
+   {
+    "d": "2027-03-10",
+    "k": "ramazan2"
+   },
+   {
+    "d": "2027-03-11",
+    "k": "ramazan3"
+   },
+   {
+    "d": "2027-05-16",
+    "k": "kurban1"
+   },
+   {
+    "d": "2027-05-17",
+    "k": "kurban2"
+   },
+   {
+    "d": "2027-05-18",
+    "k": "kurban3"
+   },
+   {
+    "d": "2027-05-19",
+    "k": "kurban4"
+   },
+   {
+    "d": "2027-10-29",
+    "k": "republic"
+   }
+  ],
+  "names": {
+   "newyear": {
+    "en": "New Year's Day",
+    "tr": "Yılbaşı",
+    "ar": "رأس السنة",
+    "fr": "Jour de l’an"
+   },
+   "ramazan": {
+    "en": "Ramazan Bayramı (Eid al-Fitr)",
+    "tr": "Ramazan Bayramı",
+    "ar": "عيد الفطر",
+    "fr": "Ramazan Bayramı (Aïd el-Fitr)"
+   },
+   "kurban": {
+    "en": "Kurban Bayramı (Eid al-Adha)",
+    "tr": "Kurban Bayramı",
+    "ar": "عيد الأضحى",
+    "fr": "Kurban Bayramı (Aïd el-Adha)"
+   },
+   "republic": {
+    "en": "Republic Day",
+    "tr": "Cumhuriyet Bayramı",
+    "ar": "عيد الجمهورية",
+    "fr": "Fête de la République"
+   }
+  }
+ },
+ "ui": {
+  "en": {
+   "count": "{n} of {m}",
+   "stops": "{n} stops",
+   "about": "about {d}",
+   "start": "Start here",
+   "been": "I've been here",
+   "notyet": "Not been yet",
+   "skip": "Skip this one",
+   "putback": "Put it back",
+   "skipped": "Skipped",
+   "finished": "You've finished the walk",
+   "none": "You skipped every stop",
+   "again": "Start again",
+   "sure": "Tap again to clear your ticks",
+   "carry": "Carry on",
+   "ask": "You started this walk on {d}.",
+   "shut": "Closed today",
+   "shutName": "{s} is closed today.",
+   "shutHol": "{s} is closed today: {h}.",
+   "holOld": "Public holidays after {d} are not in the app yet: check at the door.",
+   "friday": "Friday: mosques stop visits around the midday prayer. See Hagia Sophia and the Blue Mosque earlier or later.",
+   "left": "Closes at {t}, in {n} min",
+   "ended": "Closed since {t}",
+   "opens": "Opens at {t}",
+   "deskLeft": "Ticket office closes at {t}, in {n} min",
+   "deskEnded": "Ticket office closed at {t}",
+   "deskOpens": "Ticket office opens at {t}",
+   "door": "Check at the door",
+   "ticket": "Ticket",
+   "hours": "Open",
+   "desk": "Ticket office",
+   "closed": "Closed",
+   "every": "Open every day",
+   "checked": "Checked {d}",
+   "dated": "page dated {d}",
+   "official": "Official page",
+   "history": "About this place",
+   "close": "Close the walk",
+   "mini": "Small map: the walk is in the Old City",
+   "map": "Show on the map"
+  },
+  "tr": {
+   "count": "{m} duraktan {n}.",
+   "stops": "{n} durak",
+   "about": "yaklaşık {d}",
+   "start": "Buradan başlayın",
+   "been": "Burayı gördüm",
+   "notyet": "Henüz görmedim",
+   "skip": "Bunu atla",
+   "putback": "Geri ekle",
+   "skipped": "Atlandı",
+   "finished": "Yürüyüşü tamamladınız",
+   "none": "Tüm durakları atladınız",
+   "again": "Baştan başla",
+   "sure": "İşaretleri silmek için tekrar dokunun",
+   "carry": "Devam et",
+   "ask": "Bu yürüyüşe {d} günü başladınız.",
+   "shut": "Bugün kapalı",
+   "shutName": "{s} bugün kapalı.",
+   "shutHol": "{s} bugün kapalı: {h}.",
+   "holOld": "{d} sonrasının resmî tatilleri henüz uygulamada yok: kapıda sorun.",
+   "friday": "Cuma: camiler öğle namazı sırasında ziyarete ara verir. Ayasofya ve Sultanahmet Camii’ni daha erken ya da daha geç gezin.",
+   "left": "Kapanış {t}, {n} dk kaldı",
+   "ended": "{t} itibarıyla kapandı",
+   "opens": "Açılış {t}",
+   "deskLeft": "Gişe kapanışı {t}, {n} dk kaldı",
+   "deskEnded": "Gişe {t} itibarıyla kapandı",
+   "deskOpens": "Gişe açılışı {t}",
+   "door": "Kapıda sorun",
+   "ticket": "Bilet",
+   "hours": "Açık",
+   "desk": "Gişe",
+   "closed": "Kapalı",
+   "every": "Her gün açık",
+   "checked": "Kontrol: {d}",
+   "dated": "sayfa tarihi {d}",
+   "official": "Resmî sayfa",
+   "history": "Bu yer hakkında",
+   "close": "Yürüyüşü kapat",
+   "mini": "Küçük harita: yürüyüş Tarihî Yarımada’da",
+   "map": "Haritada göster"
+  },
+  "ar": {
+   "count": "{n} من {m}",
+   "stops": "{n} محطات",
+   "about": "نحو {d}",
+   "start": "ابدأ من هنا",
+   "been": "زرتُ هذا المكان",
+   "notyet": "لم أزره بعد",
+   "skip": "تخطَّ هذا المكان",
+   "putback": "أعِده",
+   "skipped": "تم تخطيه",
+   "finished": "أنهيتَ الجولة",
+   "none": "تخطيتَ كل المحطات",
+   "again": "ابدأ من جديد",
+   "sure": "اضغط مرة أخرى لمسح علاماتك",
+   "carry": "تابع",
+   "ask": "بدأتَ هذه الجولة في {d}.",
+   "shut": "مغلق اليوم",
+   "shutName": "{s}: مغلق اليوم.",
+   "shutHol": "{s}: مغلق اليوم بمناسبة {h}.",
+   "holOld": "العطل الرسمية بعد {d} ليست في التطبيق بعد: اسأل عند الباب.",
+   "friday": "الجمعة: تتوقف زيارات المساجد وقت صلاة الظهر. زُر آيا صوفيا والجامع الأزرق قبلها أو بعدها.",
+   "left": "يغلق الساعة {t}، بعد {n} د",
+   "ended": "مغلق منذ {t}",
+   "opens": "يفتح الساعة {t}",
+   "deskLeft": "يغلق شباك التذاكر الساعة {t}، بعد {n} د",
+   "deskEnded": "أُغلق شباك التذاكر الساعة {t}",
+   "deskOpens": "يفتح شباك التذاكر الساعة {t}",
+   "door": "اسأل عند الباب",
+   "ticket": "التذكرة",
+   "hours": "مفتوح",
+   "desk": "شباك التذاكر",
+   "closed": "مغلق",
+   "every": "مفتوح كل يوم",
+   "checked": "تم التحقق {d}",
+   "dated": "تاريخ الصفحة {d}",
+   "official": "الصفحة الرسمية",
+   "history": "عن هذا المكان",
+   "close": "أغلق الجولة",
+   "mini": "خريطة صغيرة: الجولة في المدينة القديمة",
+   "map": "أظهر على الخريطة"
+  },
+  "fr": {
+   "count": "{n} sur {m}",
+   "stops": "{n} étapes",
+   "about": "environ {d}",
+   "start": "Commencez ici",
+   "been": "J’y suis allé",
+   "notyet": "Pas encore vu",
+   "skip": "Passer cette étape",
+   "putback": "Remettre",
+   "skipped": "Passée",
+   "finished": "Vous avez terminé la promenade",
+   "none": "Vous avez passé toutes les étapes",
+   "again": "Recommencer",
+   "sure": "Touchez encore pour effacer vos coches",
+   "carry": "Continuer",
+   "ask": "Vous avez commencé cette promenade le {d}.",
+   "shut": "Fermé aujourd’hui",
+   "shutName": "{s} : fermé aujourd’hui.",
+   "shutHol": "{s} : fermé aujourd’hui, {h}.",
+   "holOld": "Les jours fériés après le {d} ne sont pas encore dans l’application : demandez sur place.",
+   "friday": "Vendredi : les mosquées suspendent les visites autour de la prière de midi. Voyez Sainte-Sophie et la Mosquée bleue plus tôt ou plus tard.",
+   "left": "Ferme à {t}, dans {n} min",
+   "ended": "Fermé depuis {t}",
+   "opens": "Ouvre à {t}",
+   "deskLeft": "La billetterie ferme à {t}, dans {n} min",
+   "deskEnded": "Billetterie fermée depuis {t}",
+   "deskOpens": "La billetterie ouvre à {t}",
+   "door": "À vérifier sur place",
+   "ticket": "Billet",
+   "hours": "Ouvert",
+   "desk": "Billetterie",
+   "closed": "Fermé",
+   "every": "Ouvert tous les jours",
+   "checked": "Vérifié le {d}",
+   "dated": "page du {d}",
+   "official": "Page officielle",
+   "history": "À propos de ce lieu",
+   "close": "Fermer la promenade",
+   "mini": "Petite carte : la promenade est dans la vieille ville",
+   "map": "Voir sur la carte"
+  }
+ },
+ "walks": [
+  {
+   "id": "old-city",
+   "city": "istanbul",
+   "name": {
+    "en": "Old City walk",
+    "tr": "Tarihî Yarımada yürüyüşü",
+    "ar": "جولة المدينة القديمة",
+    "fr": "Promenade dans la vieille ville"
+   },
+   "corner": [40.965, 28.92, 41.075, 29.07],
+   "routes": {
+    "main": {
+     "stops": [
+      "hip",
+      "blue",
+      "cis",
+      "hag",
+      "top",
+      "gul",
+      "spi"
+     ],
+     "use": {
+      "en": "Use the usual walk",
+      "tr": "Normal yürüyüşü kullan",
+      "ar": "استخدم الجولة المعتادة",
+      "fr": "Prendre la promenade habituelle"
+     }
+    },
+    "tue": {
+     "stops": [
+      "hip",
+      "blue",
+      "hag",
+      "cis",
+      "baz",
+      "spi"
+     ],
+     "use": {
+      "en": "Use the Tuesday walk (no Topkapı)",
+      "tr": "Salı yürüyüşünü kullan (Topkapı yok)",
+      "ar": "استخدم جولة الثلاثاء (بلا توبكابي)",
+      "fr": "Prendre la promenade du mardi (sans Topkapı)"
+     }
+    }
+   },
+   "stops": {
+    "hip": {
+     "at": [41.006, 28.9754],
+     "side": "left",
+     "name": {
+      "en": "Hippodrome",
+      "tr": "Sultanahmet Meydanı (Hipodrom)",
+      "ar": "ميدان السباق",
+      "fr": "Hippodrome"
+     },
+     "kind": {
+      "en": "Open square, no ticket",
+      "tr": "Açık meydan, bilet yok",
+      "ar": "ساحة مفتوحة، بلا تذكرة",
+      "fr": "Place ouverte, sans billet"
+     },
+     "text": {
+      "en": "Chariots raced here when the city was Constantinople. The Egyptian obelisk and the bronze Serpent Column still stand along the middle of the track.",
+      "tr": "Şehir Konstantinopolis iken burada at arabaları yarışırdı. Mısır dikilitaşı ile tunç Yılanlı Sütun hâlâ pistin orta çizgisinde duruyor.",
+      "ar": "هنا كانت تتسابق العربات حين كانت المدينة تُسمى القسطنطينية. وما زالت المسلة المصرية وعمود الثعابين البرونزي في منتصف المضمار.",
+      "fr": "Les chars couraient ici quand la ville s’appelait Constantinople. L’obélisque égyptien et la colonne Serpentine en bronze se dressent toujours au milieu de la piste."
+     },
+     "about": "https://www.fatih.bel.tr/en/main/pages/istanbul-on-seven-hills/580"
+    },
+    "blue": {
+     "at": [41.00491, 28.97677],
+     "side": "right",
+     "mosque": true,
+     "name": {
+      "en": "Blue Mosque",
+      "tr": "Sultanahmet Camii",
+      "ar": "الجامع الأزرق (السلطان أحمد)",
+      "fr": "Mosquée bleue"
+     },
+     "kind": {
+      "en": "Mosque in use: visits stop at prayer times",
+      "tr": "İbadete açık cami: namaz vakitlerinde ziyaret durur",
+      "ar": "مسجد عامر: تتوقف الزيارة وقت الصلاة",
+      "fr": "Mosquée en activité : visites suspendues aux heures de prière"
+     },
+     "text": {
+      "en": "Sultan Ahmed’s mosque, known for its six minarets. Nobody had built one that way before. Follow the signs for visitors: worshippers use another door.",
+      "tr": "Altı minaresiyle tanınan Sultan Ahmed’in camisi; daha önce böylesi denenmemişti. Ziyaretçi tabelalarını izleyin: ibadet için gelenler başka kapıyı kullanır.",
+      "ar": "جامع السلطان أحمد المعروف بمآذنه الست، ولم يُبنَ مثله من قبل. اتبع لافتات الزوار: للمصلين باب آخر.",
+      "fr": "La mosquée du sultan Ahmed, connue pour ses six minarets, du jamais vu à l’époque. Suivez les panneaux pour visiteurs : les fidèles entrent par une autre porte."
+     },
+     "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/sultanahmet-camii"
+    },
+    "cis": {
+     "at": [41.00842, 28.97797],
+     "side": "left",
+     "name": {
+      "en": "Basilica Cistern",
+      "tr": "Yerebatan Sarnıcı",
+      "ar": "صهريج البازيليك (يرباتان)",
+      "fr": "Citerne Basilique"
+     },
+     "text": {
+      "en": "An underground water store from the time of Emperor Justinian, with 336 columns rising out of the water. Cards only, no cash, and you go down by stairs.",
+      "tr": "İmparator Justinianus döneminden kalma yer altı su deposu; 336 sütun sudan yükselir. Yalnızca kartla ödenir, nakit geçmez; merdivenle inilir.",
+      "ar": "خزان مياه تحت الأرض من عهد الإمبراطور جستنيان، ترتفع فيه 336 عمودًا من الماء. الدفع بالبطاقة فقط بلا نقد، والنزول بالدرج.",
+      "fr": "Un réservoir souterrain du temps de l’empereur Justinien : 336 colonnes sortent de l’eau. Carte bancaire seulement, pas d’espèces, et on descend par un escalier."
+     },
+     "about": "https://yerebatansarnici.gov.tr/en/",
+     "price": {
+      "tl": 2250,
+      "src": "https://yerebatansarnici.gov.tr/en/buy-ticket/",
+      "on": "2026-12-23",
+      "by": "2027-03-23"
+     },
+     "hours": {
+      "o": "09:00",
+      "c": "18:00",
+      "daily": true,
+      "src": "https://yerebatansarnici.gov.tr/en/buy-ticket/",
+      "on": "2026-12-23",
+      "by": "2027-03-23"
+     }
+    },
+    "hag": {
+     "at": [41.00842, 28.98085],
+     "side": "right",
+     "mosque": true,
+     "name": {
+      "en": "Hagia Sophia",
+      "tr": "Ayasofya",
+      "ar": "آيا صوفيا",
+      "fr": "Sainte-Sophie"
+     },
+     "kind": {
+      "en": "Visitors’ ticket: check the price at the door",
+      "tr": "Ziyaretçi bileti: fiyatı kapıda sorun",
+      "ar": "تذكرة للزوار: اسأل عن السعر عند الباب",
+      "fr": "Billet visiteur : prix à vérifier sur place"
+     },
+     "text": {
+      "en": "The great church of 537, later a mosque, then a museum from 1934, and a mosque again since 2020. The visitors’ entrance is on the side that faces Topkapı’s outer gate; the other door is for prayer.",
+      "tr": "537’nin büyük kilisesi; sonra cami, 1934’te müze, 2020’den beri yeniden cami. Ziyaretçi girişi Topkapı’nın dış kapısına bakan taraftadır; diğer kapı ibadet içindir.",
+      "ar": "الكنيسة العظيمة التي اكتملت عام 537، ثم مسجد، ثم متحف منذ 1934، ومسجد من جديد منذ 2020. مدخل الزوار من الجهة المقابلة لباب توبكابي الخارجي، أما الباب الآخر فللصلاة.",
+      "fr": "La grande église de 537, devenue mosquée, puis musée en 1934, et de nouveau mosquée depuis 2020. L’entrée des visiteurs est du côté de la porte extérieure de Topkapı ; l’autre porte est réservée à la prière."
+     },
+     "about": "https://ayasofyacamii.gov.tr/en/ayasofya-tarihi"
+    },
+    "top": {
+     "at": [41.01132, 28.98312],
+     "side": "right",
+     "name": {
+      "en": "Topkapı Palace",
+      "tr": "Topkapı Sarayı",
+      "ar": "قصر توبكابي",
+      "fr": "Palais de Topkapı"
+     },
+     "text": {
+      "en": "The palace Mehmed the Conqueror built after taking the city, and every sultan after him added to. The ticket also covers the Harem and Hagia Irene, so allow a few hours.",
+      "tr": "Fatih Sultan Mehmed’in fetihten sonra yaptırdığı, sonraki padişahların eklediği saray. Bilet Harem ve Aya İrini’yi de kapsar; birkaç saat ayırın.",
+      "ar": "القصر الذي بناه محمد الفاتح بعد فتح المدينة وأضاف إليه السلاطين من بعده. تشمل التذكرة الحرم وآيا إيريني، فخصّص له بضع ساعات.",
+      "fr": "Le palais bâti par Mehmed le Conquérant après la prise de la ville, agrandi par les sultans suivants. Le billet comprend le Harem et Sainte-Irène : prévoyez quelques heures."
+     },
+     "about": "https://www.millisaraylar.gov.tr/Lokasyon/2/topkapi-sarayi",
+     "price": {
+      "tl": 2750,
+      "src": "https://www.millisaraylar.gov.tr/Lokasyon/2/topkapi-sarayi",
+      "on": "2026-12-23",
+      "by": "2027-03-23"
+     },
+     "hours": {
+      "o": "09:00",
+      "c": "17:00",
+      "desk": true,
+      "src": "https://www.millisaraylar.gov.tr/Lokasyon/2/topkapi-sarayi",
+      "on": "2026-12-23",
+      "by": "2027-03-23"
+     },
+     "shutDays": [2],
+     "shutHol": [
+      "newyear",
+      "ramazan1"
+     ]
+    },
+    "gul": {
+     "at": [41.0134, 28.9814],
+     "side": "right",
+     "name": {
+      "en": "Gülhane Park",
+      "tr": "Gülhane Parkı",
+      "ar": "حديقة غولهانه",
+      "fr": "Parc de Gülhane"
+     },
+     "kind": {
+      "en": "City park",
+      "tr": "Şehir parkı",
+      "ar": "حديقة عامة",
+      "fr": "Parc public"
+     },
+     "text": {
+      "en": "Once part of the palace grounds, a public park since 1912. A good place to sit in the shade before the walk down to the Spice Bazaar.",
+      "tr": "Bir zamanlar sarayın bahçesiydi, 1912’den beri halka açık park. Mısır Çarşısı’na inmeden önce gölgede oturmak için iyi bir yer.",
+      "ar": "كانت جزءًا من حدائق القصر، وصارت حديقة عامة منذ 1912. مكان جيد للجلوس في الظل قبل النزول إلى السوق المصري.",
+      "fr": "Ancien jardin du palais, parc public depuis 1912. Un bon endroit pour s’asseoir à l’ombre avant de descendre au Bazar égyptien."
+     },
+     "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/gulhane-parki"
+    },
+    "baz": {
+     "at": [41.01009, 28.96995],
+     "side": "left",
+     "name": {
+      "en": "Grand Bazaar",
+      "tr": "Kapalıçarşı",
+      "ar": "البازار الكبير",
+      "fr": "Grand Bazar"
+     },
+     "kind": {
+      "en": "Market: thousands of shops",
+      "tr": "Çarşı: binlerce dükkân",
+      "ar": "سوق: آلاف المتاجر",
+      "fr": "Marché : des milliers de boutiques"
+     },
+     "text": {
+      "en": "One of the oldest and largest covered markets in the world, begun in 1461 to bring in money for Hagia Sophia. You go in by the Nuruosmaniye Gate.",
+      "tr": "Dünyanın en eski ve en büyük kapalı çarşılarından biri; 1461’de Ayasofya’ya gelir sağlamak için kuruldu. Nuruosmaniye Kapısı’ndan girersiniz.",
+      "ar": "من أقدم الأسواق المسقوفة في العالم وأكبرها، بدأ بناؤه عام 1461 ليكون ريعه لآيا صوفيا. الدخول من باب نور عثمانية.",
+      "fr": "L’un des plus anciens et des plus grands marchés couverts du monde, commencé en 1461 pour financer Sainte-Sophie. On entre par la porte Nuruosmaniye."
+     },
+     "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/kapalicarsi",
+     "hours": {
+      "o": "08:30",
+      "c": "19:00",
+      "src": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/kapalicarsi",
+      "on": "2026-12-23",
+      "by": "2027-03-23",
+      "pub": "2024-06-13"
+     },
+     "shutDays": [0],
+     "shutHol": [
+      "ramazan",
+      "kurban"
+     ]
+    },
+    "spi": {
+     "at": [41.01576, 28.97184],
+     "side": "left",
+     "name": {
+      "en": "Spice Bazaar",
+      "tr": "Mısır Çarşısı",
+      "ar": "السوق المصري (سوق التوابل)",
+      "fr": "Bazar égyptien (aux épices)"
+     },
+     "kind": {
+      "en": "Market: spices, sweets, tea",
+      "tr": "Çarşı: baharat, lokum, çay",
+      "ar": "سوق: توابل وحلويات وشاي",
+      "fr": "Marché : épices, douceurs, thé"
+     },
+     "text": {
+      "en": "Finished in 1664 to pay for the upkeep of the New Mosque next door. Eminönü’s ferries and the T1 tram are a short walk away.",
+      "tr": "Yanındaki Yeni Cami’nin giderlerini karşılamak için 1664’te tamamlandı. Eminönü vapurları ve T1 tramvayı kısa bir yürüyüş uzaklıkta.",
+      "ar": "اكتمل عام 1664 ليكون ريعه للجامع الجديد المجاور. عبّارات أمينونو وترام T1 على مسافة قصيرة سيرًا.",
+      "fr": "Achevé en 1664 pour entretenir la Nouvelle Mosquée voisine. Les ferrys d’Eminönü et le tram T1 sont à quelques pas."
+     },
+     "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/misir-carsisi",
+     "hours": {
+      "o": "08:00",
+      "c": "19:30",
+      "src": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulda-gorulmesi-gereken-tarihi-carsilar",
+      "on": "2026-12-23",
+      "by": "2027-03-23",
+      "pub": "2022-07-01"
+     },
+     "shutDays": [],
+     "shutHol": [
+      "ramazan",
+      "kurban",
+      "republic"
+     ]
+    }
+   },
+   "legs": {
+    "hip-blue": { "m": 230, "p": [[41.00602,28.9754],[41.00601,28.97546],[41.00597,28.97551],[41.0059,28.97552],[41.00588,28.9755],[41.00584,28.97556],[41.00556,28.97529],[41.00542,28.97552],[41.00552,28.97583],[41.00487,28.97673],[41.00491,28.97677]] },
+    "hip-cis": { "m": 418, "p": [[41.00602,28.9754],[41.00599,28.97549],[41.00706,28.97662],[41.00704,28.97668],[41.00706,28.97674],[41.00704,28.97678],[41.00779,28.97754],[41.00779,28.97775],[41.00783,28.97795],[41.00791,28.97816],[41.00799,28.97827],[41.00815,28.97837],[41.00845,28.97802],[41.00842,28.97797]] },
+    "hip-hag": { "m": 656, "p": [[41.00602,28.9754],[41.00599,28.97549],[41.00706,28.97662],[41.00704,28.97668],[41.00706,28.97674],[41.00699,28.97687],[41.00722,28.97709],[41.00718,28.97716],[41.00733,28.97734],[41.00748,28.97776],[41.00766,28.97817],[41.00761,28.97826],[41.00765,28.97844],[41.00764,28.97852],[41.0076,28.97861],[41.00779,28.97873],[41.00803,28.97892],[41.00755,28.97982],[41.008,28.98026],[41.00798,28.9803],[41.00838,28.98067],[41.00833,28.98077],[41.00842,28.98085]] },
+    "hip-top": { "m": 1048, "p": [[41.00602,28.9754],[41.00599,28.97549],[41.00706,28.97662],[41.00704,28.97668],[41.00706,28.97674],[41.00699,28.97687],[41.00732,28.97719],[41.00727,28.97726],[41.00733,28.97734],[41.00748,28.97776],[41.00766,28.97817],[41.00761,28.97826],[41.00765,28.97844],[41.00764,28.97852],[41.0076,28.97861],[41.00762,28.97862],[41.00744,28.97899],[41.00749,28.97903],[41.00747,28.97905],[41.00757,28.97914],[41.00728,28.97967],[41.00772,28.98018],[41.00802,28.98057],[41.0083,28.981],[41.00847,28.9813],[41.00902,28.98191],[41.00922,28.98166],[41.00959,28.98184],[41.01047,28.98232],[41.01132,28.98312]] },
+    "hip-gul": { "m": 1044, "p": [[41.00602,28.9754],[41.00599,28.97549],[41.00706,28.97662],[41.00704,28.97668],[41.00706,28.97674],[41.00704,28.97678],[41.00779,28.97754],[41.00779,28.97775],[41.00783,28.97795],[41.00791,28.97816],[41.00802,28.97831],[41.00822,28.97845],[41.00823,28.97848],[41.0085,28.97861],[41.01052,28.97882],[41.01063,28.97898],[41.011,28.97923],[41.01117,28.97922],[41.01132,28.97929],[41.01155,28.97928],[41.01178,28.97945],[41.01204,28.97984],[41.0128,28.98062],[41.01303,28.98092],[41.01322,28.98148],[41.01331,28.98156]] },
+    "hip-spi": { "m": 1359, "p": [[41.00602,28.9754],[41.00599,28.97531],[41.00606,28.97517],[41.00644,28.97552],[41.00704,28.97615],[41.00707,28.9761],[41.00727,28.97629],[41.00752,28.97589],[41.0076,28.97583],[41.00769,28.9758],[41.00784,28.9758],[41.00803,28.97589],[41.00811,28.9759],[41.00815,28.97548],[41.00833,28.97547],[41.00848,28.97531],[41.00863,28.9753],[41.00893,28.97511],[41.00902,28.97513],[41.0097,28.97506],[41.01029,28.97497],[41.01041,28.97493],[41.01073,28.97491],[41.01078,28.97497],[41.011,28.97466],[41.01123,28.97423],[41.01156,28.97373],[41.01183,28.9734],[41.01211,28.9731],[41.01227,28.97304],[41.01296,28.97305],[41.01304,28.97298],[41.01327,28.97287],[41.01372,28.97222],[41.01371,28.97214],[41.01395,28.97188],[41.01454,28.97175],[41.01458,28.97129],[41.01483,28.97126],[41.01506,28.97143],[41.01562,28.97178],[41.01574,28.97188],[41.01576,28.97184]] },
+    "blue-cis": { "m": 558, "p": [[41.00491,28.97677],[41.00487,28.97673],[41.00556,28.97578],[41.00585,28.97617],[41.00597,28.97597],[41.00661,28.97662],[41.0073,28.97721],[41.00732,28.97719],[41.00749,28.9774],[41.00772,28.9779],[41.00786,28.97816],[41.00802,28.9783],[41.00815,28.97837],[41.00845,28.97802],[41.00842,28.97797]] },
+    "blue-hag": { "m": 772, "p": [[41.00491,28.97677],[41.00487,28.97673],[41.00556,28.97578],[41.00608,28.97647],[41.00641,28.97683],[41.00611,28.9773],[41.00671,28.97795],[41.00655,28.97824],[41.00675,28.97841],[41.00653,28.97883],[41.00772,28.98018],[41.00802,28.98057],[41.0083,28.981],[41.00842,28.98085]] },
+    "blue-top": { "m": 1160, "p": [[41.00491,28.97677],[41.00487,28.97673],[41.00556,28.97578],[41.00608,28.97647],[41.00641,28.97683],[41.00611,28.9773],[41.00671,28.97795],[41.00655,28.97824],[41.00675,28.97841],[41.00653,28.97883],[41.00772,28.98018],[41.00802,28.98057],[41.0083,28.981],[41.00847,28.9813],[41.00902,28.98191],[41.00922,28.98166],[41.00959,28.98184],[41.01047,28.98232],[41.01132,28.98312]] },
+    "blue-gul": { "m": 1183, "p": [[41.00491,28.97677],[41.00487,28.97673],[41.00556,28.97578],[41.00585,28.97617],[41.00597,28.97597],[41.00661,28.97662],[41.0073,28.97721],[41.00732,28.97719],[41.00749,28.9774],[41.00772,28.9779],[41.00786,28.97816],[41.00802,28.97831],[41.00822,28.97845],[41.00823,28.97848],[41.0085,28.97861],[41.01052,28.97882],[41.01063,28.97898],[41.011,28.97923],[41.01117,28.97922],[41.01132,28.97929],[41.01155,28.97928],[41.01178,28.97945],[41.01204,28.97984],[41.0128,28.98062],[41.01303,28.98092],[41.01322,28.98148],[41.01331,28.98156]] },
+    "blue-spi": { "m": 1548, "p": [[41.00491,28.97677],[41.00487,28.97673],[41.00556,28.97578],[41.00585,28.97617],[41.0063,28.97539],[41.00704,28.97615],[41.00707,28.9761],[41.00727,28.97629],[41.00752,28.97589],[41.0076,28.97583],[41.00769,28.9758],[41.00784,28.9758],[41.00803,28.97589],[41.00811,28.9759],[41.00815,28.97548],[41.00833,28.97547],[41.00848,28.97531],[41.00863,28.9753],[41.00893,28.97511],[41.00902,28.97513],[41.0097,28.97506],[41.01029,28.97497],[41.01041,28.97493],[41.01073,28.97491],[41.01078,28.97497],[41.011,28.97466],[41.01123,28.97423],[41.01156,28.97373],[41.01183,28.9734],[41.01211,28.9731],[41.01227,28.97304],[41.01296,28.97305],[41.01304,28.97298],[41.01327,28.97287],[41.01372,28.97222],[41.01371,28.97214],[41.01395,28.97188],[41.01454,28.97175],[41.01458,28.97129],[41.01483,28.97126],[41.01506,28.97143],[41.01562,28.97178],[41.01574,28.97188],[41.01576,28.97184]] },
+    "cis-hag": { "m": 337, "p": [[41.00842,28.97797],[41.00845,28.97802],[41.00828,28.97822],[41.0083,28.97826],[41.00822,28.97845],[41.00822,28.97858],[41.00755,28.97982],[41.008,28.98026],[41.00798,28.9803],[41.00838,28.98067],[41.00833,28.98077],[41.00842,28.98085]] },
+    "cis-top": { "m": 739, "p": [[41.00842,28.97797],[41.00845,28.97802],[41.00828,28.97822],[41.0083,28.97826],[41.00822,28.97845],[41.00822,28.97858],[41.00749,28.97991],[41.00802,28.98057],[41.0083,28.981],[41.00847,28.9813],[41.00902,28.98191],[41.00922,28.98166],[41.00959,28.98184],[41.01047,28.98232],[41.01132,28.98312]] },
+    "cis-gul": { "m": 719, "p": [[41.00842,28.97797],[41.00845,28.97802],[41.00828,28.97822],[41.0083,28.97826],[41.00822,28.97845],[41.00823,28.97848],[41.0085,28.97861],[41.01052,28.97882],[41.01063,28.97898],[41.011,28.97923],[41.01117,28.97922],[41.01132,28.97929],[41.01155,28.97928],[41.01166,28.97936],[41.01178,28.97945],[41.01204,28.97984],[41.0128,28.98062],[41.01303,28.98092],[41.01322,28.98148],[41.01331,28.98156]] },
+    "cis-spi": { "m": 1193, "p": [[41.00842,28.97797],[41.00845,28.97802],[41.00828,28.97822],[41.00837,28.97839],[41.00846,28.97843],[41.00857,28.97846],[41.01002,28.97864],[41.01047,28.97866],[41.0108,28.97816],[41.01091,28.97805],[41.011,28.97801],[41.01187,28.97831],[41.01308,28.97617],[41.01382,28.97498],[41.0141,28.97519],[41.01449,28.97449],[41.01484,28.97377],[41.01529,28.97256],[41.01545,28.97228],[41.01576,28.97184]] },
+    "hag-top": { "m": 426, "p": [[41.00842,28.98085],[41.0083,28.981],[41.00839,28.98116],[41.00847,28.9813],[41.00902,28.98191],[41.00922,28.98166],[41.00959,28.98184],[41.01047,28.98232],[41.01132,28.98312]] },
+    "hag-gul": { "m": 733, "p": [[41.00842,28.98085],[41.00849,28.98092],[41.00852,28.98084],[41.00872,28.98102],[41.00881,28.98102],[41.00882,28.98104],[41.00956,28.97993],[41.00973,28.97961],[41.00992,28.97945],[41.01011,28.97936],[41.01041,28.97899],[41.01046,28.97882],[41.01052,28.97882],[41.01063,28.97898],[41.011,28.97923],[41.01117,28.97922],[41.01132,28.97929],[41.01155,28.97928],[41.01178,28.97945],[41.01204,28.97984],[41.0128,28.98062],[41.01303,28.98092],[41.01322,28.98148],[41.01331,28.98156]] },
+    "hag-spi": { "m": 1236, "p": [[41.00842,28.98085],[41.00849,28.98092],[41.00852,28.98084],[41.00872,28.98102],[41.00883,28.98103],[41.00956,28.97993],[41.00973,28.97961],[41.00992,28.97945],[41.01011,28.97936],[41.01023,28.97922],[41.01041,28.97899],[41.01046,28.97882],[41.01052,28.97882],[41.01091,28.9782],[41.01097,28.97817],[41.01108,28.97817],[41.01184,28.97837],[41.01186,28.9783],[41.01187,28.97831],[41.01308,28.97617],[41.01382,28.97498],[41.0141,28.97519],[41.01449,28.97449],[41.01484,28.97377],[41.01529,28.97256],[41.01545,28.97228],[41.01576,28.97184]] },
+    "top-gul": { "m": 803, "p": [[41.01132,28.98312],[41.01103,28.98285],[41.01102,28.98273],[41.01054,28.98174],[41.01072,28.98129],[41.01097,28.98078],[41.01115,28.98015],[41.01116,28.98006],[41.0111,28.97989],[41.01063,28.97898],[41.011,28.97923],[41.01117,28.97922],[41.01132,28.97929],[41.01155,28.97928],[41.01178,28.97945],[41.01204,28.97984],[41.0128,28.98062],[41.01303,28.98092],[41.01322,28.98148],[41.01331,28.98156]] },
+    "top-spi": { "m": 1341, "p": [[41.01132,28.98312],[41.01103,28.98285],[41.01102,28.98273],[41.01054,28.98174],[41.01072,28.98129],[41.01097,28.98078],[41.01115,28.98015],[41.01116,28.98006],[41.0111,28.97989],[41.01065,28.97903],[41.01063,28.97898],[41.01067,28.97891],[41.01056,28.97875],[41.01085,28.97828],[41.01091,28.9782],[41.01097,28.97817],[41.01108,28.97817],[41.01184,28.97837],[41.01186,28.9783],[41.01187,28.97831],[41.01308,28.97617],[41.01382,28.97498],[41.0141,28.97519],[41.01449,28.97449],[41.01484,28.97377],[41.01529,28.97256],[41.01545,28.97228],[41.01576,28.97184]] },
+    "gul-spi": { "m": 1027, "p": [[41.01331,28.98156],[41.01322,28.98148],[41.01303,28.98092],[41.0128,28.98062],[41.01261,28.98044],[41.01241,28.98021],[41.01225,28.97937],[41.01229,28.9794],[41.0124,28.97896],[41.01246,28.97884],[41.01249,28.97866],[41.01239,28.97844],[41.01253,28.97837],[41.01266,28.97819],[41.01245,28.97793],[41.01274,28.97752],[41.01312,28.97691],[41.01387,28.9758],[41.01399,28.97543],[41.01411,28.97515],[41.01449,28.97449],[41.01484,28.97377],[41.01529,28.97256],[41.01545,28.97228],[41.01576,28.97184]] },
+    "hip-baz": { "m": 884, "p": [[41.00602,28.9754],[41.00599,28.97531],[41.00606,28.97517],[41.00644,28.97552],[41.00704,28.97615],[41.00726,28.9758],[41.00768,28.97502],[41.00784,28.97463],[41.00784,28.97456],[41.00811,28.97444],[41.00815,28.97445],[41.00821,28.97346],[41.0083,28.97245],[41.00831,28.97239],[41.00839,28.9724],[41.00847,28.9716],[41.00846,28.97154],[41.00873,28.97136],[41.00872,28.97132],[41.00941,28.97114],[41.00935,28.97075],[41.00962,28.97],[41.01,28.97],[41.01009,28.96995]] },
+    "blue-baz": { "m": 950, "p": [[41.00491,28.97677],[41.00487,28.97673],[41.00552,28.97583],[41.00542,28.97552],[41.00563,28.97518],[41.00568,28.97519],[41.00572,28.97515],[41.00572,28.97508],[41.0057,28.97506],[41.00578,28.97488],[41.00571,28.9748],[41.00646,28.97339],[41.00655,28.97317],[41.00661,28.97318],[41.00662,28.97287],[41.00656,28.97274],[41.00713,28.97214],[41.00769,28.97164],[41.00785,28.97155],[41.00837,28.97159],[41.00873,28.97136],[41.00872,28.97132],[41.00941,28.97114],[41.00935,28.97075],[41.00962,28.97],[41.01,28.97],[41.01009,28.96995]] },
+    "hag-cis": { "m": 337, "p": [[41.00842,28.98085],[41.00833,28.98077],[41.00838,28.98067],[41.00798,28.9803],[41.008,28.98026],[41.00755,28.97982],[41.00822,28.97858],[41.00822,28.97845],[41.0083,28.97826],[41.00828,28.97822],[41.00845,28.97802],[41.00842,28.97797]] },
+    "hag-baz": { "m": 1166, "p": [[41.00842,28.98085],[41.00833,28.98077],[41.00838,28.98067],[41.00798,28.9803],[41.008,28.98026],[41.00755,28.97982],[41.00822,28.97858],[41.00822,28.97845],[41.0083,28.97826],[41.00824,28.97816],[41.00812,28.97812],[41.00798,28.97801],[41.00792,28.97784],[41.0079,28.97771],[41.0079,28.9775],[41.00803,28.97641],[41.00811,28.9759],[41.00818,28.97519],[41.00838,28.97246],[41.00847,28.9716],[41.00846,28.97154],[41.00873,28.97136],[41.00872,28.97132],[41.00941,28.97114],[41.00935,28.97075],[41.00962,28.97],[41.01,28.97],[41.01009,28.96995]] },
+    "cis-baz": { "m": 857, "p": [[41.00842,28.97797],[41.00854,28.97783],[41.00841,28.97766],[41.00824,28.97756],[41.0082,28.97641],[41.00803,28.97641],[41.00811,28.9759],[41.00818,28.97519],[41.00838,28.97246],[41.00847,28.9716],[41.00846,28.97154],[41.00873,28.97136],[41.00872,28.97132],[41.00941,28.97114],[41.00935,28.97075],[41.00962,28.97],[41.01,28.97],[41.01009,28.96995]] },
+    "baz-spi": { "m": 729, "p": [[41.01009,28.96995],[41.01064,28.96978],[41.01065,28.96981],[41.01111,28.9697],[41.0112,28.96993],[41.01135,28.97012],[41.01167,28.97042],[41.01201,28.97061],[41.01262,28.97055],[41.01322,28.97042],[41.01326,28.97072],[41.01366,28.97066],[41.01399,28.97064],[41.01402,28.97086],[41.01414,28.97086],[41.01418,28.9709],[41.01429,28.9709],[41.01464,28.97099],[41.01483,28.97126],[41.01506,28.97143],[41.01562,28.97178],[41.01574,28.97188],[41.01576,28.97184]] }
+   },
+   "mini": {
+    "w": 100,
+    "h": 97,
+    "d": "M0 0h83M92 0h8M0 1h30M31 1h52M90 1h10M0 2h18M19 2h11M31 2h52M90 2h10M0 3h84M91 3h1M93 3h7M0 4h16M17 4h12M30 4h54M91 4h9M0 5h15M16 5h12M29 5h55M91 5h9M0 6h23M24 6h2M27 6h57M91 6h9M0 7h82M91 7h9M0 8h22M23 8h58M91 8h9M0 9h16M17 9h1M19 9h62M90 9h10M0 10h17M18 10h63M89 10h11M0 11h17M18 11h62M88 11h12M0 12h17M18 12h60M88 12h12M0 13h17M19 13h59M89 13h11M0 14h18M19 14h59M89 14h11M0 15h18M19 15h58M89 15h11M0 16h15M19 16h58M88 16h12M0 17h13M18 17h47M66 17h11M88 17h12M0 18h12M13 18h1M16 18h61M88 18h1M90 18h10M0 19h12M14 19h62M88 19h12M0 20h10M11 20h1M13 20h63M88 20h12M0 21h10M13 21h63M88 21h12M0 22h10M13 22h61M88 22h12M0 23h11M13 23h60M88 23h12M0 24h12M13 24h57M71 24h1M86 24h14M0 25h12M14 25h54M85 25h15M0 26h12M15 26h51M83 26h17M0 27h12M17 27h48M82 27h18M0 28h13M18 28h45M80 28h20M0 29h15M19 29h41M78 29h22M0 30h17M19 30h38M77 30h23M0 31h17M20 31h36M76 31h24M0 32h17M20 32h33M74 32h5M80 32h20M0 33h18M21 33h30M73 33h27M0 34h19M21 34h29M72 34h28M0 35h20M22 35h27M71 35h29M0 36h20M27 36h22M70 36h30M0 37h20M28 37h21M69 37h31M0 38h20M30 38h17M67 38h33M0 39h22M31 39h16M65 39h35M0 40h22M31 40h15M65 40h35M0 41h25M31 41h1M33 41h13M63 41h37M0 42h26M31 42h13M63 42h37M0 43h26M31 43h11M60 43h40M0 44h27M32 44h9M59 44h41M0 45h28M32 45h8M58 45h42M0 46h29M33 46h6M58 46h42M0 47h29M58 47h42M0 48h31M58 48h42M0 49h33M59 49h41M0 50h36M59 50h41M0 51h38M41 51h4M60 51h40M0 52h45M60 52h40M0 53h45M61 53h39M0 54h45M61 54h39M0 55h45M61 55h39M0 56h45M60 56h40M0 57h45M58 57h1M60 57h40M0 58h45M59 58h41M0 59h44M60 59h40M0 60h44M58 60h42M0 61h43M59 61h31M91 61h9M0 62h42M62 62h38M0 63h41M62 63h38M0 64h22M24 64h3M33 64h7M61 64h39M0 65h11M12 65h10M28 65h2M61 65h39M0 66h10M12 66h10M64 66h36M0 67h9M13 67h13M65 67h35M0 68h9M14 68h7M66 68h34M0 69h9M16 69h3M65 69h35M0 70h8M69 70h31M0 71h7M69 71h31M0 72h6M68 72h32M0 73h5M6 73h1M64 73h1M68 73h32M0 74h5M65 74h35M0 75h4M65 75h35M0 76h4M65 76h35M66 77h34M66 78h34M67 79h33M67 80h33M67 81h33M67 82h8M76 82h1M78 82h22M67 83h7M77 83h23M67 84h3M78 84h22M79 85h21M77 86h1M79 86h21M80 87h20M79 88h21M78 89h22M78 90h22M75 91h1M79 91h21M75 92h2M79 92h21M75 93h8M86 93h14M74 94h3M80 94h3M88 94h12M75 95h2M80 95h3M89 95h11M80 96h1M90 96h10",
+    "at": [33.3, 52.4, 42.1, 62]
+   }
+  }
+ ]
+}

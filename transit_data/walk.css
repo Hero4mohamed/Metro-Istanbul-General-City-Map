@@ -1,0 +1,41 @@
+/* The tourist walk (V6.3, walk.js): the panel, the numbered dots and the line. Fetched with walk.js the first time a walk is opened. */
+body{--wk:#D62839;--wk-done:#1E8557;--wk-case:#FFFFFF;}      /* the same on every map */
+.wk{color:var(--text);}
+body.mobile #walkPanel{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+body:not(.mobile) .wk{display:none;position:fixed;left:14px;bottom:14px;width:340px;max-height:min(calc(100vh - 290px),640px);overflow:auto;z-index:1001;padding:14px;}
+body:not(.mobile) .wk.show{display:block;animation:su .24s var(--ease);}
+.wk-top{display:flex;align-items:center;gap:9px;}
+.wk-top b{font:700 15px var(--display);} .wk-top span{margin-inline-start:auto;font-size:11.5px;color:var(--muted);}
+.wk-x{width:32px;height:32px;border:1px solid var(--stroke-2);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer;}
+.wk-big,.wk-row{display:flex;align-items:center;gap:11px;width:100%;padding:9px 0;border:0;background:none;color:var(--text);font-family:var(--font);text-align:start;cursor:pointer;}
+.wk-big span,.wk-row span{flex:1;min-width:0;} .wk-big b{display:block;font-size:16px;} .wk-row b{display:block;font-size:13.5px;}
+.wk-big small,.wk-row small{display:block;margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--muted);} .wk small.hot{color:var(--warn-ink);font-weight:700;}
+.wk-big em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.wk-row.skip b{text-decoration:line-through;color:var(--muted);}
+.wk-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--r-round);border:2px solid var(--wk-case);background:var(--wk);color:var(--wk-case);font:800 13px var(--font);box-shadow:0 1px 5px rgba(0,0,0,.35);}
+.wk-n.done{background:var(--wk-done);} .wk-n.skip{opacity:.45;}
+.wk-ic{background:none;border:0;} .wk-ic .wk-n{width:30px;height:30px;box-sizing:border-box;} .wk-ic .wk-n.next{transform:scale(1.22);}
+.wk-lb{position:absolute;top:50%;transform:translateY(-50%);color:var(--text);font:800 12px/1.12 var(--font);width:max-content;max-width:86px;text-shadow:0 0 2px var(--obsidian),0 0 2px var(--obsidian),0 0 3px var(--obsidian),0 0 4px var(--obsidian),0 0 6px var(--obsidian);}
+.wk-lb.right{left:35px;text-align:left;} .wk-lb.left{right:35px;text-align:right;}
+body.walk-far .wk-lb{display:none;}
+.wk-acts{display:flex;gap:8px;margin-top:4px;} .wk-acts .btn{margin:0;min-height:44px;}
+.wk-warn{display:flex;gap:8px;margin:10px 0 0;padding:9px 11px;border-radius:11px;background:rgba(var(--warn-rgb),.14);font-size:12px;line-height:1.45;} .wk-warn+.wk-acts{margin-top:8px;}
+.wk-ask{margin:10px 0 8px;font-size:13.5px;}
+.wk-sum{margin:14px 0 2px;font-size:11.5px;color:var(--muted);}
+.wk-list{margin:0;padding:0;list-style:none;} .wk-list li{border-top:1px solid var(--stroke);}
+.wk-det{padding:0 0 13px;font-size:12.5px;line-height:1.55;} .wk-det p{margin:0 0 8px;}
+.wk-det dl{margin:0 0 8px;} .wk-det dl div{display:flex;gap:10px;padding:4px 0;} .wk-det dt{flex:0 0 92px;color:var(--muted);} .wk-det dd{margin:0;font-weight:700;}
+.wk-src{font-size:11.5px;color:var(--muted);} .wk-src .sp-link{display:inline-block;width:auto;min-height:0;margin:0;padding:6px 0;font-size:inherit;}
+.wk-list li{scroll-margin-top:34px;}
+.wk-foot{margin-top:12px;}
+.wk-case,.wk-ln{fill:none;stroke-linecap:round;stroke-linejoin:round;} .wk-case{stroke:var(--wk-case);stroke-width:9px;stroke-opacity:.9;} .wk-ln{stroke:var(--wk);stroke-width:5px;}
+.wk-ln.rest{stroke-opacity:.42;} .wk-ln.done{stroke:var(--wk-done);stroke-opacity:.6;} .wk-ln.next{stroke-width:6px;}
+.walk-mini{display:none;position:fixed;z-index:900;width:74px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--stroke-2);pointer-events:none;}
+body.walk-on .walk-mini{display:block;} .walk-mini svg{display:block;width:100%;}
+.walk-mini path{stroke:var(--muted);stroke-width:1.05;opacity:.55;} .walk-mini rect{fill:none;stroke:var(--wk);stroke-width:3.5;}
+body.mobile .walk-mini{left:14px;top:calc(var(--walk-top,120px) + 8px);} body:not(.mobile) .walk-mini{left:368px;bottom:18px;width:96px;}
+/* the map while a walk is on it: pale streets, faint lines, no other pins */
+body.walk-on .leaflet-tile-pane,body.walk-on .leaflet-overlay-pane,body.walk-on .leaflet-station-pane,body.walk-on .leaflet-vecLabel-pane,body.walk-on .leaflet-marker-pane{transition:opacity .25s;}
+body.walk-on .leaflet-tile-pane{opacity:.62;}
+body.walk-on .leaflet-overlay-pane,body.walk-on .leaflet-station-pane{opacity:.22;pointer-events:none;} body.walk-on .leaflet-overlay-pane *,body.walk-on .leaflet-station-pane *{pointer-events:none !important;}
+body.walk-on .leaflet-marker-pane>:not(.geo-ic){display:none;}

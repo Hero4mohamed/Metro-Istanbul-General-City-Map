@@ -55,9 +55,9 @@ function world({ mobile = true, preset = null, welcome = false } = {}) {
   const openSheet = name => sheets.forEach(s => s.id === 'sheet_' + name ? s.classList.add('open') : s.classList.remove('open'));
   const win = { addEventListener: (t, f) => { if (t === 'popstate') popHandlers.push(f); }, history };
   const MO = function (cb) { observers.push(cb); }; MO.prototype.observe = () => {};
-  const mod = new Function('window', 'document', 'history', 'IS_MOBILE', 'openSheet', 'closeNearby', 'closePassport', 'closeSettings', 'aiShut', 'setTab', 'MutationObserver', 'setTimeout', 'clearTimeout',
+  const mod = new Function('location', 'CITY_ID', 'twShown', 'window', 'document', 'history', 'IS_MOBILE', 'openSheet', 'closeNearby', 'closePassport', 'closeSettings', 'aiShut', 'setTab', 'MutationObserver', 'setTimeout', 'clearTimeout',
     SRC + '\nreturn { NAV, navScope };')(
-    win, document, history, mobile, openSheet,
+    { href: 'https://x.test/' }, 'istanbul', () => false, win, document, history, mobile, openSheet,
     close('nearPanel', 'open'), close('passPanel', 'open'), close('settingsPanel', 'open'), () => body.classList.remove('ai-open'),
     t => { const prev = state.tab; state.tab = t; api.mod.navScope(prev, t); }, MO, setTimeout, clearTimeout);
   api.mod = mod;

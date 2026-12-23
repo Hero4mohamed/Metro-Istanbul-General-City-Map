@@ -26,10 +26,11 @@ function mkSheet(id){
   document.body.appendChild(s);
   if(id==='planner') return s;                 // the planner sheet has three heights and its own dragging (setupPlanSheet)
   /* every other sheet opens at a low height with the map in view above it, and a finger takes it higher or closes it (V4.6.2) */
-  makeDraggable(s, id==='modes' ? 'modes' : 'sheet', () => openSheet(null));
+  makeDraggable(s, id==='modes' || id==='walk' ? id : 'sheet', () => openSheet(null));
   return s;
 }
 function openSheet(name){
+  if(name !== 'walk') twOff();                                  // the tourist walk lasts as long as its sheet (22i-walk.js)
   const wasAlerts = !!(mSheets.alerts && mSheets.alerts.classList.contains('open'));
   for(const k in mSheets){ const on = k===name; if(on && !mSheets[k].classList.contains('open') && mSheets[k].dataset.dragKind) setDragDetent(mSheets[k], 'low', true); mSheets[k].classList.toggle('open', on); }
   /* No sheet dims the map any more (V4.6.2: "I want to see what is happening in the background"): each opens at a low height with
@@ -44,7 +45,7 @@ function openSheet(name){
   if(name==='friends' && typeof friendsOpened==='function') friendsOpened();
   if(name==='profile' && typeof profileOpened==='function') profileOpened();     // V4.7: the profile corner (22f-profile.js)
   if(name!=='friends' && typeof stopFriendPolling==='function') stopFriendPolling();
-  for(const k in mNavBtns){ const on = (name===null || name==='modes' || name==='planner') ? k==='map' : k===name; mNavBtns[k].classList.toggle('on', on); if(on) mNavBtns[k].setAttribute('aria-current','page'); else mNavBtns[k].removeAttribute('aria-current'); }
+  for(const k in mNavBtns){ const on = (name===null || name==='modes' || name==='planner' || name==='walk') ? k==='map' : k===name; mNavBtns[k].classList.toggle('on', on); if(on) mNavBtns[k].setAttribute('aria-current','page'); else mNavBtns[k].removeAttribute('aria-current'); }
   { const nav=document.querySelector('.mnav'); if(nav){ const keys=Object.keys(mNavBtns), i=keys.findIndex(k=>mNavBtns[k].classList.contains('on')); nav.dataset.on = String(Math.max(0, i)); } }
   if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
   /* V4.8.3: opening Alerts marks what is in it as seen (the badge drops); leaving it ends the visit's NEW tags */
@@ -204,6 +205,7 @@ function setupMobile(){
   /* V4.7: the profile (account, friends list, Add friend) is a sheet of its own, opened from the button beside the search box; it has
      no bottom-bar button */
   mSheets.profile.appendChild(document.getElementById('profileBody'));
+  mSheets.walk = mkSheet('walk');                    // V6.3: the tourist walk; walk.js puts its panel in here
   { const seg=document.createElement('div'); seg.className='mode-seg'; seg.id='modeSeg'; seg.setAttribute('role','tablist'); seg.setAttribute('aria-label', t('modesTitle')); seg.setAttribute('data-i18n-aria','modesTitle');
     const kinds=[ ['active','🚇','modeRail', true], ['bus','🚌','modeBus', !!HAS.bus], ['boat','⛴','modeBoat', boatLines.length>0] ];
     kinds.forEach(([tab,icon,key,has])=>{ if(!has) return;

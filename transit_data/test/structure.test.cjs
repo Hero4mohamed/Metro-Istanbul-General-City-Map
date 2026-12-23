@@ -93,7 +93,7 @@ const KEYWORDS = new Set([
 ]);
 
 test('no call to an undefined global', () => {
-  const s = H.codeOnly(H.appScript());   // prose and string bodies are not source
+  const s = H.codeOnly(H.appScript() + '\n' + H.read('transit_data/walk.js'));   // the page, and the walk it fetches later; prose and string bodies are not source
   const declared = new Set();
   const collect = (re) => {
     for (const m of s.matchAll(re)) {
