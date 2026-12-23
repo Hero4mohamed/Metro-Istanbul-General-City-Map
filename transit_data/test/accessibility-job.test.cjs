@@ -88,7 +88,7 @@ test('access: the run writes nothing and exits 2 when İBB is out of reach; writ
 });
 
 test('access: OpenStreetMap is asked through the shared client, and the workflow makes "out of reach" a warning', () => {
-  const s = H.read(FILE), y = H.read('.github/workflows/accessibility.yml');
+  const s = H.read(FILE), y = H.read('.github/workflows/accessibility.yml').replace(/\r\n/g, '\n');
   assert.match(s, /askOverpass\(/);
   assert.doesNotMatch(s, /kumi\.systems/);
   assert.match(y, /"\$code" -eq 2/);
