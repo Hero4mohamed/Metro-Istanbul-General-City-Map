@@ -298,9 +298,9 @@ const jwt = claims => b64u({ alg: 'none' }) + '.' + b64u(claims) + '.sig';
 const SESSION = verified => ({ irn_account: JSON.stringify({ uid: 'uidA', email: 'a@x.test', name: 'Ayşe', verified, refreshToken: 'r1', idToken: jwt({ email_verified: verified }), idExp: Date.now() + 3600e3 }) });
 /* the 22d page code (after SHARE-CORE) up to the favourites file */
 function friendsPage() {
-  const s = APP(), a = s.indexOf('/* ==SHARE-CORE-END== */'), b = s.indexOf('FAVOURITE PLACES (V4.7)');
+  const s = APP(), a = s.indexOf('/* ==SHARE-CORE-END== */'), b = s.indexOf('/* FAVOURITE PLACES (V4.7)');
   assert.ok(a > 0 && b > a, 'the friends page code was not found');
-  return s.slice(a, s.lastIndexOf('/* ====', b));
+  return s.slice(a, b);
 }
 /* the real account + friends + sharing code and the Friends page code, against a fake page and a network that says OK */
 function pageWorld(store = {}, o = {}) {

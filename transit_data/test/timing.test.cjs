@@ -331,7 +331,7 @@ test('a leg that ends at a terminus keeps an estimated arrival', () => {
   /* An operator publishes departures OUT of a terminus, never arrivals INTO it, so there is no
      sequence to align against and legArrival must return null. This is a property of the
      published data; the comment is load-bearing because the null looks like a bug otherwise. */
-  assert.ok(/never arrivals into it/i.test(src),
+  assert.ok(/never arrivals into it/i.test(H.read('transit_data/src/06a-timetable.js')),
     'the note explaining why a terminus alighting cannot be trip-matched has gone');
   assert.ok(/const ta = seqFor\(A\), tb = seqFor\(B\);[\s\S]{0,60}if \(!ta \|\| !tb\) return null;/.test(src),
     'legArrival no longer declines when either end has no usable direction');

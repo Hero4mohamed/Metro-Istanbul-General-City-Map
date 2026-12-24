@@ -15,8 +15,8 @@ const H = require('../testkit/helpers.cjs');
 const SRC = (() => {
   const s = H.appScript(), i = s.indexOf('var NAV = {'); assert.ok(i > 0, 'the history module is not in the page');
   // 21-history.js used to be the last file; the module ends where the next one (22-privacy.js) begins
-  const j = s.search(/\/\* =+\s+PRIVACY CHOICE/);
-  return s.slice(i, j > i ? j : undefined);
+  const j = s.search(/\/\* PRIVACY CHOICE/); assert.ok(j > i, 'the end of the history module was not found');
+  return s.slice(i, j);
 })();
 const tick = (ms = 6) => new Promise(r => setTimeout(r, ms));
 

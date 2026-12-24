@@ -204,7 +204,7 @@ test('the shipped script is exactly the concatenated source', () => {
   const files = fs.readdirSync(src).filter(f => f.endsWith('.js')).sort();
   assert.ok(files.length >= 5, 'expected the app to be split across several files, found ' + files.length);
 
-  const assembled = files.map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('');
+  const assembled = require('../slim-comments.cjs')(files.map(f => fs.readFileSync(path.join(src, f), 'utf8')).join(''));
   const shipped = H.appScript();
 
   // the build substitutes data tokens into the source, so compare the parts that cannot move:
@@ -212,7 +212,7 @@ test('the shipped script is exactly the concatenated source', () => {
   let cursor = 0;
   const drift = [];
   for (const f of files) {
-    const body = fs.readFileSync(path.join(src, f), 'utf8').split('\n').map(l => l.replace(/\r$/, ''));
+    const body = require('../slim-comments.cjs')(fs.readFileSync(path.join(src, f), 'utf8')).split('\n').map(l => l.replace(/\r$/, ''));   // the build ships long comments as one line
     const anchor = body.find(l => l.trim().length > 20 && !l.includes('__'));
     if (!anchor) continue;
     const at = shipped.indexOf(anchor, cursor);
