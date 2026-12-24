@@ -30,3 +30,5 @@ body.tm-far .leaflet-tour-pane .wk-lb{display:none;} body.tm-far .leaflet-tour-p
 .tm-bub i{min-width:20px;border-radius:var(--r-pill);background:#fff;color:#1B1F27;font:800 11.5px/20px var(--font);text-align:center;}
 body.tm-map .tm-mini{display:block;} body.walk-on .tm-mini{display:none;} .tm-mini{width:58px !important;}
 body.mobile .tm-mini{left:auto !important;right:14px;top:calc(126px + env(safe-area-inset-top)) !important;} body:not(.mobile) .tm-mini{left:368px;bottom:18px;width:84px !important;}
+/* right to left, the button is on the right, so the small map goes left */
+[dir="rtl"] body.mobile .tm-mini{left:14px !important;right:auto;}
