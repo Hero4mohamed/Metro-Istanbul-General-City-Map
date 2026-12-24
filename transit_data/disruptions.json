@@ -14,6 +14,20 @@
     "messageLang": "en"
   },
   {
+    "id": "t1-merkezefendi",
+    "ref": "T1",
+    "source": "metro.istanbul",
+    "scope": "segment",
+    "from": "Merkezefendi",
+    "to": "Mithatpaşa",
+    "severity": "partial",
+    "title": "Section affected",
+    "messageTr": "Bina yıkımı nedeniyle yolumuzun kapanması sonucu seferler Kabataş-Cevizlibağ ve Zeytinburnu-Bağcılar istasyonları arasında yapılmaktadır.",
+    "message": "Bina yıkımı nedeniyle yolumuzun kapanması sonucu seferler Kabataş-Cevizlibağ ve Zeytinburnu-Bağcılar istasyonları arasında yapılmaktadır.",
+    "messageLang": "tr",
+    "translatedBy": "none"
+  },
+  {
     "id": "t3-al-m-yor",
     "ref": "T3",
     "source": "metro.istanbul",
