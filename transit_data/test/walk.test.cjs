@@ -220,7 +220,7 @@ function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now 
     fetchFoot: async (a, b, asked) => { log.push('SENT ' + a + ' ' + b + ' ' + asked); return way ? way(a, b) : { pts: [a, [41.0090, 28.9779], b], dist: 260 }; },
     fetch: async u => { log.push('fetch ' + u); if (u.includes('frankfurter')) { if (rates !== 'ok') throw new Error('offline'); return { ok: true, json: async () => [{ date: ctx.day || '2027-02-03', base: 'TRY', quote: 'EUR', rate: 0.018 }, { date: '2027-02-03', base: 'TRY', quote: 'KWD', rate: 0.006 }] }; } if (fail === true) throw new Error('offline'); return { ok: true, json: async () => DATA() }; },
     t: k => k, lang, LOCALE: { en: 'en-GB', tr: 'tr-TR', ar: 'ar-u-nu-latn', fr: 'fr-FR' }, svgEsc: v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), BUILD: '1', CITY_ID: city, IS_MOBILE: mobile, unitSystem: 'metric', timeOpts: o => Object.assign({ timeZone: 'Europe/Istanbul', hour12: false }, o),
-    distStr: km => km.toFixed(1) + ' km', setInterval() {}, twAsked: null, currentTab: 'active', attractionsOn: false,
+    distStr: km => km.toFixed(1) + ' km', setInterval() {}, tmShown: () => false, renderTourist() {}, twAsked: null, currentTab: 'active', attractionsOn: false,
     setTab: x => { log.push('setTab ' + x); ctx.currentTab = x; ctx.twOff(true); }, leaveTrip: () => log.push('leaveTrip'), clearRouteFocus() {}, showToast: m => log.push('toast ' + m), switchCity: (id, x) => log.push('city ' + id + ' ' + JSON.stringify(x)),
     openSheet: n => { log.push('sheet ' + n); if (n !== 'walk') ctx.twOff(); }, setDragDetent: (_, d) => log.push('detent ' + d), closeAllPanels() {}, navReconcile() {}, renderOverlay() { log.push('repaint'); }, performance: { now: () => 0 },
     mSheets: { walk: mk('sheet_walk') },
@@ -458,7 +458,7 @@ test('walk wiring: none of its names is already taken in the app (one page, one 
   const mine = [...(s.slice(a, b) + '\n' + CODE() + '\n' + MONEY()).matchAll(/^(?:async )?(?:function|const|let|var) (\w+)/gm)].map(m => m[1]);
   assert.ok(mine.length > 20); assert.strictEqual(new Set(mine).size, mine.length, 'a name is used twice');
   for (const n of mine) assert.ok(!new RegExp('^\\s*(?:async )?(?:function|const|let|var) ' + n + '\\b', 'm').test(rest), n + ' already exists');
-  assert.ok(!rest.replace(/tourwalk/g, '').includes("'irn_tour"), 'the storage key is used elsewhere');
+  assert.ok(!/'irn_tour(?!ist')/.test(rest), 'the storage key is used elsewhere');
 });
 
 test('walk wiring: the app asks about the walk while it starts, before this file has run', () => {

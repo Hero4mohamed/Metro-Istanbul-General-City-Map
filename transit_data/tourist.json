@@ -1,0 +1,1149 @@
+{
+ "about": "Tourist mode (V6.5), read by src/22j-tourist.js and tourist.js, and kept offline. FACTS: a price, an hour or a closed day comes only from the page of the place itself or of the state, city or municipality; each carries src, on (the day it was read) and by (on + 90 days: after that the app says \"check at the door\"). eur = the official price is in euros. at = where the bubble of an area stands on the overview (none = its places show one by one). The eight places with `walk` take their words and facts from walks.json, so each fact is written once. sight = the name in attractions.json, which has the position. reach = how to get there, for a place that no shown stop within 900 m really serves. Nothing is called free. The Arabic and French were not written by a native speaker.",
+ "lines": ["T1", "T2", "T3", "T5", "M2", "M4", "M5", "M6", "M7", "M11", "Marmaray", "F1", "F4", "TF2", "Üsküdar–Eminönü", "Kadıköy–Eminönü", "Kadıköy–Karaköy", "Üsküdar–Beşiktaş", "Kadıköy–Beşiktaş", "Üsküdar–Kabataş", "Kadıköy–Kabataş", "Bostancı–Kadıköy", "Boğaz (Avrupa)", "Boğaz (Anadolu)", "Haliç Hattı", "Adalar (Kabataş)", "Adalar (Bostancı)"],
+ "mini": {
+  "box": [40.85, 28.9, 41.13, 29.16],
+  "w": 80,
+  "h": 114,
+  "d": "M1 0h50M60 0h20M0 1h1M3 1h50M61 1h19M0 2h2M3 2h50M61 2h19M1 3h1M3 3h50M61 3h19M0 4h2M4 4h1M6 4h2M10 4h42M60 4h20M0 5h3M8 5h43M60 5h20M0 6h3M7 6h41M49 6h1M58 6h22M0 7h6M8 7h41M57 7h23M0 8h6M8 8h18M27 8h22M56 8h24M0 9h6M7 9h42M53 9h27M0 10h5M7 10h41M52 10h28M0 11h6M7 11h33M41 11h7M51 11h29M0 12h5M6 12h18M25 12h22M51 12h29M0 13h27M28 13h19M51 13h29M0 14h47M52 14h28M0 15h25M26 15h22M51 15h29M0 16h48M51 16h29M0 17h13M14 17h10M25 17h23M51 17h29M0 18h48M51 18h29M0 19h48M51 19h19M71 19h9M0 20h46M51 20h18M70 20h10M0 21h44M51 21h11M63 21h4M69 21h11M0 22h20M21 22h23M49 22h14M65 22h15M0 23h45M48 23h20M69 23h11M0 24h6M7 24h38M48 24h20M69 24h11M0 25h18M19 25h26M48 25h20M69 25h2M72 25h8M0 26h13M14 26h1M16 26h27M48 26h32M0 27h14M15 27h28M47 27h33M0 28h14M15 28h27M47 28h25M73 28h7M0 29h14M15 29h27M47 29h33M0 30h12M15 30h27M47 30h33M0 31h12M13 31h28M47 31h33M0 32h11M12 32h29M47 32h33M0 33h11M12 33h27M47 33h33M0 34h12M13 34h24M45 34h35M0 35h12M14 35h22M43 35h37M0 36h14M15 36h18M42 36h38M0 37h14M16 37h14M40 37h40M0 38h15M16 38h13M39 38h41M0 39h15M19 39h10M38 39h42M0 40h16M20 40h8M37 40h43M0 41h18M20 41h7M36 41h44M0 42h18M21 42h5M34 42h46M0 43h19M21 43h3M33 43h47M0 44h20M33 44h47M0 45h22M33 45h47M0 46h27M34 46h46M0 47h27M34 47h46M0 48h27M34 48h46M0 49h27M34 49h46M0 50h26M33 50h47M0 51h25M35 51h45M0 52h16M22 52h2M34 52h46M0 53h11M12 53h5M36 53h44M0 54h10M14 54h1M36 54h44M0 55h9M38 55h42M0 56h9M37 56h5M43 56h23M67 56h13M0 57h8M36 57h44M0 58h4M37 58h43M0 59h3M37 59h43M0 60h3M37 60h43M0 61h1M37 61h1M42 61h38M43 62h37M42 63h38M43 64h37M41 65h39M41 66h1M43 66h1M47 66h33M48 67h32M52 68h28M53 69h27M53 70h27M55 71h25M58 72h1M60 72h20M61 73h19M62 74h14M77 74h3M62 75h18M64 76h16M64 77h16M64 78h16M65 79h15M65 80h15M66 81h14M66 82h14M67 83h13M67 84h13M68 85h12M70 86h10M71 87h9M43 88h4M71 88h9M43 89h5M72 89h8M44 90h4M74 90h6M45 91h3M74 91h6M45 92h2M74 92h6M78 93h2M48 99h1M48 100h4M54 100h1M59 100h2M48 101h5M59 101h3M47 102h5M58 102h4M22 103h1M47 103h5M55 103h7M54 104h8M69 104h4M54 105h2M58 105h3M67 105h6M54 106h2M66 106h7M66 107h7M28 108h1M66 108h6M65 109h6M65 110h5M65 111h5M65 112h4M65 113h4M74 113h2"
+ },
+ "sos": [
+  {
+   "n": "112",
+   "src": "https://www.icisleri.gov.tr/tum-acil-numaralar-112de-toplandi",
+   "on": "2026-12-24",
+   "by": "2027-03-24"
+  },
+  {
+   "n": "157",
+   "src": "https://www.goc.gov.tr/yabancilar-iletisim-merkezi2",
+   "on": "2026-12-24",
+   "by": "2027-03-24"
+  }
+ ],
+ "areas": [
+  {
+   "id": "old",
+   "color": "#C4232F",
+   "at": [41.005, 28.943],
+   "name": {
+    "en": "Old City",
+    "tr": "Tarihî Yarımada",
+    "ar": "المدينة القديمة",
+    "fr": "Vieille ville"
+   }
+  },
+  {
+   "id": "beyoglu",
+   "color": "#A8480A",
+   "at": [41.039, 28.985],
+   "name": {
+    "en": "Beyoğlu and Galata",
+    "tr": "Beyoğlu ve Galata",
+    "ar": "بي أوغلو وغلطة",
+    "fr": "Beyoğlu et Galata"
+   }
+  },
+  {
+   "id": "bosphorus",
+   "color": "#1765D8",
+   "at": [41.084, 29.045],
+   "name": {
+    "en": "Bosphorus",
+    "tr": "Boğaz",
+    "ar": "البوسفور",
+    "fr": "Bosphore"
+   }
+  },
+  {
+   "id": "horn",
+   "color": "#17734A",
+   "at": [41.062, 28.925],
+   "name": {
+    "en": "Golden Horn",
+    "tr": "Haliç",
+    "ar": "القرن الذهبي",
+    "fr": "Corne d’Or"
+   }
+  },
+  {
+   "id": "asia",
+   "color": "#7B3FC4",
+   "at": [41.015, 29.055],
+   "name": {
+    "en": "Asian side",
+    "tr": "Anadolu Yakası",
+    "ar": "الجانب الآسيوي",
+    "fr": "Rive asiatique"
+   }
+  },
+  {
+   "id": "out",
+   "color": "#4A5568",
+   "name": {
+    "en": "Further out",
+    "tr": "Daha uzakta",
+    "ar": "أبعد قليلًا",
+    "fr": "Plus loin"
+   }
+  }
+ ],
+ "kinds": [
+  {
+   "id": "history",
+   "icon": "🏛️",
+   "name": {
+    "en": "History",
+    "tr": "Tarih",
+    "ar": "تاريخ",
+    "fr": "Histoire"
+   }
+  },
+  {
+   "id": "mosque",
+   "icon": "🕌",
+   "name": {
+    "en": "Mosques",
+    "tr": "Camiler",
+    "ar": "مساجد",
+    "fr": "Mosquées"
+   }
+  },
+  {
+   "id": "shop",
+   "icon": "🛍️",
+   "name": {
+    "en": "Shopping",
+    "tr": "Alışveriş",
+    "ar": "تسوّق",
+    "fr": "Shopping"
+   }
+  },
+  {
+   "id": "museum",
+   "icon": "🖼️",
+   "name": {
+    "en": "Museums",
+    "tr": "Müzeler",
+    "ar": "متاحف",
+    "fr": "Musées"
+   }
+  },
+  {
+   "id": "view",
+   "icon": "🌅",
+   "name": {
+    "en": "Views and sea",
+    "tr": "Manzara ve deniz",
+    "ar": "مناظر وبحر",
+    "fr": "Vues et mer"
+   }
+  },
+  {
+   "id": "park",
+   "icon": "🌳",
+   "name": {
+    "en": "Parks and fun",
+    "tr": "Park ve eğlence",
+    "ar": "حدائق وترفيه",
+    "fr": "Parcs et loisirs"
+   }
+  }
+ ],
+ "ui": {
+  "en": {
+   "explore": "Explore",
+   "walks": "Walks",
+   "day": "My day",
+   "help": "Help",
+   "bar": "Tourist mode",
+   "what": "What do you like?",
+   "places": "{n} places",
+   "place": "1 place",
+   "go": "How do I get there",
+   "add": "Add to my day",
+   "out": "Take out of my day",
+   "walk": "Walk here",
+   "near": "Nearest stop: {s} ({l}), about {d}",
+   "start": "Start the walk",
+   "walkIs": "{n} stops, {d} on foot. It keeps working without internet, and it can show you the way back if you get lost.",
+   "more": "More walks are coming.",
+   "addWalk": "Add these stops to My day",
+   "added": "Added to My day",
+   "empty": "Nothing here yet. Open a place in Explore and tap “Add to my day”.",
+   "when": "Which day?",
+   "today": "Today",
+   "shut": "{s} is closed that day.",
+   "shutHol": "{s} is closed that day: {h}.",
+   "better": "Everything is open on {d}: use that day",
+   "never": "No day in the next week has all of these open.",
+   "friday": "Friday: mosques stop visits around the midday prayer. Go earlier or later.",
+   "clear": "Empty my day",
+   "sure": "Tap again to empty it",
+   "mini": "Small map: the part of the city you are looking at",
+   "cardT": "Which card to buy",
+   "cardX": "Buy an anonymous İstanbulkart: no name needed. One ride is {n}. Every change is a full new ride, and Marmaray and Metrobüs give nothing back on it.",
+   "cardP": "The card itself costs {n}.",
+   "cardB": "A bank card also works, at {n} a ride.",
+   "cardU": "Count my trips with this card",
+   "cardD": "Your trips are counted with this card.",
+   "arrT": "Coming from the airport",
+   "arrX": "İstanbul Airport is on the M11 metro, Sabiha Gökçen on the M4. Tap yours, then choose where you are staying.",
+   "sosT": "Emergency",
+   "sosX": "112 is the one number for ambulance, police, fire, gendarmerie and coast guard. The call is free.",
+   "sosY": "157 is the line for foreigners: English, Arabic, Russian, Persian and Turkish.",
+   "call": "Call {n}",
+   "altT": "Is my line running?",
+   "altX": "Today’s service notices for metro, trams, ferries and buses.",
+   "altG": "Open the notices"
+  },
+  "tr": {
+   "explore": "Keşfet",
+   "walks": "Yürüyüşler",
+   "day": "Günüm",
+   "help": "Yardım",
+   "bar": "Turist modu",
+   "what": "Neyi seversiniz?",
+   "places": "{n} yer",
+   "place": "1 yer",
+   "go": "Nasıl giderim",
+   "add": "Günüme ekle",
+   "out": "Günümden çıkar",
+   "walk": "Burayı yürüyerek gez",
+   "near": "En yakın durak: {s} ({l}), yaklaşık {d}",
+   "start": "Yürüyüşe başla",
+   "walkIs": "{n} durak, yürüyerek {d}. İnternetsiz de çalışır ve kaybolursanız dönüş yolunu gösterebilir.",
+   "more": "Yeni yürüyüşler geliyor.",
+   "addWalk": "Bu durakları Günüm’e ekle",
+   "added": "Günüm’e eklendi",
+   "empty": "Henüz bir şey yok. Keşfet’te bir yer açıp “Günüme ekle”ye dokunun.",
+   "when": "Hangi gün?",
+   "today": "Bugün",
+   "shut": "{s} o gün kapalı.",
+   "shutHol": "{s} o gün kapalı: {h}.",
+   "better": "Hepsi {d} günü açık: o günü seç",
+   "never": "Önümüzdeki hafta hepsinin açık olduğu bir gün yok.",
+   "friday": "Cuma: camiler öğle namazı çevresinde ziyareti durdurur. Daha erken ya da geç gidin.",
+   "clear": "Günümü boşalt",
+   "sure": "Boşaltmak için tekrar dokunun",
+   "mini": "Küçük harita: şehrin baktığınız kısmı",
+   "cardT": "Hangi kartı almalı",
+   "cardX": "Anonim İstanbulkart alın: isim gerekmez. Bir biniş {n}. Her aktarma tam ücretli yeni bir biniştir; Marmaray ve Metrobüs iadesi yoktur.",
+   "cardP": "Kartın kendisi {n}.",
+   "cardB": "Banka kartı da geçer, biniş başına {n}.",
+   "cardU": "Yolculuklarımı bu kartla hesapla",
+   "cardD": "Yolculuklarınız bu kartla hesaplanıyor.",
+   "arrT": "Havalimanından geliş",
+   "arrX": "İstanbul Havalimanı M11, Sabiha Gökçen M4 metrosu üzerindedir. Sizinkine dokunun, sonra kalacağınız yeri seçin.",
+   "sosT": "Acil durum",
+   "sosX": "112; ambulans, polis, itfaiye, jandarma ve sahil güvenlik için tek numaradır. Arama ücretsizdir.",
+   "sosY": "157 yabancılar hattıdır: Türkçe, İngilizce, Arapça, Rusça ve Farsça.",
+   "call": "{n} ara",
+   "altT": "Hattım çalışıyor mu?",
+   "altX": "Metro, tramvay, vapur ve otobüsler için bugünkü duyurular.",
+   "altG": "Duyuruları aç"
+  },
+  "ar": {
+   "explore": "استكشف",
+   "walks": "جولات",
+   "day": "يومي",
+   "help": "مساعدة",
+   "bar": "وضع السائح",
+   "what": "ماذا تحب؟",
+   "places": "الأماكن: {n}",
+   "place": "مكان واحد",
+   "go": "كيف أصل",
+   "add": "أضف إلى يومي",
+   "out": "أزل من يومي",
+   "walk": "جولة مشي هنا",
+   "near": "أقرب محطة: {s} ({l})، حوالي {d}",
+   "start": "ابدأ الجولة",
+   "walkIs": "المحطات: {n}، والمسافة {d} سيرًا. تعمل دون إنترنت، ويمكنها أن تريك طريق العودة إن ضللت.",
+   "more": "جولات أخرى قادمة.",
+   "addWalk": "أضف هذه المحطات إلى يومي",
+   "added": "أُضيفت إلى يومي",
+   "empty": "لا شيء هنا بعد. افتح مكانًا في «استكشف» واضغط «أضف إلى يومي».",
+   "when": "أي يوم؟",
+   "today": "اليوم",
+   "shut": "{s}: مغلق في ذلك اليوم.",
+   "shutHol": "{s}: مغلق في ذلك اليوم ({h}).",
+   "better": "كل شيء مفتوح يوم {d}: اختر هذا اليوم",
+   "never": "لا يوجد يوم في الأسبوع القادم تكون فيه كلها مفتوحة.",
+   "friday": "الجمعة: توقف المساجد الزيارات وقت صلاة الظهر. اذهب قبلها أو بعدها.",
+   "clear": "أفرغ يومي",
+   "sure": "اضغط مرة أخرى للإفراغ",
+   "mini": "خريطة صغيرة: الجزء الذي تراه من المدينة",
+   "cardT": "أي بطاقة تشتري",
+   "cardX": "اشترِ بطاقة İstanbulkart المجهولة الاسم: لا حاجة إلى اسم. الرحلة الواحدة {n}. كل تبديل رحلة جديدة بسعر كامل، ولا استرداد عليها في مرمراي والمتروبوس.",
+   "cardP": "ثمن البطاقة نفسها {n}.",
+   "cardB": "البطاقة المصرفية تعمل أيضًا، بسعر {n} للرحلة.",
+   "cardU": "احسب رحلاتي بهذه البطاقة",
+   "cardD": "تُحسب رحلاتك بهذه البطاقة.",
+   "arrT": "القدوم من المطار",
+   "arrX": "مطار إسطنبول على مترو M11، وصبيحة كوكجن على M4. اضغط على مطارك ثم اختر مكان إقامتك.",
+   "sosT": "الطوارئ",
+   "sosX": "112 هو الرقم الوحيد للإسعاف والشرطة والإطفاء والدرك وخفر السواحل. المكالمة مجانية.",
+   "sosY": "157 خط مخصص للأجانب: العربية والإنجليزية والروسية والفارسية والتركية.",
+   "call": "اتصل بـ {n}",
+   "altT": "هل خطي يعمل؟",
+   "altX": "إعلانات اليوم عن المترو والترام والعبّارات والحافلات.",
+   "altG": "افتح الإعلانات"
+  },
+  "fr": {
+   "explore": "Explorer",
+   "walks": "Promenades",
+   "day": "Ma journée",
+   "help": "Aide",
+   "bar": "Mode touriste",
+   "what": "Qu’aimez-vous ?",
+   "places": "{n} lieux",
+   "place": "1 lieu",
+   "go": "Comment y aller",
+   "add": "Ajouter à ma journée",
+   "out": "Retirer de ma journée",
+   "walk": "Promenade ici",
+   "near": "Arrêt le plus proche : {s} ({l}), environ {d}",
+   "start": "Commencer la promenade",
+   "walkIs": "{n} étapes, {d} à pied. Elle marche sans internet et peut montrer le chemin du retour si vous vous perdez.",
+   "more": "D’autres promenades arrivent.",
+   "addWalk": "Ajouter ces étapes à Ma journée",
+   "added": "Ajouté à Ma journée",
+   "empty": "Rien pour l’instant. Ouvrez un lieu dans Explorer et touchez « Ajouter à ma journée ».",
+   "when": "Quel jour ?",
+   "today": "Aujourd’hui",
+   "shut": "{s} : fermé ce jour-là.",
+   "shutHol": "{s} : fermé ce jour-là ({h}).",
+   "better": "Tout est ouvert le {d} : choisir ce jour",
+   "never": "Aucun jour de la semaine à venir où tout est ouvert.",
+   "friday": "Vendredi : les mosquées suspendent les visites autour de la prière de midi. Venez plus tôt ou plus tard.",
+   "clear": "Vider ma journée",
+   "sure": "Touchez encore pour vider",
+   "mini": "Petite carte : la partie de la ville affichée",
+   "cardT": "Quelle carte acheter",
+   "cardX": "Achetez une İstanbulkart anonyme : aucun nom demandé. Un trajet coûte {n}. Chaque correspondance est un nouveau trajet plein tarif, sans remboursement sur Marmaray et Metrobüs.",
+   "cardP": "La carte elle-même coûte {n}.",
+   "cardB": "Une carte bancaire marche aussi, à {n} le trajet.",
+   "cardU": "Compter mes trajets avec cette carte",
+   "cardD": "Vos trajets sont comptés avec cette carte.",
+   "arrT": "En venant de l’aéroport",
+   "arrX": "L’aéroport d’İstanbul est sur le métro M11, Sabiha Gökçen sur le M4. Touchez le vôtre, puis choisissez où vous logez.",
+   "sosT": "Urgences",
+   "sosX": "Le 112 est le numéro unique : ambulance, police, pompiers, gendarmerie et garde-côtes. L’appel est gratuit.",
+   "sosY": "Le 157 est la ligne pour les étrangers : anglais, arabe, russe, persan et turc.",
+   "call": "Appeler le {n}",
+   "altT": "Ma ligne circule-t-elle ?",
+   "altX": "Les avis du jour pour métro, trams, ferrys et bus.",
+   "altG": "Voir les avis"
+  }
+ },
+ "places": {
+  "hag": {
+   "sight": "Hagia Sophia",
+   "area": "old",
+   "kinds": ["history", "mosque"],
+   "walk": "hag"
+  },
+  "blue": {
+   "sight": "Blue Mosque",
+   "area": "old",
+   "kinds": ["mosque"],
+   "walk": "blue"
+  },
+  "top": {
+   "sight": "Topkapı Palace",
+   "area": "old",
+   "kinds": ["history", "museum"],
+   "walk": "top"
+  },
+  "cis": {
+   "sight": "Basilica Cistern",
+   "area": "old",
+   "kinds": ["history"],
+   "walk": "cis"
+  },
+  "hip": {
+   "sight": "Hippodrome (Sultanahmet Sq.)",
+   "area": "old",
+   "kinds": ["history"],
+   "walk": "hip"
+  },
+  "gul": {
+   "sight": "Gülhane Park",
+   "area": "old",
+   "kinds": ["park"],
+   "walk": "gul"
+  },
+  "baz": {
+   "sight": "Grand Bazaar",
+   "area": "old",
+   "kinds": ["shop", "history"],
+   "walk": "baz"
+  },
+  "spi": {
+   "sight": "Spice Bazaar",
+   "area": "old",
+   "kinds": ["shop"],
+   "walk": "spi"
+  },
+  "sul": {
+   "sight": "Süleymaniye Mosque",
+   "area": "old",
+   "kinds": ["mosque"],
+   "mosque": true,
+   "kind": {
+    "en": "Mosque in use: go between prayer times",
+    "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
+    "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
+    "fr": "Mosquée en activité : venez entre les prières"
+   },
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/suleymaniye-camii",
+   "name": {
+    "en": "Süleymaniye Mosque",
+    "tr": "Süleymaniye Camii",
+    "ar": "جامع السليمانية",
+    "fr": "Mosquée Süleymaniye"
+   },
+   "text": {
+    "en": "Built for Sultan Süleyman by the architect Sinan between 1551 and 1557; the main dome is 53 metres high. The tombs of Süleyman and Hürrem are in the garden behind.",
+    "tr": "Mimar Sinan’ın 1551–1557 arasında Kanuni Sultan Süleyman için yaptığı cami; ana kubbesi 53 metre yüksekliktedir. Süleyman ile Hürrem’in türbeleri arkadaki bahçededir.",
+    "ar": "بناه المعمار سنان للسلطان سليمان بين 1551 و1557، وترتفع قبته الرئيسية 53 مترًا. وفي الحديقة الخلفية ضريحا سليمان وخُرَّم.",
+    "fr": "Bâtie par l’architecte Sinan pour le sultan Süleyman entre 1551 et 1557 ; la grande coupole s’élève à 53 mètres. Les tombeaux de Süleyman et de Hürrem sont dans le jardin, derrière."
+   }
+  },
+  "tak": {
+   "sight": "Taksim Square",
+   "area": "beyoglu",
+   "kinds": ["shop"],
+   "kind": {
+    "en": "Open square",
+    "tr": "Açık meydan",
+    "ar": "ساحة مفتوحة",
+    "fr": "Place ouverte"
+   },
+   "about": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulun-kalbi-istiklal-caddesi",
+   "name": {
+    "en": "Taksim Square",
+    "tr": "Taksim Meydanı",
+    "ar": "ساحة تقسيم",
+    "fr": "Place Taksim"
+   },
+   "text": {
+    "en": "The busy square at the top of İstiklal. The M2 metro, the funicular from Kabataş and the red tram all meet here, so it is an easy place to start.",
+    "tr": "İstiklal’in başındaki hareketli meydan. M2 metrosu, Kabataş füniküleri ve kırmızı tramvay burada buluşur; başlamak için kolay bir yer.",
+    "ar": "الساحة المزدحمة عند أول شارع الاستقلال. هنا يلتقي مترو M2 والقطار المائل من كاباتاش والترام الأحمر، فهي نقطة بداية سهلة.",
+    "fr": "La place animée en haut d’İstiklal. Le métro M2, le funiculaire de Kabataş et le tram rouge s’y croisent : un bon point de départ."
+   }
+  },
+  "ist": {
+   "sight": "İstiklal Avenue",
+   "area": "beyoglu",
+   "kinds": ["shop"],
+   "kind": {
+    "en": "Walking street with shops",
+    "tr": "Dükkânlarla dolu yaya caddesi",
+    "ar": "شارع للمشاة مليء بالمتاجر",
+    "fr": "Rue piétonne et commerçante"
+   },
+   "about": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulun-kalbi-istiklal-caddesi",
+   "name": {
+    "en": "İstiklal Street",
+    "tr": "İstiklal Caddesi",
+    "ar": "شارع الاستقلال",
+    "fr": "Rue İstiklal"
+   },
+   "text": {
+    "en": "In the 1800s this was the “Grande Rue de Pera”. Churches, old arcades, bookshops and cafés line the way from Taksim towards Galata, and a red nostalgic tram runs down the middle.",
+    "tr": "19. yüzyılda adı “Grande Rue de Pera” idi. Taksim’den Galata’ya doğru kiliseler, eski pasajlar, kitapçılar ve kafeler sıralanır; ortasından kırmızı nostaljik tramvay geçer.",
+    "ar": "كان اسمه في القرن التاسع عشر «غراند رو دو بيرا». تصطف على طوله من تقسيم نحو غلطة كنائس وممرات قديمة ومكتبات ومقاهٍ، ويسير في وسطه ترام أحمر قديم الطراز.",
+    "fr": "Au XIXe siècle, c’était la « Grande Rue de Pera ». Églises, vieux passages, librairies et cafés se suivent de Taksim vers Galata, et un tram rouge d’époque passe au milieu."
+   }
+  },
+  "gal": {
+   "sight": "Galata Tower",
+   "area": "beyoglu",
+   "kinds": ["view", "history"],
+   "about": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+   "price": {
+    "eur": 30,
+    "src": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "08:30",
+    "c": "18:30",
+    "daily": true,
+    "src": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "name": {
+    "en": "Galata Tower",
+    "tr": "Galata Kulesi",
+    "ar": "برج غلطة",
+    "fr": "Tour de Galata"
+   },
+   "text": {
+    "en": "A Genoese tower from the 1300s, later a prison and a fire lookout. The top floor looks over the whole old city. There are also evening visits.",
+    "tr": "1300’lerden kalma bir Ceneviz kulesi; sonra zindan ve yangın gözetleme yeri oldu. Üst katından bütün eski şehir görünür. Akşam ziyaretleri de var.",
+    "ar": "برج جنوي من القرن الرابع عشر، صار لاحقًا سجنًا ثم مرصدًا للحرائق. يطل طابقه الأعلى على المدينة القديمة كلها. وتوجد زيارات مسائية أيضًا.",
+    "fr": "Une tour génoise du XIVe siècle, devenue prison puis poste de guet contre les incendies. Le dernier étage domine toute la vieille ville. Il y a aussi des visites en soirée."
+   }
+  },
+  "brg": {
+   "sight": "Galata Bridge",
+   "area": "beyoglu",
+   "kinds": ["view"],
+   "kind": {
+    "en": "Open bridge",
+    "tr": "Açık köprü",
+    "ar": "جسر مفتوح",
+    "fr": "Pont ouvert à tous"
+   },
+   "name": {
+    "en": "Galata Bridge",
+    "tr": "Galata Köprüsü",
+    "ar": "جسر غلطة",
+    "fr": "Pont de Galata"
+   },
+   "text": {
+    "en": "The bridge over the Golden Horn between Eminönü and Karaköy. The T1 tram crosses it, but on foot you get the view of both shores.",
+    "tr": "Haliç’in üstünde Eminönü ile Karaköy’ü bağlayan köprü. T1 tramvayı üzerinden geçer; ama iki kıyının manzarası yürüyerek görülür.",
+    "ar": "الجسر الذي يعبر القرن الذهبي بين أمينونو وكاراكوي. يعبره ترام T1، لكن المشي هو ما يمنحك منظر الضفتين.",
+    "fr": "Le pont sur la Corne d’Or, entre Eminönü et Karaköy. Le tram T1 le traverse, mais c’est à pied qu’on profite des deux rives."
+   }
+  },
+  "mod": {
+   "sight": "İstanbul Modern",
+   "area": "beyoglu",
+   "kinds": ["museum"],
+   "about": "https://www.istanbulmodern.org/en/visit/museum",
+   "price": {
+    "tl": 1000,
+    "src": "https://www.istanbulmodern.org/en/visit/museum",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "10:00",
+    "c": "18:00",
+    "src": "https://www.istanbulmodern.org/en/visit/museum",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "shutDays": [1],
+   "shutHol": ["newyear", "ramazan1", "kurban1"],
+   "name": {
+    "en": "İstanbul Modern",
+    "tr": "İstanbul Modern",
+    "ar": "متحف إسطنبول الحديث",
+    "fr": "İstanbul Modern"
+   },
+   "text": {
+    "en": "Modern and contemporary art from Türkiye, on the waterfront at Karaköy. On Fridays it stays open until 20:00. The last visitors go in 30 minutes before closing.",
+    "tr": "Karaköy kıyısında Türkiye’den modern ve çağdaş sanat. Cuma günleri 20:00’ye kadar açıktır. Son giriş kapanıştan 30 dakika öncedir.",
+    "ar": "فن حديث ومعاصر من تركيا على واجهة كاراكوي البحرية. يبقى مفتوحًا حتى 20:00 يوم الجمعة. آخر دخول قبل الإغلاق بثلاثين دقيقة.",
+    "fr": "L’art moderne et contemporain de Türkiye, au bord de l’eau à Karaköy. Ouvert jusqu’à 20:00 le vendredi. Dernière entrée 30 minutes avant la fermeture."
+   }
+  },
+  "dol": {
+   "sight": "Dolmabahçe Palace",
+   "area": "bosphorus",
+   "kinds": ["history", "museum"],
+   "about": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+   "price": {
+    "tl": 2000,
+    "src": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "09:00",
+    "c": "17:00",
+    "desk": true,
+    "src": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "shutDays": [1],
+   "shutHol": ["newyear", "ramazan1", "kurban1"],
+   "name": {
+    "en": "Dolmabahçe Palace",
+    "tr": "Dolmabahçe Sarayı",
+    "ar": "قصر دولمة بهجة",
+    "fr": "Palais de Dolmabahçe"
+   },
+   "text": {
+    "en": "The sultans’ later palace, right on the Bosphorus: 285 rooms and 44 halls, the largest in Türkiye. The ticket covers the state rooms, the Harem and the painting museum.",
+    "tr": "Padişahların Boğaz kıyısındaki sonraki sarayı: 285 oda ve 44 salonla Türkiye’nin en büyüğü. Bilet Selamlık, Harem ve Resim Müzesi’ni kapsar.",
+    "ar": "قصر السلاطين المتأخر على ضفة البوسفور مباشرة: 285 غرفة و44 قاعة، وهو الأكبر في تركيا. تشمل التذكرة قاعات الاستقبال والحرم ومتحف اللوحات.",
+    "fr": "Le dernier grand palais des sultans, au bord du Bosphore : 285 pièces et 44 salons, le plus grand de Türkiye. Le billet comprend le Selamlık, le Harem et le musée de peinture."
+   }
+  },
+  "yil": {
+   "sight": "Yıldız Park",
+   "area": "bosphorus",
+   "kinds": ["park"],
+   "kind": {
+    "en": "City park",
+    "tr": "Şehir parkı",
+    "ar": "حديقة عامة",
+    "fr": "Parc public"
+   },
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/yildiz-parki",
+   "name": {
+    "en": "Yıldız Park",
+    "tr": "Yıldız Parkı",
+    "ar": "حديقة يلدز",
+    "fr": "Parc de Yıldız"
+   },
+   "text": {
+    "en": "Once the outer garden of a palace: woods, ponds and old pavilions on a hillside, with winding paths. The old porcelain factory is inside too.",
+    "tr": "Bir zamanlar bir sarayın dış bahçesiydi: yamaçta koruluk, göletler, eski köşkler ve kıvrımlı yollar. Tarihî porselen fabrikası da içindedir.",
+    "ar": "كانت الحديقة الخارجية لأحد القصور: أشجار وبرك وأكشاك قديمة على سفح تل بممرات متعرجة. وفيها أيضًا مصنع الخزف التاريخي.",
+    "fr": "L’ancien jardin extérieur d’un palais : bois, étangs et vieux pavillons à flanc de colline, avec des allées sinueuses. L’ancienne fabrique de porcelaine s’y trouve aussi."
+   }
+  },
+  "ort": {
+   "sight": "Ortaköy Mosque",
+   "area": "bosphorus",
+   "kinds": ["mosque", "view"],
+   "mosque": true,
+   "kind": {
+    "en": "Mosque in use: go between prayer times",
+    "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
+    "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
+    "fr": "Mosquée en activité : venez entre les prières"
+   },
+   "about": "https://istanbulseninhaber.ibb.istanbul/haber-detay/en-guzel-istanbul-manzarasina-sahip-10-yer",
+   "reach": {
+    "en": "No metro or tram stops close by. Buses run along the shore: the planner finds them.",
+    "tr": "Yakında metro ya da tramvay durağı yok. Kıyı boyunca otobüs çalışır: planlayıcı bulur.",
+    "ar": "لا توجد محطة مترو أو ترام قريبة. تسير الحافلات على طول الساحل، والمخطط يجدها لك.",
+    "fr": "Pas de métro ni de tram à proximité. Des bus longent la rive : le planificateur les trouve."
+   },
+   "name": {
+    "en": "Ortaköy and its mosque",
+    "tr": "Ortaköy ve camisi",
+    "ar": "أورتاكوي وجامعها",
+    "fr": "Ortaköy et sa mosquée"
+   },
+   "text": {
+    "en": "The postcard view: a mosque at the water’s edge with the Bosphorus bridge behind it. The lanes sell handmade gifts and kumpir, a stuffed baked potato.",
+    "tr": "Kartpostal manzarası: su kenarında cami, arkasında Boğaziçi Köprüsü. Sokaklarda el işi hediyeler ve kumpir satılır.",
+    "ar": "منظر البطاقات البريدية: جامع على حافة الماء وخلفه جسر البوسفور. وتُباع في الأزقة هدايا يدوية وبطاطا «كومبير» المحشوة.",
+    "fr": "La vue de carte postale : une mosquée au ras de l’eau, le pont du Bosphore derrière. Dans les ruelles, cadeaux faits main et kumpir, une pomme de terre garnie."
+   }
+  },
+  "beb": {
+   "sight": "Bebek Bay",
+   "area": "bosphorus",
+   "kinds": ["view"],
+   "kind": {
+    "en": "Seaside walk",
+    "tr": "Sahil yürüyüşü",
+    "ar": "ممشى ساحلي",
+    "fr": "Promenade au bord de l’eau"
+   },
+   "about": "https://istanbulseninhaber.ibb.istanbul/haber-detay/en-guzel-istanbul-manzarasina-sahip-10-yer",
+   "name": {
+    "en": "Bebek",
+    "tr": "Bebek",
+    "ar": "بيبيك",
+    "fr": "Bebek"
+   },
+   "text": {
+    "en": "A bay in the middle of the shore walk from Kuruçeşme to Rumeli Fortress, past old wooden mansions and people fishing.",
+    "tr": "Kuruçeşme’den Rumeli Hisarı’na uzanan sahil yürüyüşünün ortasında bir koy; eski yalıların ve olta balıkçılarının yanından geçersiniz.",
+    "ar": "خليج في منتصف الممشى الساحلي من كوروتشيشمه إلى قلعة روملي، مرورًا بالقصور الخشبية القديمة وهواة الصيد.",
+    "fr": "Une baie au milieu de la promenade qui va de Kuruçeşme à la forteresse de Rumeli, entre vieilles demeures en bois et pêcheurs à la ligne."
+   }
+  },
+  "rum": {
+   "sight": "Rumeli Fortress",
+   "area": "bosphorus",
+   "kinds": ["history", "view"],
+   "about": "https://muze.gov.tr/muze-detay?sectionId=HIS01&distId=MRK",
+   "price": {
+    "eur": 6,
+    "src": "https://muze.gov.tr/muze-detay?sectionId=HIS01&distId=MRK",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "09:00",
+    "c": "16:00",
+    "desk": true,
+    "src": "https://muze.gov.tr/muze-detay?sectionId=HIS01&distId=MRK",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "shutDays": [1],
+   "name": {
+    "en": "Rumeli Fortress",
+    "tr": "Rumeli Hisarı",
+    "ar": "قلعة روملي",
+    "fr": "Forteresse de Rumeli"
+   },
+   "text": {
+    "en": "Mehmed the Conqueror built it between March and August 1452 to control the ships on the Bosphorus. Three great towers and three viewing terraces. The gates close at 17:00.",
+    "tr": "Fatih Sultan Mehmed’in Boğaz’dan geçen gemileri denetlemek için 1452’de mart ile ağustos arasında yaptırdığı kale. Üç büyük kule ve üç seyir terası var. Müze 17:00’de kapanır.",
+    "ar": "بناها محمد الفاتح بين مارس وأغسطس 1452 للتحكم في السفن المارة بالبوسفور. فيها ثلاثة أبراج كبيرة وثلاث شرفات للمشاهدة. تُغلق عند 17:00.",
+    "fr": "Mehmed le Conquérant l’a bâtie entre mars et août 1452 pour contrôler les navires du Bosphore. Trois grandes tours et trois terrasses panoramiques. Fermeture à 17:00."
+   }
+  },
+  "emi": {
+   "sight": "Emirgan Park",
+   "area": "bosphorus",
+   "kinds": ["park", "view"],
+   "kind": {
+    "en": "City park",
+    "tr": "Şehir parkı",
+    "ar": "حديقة عامة",
+    "fr": "Parc public"
+   },
+   "about": "https://www.sariyer.gov.tr/emirgan-korusu",
+   "reach": {
+    "en": "No metro or tram stops close by. Buses run along the shore: the planner finds them.",
+    "tr": "Yakında metro ya da tramvay durağı yok. Kıyı boyunca otobüs çalışır: planlayıcı bulur.",
+    "ar": "لا توجد محطة مترو أو ترام قريبة. تسير الحافلات على طول الساحل، والمخطط يجدها لك.",
+    "fr": "Pas de métro ni de tram à proximité. Des bus longent la rive : le planificateur les trouve."
+   },
+   "name": {
+    "en": "Emirgan Park",
+    "tr": "Emirgan Korusu",
+    "ar": "حديقة أميرغان",
+    "fr": "Parc d’Emirgan"
+   },
+   "text": {
+    "en": "A large walled wood on the slopes above the Bosphorus, open to the public since 1943. Three pavilions from the 1870s stand inside.",
+    "tr": "Boğaz’ın üstündeki yamaçlarda, duvarlarla çevrili büyük bir koru; 1943’ten beri halka açık. İçinde 1870’lerden kalma üç köşk var.",
+    "ar": "حديقة حرجية واسعة ومسوّرة على السفوح فوق البوسفور، مفتوحة للعامة منذ 1943. وفيها ثلاثة أكشاك من سبعينيات القرن التاسع عشر.",
+    "fr": "Un grand bois clos de murs sur les pentes du Bosphore, ouvert au public depuis 1943. On y trouve trois pavillons des années 1870."
+   }
+  },
+  "bey": {
+   "sight": "Beylerbeyi Palace",
+   "area": "bosphorus",
+   "kinds": ["history", "museum"],
+   "about": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
+   "price": {
+    "tl": 800,
+    "src": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "09:00",
+    "c": "17:00",
+    "desk": true,
+    "src": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "shutDays": [1],
+   "shutHol": ["newyear", "ramazan1", "kurban1"],
+   "reach": {
+    "en": "No metro or tram stops close by, and it is on the Asian shore: the planner finds the bus.",
+    "tr": "Yakında metro ya da tramvay durağı yok ve Anadolu kıyısında: planlayıcı otobüsü bulur.",
+    "ar": "لا توجد محطة مترو أو ترام قريبة، وهو على الضفة الآسيوية: المخطط يجد لك الحافلة.",
+    "fr": "Pas de métro ni de tram à proximité, et c’est sur la rive asiatique : le planificateur trouve le bus."
+   },
+   "name": {
+    "en": "Beylerbeyi Palace",
+    "tr": "Beylerbeyi Sarayı",
+    "ar": "قصر بيلربيي",
+    "fr": "Palais de Beylerbeyi"
+   },
+   "text": {
+    "en": "A summer palace on the Asian shore, built for Sultan Abdülaziz between 1863 and 1865. Smaller than Dolmabahçe: 24 rooms and 6 halls.",
+    "tr": "Anadolu kıyısında, 1863–1865 arasında Sultan Abdülaziz için yapılan yazlık saray. Dolmabahçe’den küçüktür: 24 oda ve 6 salon.",
+    "ar": "قصر صيفي على الضفة الآسيوية بُني للسلطان عبد العزيز بين 1863 و1865. أصغر من دولمة بهجة: 24 غرفة و6 قاعات.",
+    "fr": "Un palais d’été sur la rive asiatique, bâti pour le sultan Abdülaziz entre 1863 et 1865. Plus petit que Dolmabahçe : 24 pièces et 6 salons."
+   }
+  },
+  "bal": {
+   "sight": "Balat & Fener",
+   "area": "horn",
+   "kinds": ["history", "shop"],
+   "kind": {
+    "en": "Old neighbourhood",
+    "tr": "Eski mahalle",
+    "ar": "حي قديم",
+    "fr": "Vieux quartier"
+   },
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/balat",
+   "name": {
+    "en": "Balat and Fener",
+    "tr": "Balat ve Fener",
+    "ar": "بلاط وفنر",
+    "fr": "Balat et Fener"
+   },
+   "text": {
+    "en": "Steep cobbled streets with colourful old houses, small cafés and antique shops. Mosques, churches and synagogues stand close together, among them the Greek Patriarchate.",
+    "tr": "Renkli eski evler, küçük kafeler ve antikacılarla dolu dik, taş döşeli sokaklar. Camiler, kiliseler ve sinagoglar yan yanadır; Rum Patrikhanesi de buradadır.",
+    "ar": "شوارع مرصوفة شديدة الانحدار فيها بيوت قديمة ملونة ومقاهٍ صغيرة ومحال تحف. تتجاور فيها المساجد والكنائس والمعابد اليهودية، ومنها بطريركية الروم.",
+    "fr": "Des rues pavées en pente, de vieilles maisons colorées, de petits cafés et des antiquaires. Mosquées, églises et synagogues y voisinent, dont le Patriarcat grec."
+   }
+  },
+  "cho": {
+   "sight": "Chora (Kariye) Mosque",
+   "area": "horn",
+   "kinds": ["history", "mosque"],
+   "mosque": true,
+   "ticket": true,
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/kariye-camii",
+   "shutDays": [5],
+   "closed": {
+    "src": "https://basin.ktb.gov.tr/TR-375282/bakan-ersoy-haberturk-tv39nin-canli-yayin-konugu-oldu.html",
+    "on": "2026-12-24",
+    "by": "2027-03-24",
+    "pub": "2024-08-08"
+   },
+   "kind": {
+    "en": "Visitors’ ticket: check the price at the door",
+    "tr": "Ziyaretçi bileti: fiyatı kapıda sorun",
+    "ar": "تذكرة للزوار: اسأل عن السعر عند الباب",
+    "fr": "Billet visiteur : prix à vérifier sur place"
+   },
+   "name": {
+    "en": "Chora (Kariye Mosque)",
+    "tr": "Kariye Camii",
+    "ar": "جامع كارييه (خورا)",
+    "fr": "Saint-Sauveur-in-Chora (Kariye)"
+   },
+   "text": {
+    "en": "A Byzantine church famous for its mosaics and wall paintings. It became a mosque in 1511, a museum in 1945, and is a mosque again. On Fridays it is open for prayer only.",
+    "tr": "Mozaikleri ve duvar resimleriyle ünlü bir Bizans kilisesi. 1511’de cami, 1945’te müze oldu; şimdi yeniden cami. Cuma günleri yalnızca ibadete açıktır.",
+    "ar": "كنيسة بيزنطية مشهورة بفسيفسائها ورسومها الجدارية. صارت مسجدًا عام 1511 ثم متحفًا عام 1945، وهي اليوم مسجد من جديد. يوم الجمعة مفتوحة للصلاة فقط.",
+    "fr": "Une église byzantine célèbre pour ses mosaïques et ses fresques. Mosquée en 1511, musée en 1945, et de nouveau mosquée. Le vendredi, elle n’ouvre que pour la prière."
+   }
+  },
+  "eyu": {
+   "sight": "Eyüp Sultan Mosque",
+   "area": "horn",
+   "kinds": ["mosque"],
+   "mosque": true,
+   "kind": {
+    "en": "Mosque in use: go between prayer times",
+    "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
+    "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
+    "fr": "Mosquée en activité : venez entre les prières"
+   },
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/eyup-sultan-camii",
+   "name": {
+    "en": "Eyüp Sultan Mosque",
+    "tr": "Eyüp Sultan Camii",
+    "ar": "جامع أيوب سلطان",
+    "fr": "Mosquée d’Eyüp Sultan"
+   },
+   "text": {
+    "en": "One of the holiest places in the city: a mosque first built in 1458, with the tomb of Eyüp Sultan, a companion of the Prophet, in its courtyard. Many people come here to pray, so dress and speak quietly.",
+    "tr": "Şehrin en kutsal yerlerinden biri: ilk hâli 1458’de yapılan cami ve avlusunda Peygamber’in sahabesi Eyüp Sultan’ın türbesi. Çok kişi dua etmeye gelir; giyiminize ve sesinize özen gösterin.",
+    "ar": "من أقدس أماكن المدينة: جامع بُني أول مرة عام 1458، وفي فنائه ضريح الصحابي أبي أيوب الأنصاري. يقصده كثيرون للصلاة، فالزم الحشمة والهدوء.",
+    "fr": "L’un des lieux les plus saints de la ville : une mosquée fondée en 1458, avec dans sa cour le tombeau d’Eyüp Sultan, compagnon du Prophète. On y vient prier : tenue et voix discrètes."
+   }
+  },
+  "lot": {
+   "sight": "Pierre Loti Hill",
+   "area": "horn",
+   "kinds": ["view"],
+   "kind": {
+    "en": "Hilltop view and café",
+    "tr": "Tepede manzara ve kahve",
+    "ar": "إطلالة ومقهى على التل",
+    "fr": "Vue et café au sommet"
+   },
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/pierre-loti-kahvesi",
+   "name": {
+    "en": "Pierre Loti Hill",
+    "tr": "Pierre Loti Tepesi",
+    "ar": "تل بيير لوتي",
+    "fr": "Colline Pierre Loti"
+   },
+   "text": {
+    "en": "The view over the Golden Horn that the French writer Pierre Loti came to look at, with a café named after him. The TF2 cable car goes up from beside Eyüp Sultan Mosque.",
+    "tr": "Fransız yazar Pierre Loti’nin seyretmeye geldiği Haliç manzarası ve onun adını taşıyan kahve. TF2 teleferiği Eyüp Sultan Camii’nin yanından çıkar.",
+    "ar": "الإطلالة على القرن الذهبي التي كان الكاتب الفرنسي بيير لوتي يأتي لتأملها، ومقهى يحمل اسمه. يصعد التلفريك TF2 من جوار جامع أيوب سلطان.",
+    "fr": "La vue sur la Corne d’Or que l’écrivain Pierre Loti venait contempler, et le café qui porte son nom. Le téléphérique TF2 part à côté de la mosquée d’Eyüp Sultan."
+   }
+  },
+  "min": {
+   "sight": "Miniatürk",
+   "area": "horn",
+   "kinds": ["park", "museum"],
+   "about": "https://miniaturk.com.tr/en/",
+   "price": {
+    "tl": 900,
+    "src": "https://miniaturk.com.tr/en/tickets",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "10:00",
+    "c": "18:00",
+    "src": "https://miniaturk.com.tr/en/tickets",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "shutDays": [1],
+   "name": {
+    "en": "Miniatürk",
+    "tr": "Miniatürk",
+    "ar": "مينياتورك",
+    "fr": "Miniatürk"
+   },
+   "text": {
+    "en": "Türkiye’s famous buildings as small models in a big garden, open since 2003. Good with children. Card or İstanbulkart only, no cash.",
+    "tr": "Türkiye’nin ünlü yapılarının büyük bir bahçedeki küçük modelleri; 2003’ten beri açık. Çocuklarla güzeldir. Yalnızca kart ya da İstanbulkart geçer, nakit geçmez.",
+    "ar": "أشهر مباني تركيا في نماذج مصغّرة داخل حديقة كبيرة، مفتوحة منذ 2003. مناسبة للأطفال. الدفع بالبطاقة أو İstanbulkart فقط، بلا نقد.",
+    "fr": "Les grands monuments de Türkiye en modèles réduits dans un vaste jardin, ouvert depuis 2003. Bien avec des enfants. Carte bancaire ou İstanbulkart seulement, pas d’espèces."
+   }
+  },
+  "usk": {
+   "sight": "Üsküdar Waterfront",
+   "area": "asia",
+   "kinds": ["view"],
+   "kind": {
+    "en": "Seaside walk",
+    "tr": "Sahil yürüyüşü",
+    "ar": "ممشى ساحلي",
+    "fr": "Promenade au bord de l’eau"
+   },
+   "about": "https://www.uskudar.gov.tr/turistik-yapilar",
+   "name": {
+    "en": "Üsküdar waterfront",
+    "tr": "Üsküdar sahili",
+    "ar": "واجهة أوسكودار البحرية",
+    "fr": "Front de mer d’Üsküdar"
+   },
+   "text": {
+    "en": "From the shore at Salacak you see the old city across the water, with the Maiden’s Tower in front. Ferries and Marmaray both stop at Üsküdar.",
+    "tr": "Salacak kıyısından suyun karşısında eski şehir, önünde Kız Kulesi görünür. Vapurlar da Marmaray da Üsküdar’da durur.",
+    "ar": "من شاطئ سالاجاك ترى المدينة القديمة عبر الماء وأمامها برج الفتاة. تتوقف العبّارات ومرمراي في أوسكودار.",
+    "fr": "De la rive de Salacak, on voit la vieille ville de l’autre côté de l’eau, avec la tour de Léandre devant. Ferrys et Marmaray s’arrêtent à Üsküdar."
+   }
+  },
+  "kiz": {
+   "sight": "Maiden's Tower",
+   "area": "asia",
+   "kinds": ["view", "history"],
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/kiz-kules",
+   "price": {
+    "eur": 35,
+    "src": "https://muze.gov.tr/muze-detay?sectionId=KZK02&distId=MRK",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "09:00",
+    "c": "17:00",
+    "desk": true,
+    "daily": true,
+    "src": "https://muze.gov.tr/muze-detay?sectionId=KZK02&distId=MRK",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "reach": {
+    "en": "It stands in the sea. Boats leave from the piers at Salacak (Üsküdar) and Karaköy; in bad weather they may not run.",
+    "tr": "Denizin ortasındadır. Tekneler Salacak (Üsküdar) ve Karaköy iskelelerinden kalkar; kötü havada çalışmayabilir.",
+    "ar": "يقع وسط البحر. تنطلق القوارب من رصيفي سالاجاك (أوسكودار) وكاراكوي، وقد تتوقف في الطقس السيئ.",
+    "fr": "Elle est dans la mer. Des bateaux partent des quais de Salacak (Üsküdar) et de Karaköy ; ils peuvent s’arrêter par mauvais temps."
+   },
+   "name": {
+    "en": "Maiden’s Tower",
+    "tr": "Kız Kulesi",
+    "ar": "برج الفتاة",
+    "fr": "Tour de Léandre (Kız Kulesi)"
+   },
+   "text": {
+    "en": "A small tower on a rock 200 metres off Üsküdar. Most of what stands today is from 1832; it has been a lighthouse and a quarantine hospital. The tower closes at 18:00.",
+    "tr": "Üsküdar’ın 200 metre açığında, kayalık üzerindeki küçük kule. Bugünkü yapının çoğu 1832’dendir; deniz feneri ve karantina hastanesi olarak da kullanıldı. Kule 18:00’de kapanır.",
+    "ar": "برج صغير على صخرة تبعد 200 متر عن أوسكودار. يعود معظم بنائه الحالي إلى 1832، وقد كان منارة ومستشفى للحجر الصحي. يُغلق عند 18:00.",
+    "fr": "Une petite tour sur un rocher à 200 mètres d’Üsküdar. L’essentiel date de 1832 ; elle a servi de phare et d’hôpital de quarantaine. Fermeture à 18:00."
+   }
+  },
+  "kad": {
+   "sight": "Kadıköy & Moda",
+   "area": "asia",
+   "kinds": ["shop", "view"],
+   "kind": {
+    "en": "Neighbourhood by the sea",
+    "tr": "Deniz kıyısında semt",
+    "ar": "حي على البحر",
+    "fr": "Quartier au bord de la mer"
+   },
+   "about": "https://www.kadikoy.gov.tr/about-kadikoy",
+   "name": {
+    "en": "Kadıköy and Moda",
+    "tr": "Kadıköy ve Moda",
+    "ar": "كاديكوي ومودا",
+    "fr": "Kadıköy et Moda"
+   },
+   "text": {
+    "en": "The lively centre of the Asian side. Ferries arrive at the square, and the little T3 tram loops round to Moda, a quieter district with gardens and paths by the sea.",
+    "tr": "Anadolu Yakası’nın canlı merkezi. Vapurlar meydana yanaşır; küçük T3 tramvayı, bahçeleri ve sahil yollarıyla daha sakin olan Moda’ya dolanır.",
+    "ar": "المركز النابض للجانب الآسيوي. ترسو العبّارات عند الساحة، ويدور ترام T3 الصغير نحو مودا، وهي حي أهدأ فيه حدائق وممرات على البحر.",
+    "fr": "Le centre animé de la rive asiatique. Les ferrys arrivent sur la place, et le petit tram T3 fait la boucle jusqu’à Moda, plus calme, avec jardins et sentiers en bord de mer."
+   }
+  },
+  "cam": {
+   "sight": "Büyük Çamlıca Hill",
+   "area": "asia",
+   "kinds": ["view", "park"],
+   "kind": {
+    "en": "Hilltop view",
+    "tr": "Tepe manzarası",
+    "ar": "إطلالة من أعلى التل",
+    "fr": "Vue panoramique"
+   },
+   "about": "https://visit.istanbul/camlica-hill",
+   "reach": {
+    "en": "No stop within an easy walk: it is a hill, so take the bus the planner finds.",
+    "tr": "Rahat yürünecek yakınlıkta durak yok: burası bir tepe, planlayıcının bulduğu otobüse binin.",
+    "ar": "لا توجد محطة على مسافة مشي مريحة: المكان تل، فاركب الحافلة التي يجدها المخطط.",
+    "fr": "Aucun arrêt à une distance confortable à pied : c’est une colline, prenez le bus que trouve le planificateur."
+   },
+   "name": {
+    "en": "Çamlıca Hill",
+    "tr": "Büyük Çamlıca Tepesi",
+    "ar": "تل تشامليجا",
+    "fr": "Colline de Çamlıca"
+   },
+   "text": {
+    "en": "One of the highest points of the city, about 268 metres up. You see the Bosphorus, the Sea of Marmara and the old city at once. Locals come here to picnic.",
+    "tr": "Şehrin en yüksek noktalarından biri, yaklaşık 268 metre. Boğaz, Marmara Denizi ve eski şehir bir arada görünür. İstanbullular pikniğe gelir.",
+    "ar": "من أعلى نقاط المدينة، نحو 268 مترًا. ترى منها البوسفور وبحر مرمرة والمدينة القديمة معًا. ويقصدها أهل المدينة للنزهات.",
+    "fr": "L’un des points les plus hauts de la ville, environ 268 mètres. On voit à la fois le Bosphore, la mer de Marmara et la vieille ville. Les habitants viennent y pique-niquer."
+   }
+  },
+  "cmc": {
+   "sight": "Çamlıca Mosque",
+   "area": "asia",
+   "kinds": ["mosque"],
+   "mosque": true,
+   "kind": {
+    "en": "Mosque in use: go between prayer times",
+    "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
+    "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
+    "fr": "Mosquée en activité : venez entre les prières"
+   },
+   "about": "https://visit.istanbul/camlica-hill",
+   "name": {
+    "en": "Çamlıca Mosque",
+    "tr": "Büyük Çamlıca Camii",
+    "ar": "جامع تشامليجا الكبير",
+    "fr": "Mosquée de Çamlıca"
+   },
+   "text": {
+    "en": "The largest mosque in Türkiye, finished in 2019 on top of Çamlıca Hill, with room for 63,000 people.",
+    "tr": "Çamlıca Tepesi’nde 2019’da tamamlanan, 63.000 kişilik Türkiye’nin en büyük camisi.",
+    "ar": "أكبر مسجد في تركيا، اكتمل عام 2019 على قمة تل تشامليجا، ويتسع لـ63,000 شخص.",
+    "fr": "La plus grande mosquée de Türkiye, achevée en 2019 au sommet de la colline de Çamlıca : 63 000 places."
+   }
+  },
+  "isl": {
+   "sight": "Princes' Islands (ferry)",
+   "area": "out",
+   "kinds": ["view", "park"],
+   "kind": {
+    "en": "Islands: a day trip by ferry",
+    "tr": "Adalar: vapurla günübirlik gezi",
+    "ar": "جزر: رحلة يوم بالعبّارة",
+    "fr": "Îles : une journée en ferry"
+   },
+   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/buyukada",
+   "name": {
+    "en": "Princes’ Islands",
+    "tr": "Adalar",
+    "ar": "جزر الأميرات",
+    "fr": "Îles des Princes"
+   },
+   "text": {
+    "en": "Ferries go from Kabataş and Bostancı. Büyükada is the largest island: beaches, pine woods, and the church of St George on its highest hill. Look up your ferry back before you set off.",
+    "tr": "Vapurlar Kabataş ve Bostancı’dan kalkar. En büyüğü Büyükada: plajlar, çamlıklar ve en yüksek tepesinde Aya Yorgi Kilisesi. Yola çıkmadan dönüş vapurunuza bakın.",
+    "ar": "تنطلق العبّارات من كاباتاش وبوستانجي. بويوك أدا هي الأكبر: شواطئ وغابات صنوبر، وكنيسة القديس جورج على أعلى تلالها. تأكد من موعد عبّارة العودة قبل الانطلاق.",
+    "fr": "Les ferrys partent de Kabataş et de Bostancı. Büyükada est la plus grande : plages, pinèdes et l’église Saint-Georges sur sa plus haute colline. Regardez l’heure du retour avant de partir."
+   }
+  },
+  "pan": {
+   "sight": "Panorama 1453",
+   "area": "out",
+   "kinds": ["museum", "history"],
+   "about": "https://www.panoramikmuze.com/en",
+   "price": {
+    "tl": 900,
+    "src": "https://www.panoramikmuze.com/en",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "hours": {
+    "o": "08:30",
+    "c": "16:30",
+    "src": "https://www.panoramikmuze.com/en",
+    "on": "2026-12-24",
+    "by": "2027-03-24"
+   },
+   "shutDays": [1],
+   "name": {
+    "en": "Panorama 1453",
+    "tr": "Panorama 1453",
+    "ar": "بانوراما 1453",
+    "fr": "Panorama 1453"
+   },
+   "text": {
+    "en": "You stand inside a round painting, under a 38-metre dome, on the day the city was taken in 1453. Next to the old land walls. Card or İstanbulkart only.",
+    "tr": "38 metrelik kubbenin altında, şehrin 1453’te alındığı günü anlatan yuvarlak bir resmin içinde durursunuz. Eski kara surlarının yanındadır. Yalnızca kart ya da İstanbulkart geçer.",
+    "ar": "تقف داخل لوحة دائرية تحت قبة قطرها 38 مترًا تصوّر يوم فتح المدينة عام 1453. بجوار الأسوار البرية القديمة. الدفع بالبطاقة أو İstanbulkart فقط.",
+    "fr": "On se tient au centre d’une peinture circulaire, sous une coupole de 38 mètres, le jour de la prise de la ville en 1453. À côté des vieux remparts. Carte ou İstanbulkart seulement."
+   }
+  },
+  "zor": {
+   "sight": "Zorlu Center",
+   "area": "out",
+   "kinds": ["shop"],
+   "kind": {
+    "en": "Shopping centre",
+    "tr": "Alışveriş merkezi",
+    "ar": "مركز تسوّق",
+    "fr": "Centre commercial"
+   },
+   "about": "https://www.zorlucenter.com.tr/",
+   "name": {
+    "en": "Zorlu Center",
+    "tr": "Zorlu Center",
+    "ar": "زورلو سنتر",
+    "fr": "Zorlu Center"
+   },
+   "text": {
+    "en": "A modern shopping centre with restaurants and a large theatre and concert hall, near the M2 metro at Gayrettepe.",
+    "tr": "Restoranları ve büyük bir gösteri merkezi olan modern bir alışveriş merkezi; Gayrettepe’de M2 metrosuna yakın.",
+    "ar": "مركز تسوّق حديث فيه مطاعم ومسرح كبير للعروض والحفلات، قرب مترو M2 في غايرت تبه.",
+    "fr": "Un centre commercial moderne avec restaurants et une grande salle de spectacle, près du métro M2 à Gayrettepe."
+   }
+  },
+  "isf": {
+   "sight": "Vialand / İsfanbul",
+   "area": "out",
+   "kinds": ["park", "shop"],
+   "kind": {
+    "en": "Theme park: check the opening days first",
+    "tr": "Tema parkı: önce açık günlere bakın",
+    "ar": "مدينة ملاهٍ: تحقق من أيام العمل أولًا",
+    "fr": "Parc d’attractions : vérifiez d’abord les jours d’ouverture"
+   },
+   "name": {
+    "en": "İsfanbul (Vialand)",
+    "tr": "İsfanbul (Vialand)",
+    "ar": "إسفنبول (فيالاند)",
+    "fr": "İsfanbul (Vialand)"
+   },
+   "text": {
+    "en": "A theme park with a shopping centre beside it. We could not check its prices and opening days on an official page, so look them up before you go.",
+    "tr": "Yanında alışveriş merkezi olan bir tema parkı. Fiyatlarını ve açık günlerini resmî bir sayfada doğrulayamadık; gitmeden önce bakın.",
+    "ar": "مدينة ملاهٍ بجانبها مركز تسوّق. لم نتمكن من التحقق من الأسعار وأيام العمل في صفحة رسمية، فابحث عنها قبل الذهاب.",
+    "fr": "Un parc d’attractions avec un centre commercial à côté. Nous n’avons pas pu vérifier ses prix ni ses jours d’ouverture sur une page officielle : renseignez-vous avant d’y aller."
+   }
+  }
+ }
+}

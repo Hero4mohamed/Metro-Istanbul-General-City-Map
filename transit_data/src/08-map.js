@@ -272,6 +272,7 @@ function setRouteFocus(refs){
     [ghostGroup, stationGroup, plannedStationGroup, disruptionLayer, weatherLayer]
       .forEach(g => { if(g && map.hasLayer(g)) map.removeLayer(g); });
   }
+  tmSync();
   document.body.classList.toggle("focus-route", !!focusRefs);
   const mc=document.querySelector(".leaflet-container");
   if(mc) mc.setAttribute("data-focus-note", focusRefs ? t("focusNote") : "");
@@ -291,7 +292,7 @@ function clearRouteFocus(){
   setTab(currentTab);                 // rebuilds the map from the tab + the user's toggles
 }
 function applyZoomStyling(){
-  const z = map.getZoom(), ls = lineScale(z);
+  const z = map.getZoom(), ls = lineScale(z)*(tmShown() ? 1.45 : 1);     // Tourist mode: fewer lines, drawn thicker
   linePolys.forEach(o => o.pl.setStyle({ weight: Math.max(0.5, o.base*ls) }));
   // the black ring shrinks with the dot, or a tiny zoomed-out station would be nothing but ring
   const ds = dotScale(z), plainOn = z >= STOP_MIN_ZOOM;

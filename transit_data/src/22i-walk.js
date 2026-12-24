@@ -9,22 +9,23 @@ function renderTourWalk(){ if(twShown()) twPaint(); }                 // called 
 /* the sights with a "Walk here" button, and their stop */
 const TW_AT = {'Hagia Sophia':'hag','Blue Mosque':'blue','Topkapı Palace':'top','Basilica Cistern':'cis','Hippodrome (Sultanahmet Sq.)':'hip','Grand Bazaar':'baz','Spice Bazaar':'spi','Gülhane Park':'gul'};
 const twPart = (tag, o) => new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, o); e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.appendChild(e); });
-async function openTourWalk(id, stop){
+/* one load, however often it is asked for: a script that ran twice would stop on its own names */
+function twParts(){
   const v = '?v=' + BUILD;
-  try{
-    /* one load, however often it is tapped: a script that ran twice would stop on its own names */
-    await (tourWalk.code = tourWalk.code || (async () => {
-      const r = await fetch('transit_data/walks.json' + v); if(!r.ok) throw 0; tourWalk.data = await r.json();
-      await twPart('link', { rel:'stylesheet', href:'transit_data/walk.css' + v }); for(const f of ['day-money', 'walk']) await twPart('script', { src:'transit_data/' + f + '.js' + v });
-    })());
-  }catch(e){ tourWalk.code = null; showToast(t('walkFail'), 'err'); return; }
+  return tourWalk.code = tourWalk.code || (async () => {
+    const r = await fetch('transit_data/walks.json' + v); if(!r.ok) throw 0; tourWalk.data = await r.json();
+    await twPart('link', { rel:'stylesheet', href:'transit_data/walk.css' + v }); for(const f of ['day-money', 'walk']) await twPart('script', { src:'transit_data/' + f + '.js' + v });
+  })().catch(e => { tourWalk.code = null; throw e; });
+}
+async function openTourWalk(id, stop){
+  try{ await twParts(); }catch(e){ showToast(t('walkFail'), 'err'); return; }
   twOpen(id, stop);
 }
 /* "Walk here" on a sight, and the row in Layers */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-walk-at]'); if(b) openTourWalk('old-city', b.getAttribute('data-walk-at')); });
 if(CITY_ID !== 'istanbul') document.getElementById('cardWalks').remove(); else document.getElementById('walkRow').addEventListener('click', () => openTourWalk());
 /* "closes in n min" and midnight: once a minute while the walk is open */
-setInterval(() => { if(twShown() && !document.hidden) renderTourWalk(); }, 60000);
+setInterval(() => { if(!document.hidden){ renderTourWalk(); renderTourist(); } }, 60000);
 /* a link or QR code: ?city=istanbul&walk=old-city, read by navStartUrl() (21-history.js) */
 function twFromLink(){
   const id = twAsked; if(!id) return;

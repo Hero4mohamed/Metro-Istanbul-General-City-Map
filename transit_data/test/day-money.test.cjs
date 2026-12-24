@@ -12,7 +12,7 @@ const P = (() => { const c = {}; vm.createContext(c); const a = CODE.indexOf('/*
 
 test('day total: tickets, rides and food; kuruş do not drift; an unknown price is named and not added', () => {
   const t = plain(P.dmTotal({ tickets: [{ name: 'A', tl: 2250 }, { name: 'B', tl: null }], ride: 46.2, rides: 3, food: 100 }));
-  assert.deepStrictEqual(t, { tickets: 2250, rides: 138.6, food: 100, tl: 2488.6, without: ['B'] });
+  assert.deepStrictEqual(t, { tickets: 2250, rides: 138.6, food: 100, eur: 0, tl: 2488.6, without: ['B'] });
   assert.strictEqual(P.dmTotal({ tickets: [], ride: 46.2, rides: 0, food: null }).tl, 0);
 });
 
@@ -45,4 +45,13 @@ test('day total: the card price has an official page and runs out; the currencie
 
 test('day total: it does not know about walks, so another screen can show it', () => {
   assert.doesNotMatch(CODE.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''), /tourWalk|twPaint|walkPanel|wk-/);
+});
+
+/* V6.5: some museums ask euros. The euro part has no lira price, so it is never turned into one */
+test('day total: a ticket priced in euros is kept apart, and joins another currency only with a fresh euro rate', () => {
+  const t = plain(P.dmTotal({ tickets: [{ name: 'A', tl: 2000 }, { name: 'B', tl: null, eur: 30 }, { name: 'C', tl: null, eur: 6 }, { name: 'D', tl: null }], ride: 46.2, rides: 0, food: null }));
+  assert.deepStrictEqual([t.tickets, t.eur, t.tl, t.without], [2000, 36, 2000, ['D']]);
+  const src = /const euro = [\s\S]*?: null;/.exec(CODE)[0], all = (rates, day) => new Function('sum', 'm', 'x', 'dmRate', src + ' return all;')({ tl: 2000, eur: 36 }, { rates }, { day }, P.dmRate);
+  assert.ok(Math.abs(all({ r: { EUR: [0.02, '2027-02-01'], USD: [0.024, '2027-02-01'] } }, '2027-02-02') - 3800) < 1e-6);
+  assert.strictEqual(all({ r: { USD: [0.024, '2027-02-01'] } }, '2027-02-02'), null); assert.strictEqual(all({ r: { EUR: [0.02, '2027-02-01'] } }, '2027-06-02'), null, 'an old euro rate was used');
 });

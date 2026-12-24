@@ -10,10 +10,10 @@
 /* ==DAY-PURE-START== */
 const DM_RATE_DAYS = 30;                                            // an older rate is not shown: the lira moves too much
 const dmCents = n => Math.round(n * 100) / 100;
-/* tickets: [{ name, tl }], tl null = no confirmed price today */
+/* tickets: [{ name, tl, eur }], both null = no confirmed price today; eur = the official price is in euros (V6.5), kept apart from the ₺ sum */
 function dmTotal(x){
-  const known = x.tickets.filter(a => a.tl !== null), tickets = known.reduce((s, a) => s + a.tl, 0), rides = dmCents(x.ride * x.rides);
-  return { tickets: tickets, rides: rides, food: x.food || 0, tl: dmCents(tickets + rides + (x.food || 0)), without: x.tickets.filter(a => a.tl === null).map(a => a.name) };
+  const tickets = x.tickets.reduce((s, a) => s + (a.tl || 0), 0), eur = dmCents(x.tickets.reduce((s, a) => s + (a.eur || 0), 0)), rides = dmCents(x.ride * x.rides);
+  return { tickets: tickets, rides: rides, food: x.food || 0, eur: eur, tl: dmCents(tickets + rides + (x.food || 0)), without: x.tickets.filter(a => a.tl === null && !a.eur).map(a => a.name) };
 }
 /* what they typed, in whole lira: 1.250 and 1,250 are the same, a tail of one or two digits is kuruş; null = nothing usable */
 function dmFood(v){
@@ -64,10 +64,13 @@ async function dmFetch(day, paint){
   clearTimeout(timer); m.busy = false; paint();
 }
 
+const dmWith = (tl, eur) => dmTl(tl) + (eur ? ' + ' + dmCur(eur, 'EUR') : '');
 /* the amounts: the only part that changes while they type */
 function dmSums(x){
   const m = dayMoney, ride = dmRide(), sum = dmTotal({ tickets: x.tickets, ride: ride.tl, rides: m.v.rides, food: m.v.food }), rate = m.v.cur ? dmRate(m.rates, m.v.cur, x.day) : null;
-  return { sum: sum, ride: ride, rate: rate, tl: dmTl(sum.tl), other: rate ? '≈ ' + dmCur(sum.tl * rate.v, m.v.cur) : '' };
+  /* tickets priced in euros join the visitor's own currency only when there is a fresh rate for the euro too */
+  const euro = sum.eur ? dmRate(m.rates, 'EUR', x.day) : null, all = !sum.eur ? sum.tl : euro ? sum.tl + sum.eur / euro.v : null;
+  return { sum: sum, ride: ride, rate: rate, tl: dmWith(sum.tl, sum.eur), other: rate && all !== null ? '≈ ' + dmCur(all * rate.v, m.v.cur) : '' };
 }
 function dmHTML(x){
   const m = dayMoney, s = dmSums(x), row = (k, v, note) => '<div class="dm-row"><span>' + svgEsc(k) + (note ? '<small>' + note + '</small>' : '') + '</span>' + v + '</div>';
@@ -75,7 +78,7 @@ function dmHTML(x){
   let out = '<section class="dm"><button type="button" class="dm-head" data-dm="open" aria-expanded="' + m.open + '"><span><b>' + svgEsc(dmT('day')) + '</b>' + (small ? '<small>' + svgEsc(small) + '</small>' : '') + '</span><em><bdi data-dm-out="tl">' + svgEsc(s.tl) + '</bdi><bdi data-dm-out="other">' + svgEsc(s.other) + '</bdi></em></button>';
   if(!m.open) return out + '</section>';
   const names = new Intl.DisplayNames(dmLoc(), { type:'currency' }), step = (k, sign, off) => '<button type="button" class="dm-step" data-dm="' + k + '" aria-label="' + svgEsc(dmT(k)) + '"' + (off ? ' disabled' : '') + '>' + sign + '</button>';
-  out += row(dmT('tickets'), '<bdi>' + svgEsc(dmTl(s.sum.tickets)) + '</bdi>', svgEsc(x.tickets.filter(a => a.tl !== null).map(a => a.name).join(' · '))) +
+  out += row(dmT('tickets'), '<bdi>' + svgEsc(dmWith(s.sum.tickets, s.sum.eur)) + '</bdi>', svgEsc(x.tickets.filter(a => a.tl !== null || a.eur).map(a => a.name).join(' · '))) +
     row(dmT('rides'), '<span class="dm-count">' + step('less', '−', !m.v.rides) + '<b aria-live="polite">' + m.v.rides + '</b>' + step('more', '+', m.v.rides >= 20) + '</span><bdi>' + svgEsc(dmTl(s.sum.rides)) + '</bdi>', svgEsc(s.ride.covered ? dmT('covered', { c: s.ride.name }) : dmT('card', { c: s.ride.name, n: dmTl(s.ride.tl) }))) +
     row(dmT('food'), '<span class="dm-food"><input type="text" inputmode="numeric" maxlength="7" autocomplete="off" data-dm="food" aria-label="' + svgEsc(dmT('food')) + ' (₺)" value="' + (m.v.food === null ? '' : m.v.food) + '"> ₺</span>', svgEsc(dmT('foodHint'))) +
     row(dmT('show'), '<select data-dm="cur" aria-label="' + svgEsc(dmT('show')) + '"><option value="">' + svgEsc(dmT('only')) + '</option>' + m.data.currencies.map(c => [names.of(c), c]).sort((a, b) => a[0].localeCompare(b[0], dmLoc())).map(c => '<option value="' + c[1] + '"' + (c[1] === m.v.cur ? ' selected' : '') + '>' + svgEsc(c[0]) + ' (' + c[1] + ')</option>').join('') + '</select>');

@@ -55,7 +55,7 @@ function labelWorld(stations, zoom) {
   const tctx = { save() {}, restore() {}, strokeText: (n, x, y) => drawn.push([n, x, y, 'stroke']), fillText: (n, x, y) => drawn.push([n, x, y, 'fill']),
     measureText: n => ({ width: n.length * 6 }), set font(v) {}, set textBaseline(v) {}, set textAlign(v) {}, set lineJoin(v) {}, set lineWidth(v) {}, set strokeStyle(v) {}, set fillStyle(v) {}, set globalAlpha(v) {} };
   const map = { getZoom: () => zoom, getSize: () => ({ x: 400, y: 800 }), latLngToContainerPoint: ll => ({ x: ll[1], y: ll[0] }) };
-  const ctx = vm.createContext({ labelAlpha: 1, currentTab: 'active', stationList: stations, plannedStationList: [], map, tctx, LABEL_FONT: 'x', MAP_T: () => ({ halo: '#000', label: '#fff', labelMulti: '#fff' }), Map });
+  const ctx = vm.createContext({ labelAlpha: 1, tmShown: () => false, currentTab: 'active', stationList: stations, plannedStationList: [], map, tctx, LABEL_FONT: 'x', MAP_T: () => ({ halo: '#000', label: '#fff', labelMulti: '#fff' }), Map });
   vm.runInContext('let _lblRoom; let _lblSrc = null, _lblOrder = []; const _lblWidth = new Map();\n' + fnSource(s, 'drawLabels') + '\ndrawLabels()', ctx);
   return [...new Set(drawn.filter(d => d[3] === 'fill').map(d => d[0]))];
 }
@@ -67,7 +67,7 @@ test('the base map is told where the station names are: once per list, the plann
   const tctx = { save() {}, restore() {}, strokeText() {}, fillText() {}, measureText: n => ({ width: n.length * 6 }), set font(v) {}, set textBaseline(v) {}, set textAlign(v) {}, set lineJoin(v) {}, set lineWidth(v) {}, set strokeStyle(v) {}, set fillStyle(v) {}, set globalAlpha(v) {} };
   const map = { getZoom: () => 15, getSize: () => ({ x: 400, y: 800 }), latLngToContainerPoint: ll => ({ x: ll[1], y: ll[0] }) };
   const live = [st('A', 10, 10, ['M1'])], planned = [st('P', 20, 20, ['M20'])];
-  const ctx = vm.createContext({ labelAlpha: 1, currentTab: 'active', stationList: live, plannedStationList: planned, map, tctx, LABEL_FONT: 'x', MAP_T: () => ({ halo: '#000', label: '#fff', labelMulti: '#fff' }), Map,
+  const ctx = vm.createContext({ labelAlpha: 1, tmShown: () => false, currentTab: 'active', stationList: live, plannedStationList: planned, map, tctx, LABEL_FONT: 'x', MAP_T: () => ({ halo: '#000', label: '#fff', labelMulti: '#fff' }), Map,
     vecPushStops: l => told.push(l === live ? 'live' : l === planned ? 'planned' : l === null ? 'none' : 'other:' + (l && l.length)) });
   vm.runInContext('let _lblRoom; let _lblSrc = null, _lblOrder = []; const _lblWidth = new Map();\n' + fnSource(s, 'drawLabels'), ctx);
   const frame = (set) => { vm.runInContext((set || '') + ';drawLabels()', ctx); };

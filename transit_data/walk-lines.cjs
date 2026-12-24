@@ -72,4 +72,4 @@ if (require.main === module) {
   out = out.replace(/\{\s*"m": (\d+),\s*"p": (\[[\s\S]*?\]\s*\])\s*\}/g, (_, m, p) => '{ "m": ' + m + ', "p": ' + p.replace(/\s+/g, '') + ' }').replace(/\[\s*(-?[\d.]+(?:,\s*-?[\d.]+)*)\s*\]/g, (_, a) => '[' + a.replace(/\s+/g, ' ') + ']');
   fs.writeFileSync(FILE, out + '\n');
 }
-module.exports = { metres, pairs };
+module.exports = { metres, pairs, cornerMap };
