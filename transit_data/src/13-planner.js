@@ -353,6 +353,9 @@ async function fetchFoot(a,b,asked){                     // FOSSGIS public OSRM 
   if(!asked && typeof onlineSearchPref !== 'undefined' && !onlineSearchPref) return null;
   const key=a[0].toFixed(4)+','+a[1].toFixed(4)+'|'+b[0].toFixed(4)+','+b[1].toFixed(4);
   if(key in footCache) return footCache[key];
+  /* FOSSGIS allows one request a second: each call waits for the next free one */
+  const now=Date.now(), at=Math.max(now, fetchFoot.next||0); fetchFoot.next=at+1100;
+  if(at>now) await new Promise(ok=>setTimeout(ok, at-now));
   try{
     const u=`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
     const r=await fetch(u); const j=await r.json();

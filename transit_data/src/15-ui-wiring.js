@@ -92,5 +92,6 @@ function setTab(t){
     ghostGroup.addTo(map);                                   // rail/ferry context behind buses
     if(!busListBuilt){ renderBusList(''); busListBuilt = true; }
   }
+  tmSync();
 }
 

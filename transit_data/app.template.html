@@ -1292,6 +1292,9 @@
   .upd-dot,.upd-tag{font:800 var(--fs-6) var(--font);letter-spacing:.5px;padding:2px 7px;border-radius:var(--r-pill);background:rgba(var(--ok-rgb),.16);color:var(--accent-ink);white-space:nowrap;}
   .upd-tag.dev{background:rgba(var(--warn-rgb),.16);color:var(--warn-ink);}
   /* ---- Layers › Walks (V6.3): the row; the walk itself is styled by walk.css ---- */
+  .tour-btn{display:flex;align-items:center;gap:6px;margin-top:10px;min-height:44px;padding:0 15px;border-radius:var(--r-pill);border:1px solid var(--stroke-2);background:var(--panel);color:var(--text);font:700 13px var(--font);cursor:pointer;}
+  .tour-btn[aria-pressed="true"]{background:#C4232F;border-color:#C4232F;color:#fff;} .tour-btn[aria-pressed="true"]::after{content:"✕";}
+  body.mobile .tour-btn{position:absolute;top:100%;inset-inline-start:0;margin-top:8px;box-shadow:0 6px 18px -8px rgba(0,0,0,.6);} body.walk-on .tour-btn,body.omni-open .tour-btn{display:none;}
   #cardWalks{padding:0;}
   .wk-entry{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:10px 13px;border:0;border-radius:inherit;background:none;color:var(--text);font-family:var(--font);text-align:start;cursor:pointer;}
   .wk-entry i{font-style:normal;font-size:20px;}
@@ -2288,6 +2291,7 @@ body.reduce-motion .pp-ro{animation:none}
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
   <button id="helpBtn" class="settings-btn help-btn" data-i18n-title="helpBtnT" title="Guide" aria-label="Guide">?</button>
+  <button id="tourBtn" class="tour-btn" type="button" aria-pressed="false"><span aria-hidden="true">🧳</span> <span data-i18n="tmMode">Tourist mode</span></button>
 </div>
 
 <!-- first-visit welcome / feature guide (reopenable via the ? button) -->
@@ -2299,6 +2303,7 @@ body.reduce-motion .pp-ro{animation:none}
     <div class="wc-row"><span class="wc-ic">🧭</span><span data-i18n="wcPlan">Plan door-to-door trips — metro, tram, ferry &amp; bus</span></div>
     <div class="wc-row"><span class="wc-ic">🚇</span><span data-i18n="wcLive">Watch the simulated carriages move &amp; follow lines for alerts</span></div>
     <div class="wc-row"><span class="wc-ic">⚙️</span><span data-i18n="wcLang">Language, dark mode &amp; more in Settings</span></div>
+    <div id="wcAsk" hidden><b data-i18n="tmAsk">Visiting İstanbul?</b><button class="wc-go" id="wcTour" data-i18n="tmYes">Yes, tourist mode</button></div>
     <button class="wc-go" id="wcGo" data-i18n="wcGo">Start exploring</button>
     <p class="wc-legal"><a data-legal="privacy" href="legal/privacy.html" target="_blank" rel="noopener" data-i18n="legalPrivacy">Privacy notice</a> · <a data-legal="terms" href="legal/terms.html" target="_blank" rel="noopener" data-i18n="legalTerms">Terms of use</a> · <a data-legal="credits" href="legal/credits.html" target="_blank" rel="noopener" data-i18n="legalCredits">Credits &amp; licences</a></p>
   </div>
@@ -2380,6 +2385,8 @@ body.reduce-motion .pp-ro{animation:none}
         <button class="sw on" id="swProvPoi" role="switch" aria-checked="true" aria-label="Stations and terminals" data-i18n-aria="provPoiLayer"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="exploreAttr">✨ Explore attractions</span>
         <button class="sw" id="swExplore" role="switch" aria-checked="false" aria-label="Explore attractions" data-i18n-aria="exploreAttr"><span class="sw-k"></span></button></div>
+      <div class="sp-item sp-row" id="tourRow"><span data-i18n="tmMode">Tourist mode</span>
+        <button class="sw" id="swTourist" role="switch" aria-checked="false" aria-label="Tourist mode" data-i18n-aria="tmMode"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="simSpeed">Simulation speed</span>
         <div class="seg" id="speedSeg">
           <button data-s="1">1×</button>

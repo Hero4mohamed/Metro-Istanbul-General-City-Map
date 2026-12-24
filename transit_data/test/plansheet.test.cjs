@@ -48,7 +48,7 @@ function world(opts) {
   const rout = { classList: classList(o.route ? ['show'] : []) }, adv = { style: { display: o.adventure ? '' : 'none' } };
   const btn = () => ({ classList: classList(), setAttribute() {}, removeAttribute() {} });
   const nav = { map: btn(), layers: btn(), alerts: btn() };
-  const ctx = vm.createContext({ Math, parseInt, twOff() {}, window: { innerHeight: o.vh }, navigator: {},
+  const ctx = vm.createContext({ Math, parseInt, twOff() {}, tmShown: () => false, window: { innerHeight: o.vh }, navigator: {},
     document: { getElementById: id => ({ mbackdrop: backdrop, rout, plannerAdv: adv })[id] || null, querySelector: () => null, body, documentElement: { style: { setProperty: (k, v) => { rootStyle[k] = v; } } } },
     mSheets: { planner: sheet, layers: other }, mNavBtns: nav, setDragDetent: (el, d) => { el.dataset.detent = d; }, closeAllPanels: () => { ctx.panelsClosed = (ctx.panelsClosed || 0) + 1; } });
   const s = script();

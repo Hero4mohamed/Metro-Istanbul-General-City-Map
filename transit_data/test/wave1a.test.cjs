@@ -103,7 +103,7 @@ test('page: index.html stays under 1.7 MB with 81 stubs', () => {
 test('worker: install keeps the six, intercity and the province map, and no shell', () => {
   const F = H.bootFiles();
   assert.strictEqual(Object.keys(F.cities).length, 81);
-  assert.strictEqual(F.precache.length, 13);   // + updates.json, the update notes, and the tourist walk's four files
+  assert.strictEqual(F.precache.length, 16);   // + updates.json, the update notes, the tourist walk's four files and Tourist mode's three
   for (const id of SIX) assert.ok(F.precache.includes(F.cities[id]), id);
   assert.ok(F.precache.includes(F.intercity));
   assert.ok(F.precache.includes('transit_data/province-map.json'));

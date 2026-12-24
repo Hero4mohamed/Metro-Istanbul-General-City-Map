@@ -275,7 +275,7 @@ for (const id of shellIds) {
 const BOOT_FILES = {
   cities: Object.fromEntries(Object.keys(cities).concat(shellIds).map(id => [id, 'transit_data/city-' + id + '.json'])),
   intercity: 'transit_data/intercity-lines.json',
-  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json', 'transit_data/updates.json', 'transit_data/walks.json', 'transit_data/walk.js', 'transit_data/day-money.js', 'transit_data/walk.css'),
+  precache: PRECACHE_CITIES.map(id => 'transit_data/city-' + id + '.json').concat('transit_data/intercity-lines.json', 'transit_data/province-map.json', 'transit_data/updates.json', 'transit_data/walks.json', 'transit_data/walk.js', 'transit_data/day-money.js', 'transit_data/walk.css', 'transit_data/tourist.json', 'transit_data/tourist.js', 'transit_data/tourist.css'),
 };
 
 // lift the TR→EN translator out of the scraper so the CLIENT can re-translate any

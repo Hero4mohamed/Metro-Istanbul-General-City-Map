@@ -27,7 +27,7 @@ function twStop(s, now, data){
   const hol = h && (s.shutHol || []).some(x => x === h.k || x === k) ? k : null;
   const shut = !!hol || (s.shutDays || []).indexOf(now.dow) >= 0, hours = twFresh(s.hours, now.day) ? s.hours : null;
   const mins = v => +v.slice(0, 2) * 60 + +v.slice(3), left = hours && !shut ? mins(hours.c) - now.min : null;
-  return { shut: shut, hol: hol, price: twFresh(s.price, now.day) ? s.price.tl : null, hours: hours,
+  return { shut: shut, hol: hol, price: twFresh(s.price, now.day) && s.price.tl || null, eur: twFresh(s.price, now.day) && s.price.eur || null, hours: hours,
     opens: left !== null && now.min < mins(hours.o), left: left !== null && left > 0 && left < 60 ? left : null, ended: left !== null && left <= 0 };
 }
 /* the saved progress, or a fresh walk when there is none or it cannot be read; `old`: ticked on an earlier day */
@@ -105,11 +105,13 @@ function twDist(m){
   const ft = unitSystem === 'imperial', n = Math.round((ft ? m * 3.281 : m) / 10) * 10;
   return new Intl.NumberFormat(LOCALE[lang] || 'en-GB', { style:'unit', unit: ft ? 'foot' : 'meter', unitDisplay:'short' }).format(n);
 }
+/* a price as its page gives it, in lira or in euros; '' = none that may be shown */
+const twCost = x => x.price !== null ? twTl(x.price) : x.eur ? dmCur(x.eur, 'EUR') : '';
 /* the short line under a stop's name: what matters most today */
 function twLine(s, now){
   const x = twStop(s, now, tourWalk.data), d = x.hours && x.hours.desk, bits = [];
   if(x.shut) return [twT('shut'), true];
-  bits.push(s.kind ? twSay(s.kind) : x.price !== null ? twTl(x.price) : twT('door'));
+  bits.push(s.kind ? twSay(s.kind) : twCost(x) || twT('door'));
   if(x.ended) bits.push(twT(d ? 'deskEnded' : 'ended', { t: twTime(x.hours.c) }));
   else if(x.left) bits.push(twT(d ? 'deskLeft' : 'left', { t: twTime(x.hours.c), n: x.left }));
   else if(x.opens) bits.push(twT(d ? 'deskOpens' : 'opens', { t: twTime(x.hours.o) }));
@@ -120,16 +122,21 @@ const twNum = (id, cls) => { const p = tourWalk.p, done = p.done.indexOf(id) >= 
   return '<i class="wk-n ' + (done ? 'done' : p.skip.indexOf(id) >= 0 ? 'skip' : next ? 'next' : '') + (cls || '') + '" aria-hidden="true">' + (done ? '✓' : tourWalk.w.routes[p.route].stops.indexOf(id) + 1) + '</i>'; };
 const twBtn = (act, text, cls, stop) => '<button type="button" class="btn' + (cls || '') + '" data-wk="' + act + '"' + (stop ? ' data-wk-stop="' + stop + '"' : '') + '>' + svgEsc(text) + '</button>';
 const twLink = (u, k) => '<a class="sp-link" href="' + svgEsc(u) + '" target="_blank" rel="noopener noreferrer">' + svgEsc(twT(k)) + '</a>';
-function twDetail(id, now){
-  const s = tourWalk.w.stops[id], x = twStop(s, now, tourWalk.data), p = tourWalk.p, rows = [], row = (k, v) => rows.push('<div><dt>' + svgEsc(k) + '</dt><dd>' + v + '</dd></div>');
-  if(s.price) row(twT('ticket'), svgEsc(x.price !== null ? twTl(x.price) : twT('door')));
+/* price, hours, closed days, and where that was read and when: the same for a stop of a walk and for a place in Tourist mode */
+function twFacts(s, now){
+  const x = twStop(s, now, tourWalk.data), rows = [], row = (k, v) => rows.push('<div><dt>' + svgEsc(k) + '</dt><dd>' + v + '</dd></div>');
+  if(s.price) row(twT('ticket'), svgEsc(twCost(x) || twT('door')));
   if(s.hours) row(twT(s.hours.desk ? 'desk' : 'hours'), svgEsc(x.hours ? twTime(x.hours.o) + '–' + twTime(x.hours.c) : twT('door')));
   const days = (s.shutDays || []).map(d => new Intl.DateTimeFormat(LOCALE[lang] || 'en-GB', { weekday:'long', timeZone:'UTC' }).format(new Date(Date.UTC(2027, 0, 3 + d))))
     .concat((s.shutHol || []).map(k => twSay(tourWalk.data.holidays.names[k.replace(/\d$/, '')]) + (/\d$/.test(k) ? ' (' + k.slice(-1) + ')' : '')));
   if(days.length) row(twT('closed'), svgEsc(days.join(', '))); else if(x.hours && x.hours.daily) row(twT('closed'), svgEsc(twT('every')));
-  const f = s.hours || s.price;
-  return '<div class="wk-det"><p>' + svgEsc(twSay(s.text)) + '</p>' + (rows.length ? '<dl>' + rows.join('') + '</dl>' : '') +
-    '<p class="wk-src">' + (f ? svgEsc(twT('checked', { d: twDay(f.on) }) + (f.pub ? ' (' + twT('dated', { d: twDay(f.pub) }) + ')' : '')) + ' · ' + twLink(f.src, 'official') + ' · ' : '') + twLink(s.about, 'history') + '</p>' +
+  const f = s.hours || s.price || s.closed, links = [f ? svgEsc(twT('checked', { d: twDay(f.on) }) + (f.pub ? ' (' + twT('dated', { d: twDay(f.pub) }) + ')' : '')) + ' · ' + twLink(f.src, 'official') : '', s.about ? twLink(s.about, 'history') : ''].filter(Boolean);
+  return (rows.length ? '<dl>' + rows.join('') + '</dl>' : '') +
+    (links.length ? '<p class="wk-src">' + links.join(' · ') + '</p>' : '');
+}
+function twDetail(id, now){
+  const p = tourWalk.p;
+  return '<div class="wk-det"><p>' + svgEsc(twSay(tourWalk.w.stops[id].text)) + '</p>' + twFacts(tourWalk.w.stops[id], now) +
     '<div class="wk-acts">' + (p.done.indexOf(id) >= 0 ? twBtn('notyet', twT('notyet'), ' ghost', id) : twBtn('been', '✓ ' + twT('been'), '', id)) +
     (p.done.indexOf(id) >= 0 ? '' : p.skip.indexOf(id) >= 0 ? twBtn('putback', twT('putback'), ' ghost', id) : twBtn('skip', twT('skip'), ' ghost', id)) + '</div></div>';
 }
@@ -196,7 +203,7 @@ function twPaint(){
     '<p class="wk-sum">' + svgEsc(twT('stops', { n: stops.length - stops.filter(x => p.skip.indexOf(x) >= 0).length }) + ' · ' + twT('about', { d: twDist(segs.reduce((s, x) => s + x.m, 0)) })) + '</p>' +
     '<ol class="wk-list">' + stops.map(id => { const line = twLine(w.stops[id], now), open = tourWalk.sel === id, skip = p.skip.indexOf(id) >= 0, done = p.done.indexOf(id) >= 0;
       return '<li><button type="button" class="wk-row' + (skip ? ' skip' : '') + '" data-wk="open" data-wk-stop="' + id + '" aria-expanded="' + open + '">' + twNum(id) + '<span><b>' + svgEsc(twSay(w.stops[id].name)) + '</b><small' + (line[1] && !done && !skip ? ' class="hot"' : '') + '>' +
-        svgEsc(skip ? twT('skipped') : line[0]) + '</small></span></button>' + (open ? twDetail(id, now) : '') + '</li>'; }).join('') + '</ol>' + dmHTML(twMoney()) +
+        svgEsc(skip ? twT('skipped') : line[0]) + '</small></span></button>' + (open ? twDetail(id, now) : '') + '</li>'; }).join('') + '</ol>' + (tmShown() ? tmWalkEnd() : dmHTML(twMoney())) +
     '<div class="wk-acts wk-foot">' + (p.route !== 'main' ? twBtn('route', twSay(w.routes.main.use), ' ghost', 'main') : '') + (p.done.length + p.skip.length ? twBtn('again', twT(tourWalk.armed ? 'sure' : 'again'), ' ghost') : '') + '</div>';
   if(had){ const f = [...box.querySelectorAll('[data-wk],[data-dm]')].find(b => ['data-wk', 'data-wk-stop', 'data-dm'].every((k, i) => b.getAttribute(k) === had[i])) || box.querySelector('.wk-low button'); if(f) f.focus({ preventScroll: true }); }
   const m = document.getElementById('walkMini');

@@ -41,7 +41,7 @@ test('with look-ups off, the walking-route, text-search and nearby-search calls 
   const calls = [];
   const fetchSpy = (...a) => { calls.push(String(a[0])); return Promise.reject(new Error('network reached')); };
   const g = { onlineSearchPref: false, fetch: fetchSpy, footCache: {}, GEO_CACHE: new Map(), POI_CACHE: new Map(), lang: 'en', IST_C: { lat: 41, lng: 29 },
-    foldQ: x => String(x).toLowerCase(), metersBetween: () => 0, AbortController, setTimeout: () => 0, clearTimeout: () => {}, Map, encodeURIComponent };
+    foldQ: x => String(x).toLowerCase(), metersBetween: () => 0, AbortController, setTimeout: (f, ms) => { if (ms < 4000) f(); return 0; }, clearTimeout: () => {}, Map, encodeURIComponent };
   const ctx = vm.createContext(g);
   vm.runInContext(['fetchFoot', 'photonSearch', 'poiNear'].map(n => fnSource(s, n)).join('\n'), ctx);
   assert.strictEqual(await vm.runInContext("fetchFoot([41.04, 28.98], [41.03, 28.99])", ctx), null, 'a walking leg was routed while look-ups were off');
@@ -50,7 +50,7 @@ test('with look-ups off, the walking-route, text-search and nearby-search calls 
   assert.deepStrictEqual(calls, [], 'the network was reached: ' + calls.join(', '));
   // V6.4: the tourist walk's way back asks for itself, each time it is opened; only that one call may say it has a yes of its own
   await vm.runInContext("fetchFoot([41.05, 28.98], [41.03, 28.99], true)", ctx); assert.strictEqual(calls.splice(0).length, 1);
-  const own = [...(s + H.read('transit_data/walk.js') + H.read('transit_data/day-money.js')).matchAll(/fetchFoot\(([^()]*)\)/g)].filter(m => /,\s*(?!asked)\w+\s*$/.test(m[1]) && m[1].split(',').length === 3);
+  const own = [...(s + H.read('transit_data/walk.js') + H.read('transit_data/day-money.js') + H.read('transit_data/tourist.js')).matchAll(/fetchFoot\(([^()]*)\)/g)].filter(m => /,\s*(?!asked)\w+\s*$/.test(m[1]) && m[1].split(',').length === 3);
   assert.deepStrictEqual(own.map(m => m[1]), ['at, stop, true'], 'someone else skips the look-ups choice');
   // and the same functions DO ask once the person has said yes (so the test above is testing a gate, not a broken function)
   g.onlineSearchPref = true;

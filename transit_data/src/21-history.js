@@ -105,16 +105,16 @@ window.addEventListener('popstate', e => {
   NAV.depth = NAV.stack.length;
   if(last && last.returnTo && !document.querySelector('.msheet.open')) openSheet(last.returnTo);   // back from a panel opened out of a sheet: the sheet again
 });
-/* the address the app starts on. A link to a tourist walk (?walk=old-city, 22i-walk.js) is read and taken out here, in the step that Back
+/* the address the app starts on. A link to a tourist walk (?walk=old-city, 22i-walk.js) or to Tourist mode (?mode=tourist, 22j) is read and taken out here, in the step that Back
    returns to: taken out later, it came back when the welcome closed, and every reload opened the walk again */
 function navStartUrl(href, city){
-  const u = new URL(href), walk = u.searchParams.get('walk'); if(walk === null) return { walk: null, url: '' };
-  u.searchParams.delete('walk'); u.searchParams.set('city', city);
-  return { walk: walk, url: u.toString() };
+  const u = new URL(href), q = u.searchParams, walk = q.get('walk'), mode = q.get('mode'); if(walk === null && mode === null) return { walk: null, mode: null, url: '' };
+  q.delete('walk'); q.delete('mode'); q.set('city', city);
+  return { walk: walk, mode: mode, url: u.toString() };
 }
-var twAsked = null;
+var twAsked = null, modeAsked = null;
 (function(){
-  const start = navStartUrl(location.href, CITY_ID); twAsked = start.walk;
+  const start = navStartUrl(location.href, CITY_ID); twAsked = start.walk; modeAsked = start.mode;
   if(!window.history || !history.pushState || !history.replaceState) return;
   try{ history.replaceState({ irnNav:true, d:0 }, '', start.url); }catch(err){ return; }
   NAV.ready = true;

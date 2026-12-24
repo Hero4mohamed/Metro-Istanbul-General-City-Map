@@ -140,6 +140,7 @@ function renderDisruptionMarkers(){
      redrawn smaller when zoomed out. Both now live in the sign's own element, which a zoom moves but never scales. */
   const isz = WARN_SIZE;
   activeDisruptions().forEach(d=>{
+    if(tmShown() && !tourist.refs.has(d.ref)) return;         // Tourist mode: warnings only on the lines it shows
     const col = SEV_COLOR[d.severity] || SEV_COLOR.major;
     const line = lineByRef[d.ref];
     /* V4.8.1: the red-and-yellow CAUTION BAND is back on an affected section, at the owner's request ("a kind of yellow and red

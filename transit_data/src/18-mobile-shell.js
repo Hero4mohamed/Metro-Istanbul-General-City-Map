@@ -50,6 +50,7 @@ function openSheet(name){
   if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
   /* V4.8.3: opening Alerts marks what is in it as seen (the badge drops); leaving it ends the visit's NEW tags */
   if((name==='alerts' || wasAlerts) && typeof renderAnnouncements==='function') renderAnnouncements();
+  if(tmShown()) tmBar(name);
 }
 /* ---------------------------------------------------------------------------
    THE PLANNER SHEET HAS THREE HEIGHTS (V4.4.1)

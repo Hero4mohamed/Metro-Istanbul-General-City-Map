@@ -1,0 +1,34 @@
+/* Tourist mode (V6.5, tourist.js). Fetched with it; the walk's styles (walk.css) are loaded first and shared. */
+body.mobile #tourPanel{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+body.tm-on:not(.mobile) .tm{display:flex;flex-direction:column;overflow:hidden;} body:not(.mobile) .tm-body{overflow:auto;min-height:0;} body.tm-on.walk-on:not(.mobile) .tm{display:none;}
+/* what a visitor does not need */
+body.tm-on .mnav:not(.tm-nav),body:not(.tm-on) .tm-nav,body.tm-on .topbar .sub,body.tm-on .topbar .stats,body.tm-on #cardTabs,body.tm-on #cardWalks,body.tm-on #cardFriends,body.tm-on #cardLayers{display:none !important;}
+body.tm-alerts:not(.mobile) .tm{left:calc(var(--rail-l) + var(--gutter) * 2);}
+.tm-nav[data-on="-1"] .mnav-ind{opacity:0;}
+.tm-c{display:inline-block;min-width:15px;padding:0 3px;border-radius:var(--r-pill);background:#C4232F;color:#fff;font:800 9px/15px var(--font);text-align:center;}
+.tm-tabs{display:flex;gap:4px;margin-bottom:10px;padding:4px;border-radius:14px;background:var(--track);}
+.tm-tabs button{flex:1;min-height:38px;border:0;border-radius:11px;background:none;color:var(--muted);font:700 12px var(--font);cursor:pointer;} .tm-tabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 5px rgba(0,0,0,.25);}
+.tm-body{font-size:13px;line-height:1.55;} .tm-body p{margin:0 0 9px;}
+.tm-body h2{margin:0 0 9px;font:700 16px var(--display);}
+.tm-body h3{margin:18px 0 2px;} .tm-body h3 button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--text);font:800 13px var(--font);text-align:start;cursor:pointer;}
+.tm-body h3 i{width:12px;height:12px;border-radius:4px;} .tm-body h3 small{margin-inline-start:auto;font-weight:600;font-size:11.5px;color:var(--muted);}
+.tm-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.tm-chips button,.tm-days button{min-height:44px;padding:0 13px;border:1px solid var(--stroke-2);border-radius:var(--r-pill);background:var(--surface);color:var(--text);font:600 12.5px var(--font);cursor:pointer;}
+.tm-chips button[aria-pressed="true"],.tm-days button[aria-pressed="true"]{background:#C4232F;border-color:#C4232F;color:#fff;}
+.tm-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;} .tm-days button{flex:none;min-height:50px;border-radius:13px;text-align:center;} .tm-days b{display:block;font-size:12.5px;}
+.tm-row{display:flex;align-items:center;gap:8px;} .tm-row .wk-row{flex:1;min-width:0;min-height:52px;} .tm-row .wk-x{flex:none;width:44px;height:44px;}
+.tm .wk-n{box-sizing:border-box;} .tm-in{font-style:normal;font-weight:800;color:var(--ok-ink);}
+.tm-acts{flex-wrap:wrap;} .tm-acts .btn{flex:1 1 130px;}
+.tm .btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;}
+.tm-how{color:var(--muted);} .tm-stops{color:var(--muted);} .tm-stops span{white-space:nowrap;}
+.tm-h{padding:14px 0 6px;border-top:1px solid var(--stroke);} .tm-h:first-child{border-top:0;padding-top:0;}
+/* the map: pale streets, a number per place, one bubble per area far out */
+body.tm-map .leaflet-tile-pane{opacity:.72;transition:opacity .25s;}
+.leaflet-tour-pane .wk-n{transition:transform .2s;} body.walk-on .leaflet-tour-pane{display:none;}
+body.tm-far .leaflet-tour-pane .wk-lb{display:none;} body.tm-far .leaflet-tour-pane .wk-n.next+.wk-lb{display:block;}
+.tm-bub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 6px 0 12px;border:2px solid #fff;border-radius:var(--r-pill);color:#fff;font:800 12px var(--font);white-space:nowrap;box-shadow:0 2px 9px rgba(0,0,0,.4);} [dir="rtl"] .tm-bub{padding:0 12px 0 6px;}
+.tm-bub i{min-width:20px;border-radius:var(--r-pill);background:#fff;color:#1B1F27;font:800 11.5px/20px var(--font);text-align:center;}
+body.tm-map .tm-mini{display:block;} body.walk-on .tm-mini{display:none;} .tm-mini{width:58px !important;}
+body.mobile .tm-mini{left:auto !important;right:14px;top:calc(126px + env(safe-area-inset-top)) !important;} body:not(.mobile) .tm-mini{left:368px;bottom:18px;width:84px !important;}
+/* right to left, the button is on the right, so the small map goes left */
+[dir="rtl"] body.mobile .tm-mini{left:14px !important;right:auto;}
