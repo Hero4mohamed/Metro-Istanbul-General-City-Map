@@ -6,7 +6,7 @@
 <!-- Substituted by build.cjs, which hashes the inline script from the final bytes. Pages
      cannot set headers, so this ships as meta; frame-ancestors and report-uri are
      unavailable that way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-koKBMMLDCjRhnjCfXUiL28jpsamBkTdUA/kyMKERybM=' 'sha256-j4ALEcp3l55l8xUcV/ndM2vgTXk8Ckn79kwECPCEAXY='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://api.frankfurter.dev https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0fID4izcu4ji+cgfWWxbV9O20Tyk2sqLcmEvgwA8PfY=' 'sha256-tV80NLpWiChml5CpcaDNDKmIZUCIlptNUtSwEE6EKXM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://server.arcgisonline.com https://elevation-tiles-prod.s3.amazonaws.com; connect-src 'self' https://server.arcgisonline.com https://tiles.openfreemap.org https://photon.komoot.io https://overpass-api.de https://api.ibb.gov.tr https://openapi.izmir.bel.tr https://turkmaps-relay.turkmaps-relay.workers.dev https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://api.frankfurter.dev https://elevation-tiles-prod.s3.amazonaws.com https://api.anthropic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>TurkMaps · Transit Network Map</title>
 <!-- Leaflet 1.9.4, shipped with the app rather than fetched from a CDN (V4.3): see vendor/README.md -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -1292,6 +1292,9 @@
   .upd-dot,.upd-tag{font:800 var(--fs-6) var(--font);letter-spacing:.5px;padding:2px 7px;border-radius:var(--r-pill);background:rgba(var(--ok-rgb),.16);color:var(--accent-ink);white-space:nowrap;}
   .upd-tag.dev{background:rgba(var(--warn-rgb),.16);color:var(--warn-ink);}
   /* ---- Layers › Walks (V6.3): the row; the walk itself is styled by walk.css ---- */
+  .tour-btn{display:flex;align-items:center;gap:6px;margin-top:10px;min-height:44px;padding:0 15px;border-radius:var(--r-pill);border:1px solid var(--stroke-2);background:var(--panel);color:var(--text);font:700 13px var(--font);cursor:pointer;}
+  .tour-btn[aria-pressed="true"]{background:#C4232F;border-color:#C4232F;color:#fff;} .tour-btn[aria-pressed="true"]::after{content:"✕";}
+  body.mobile .tour-btn{position:absolute;top:100%;inset-inline-start:0;margin-top:8px;box-shadow:0 6px 18px -8px rgba(0,0,0,.6);} body.walk-on .tour-btn,body.omni-open .tour-btn{display:none;}
   #cardWalks{padding:0;}
   .wk-entry{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:10px 13px;border:0;border-radius:inherit;background:none;color:var(--text);font-family:var(--font);text-align:start;cursor:pointer;}
   .wk-entry i{font-style:normal;font-size:20px;}
@@ -2288,6 +2291,7 @@ body.reduce-motion .pp-ro{animation:none}
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
   <button id="helpBtn" class="settings-btn help-btn" data-i18n-title="helpBtnT" title="Guide" aria-label="Guide">?</button>
+  <button id="tourBtn" class="tour-btn" type="button" aria-pressed="false"><span aria-hidden="true">🧳</span> <span data-i18n="tmMode">Tourist mode</span></button>
 </div>
 
 <!-- first-visit welcome / feature guide (reopenable via the ? button) -->
@@ -2299,6 +2303,7 @@ body.reduce-motion .pp-ro{animation:none}
     <div class="wc-row"><span class="wc-ic">🧭</span><span data-i18n="wcPlan">Plan door-to-door trips — metro, tram, ferry &amp; bus</span></div>
     <div class="wc-row"><span class="wc-ic">🚇</span><span data-i18n="wcLive">Watch the simulated carriages move &amp; follow lines for alerts</span></div>
     <div class="wc-row"><span class="wc-ic">⚙️</span><span data-i18n="wcLang">Language, dark mode &amp; more in Settings</span></div>
+    <div id="wcAsk" hidden><b data-i18n="tmAsk">Visiting İstanbul?</b><button class="wc-go" id="wcTour" data-i18n="tmYes">Yes, tourist mode</button></div>
     <button class="wc-go" id="wcGo" data-i18n="wcGo">Start exploring</button>
     <p class="wc-legal"><a data-legal="privacy" href="legal/privacy.html" target="_blank" rel="noopener" data-i18n="legalPrivacy">Privacy notice</a> · <a data-legal="terms" href="legal/terms.html" target="_blank" rel="noopener" data-i18n="legalTerms">Terms of use</a> · <a data-legal="credits" href="legal/credits.html" target="_blank" rel="noopener" data-i18n="legalCredits">Credits &amp; licences</a></p>
   </div>
@@ -2380,6 +2385,8 @@ body.reduce-motion .pp-ro{animation:none}
         <button class="sw on" id="swProvPoi" role="switch" aria-checked="true" aria-label="Stations and terminals" data-i18n-aria="provPoiLayer"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="exploreAttr">✨ Explore attractions</span>
         <button class="sw" id="swExplore" role="switch" aria-checked="false" aria-label="Explore attractions" data-i18n-aria="exploreAttr"><span class="sw-k"></span></button></div>
+      <div class="sp-item sp-row" id="tourRow"><span data-i18n="tmMode">Tourist mode</span>
+        <button class="sw" id="swTourist" role="switch" aria-checked="false" aria-label="Tourist mode" data-i18n-aria="tmMode"><span class="sw-k"></span></button></div>
       <div class="sp-item sp-row"><span data-i18n="simSpeed">Simulation speed</span>
         <div class="seg" id="speedSeg">
           <button data-s="1">1×</button>
@@ -2916,7 +2923,7 @@ body.reduce-motion .pp-ro{animation:none}
 
    The report carries the fault, the build, the city, the language and the browser. It never
    carries location, saved places, trip history or the API key. ===== */
-const BUILD = "20261223200255";
+const BUILD = "20261224003608";
 const DIAG_MAX = 20;
 let DIAG = [];
 try { DIAG = JSON.parse(localStorage.getItem("irn_diag") || "[]"); } catch (e) { DIAG = []; }
@@ -3270,6 +3277,7 @@ const I18N = {
     take:"take", walkToDest:"Walk to your destination", arrive:"arrive",
     liveArrivals:"Next departures", dueNow:"now",
     modelled:"MODELLED", boardModelled:"Modelled from published frequencies, not from live vehicle positions.",
+    tmMode:"Tourist mode", tmAsk:"Visiting İstanbul?", tmYes:"Yes, tourist mode", tmNo:"No, I live here", tmFail:"Tourist mode could not be loaded. Check your connection and try again.",
     walks:"Walks", walksSub:"The Old City on foot, stop by stop", walkHere:"Walk here", walkFail:"The walk could not be loaded. Check your connection and try again.", goHere:"Go here", share:"Share", linkCopied:"Trip link copied", exploreAttr:"Explore attractions", nearbyAttr:"Nearby attractions",
     funStats:"You", passport:"Your travel passport", linesRidden:"lines ridden", tripOne:"trip", tripMany:"trips",
     passportNote:"Complete a journey with ▶ Start to light up its lines. Saved on this device.",
@@ -3513,6 +3521,7 @@ const I18N = {
     take:"bin:", walkToDest:"Hedefine yürü", arrive:"varış",
     liveArrivals:"Sonraki kalkışlar", dueNow:"şimdi",
     modelled:"MODEL", boardModelled:"Yayımlanan sefer sıklığından modellendi; canlı araç konumundan değil.",
+    tmMode:"Turist modu", tmAsk:"İstanbul’u mu geziyorsunuz?", tmYes:"Evet, turist modu", tmNo:"Hayır, burada yaşıyorum", tmFail:"Turist modu yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
     walks:"Yürüyüşler", walksSub:"Tarihî Yarımada, durak durak yürüyerek", walkHere:"Burayı yürüyerek gez", walkFail:"Yürüyüş yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.", goHere:"Oraya git", share:"Paylaş", linkCopied:"Yolculuk bağlantısı kopyalandı", exploreAttr:"Gezilecek yerler", nearbyAttr:"Yakındaki yerler",
     funStats:"Sen", passport:"Seyahat pasaportun", linesRidden:"hat binildi", tripOne:"yolculuk", tripMany:"yolculuk",
     passportNote:"▶ Başlat ile bir yolculuğu tamamla, hatları aydınlansın. Bu cihazda saklanır.",
@@ -3697,6 +3706,7 @@ const I18N = {
     take:"استقل", walkToDest:"امشِ إلى وجهتك", arrive:"الوصول",
     liveArrivals:"المغادرات القادمة", dueNow:"الآن",
     modelled:"نموذج", boardModelled:"مُقدّر من وتيرة الرحلات المنشورة، ليس من مواقع المركبات المباشرة.",
+    tmMode:"وضع السائح", tmAsk:"هل تزور إسطنبول؟", tmYes:"نعم، وضع السائح", tmNo:"لا، أعيش هنا", tmFail:"تعذّر تحميل وضع السائح. تحقّق من اتصالك وحاول مرة أخرى.",
     walks:"جولات المشي", walksSub:"المدينة القديمة سيرًا، محطة بعد محطة", walkHere:"جولة مشي هنا", walkFail:"تعذّر تحميل الجولة. تحقّق من اتصالك وحاول مرة أخرى.", goHere:"اذهب إلى هنا", share:"مشاركة", linkCopied:"تم نسخ رابط الرحلة", exploreAttr:"استكشف المعالم", nearbyAttr:"معالم قريبة",
     funStats:"أنت", passport:"جواز سفرك", linesRidden:"خطوط مركوبة", tripOne:"رحلة", tripMany:"رحلات",
     passportNote:"أكمل رحلة بزر ▶ ابدأ لتُضيء خطوطها. محفوظ على هذا الجهاز.",
@@ -3951,6 +3961,7 @@ const I18N = {
     take:"prenez", walkToDest:"Marchez vers votre destination", arrive:"arrivée",
     liveArrivals:"Prochains départs", dueNow:"à l'instant",
     modelled:"MODÉLISÉ", boardModelled:"Estimé à partir des fréquences publiées, non des positions réelles des véhicules.",
+    tmMode:"Mode touriste", tmAsk:"En visite à İstanbul ?", tmYes:"Oui, mode touriste", tmNo:"Non, j’habite ici", tmFail:"Impossible de charger le mode touriste. Vérifiez votre connexion et réessayez.",
     walks:"Promenades", walksSub:"La vieille ville à pied, étape par étape", walkHere:"Promenade ici", walkFail:"Impossible de charger la promenade. Vérifiez votre connexion et réessayez.", goHere:"Y aller", share:"Partager", linkCopied:"Lien du trajet copié", exploreAttr:"Explorer les lieux", nearbyAttr:"Lieux à proximité",
     funStats:"Vous", passport:"Votre passeport de voyage", linesRidden:"lignes parcourues", tripOne:"trajet", tripMany:"trajets",
     passportNote:"Terminez un trajet avec ▶ Démarrer pour allumer ses lignes. Enregistré sur cet appareil.",
@@ -10405,6 +10416,7 @@ function setRouteFocus(refs){
     [ghostGroup, stationGroup, plannedStationGroup, disruptionLayer, weatherLayer]
       .forEach(g => { if(g && map.hasLayer(g)) map.removeLayer(g); });
   }
+  tmSync();
   document.body.classList.toggle("focus-route", !!focusRefs);
   const mc=document.querySelector(".leaflet-container");
   if(mc) mc.setAttribute("data-focus-note", focusRefs ? t("focusNote") : "");
@@ -10424,7 +10436,7 @@ function clearRouteFocus(){
   setTab(currentTab);                 // rebuilds the map from the tab + the user's toggles
 }
 function applyZoomStyling(){
-  const z = map.getZoom(), ls = lineScale(z);
+  const z = map.getZoom(), ls = lineScale(z)*(tmShown() ? 1.45 : 1);     // Tourist mode: fewer lines, drawn thicker
   linePolys.forEach(o => o.pl.setStyle({ weight: Math.max(0.5, o.base*ls) }));
   // the black ring shrinks with the dot, or a tiny zoomed-out station would be nothing but ring
   const ds = dotScale(z), plainOn = z >= STOP_MIN_ZOOM;
@@ -10715,7 +10727,7 @@ function renderOverlay(now){
   if(hideTrainsZoom) return;
   if(focusRefs || twShown()) return; // focused on one route (or a tourist walk): no other labels or carriages
   drawLabels();
-  if(showTrains && currentTab==='active') drawTrains(now);
+  if(showTrains && currentTab==='active' && !tmShown()) drawTrains(now);
   clearUnderBubbles();
 }
 /* This canvas is one screen-sized layer ABOVE the whole map, because carriages must be drawn above the lines. A bubble the map shows
@@ -10735,7 +10747,7 @@ let _lblRoom;                                // the station list last handed to 
 let _lblSrc = null, _lblOrder = [];          // the station list the order was made for, and its interchanges-first order
 const _lblWidth = new Map();                  // a name's width in px at the label font, measured once
 function drawLabels(){
-  const list = currentTab==='active' ? stationList : (currentTab==='vision' ? plannedStationList : (currentTab==='boat' ? boatStations : []));
+  const list = currentTab==='active' ? (tmShown() ? tourist.stops : stationList) : (currentTab==='vision' ? plannedStationList : (currentTab==='boat' ? boatStations : []));
   /* tell the base map which station names are on screen, so its own names keep clear of them (V4.4.1, the stop-room layers) */
   const room = labelAlpha < 0.03 ? null : list;
   if(room !== _lblRoom){ _lblRoom = room; if(typeof vecPushStops === 'function') vecPushStops(room); }
@@ -11949,6 +11961,9 @@ async function fetchFoot(a,b,asked){                     // FOSSGIS public OSRM 
   if(!asked && typeof onlineSearchPref !== 'undefined' && !onlineSearchPref) return null;
   const key=a[0].toFixed(4)+','+a[1].toFixed(4)+'|'+b[0].toFixed(4)+','+b[1].toFixed(4);
   if(key in footCache) return footCache[key];
+  /* FOSSGIS allows one request a second: each call waits for the next free one */
+  const now=Date.now(), at=Math.max(now, fetchFoot.next||0); fetchFoot.next=at+1100;
+  if(at>now) await new Promise(ok=>setTimeout(ok, at-now));
   try{
     const u=`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
     const r=await fetch(u); const j=await r.json();
@@ -14091,6 +14106,7 @@ function setTab(t){
     ghostGroup.addTo(map);                                   // rail/ferry context behind buses
     if(!busListBuilt){ renderBusList(''); busListBuilt = true; }
   }
+  tmSync();
 }
 
 /* ===========================================================================
@@ -16065,6 +16081,7 @@ function renderDisruptionMarkers(){
      redrawn smaller when zoomed out. Both now live in the sign's own element, which a zoom moves but never scales. */
   const isz = WARN_SIZE;
   activeDisruptions().forEach(d=>{
+    if(tmShown() && !tourist.refs.has(d.ref)) return;         // Tourist mode: warnings only on the lines it shows
     const col = SEV_COLOR[d.severity] || SEV_COLOR.major;
     const line = lineByRef[d.ref];
     /* V4.8.1: the red-and-yellow CAUTION BAND is back on an affected section, at the owner's request ("a kind of yellow and red
@@ -16448,6 +16465,7 @@ function openSheet(name){
   if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
   /* V4.8.3: opening Alerts marks what is in it as seen (the badge drops); leaving it ends the visit's NEW tags */
   if((name==='alerts' || wasAlerts) && typeof renderAnnouncements==='function') renderAnnouncements();
+  if(tmShown()) tmBar(name);
 }
 /* ---------------------------------------------------------------------------
    THE PLANNER SHEET HAS THREE HEIGHTS (V4.4.1)
@@ -18652,16 +18670,16 @@ window.addEventListener('popstate', e => {
   NAV.depth = NAV.stack.length;
   if(last && last.returnTo && !document.querySelector('.msheet.open')) openSheet(last.returnTo);   // back from a panel opened out of a sheet: the sheet again
 });
-/* the address the app starts on. A link to a tourist walk (?walk=old-city, 22i-walk.js) is read and taken out here, in the step that Back
+/* the address the app starts on. A link to a tourist walk (?walk=old-city, 22i-walk.js) or to Tourist mode (?mode=tourist, 22j) is read and taken out here, in the step that Back
    returns to: taken out later, it came back when the welcome closed, and every reload opened the walk again */
 function navStartUrl(href, city){
-  const u = new URL(href), walk = u.searchParams.get('walk'); if(walk === null) return { walk: null, url: '' };
-  u.searchParams.delete('walk'); u.searchParams.set('city', city);
-  return { walk: walk, url: u.toString() };
+  const u = new URL(href), q = u.searchParams, walk = q.get('walk'), mode = q.get('mode'); if(walk === null && mode === null) return { walk: null, mode: null, url: '' };
+  q.delete('walk'); q.delete('mode'); q.set('city', city);
+  return { walk: walk, mode: mode, url: u.toString() };
 }
-var twAsked = null;
+var twAsked = null, modeAsked = null;
 (function(){
-  const start = navStartUrl(location.href, CITY_ID); twAsked = start.walk;
+  const start = navStartUrl(location.href, CITY_ID); twAsked = start.walk; modeAsked = start.mode;
   if(!window.history || !history.pushState || !history.replaceState) return;
   try{ history.replaceState({ irnNav:true, d:0 }, '', start.url); }catch(err){ return; }
   NAV.ready = true;
@@ -20275,22 +20293,23 @@ function renderTourWalk(){ if(twShown()) twPaint(); }                 // called 
 /* the sights with a "Walk here" button, and their stop */
 const TW_AT = {'Hagia Sophia':'hag','Blue Mosque':'blue','Topkapı Palace':'top','Basilica Cistern':'cis','Hippodrome (Sultanahmet Sq.)':'hip','Grand Bazaar':'baz','Spice Bazaar':'spi','Gülhane Park':'gul'};
 const twPart = (tag, o) => new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, o); e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.appendChild(e); });
-async function openTourWalk(id, stop){
+/* one load, however often it is asked for: a script that ran twice would stop on its own names */
+function twParts(){
   const v = '?v=' + BUILD;
-  try{
-    /* one load, however often it is tapped: a script that ran twice would stop on its own names */
-    await (tourWalk.code = tourWalk.code || (async () => {
-      const r = await fetch('transit_data/walks.json' + v); if(!r.ok) throw 0; tourWalk.data = await r.json();
-      await twPart('link', { rel:'stylesheet', href:'transit_data/walk.css' + v }); for(const f of ['day-money', 'walk']) await twPart('script', { src:'transit_data/' + f + '.js' + v });
-    })());
-  }catch(e){ tourWalk.code = null; showToast(t('walkFail'), 'err'); return; }
+  return tourWalk.code = tourWalk.code || (async () => {
+    const r = await fetch('transit_data/walks.json' + v); if(!r.ok) throw 0; tourWalk.data = await r.json();
+    await twPart('link', { rel:'stylesheet', href:'transit_data/walk.css' + v }); for(const f of ['day-money', 'walk']) await twPart('script', { src:'transit_data/' + f + '.js' + v });
+  })().catch(e => { tourWalk.code = null; throw e; });
+}
+async function openTourWalk(id, stop){
+  try{ await twParts(); }catch(e){ showToast(t('walkFail'), 'err'); return; }
   twOpen(id, stop);
 }
 /* "Walk here" on a sight, and the row in Layers */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-walk-at]'); if(b) openTourWalk('old-city', b.getAttribute('data-walk-at')); });
 if(CITY_ID !== 'istanbul') document.getElementById('cardWalks').remove(); else document.getElementById('walkRow').addEventListener('click', () => openTourWalk());
 /* "closes in n min" and midnight: once a minute while the walk is open */
-setInterval(() => { if(twShown() && !document.hidden) renderTourWalk(); }, 60000);
+setInterval(() => { if(!document.hidden){ renderTourWalk(); renderTourist(); } }, 60000);
 /* a link or QR code: ?city=istanbul&walk=old-city, read by navStartUrl() (21-history.js) */
 function twFromLink(){
   const id = twAsked; if(!id) return;
@@ -20301,6 +20320,34 @@ function twFromLink(){
 }
 twFromLink();
 /* ==WALK-END== */
+/* ==TOUR-START== */
+/* Tourist mode (V6.5, İstanbul): the part the page always has. The mode itself is tourist.js + tourist.css + tourist.json, with the walk's files,
+   fetched the first time it is switched on. `tourist` is a var and tmShown() / tmSync() are plain functions because setTab(), openSheet() and
+   the map's labels ask about the mode while the app starts, before this file has run. */
+var tourist = { on: false, code: null };
+function tmShown(){ return !!(tourist && tourist.on); }
+function tmSync(){ if(tmShown()) tmDraw(); }                          // the map was rebuilt: put the mode's lines and places back on it
+function renderTourist(){ if(tmShown()) tmPaint(); }                  // called by a language or unit change
+async function touristMode(on){
+  if(!on){ if(tmShown()) tmLeave(); return; }
+  try{ await (tourist.code = tourist.code || (async () => {
+    await twParts(); const v = '?v=' + BUILD, r = await fetch('transit_data/tourist.json' + v); if(!r.ok) throw 0; tourist.data = await r.json();
+    await twPart('link', { rel:'stylesheet', href:'transit_data/tourist.css' + v }); await twPart('script', { src:'transit_data/tourist.js' + v });
+  })()); }catch(e){ tourist.code = null; showToast(t('tmFail'), 'err'); return; }
+  if(!tmShown()) tmEnter();
+}
+(function(){
+  const at = id => document.getElementById(id), wc = at('wcOverlay');
+  if(CITY_ID !== 'istanbul'){ at('tourBtn').remove(); at('tourRow').remove(); if(modeAsked === 'tourist') switchCity('istanbul', { mode: modeAsked }); return; }
+  ['tourBtn', 'swTourist'].forEach(id => at(id).addEventListener('click', () => touristMode(!tmShown())));
+  /* asked once, in the first welcome: "Visiting İstanbul?" */
+  let first = false; try{ first = !localStorage.getItem('irn_welcomed'); }catch(e){}
+  const go = at('wcGo'), ask = show => { at('wcAsk').hidden = !show; const k = show ? 'tmNo' : 'wcGo'; go.setAttribute('data-i18n', k); go.textContent = t(k); };
+  if(first){ ask(true); go.addEventListener('click', () => ask(false)); at('wcTour').addEventListener('click', () => { go.click(); touristMode(true); }); }
+  if(modeAsked === 'tourist') wc.classList.remove('show');
+  if(modeAsked === 'tourist' || lsStr('irn_tourist') === '1') touristMode(true);
+})();
+/* ==TOUR-END== */
 /* ===========================================================================
    ACCESSIBILITY (V4.3): names, switch state, keyboard, dialogs
    Four things a person using a screen reader or only a keyboard ran into:
@@ -21415,8 +21462,8 @@ function closeFinder(){ if(kmCloseFinder) kmCloseFinder(); }
    ========================================================================== */
 (function(){
   'use strict';
-  const BUILD = "20261223200255";
-  const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","konya":"transit_data/city-konya.json","gaziantep":"transit_data/city-gaziantep.json","kayseri":"transit_data/city-kayseri.json","samsun":"transit_data/city-samsun.json","bilecik":"transit_data/city-bilecik.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json","transit_data/updates.json","transit_data/walks.json","transit_data/walk.js","transit_data/day-money.js","transit_data/walk.css"]};
+  const BUILD = "20261224003608";
+  const FILES = {"cities":{"istanbul":"transit_data/city-istanbul.json","ankara":"transit_data/city-ankara.json","bursa":"transit_data/city-bursa.json","antalya":"transit_data/city-antalya.json","izmir":"transit_data/city-izmir.json","kocaeli":"transit_data/city-kocaeli.json","konya":"transit_data/city-konya.json","gaziantep":"transit_data/city-gaziantep.json","kayseri":"transit_data/city-kayseri.json","samsun":"transit_data/city-samsun.json","bilecik":"transit_data/city-bilecik.json","adana":"transit_data/city-adana.json","adiyaman":"transit_data/city-adiyaman.json","afyonkarahisar":"transit_data/city-afyonkarahisar.json","agri":"transit_data/city-agri.json","amasya":"transit_data/city-amasya.json","artvin":"transit_data/city-artvin.json","aydin":"transit_data/city-aydin.json","balikesir":"transit_data/city-balikesir.json","bingol":"transit_data/city-bingol.json","bitlis":"transit_data/city-bitlis.json","bolu":"transit_data/city-bolu.json","burdur":"transit_data/city-burdur.json","canakkale":"transit_data/city-canakkale.json","cankiri":"transit_data/city-cankiri.json","corum":"transit_data/city-corum.json","denizli":"transit_data/city-denizli.json","diyarbakir":"transit_data/city-diyarbakir.json","edirne":"transit_data/city-edirne.json","elazig":"transit_data/city-elazig.json","erzincan":"transit_data/city-erzincan.json","erzurum":"transit_data/city-erzurum.json","eskisehir":"transit_data/city-eskisehir.json","giresun":"transit_data/city-giresun.json","gumushane":"transit_data/city-gumushane.json","hakkari":"transit_data/city-hakkari.json","hatay":"transit_data/city-hatay.json","isparta":"transit_data/city-isparta.json","mersin":"transit_data/city-mersin.json","kars":"transit_data/city-kars.json","kastamonu":"transit_data/city-kastamonu.json","kirklareli":"transit_data/city-kirklareli.json","kirsehir":"transit_data/city-kirsehir.json","kutahya":"transit_data/city-kutahya.json","malatya":"transit_data/city-malatya.json","manisa":"transit_data/city-manisa.json","kahramanmaras":"transit_data/city-kahramanmaras.json","mardin":"transit_data/city-mardin.json","mugla":"transit_data/city-mugla.json","mus":"transit_data/city-mus.json","nevsehir":"transit_data/city-nevsehir.json","nigde":"transit_data/city-nigde.json","ordu":"transit_data/city-ordu.json","rize":"transit_data/city-rize.json","sakarya":"transit_data/city-sakarya.json","siirt":"transit_data/city-siirt.json","sinop":"transit_data/city-sinop.json","sivas":"transit_data/city-sivas.json","tekirdag":"transit_data/city-tekirdag.json","tokat":"transit_data/city-tokat.json","trabzon":"transit_data/city-trabzon.json","tunceli":"transit_data/city-tunceli.json","sanliurfa":"transit_data/city-sanliurfa.json","usak":"transit_data/city-usak.json","van":"transit_data/city-van.json","yozgat":"transit_data/city-yozgat.json","zonguldak":"transit_data/city-zonguldak.json","aksaray":"transit_data/city-aksaray.json","bayburt":"transit_data/city-bayburt.json","karaman":"transit_data/city-karaman.json","kirikkale":"transit_data/city-kirikkale.json","batman":"transit_data/city-batman.json","sirnak":"transit_data/city-sirnak.json","bartin":"transit_data/city-bartin.json","ardahan":"transit_data/city-ardahan.json","igdir":"transit_data/city-igdir.json","yalova":"transit_data/city-yalova.json","karabuk":"transit_data/city-karabuk.json","kilis":"transit_data/city-kilis.json","osmaniye":"transit_data/city-osmaniye.json","duzce":"transit_data/city-duzce.json"},"intercity":"transit_data/intercity-lines.json","precache":["transit_data/city-istanbul.json","transit_data/city-ankara.json","transit_data/city-bursa.json","transit_data/city-antalya.json","transit_data/city-izmir.json","transit_data/city-kocaeli.json","transit_data/intercity-lines.json","transit_data/province-map.json","transit_data/updates.json","transit_data/walks.json","transit_data/walk.js","transit_data/day-money.js","transit_data/walk.css","transit_data/tourist.json","transit_data/tourist.js","transit_data/tourist.css"]};
 
   /* ==TMPICK-PURE-START== */
   /* the city to open: ?city= if it is one of ours, else the stored city if it is, else İstanbul. `known` is a list, so 'toString'
