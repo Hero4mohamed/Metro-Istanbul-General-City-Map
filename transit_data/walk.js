@@ -1,5 +1,5 @@
 /* ===========================================================================
-   TOURIST WALK (V6.3; Layers › Walks): the Old City on foot, stop by stop
+   TOURIST WALKS (V6.3): the Old City on foot, stop by stop; V6.6: and Beyoğlu and Galata
    Fetched the first time a walk is opened, with walk.css and walks.json, so the start page stays small; kept offline like them.
    src/22i-walk.js is the part the page always has: it opens this and knows whether a walk is on. This is a plain script on the same
    page, so it sees the app's own functions and must not reuse their names.
@@ -20,26 +20,34 @@ function twClock(at){
 }
 /* a price or an hour is shown up to its `by` date and never after it */
 const twFresh = (fact, day) => !!fact && day <= fact.by;
+/* the hours of that weekday where the page gives them by day (`days`: 0 = Sunday); null = it says nothing about that day */
+function twHours(h, dow){
+  const d = h.days && Object.prototype.hasOwnProperty.call(h.days, dow) ? h.days[dow] : [h.o, h.c];
+  return d && Object.assign({}, h, { o: d[0], c: d[1] });
+}
 /* one stop, now: closed all day (and for which holiday), not open yet, minutes left in the last hour, over for today; and the
    price and hours that may still be shown. A closed weekday or holiday warns even when the page behind it is old. */
 function twStop(s, now, data){
   const h = data.holidays.days.find(x => x.d === now.day), k = h && h.k.replace(/\d$/, '');
   const hol = h && (s.shutHol || []).some(x => x === h.k || x === k) ? k : null;
-  const shut = !!hol || (s.shutDays || []).indexOf(now.dow) >= 0, hours = twFresh(s.hours, now.day) ? s.hours : null;
+  const shut = !!hol || (s.shutDays || []).indexOf(now.dow) >= 0, hours = twFresh(s.hours, now.day) ? twHours(s.hours, now.dow) : null;
   const mins = v => +v.slice(0, 2) * 60 + +v.slice(3), left = hours && !shut ? mins(hours.c) - now.min : null;
   return { shut: shut, hol: hol, price: twFresh(s.price, now.day) && s.price.tl || null, eur: twFresh(s.price, now.day) && s.price.eur || null, hours: hours,
     opens: left !== null && now.min < mins(hours.o), left: left !== null && left > 0 && left < 60 ? left : null, ended: left !== null && left <= 0 };
 }
-/* the saved progress, or a fresh walk when there is none or it cannot be read; `old`: ticked on an earlier day */
+/* the saved progress, or a fresh walk when there is none or it cannot be read; `old`: ticked on an earlier day.
+   The record is the walk they were last on, with the others under `more` (V6.6) */
+const twAll = raw => { let v = null; try{ v = JSON.parse(raw); }catch(e){} return v && typeof v === 'object' ? [v].concat(Array.isArray(v.more) ? v.more : []).filter(x => x && typeof x.walk === 'string') : []; };
 function twLoad(raw, w, day){
   const p = { walk: w.id, route: 'main', day: day, done: [], skip: [], old: false };
-  let v = null; try{ v = JSON.parse(raw); }catch(e){}
-  if(!v || v.walk !== w.id || !Object.prototype.hasOwnProperty.call(w.routes, v.route)) return p;
+  const v = twAll(raw).find(x => x.walk === w.id);
+  if(!v || !Object.prototype.hasOwnProperty.call(w.routes, v.route)) return p;
   const known = a => Array.isArray(a) ? a.filter((x, i) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(w.stops, x) && a.indexOf(x) === i) : [];
   p.route = v.route; p.done = known(v.done); p.skip = known(v.skip).filter(x => p.done.indexOf(x) < 0);
   if(typeof v.day === 'string' && v.day < day && p.done.length + p.skip.length){ p.day = v.day; p.old = true; }
   return p;
 }
+const twKeep = (raw, p) => ({ walk: p.walk, route: p.route, day: p.day, done: p.done, skip: p.skip, more: twAll(raw).filter(x => x.walk !== p.walk).map(x => ({ walk: x.walk, route: x.route, day: x.day, done: x.done, skip: x.skip })) });
 const twAhead = (w, p) => w.routes[p.route].stops.filter(x => p.done.indexOf(x) < 0 && p.skip.indexOf(x) < 0);
 const twNext = (w, p) => twAhead(w, p)[0] || null;
 /* the line, stop to stop past the skipped ones: already walked, the part to the next stop, the rest */
@@ -54,9 +62,9 @@ function twOther(data, w, p, now){
   return Object.keys(w.routes).find(r => r !== p.route && shut(r) < shut(p.route)) || null;
 }
 const twFriday = (w, p, now) => now.dow === 5 && twAhead(w, p).some(x => w.stops[x].mosque);
-/* the day's tickets: every stop with one that is not skipped, and not closed today unless they have been in; tl null = no confirmed price */
+/* the day's tickets: every stop with one that is not skipped, and not closed today unless they have been in; tl and eur null = no confirmed price */
 const twTickets = (data, w, p, now) => w.routes[p.route].stops.filter(id => p.skip.indexOf(id) < 0 && (w.stops[id].price || w.stops[id].ticket) && (p.done.indexOf(id) >= 0 || !twStop(w.stops[id], now, data).shut))
-  .map(id => ({ id: id, tl: twStop(w.stops[id], now, data).price }));
+  .map(id => { const x = twStop(w.stops[id], now, data); return { id: id, tl: x.price, eur: x.eur }; });
 /* metres between two points this close together, and from a point to a line */
 const twM = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos(a[0] * Math.PI / 180));
 function twOff2(at, line){
@@ -211,7 +219,7 @@ function twPaint(){
     m.innerHTML = '<svg viewBox="0 0 ' + w.mini.w + ' ' + w.mini.h + '" aria-hidden="true"><path d="' + w.mini.d + '"/><rect x="' + (a[0] - 3) + '" y="' + (a[1] - 3) + '" width="' + (a[2] - a[0] + 6) + '" height="' + (a[3] - a[1] + 6) + '" rx="2"/></svg>'; }
   twDraw();
 }
-const twMoney = () => ({ tickets: twTickets(tourWalk.data, tourWalk.w, tourWalk.p, twNow()).map(x => ({ name: twSay(tourWalk.w.stops[x.id].name), tl: x.tl })), day: twNow().day });
+const twMoney = () => ({ tickets: twTickets(tourWalk.data, tourWalk.w, tourWalk.p, twNow()).map(x => ({ name: twSay(tourWalk.w.stops[x.id].name), tl: x.tl, eur: x.eur })), day: twNow().day });
 /* the line and the numbered dots, in a pane of their own above the faded map */
 function twDraw(){
   const { w, p } = tourWalk;
@@ -240,9 +248,11 @@ function twPick(id){
   if(IS_MOBILE) setDragDetent(mSheets.walk, 'high');
   const r = document.querySelector('#walkPanel .wk-det'); if(r) r.parentNode.scrollIntoView({ block:'start' });
 }
-function twSave(){ const p = tourWalk.p; try{ localStorage.setItem('irn_tourwalk', JSON.stringify({ walk: p.walk, route: p.route, day: p.day, done: p.done, skip: p.skip })); }catch(e){} }
+function twSave(){ try{ localStorage.setItem('irn_tourwalk', JSON.stringify(twKeep(lsStr('irn_tourwalk'), tourWalk.p))); }catch(e){} }
+/* a walk by its name, or the one a stop is on (a stop's name is used once in the file) */
 function twOpen(id, stop){
-  const w = tourWalk.data.walks.find(x => x.id === (id || 'old-city')); if(!w) return;
+  const w = tourWalk.data.walks.find(x => id ? x.id === id : !stop || Object.prototype.hasOwnProperty.call(x.stops, stop)); if(!w) return;
+  if(twShown() && tourWalk.w !== w) twOff();
   if(!twShown()){
     if(currentTab !== 'active') setTab('active');
     leaveTrip(); closeAllPanels(); map.closePopup();

@@ -43,7 +43,7 @@
     "antalya-bus-graph.json": "de05007b4e7bb5f30f51ed55a3c27be84c3b88810334892f3298f111130c447e",
     "antalya-bus-schedules.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "antalya-lines.json": "a2d3667ddabc315cb479b90d3af750f664c37456838045e97b4e9921e4136fb0",
-    "attractions.json": "442c67bc1340ef43d65d38d9c86cb4d32835db8131004f6488cacf4bfcc00e00",
+    "attractions.json": "abd206e16663f7a504f727611585acd0a62bf5cd80aae50b41e6321be033b965",
     "b2-line.json": "0e18b986136dd44e7aa9e56ab337a52aac7760824f1397bbadc9f94dd9e0aeba",
     "bursa-bus-directory.json": "96d5777c520ba0d38be57fd1b48fb4098a4e261e0cea6a3bc6a4a9745f9a0554",
     "bursa-bus-graph.json": "584fbd6e9d319ab69b91a4267771dbdebf95c19ce24edcfc0bb4cf9f2950b5ed",
@@ -131,6 +131,13 @@
         "city-antalya.json",
         "city-izmir.json",
         "city-kocaeli.json"
+      ]
+    },
+    {
+      "at": "2026-12-25",
+      "why": "V6.6: three famous places on the Beyoğlu and Galata walk",
+      "inputs": [
+        "attractions.json"
       ]
     }
   ]

@@ -32,13 +32,13 @@ test('tourist data: a price, an hour or a closed day names an official page, the
     if (p.hours) assert.ok(/^\d\d:\d\d$/.test(p.hours.o) && /^\d\d:\d\d$/.test(p.hours.c) && p.hours.o < p.hours.c, id);
   }
   D.sos.forEach(s => facts.push([s.n, s]));
-  assert.ok(facts.length >= 18);
+  assert.ok(facts.length >= 16);                                   // Galata Tower's two moved to walks.json in V6.6
   for (const [n, f] of facts) { assert.match(f.src, OFFICIAL, n); assert.ok(f.on <= '2026-12-24' || f.on > '2026-12-24' && f.on <= new Date().toISOString().slice(0, 10), n); assert.strictEqual((Date.parse(f.by) - Date.parse(f.on)) / day, 90, n); }
 });
 
 test('tourist data: the places on the walk keep their facts in one file only', () => {
   const on = Object.entries(D.places).filter(([, p]) => p.walk);
-  assert.deepStrictEqual(on.map(([, p]) => p.walk).sort(), Object.keys(W.walks[0].stops).sort());
+  assert.deepStrictEqual(on.map(([, p]) => p.walk).sort(), W.walks.flatMap(w => Object.keys(w.stops)).sort());
   for (const [id, p] of on) assert.deepStrictEqual(Object.keys(p).sort(), ['area', 'kinds', 'sight', 'walk'], id);
 });
 
@@ -80,7 +80,7 @@ test('tourist rules: My day that is broken, foreign or in the past starts again 
 
 test('tourist rules: the kinds add up, areas with nothing left are not listed', () => {
   const R = RULES(), n = k => R.tmList(D, k).reduce((s, x) => s + x.ids.length, 0);
-  assert.strictEqual(n([]), 35); assert.ok(n(['mosque']) < n(['mosque', 'park'])); assert.ok(R.tmList(D, ['mosque']).every(x => x.ids.length)); assert.ok(!R.tmList(D, ['mosque']).some(x => x.a.id === 'out'));
+  assert.strictEqual(n([]), 38); assert.ok(n(['mosque']) < n(['mosque', 'park'])); assert.ok(R.tmList(D, ['mosque']).every(x => x.ids.length)); assert.ok(!R.tmList(D, ['mosque']).some(x => x.a.id === 'out'));
 });
 
 /* ---- the screens: the page part, the walk's files and the mode, on a page that is not there ---- */
@@ -166,9 +166,9 @@ test('tourist screen: with no internet and no file it says so, stays on the norm
 test('tourist screen: far out there is a bubble per area, closer a number per place, and a kind leaves only its own', async () => {
   const w = await open(), pins = () => w.ctx.T().pins.items.map(x => x.o.alt);
   assert.strictEqual(pins().length, 5 + 4); assert.ok(pins().includes('Old City, 9 places'));
-  w.zoom(14); assert.strictEqual(pins().length, 35); assert.ok(w.on.has(w.ctx.T().dots)); w.zoom(11); assert.ok(!w.on.has(w.ctx.T().dots), 'the stops cover the overview');
+  w.zoom(14); assert.strictEqual(pins().length, 38); assert.ok(w.on.has(w.ctx.T().dots)); w.zoom(11); assert.ok(!w.on.has(w.ctx.T().dots), 'the stops cover the overview');
   w.act('kind', 'mosque'); w.zoom(14); assert.ok(pins().includes('Blue Mosque') && !pins().includes('Grand Bazaar')); assert.doesNotMatch(w.html(), /Grand Bazaar/);
-  w.act('kind', 'mosque'); assert.strictEqual(pins().length, 35);
+  w.act('kind', 'mosque'); assert.strictEqual(pins().length, 38);
   w.ctx.T().pins.items.find(x => x.o.alt === 'Galata Tower').tap(); assert.match(w.html(), /A Genoese tower/);
 });
 
@@ -204,6 +204,16 @@ test('tourist screen: the walk opens in the mode, offers its stops for My day in
   assert.ok(w.body.has('walk-on')); assert.strictEqual(w.nav().dataset.on, '1'); assert.match(w.els.walkPanel.innerHTML, /Add these stops to My day/); assert.doesNotMatch(w.els.walkPanel.innerHTML, /class="dm"/);
   w.ctx.W().p.skip = ['top']; w.walkAct('today', 'old-city'); assert.deepStrictEqual(JSON.parse(w.store.irn_tourday).ids, ['hip', 'blue', 'cis', 'hag', 'gul', 'spi']);
   w.ctx.twClose(); assert.ok(w.on.has(w.ctx.T().pins) && !w.on.has(w.lineLayers.T4.group), 'after the walk the normal map came back instead of the mode');
+});
+
+test('tourist screen: both walks are listed, each place opens its own, and the Walks row in Layers leads to the list', async () => {
+  const w = await open(); w.tab('walks'); assert.match(w.html(), /Old City walk/); assert.match(w.html(), /Beyoğlu and Galata walk/); w.act('start', 'beyoglu'); await settle();
+  assert.strictEqual(w.ctx.W().w.id, 'beyoglu'); w.walkAct('today', 'beyoglu'); assert.deepStrictEqual(JSON.parse(w.store.irn_tourday).ids, ['tak', 'ist', 'ant', 'mev', 'gal', 'kam', 'brg']);
+  w.ctx.twClose(); w.tab('explore'); if (!w.html().includes('data-tm="open"')) w.tab('explore'); w.act('walk', 'kam'); await settle(); assert.strictEqual(w.ctx.W().w.id, 'beyoglu'); assert.strictEqual(w.ctx.W().sel, 'kam');
+  for (const mobile of [true, false]) { const r = world({ mobile }); r.els.walkRow.click(); await settle(); assert.ok(r.ctx.tmShown()); assert.match(r.html(), /Old City walk[\s\S]*Beyoğlu and Galata walk/); }
+  /* the mode was left on, and a link to a walk is opened: the walk stays, in the mode */
+  const k = world(); await k.ctx.openTourWalk('beyoglu', 'gal'); await settle(); k.els.tourBtn.click(); await settle(); assert.ok(k.ctx.tmShown() && k.body.has('walk-on'), 'the mode closed the walk'); assert.deepStrictEqual([k.ctx.W().w.id, k.ctx.W().sel], ['beyoglu', 'gal']);
+  const no = world({ fail: 'net' }); no.els.walkRow.click(); await settle(); assert.ok(no.log.includes('toast tmFail') && !no.ctx.tmShown());
 });
 
 test('tourist screen: Help has the card, the airports, the emergency numbers and the notices', async () => {
