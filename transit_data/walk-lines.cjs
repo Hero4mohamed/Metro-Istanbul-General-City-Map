@@ -27,8 +27,9 @@ function simplify(L, e) {
   return far > e ? simplify(L.slice(0, at + 1), e).slice(0, -1).concat(simplify(L.slice(at), e)) : [L[0], L[L.length - 1]];
 }
 const pairs = w => [...new Set(Object.values(w.routes).flatMap(r => r.stops.flatMap((a, i) => r.stops.slice(i + 1).map(b => a + '-' + b))))];
-function route(a, b) {
-  const u = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + [a, b].map(p => p[1] + ',' + p[0]).join(';') + '?overview=full&geometries=geojson';
+/* `via` in a walk: a point a line must pass, where the shortest way is one we would not send a visitor along */
+function route(a, b, via) {
+  const u = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + [a, via, b].filter(Boolean).map(p => p[1] + ',' + p[0]).join(';') + '?overview=full&geometries=geojson';
   for (let n = 0; n < 4; n++) {
     try {
       const j = JSON.parse(execFileSync('curl', ['-s', '-m', '30', ...(process.platform === 'win32' ? ['--ssl-no-revoke'] : []), '-A', 'TurkMaps-data-check/1.0', u], { encoding: 'utf8', maxBuffer: 1 << 24 }));
@@ -59,7 +60,7 @@ if (require.main === module) {
   for (const w of data.walks) {
     const want = pairs(w), have = process.argv.includes('--all') ? {} : (w.legs || {}), legs = {};
     for (const p of want) {
-      if (!have[p]) { const [a, b] = p.split('-'); have[p] = route(w.stops[a].at, w.stops[b].at); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000); }
+      if (!have[p]) { const [a, b] = p.split('-'); have[p] = route(w.stops[a].at, w.stops[b].at, (w.via || {})[p]); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000); }
       legs[p] = have[p];
     }
     w.legs = legs;

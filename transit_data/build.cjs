@@ -302,7 +302,8 @@ const translatorJS = scraper.slice(tStart, tEnd) + '// ==TRANSLATOR-END==';
 const SRC = path.join(DIR, 'src');
 const srcFiles = fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort();
 if (!srcFiles.length) { console.error('no source files in transit_data/src'); process.exit(1); }
-const appJs = srcFiles.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('');
+/* without the long explanations, which stay in src/ (V6.6) */
+const appJs = require('./slim-comments.cjs')(srcFiles.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join(''));
 if (!template.includes('__APP_JS__')) { console.error('token missing: __APP_JS__'); process.exit(1); }
 
 

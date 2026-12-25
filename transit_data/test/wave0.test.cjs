@@ -144,8 +144,9 @@ test('page: no city data is built into index.html', () => {
      the tourist walk (its row, its link and the part that fetches it: about 6 KB, 23 Dec 2026; the walk itself is walk.js, walk.css
      and walks.json, fetched only when one is opened) made it 567 KB, and Tourist mode (its button, the first-welcome question, its
      hooks and words in four languages: about 5 KB, 24 Dec 2026; the mode itself is tourist.js, tourist.css and tourist.json,
-     fetched when it is switched on) makes it 565 KB */
-  assert.ok(v52 - now >= 565000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
+     fetched when it is switched on) made it 565 KB. In V6.6 (25 Dec 2026) long comments ship as one line (slim-comments.cjs):
+     the page lost about 188 KB, and the bar goes up with it, so that the room gained is not used up unseen: 745 KB */
+  assert.ok(v52 - now >= 745000,'index.html is only ' + (v52 - now) + ' bytes smaller than V5.2');
 });
 
 test('page: both inline scripts are allowed by the CSP hash', () => {

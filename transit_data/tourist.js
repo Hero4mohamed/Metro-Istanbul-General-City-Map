@@ -2,7 +2,7 @@
    TOURIST MODE (V6.5): the same map for someone who is in İstanbul for a few days
    Fetched the first time the mode is switched on (src/22j-tourist.js), with tourist.css, tourist.json and the walk's files; kept offline.
    A plain script on the same page, so it sees the app's own functions and must not reuse their names (they start with tm).
-   Four tabs: Explore (35 places in six areas, by kind), Walks, My day (what they picked, on which day, with one total) and Help.
+   Four tabs: Explore (the places in six areas, by kind), Walks, My day (what they picked, on which day, with one total) and Help.
    On a phone they are the bottom bar and one sheet; on a computer a card on the left. The map shows only the lines that take a visitor to one
    of the places, thicker, and the rest as a grey trace. The planner still knows and shows every line.
    Leaving puts nothing back by hand: setTab() rebuilds the normal map. Kept on this phone: irn_tourist (on or off) and irn_tourday.
@@ -28,8 +28,8 @@ function tmBest(ids, places, now, shut){
 }
 /* ==TOUR-PURE-END== */
 
-/* the eight places on the walk have their words and facts in walks.json */
-const tmP = {}, tmStops = tourWalk.data.walks[0].stops, tmTabs = ['explore', 'walks', 'day', 'help'];
+/* the places on a walk have their words and facts in walks.json */
+const tmP = {}, tmStops = Object.assign({}, ...tourWalk.data.walks.map(w => w.stops)), tmTabs = ['explore', 'walks', 'day', 'help'];
 Object.keys(tourist.data.places).forEach(id => { const p = tourist.data.places[id], i = ATTRACTIONS.findIndex(a => a.name === p.sight), a = ATTRACTIONS[i];
   tmP[id] = Object.assign({ at: [a.lat, a.lng] }, p.walk ? tmStops[p.walk] : {}, p, { go: i }); });
 { const n = {}; Object.keys(tmP).forEach(id => { const p = tmP[id]; p.n = n[p.area] = (n[p.area] || 0) + 1; p.color = tourist.data.areas.find(a => a.id === p.area).color; }); }
@@ -185,6 +185,7 @@ function tmPick(id){
 /* ---- on and off ---- */
 function tmMark(){ const b = document.getElementById('tourBtn'), s = document.getElementById('swTourist'), on = tourist.on; b.setAttribute('aria-pressed', on); s.classList.toggle('on', on); s.setAttribute('aria-checked', on); document.body.classList.toggle('tm-on', on); try{ localStorage.setItem('irn_tourist', on ? '1' : '0'); }catch(e){} }
 function tmEnter(){
+  const walk = twShown() ? [tourWalk.w.id, tourWalk.sel] : null;                 // a link to a walk, or one they are on: it stays open in the mode
   twOff(); leaveTrip(); closeAllPanels(); map.closePopup(); if(attractionsOn) toggleAttractions(false);
   tourist.my = tmSaved(lsStr('irn_tourday'), tmP, twNow().day); tourist.on = true; tourist.open = null;
   if(!tourist.pins){ map.createPane('tourPane').style.zIndex = 630; tourist.pins = L.layerGroup(); tourist.dots = L.layerGroup();
@@ -193,6 +194,7 @@ function tmEnter(){
   tmMark(); if(IS_MOBILE) openSheet(null); setTab('active'); applyZoomStyling(); renderDisruptionMarkers();
   tmPaint(); if(IS_MOBILE) openSheet('tourist');
   tmFit(tourist.data.areas.filter(a => a.at).map(a => a.at), 13); tmMoved();
+  if(walk) twOpen(walk[0], walk[1]);
 }
 function tmLeave(){
   twOff(); tourist.on = false; tmMark(); document.body.classList.remove('tm-alerts', 'tm-far');
@@ -208,7 +210,7 @@ function tmAct(e){
   if(act === 'open'){ if(tourist.sel === id){ tourist.sel = null; tmPaint(); } else if(tourist.tab === 'explore') tmPick(id); else { tourist.sel = id; tmPaint(); tmFit([tmP[id].at], 15); } return; }
   if(act === 'area') return tmArea(id);
   if(act === 'go'){ goToAttraction(tmP[id].go); if(IS_MOBILE && tourist.open !== 'planner') openSheet('planner'); return; }
-  if(act === 'walk' || act === 'start') return void openTourWalk('old-city', act === 'walk' ? tmP[id].walk : undefined);
+  if(act === 'walk' || act === 'start') return void (act === 'walk' ? openTourWalk(null, tmP[id].walk) : openTourWalk(id));
   if(act === 'air'){ const a = AIRPORTS[id]; setPlannerTab('trip'); setPoint('O', { name: a.name, lat: a.lat, lng: a.lng }); if(IS_MOBILE) openSheet('planner'); else openPlannerCard(); return; }
   if(act === 'alerts') return void (IS_MOBILE ? openSheet('alerts') : document.body.classList.toggle('tm-alerts'));
   if(act === 'clear' && !tourist.armed){ tourist.armed = true; tmPaint(); return; }

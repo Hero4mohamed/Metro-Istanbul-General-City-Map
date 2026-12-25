@@ -414,104 +414,43 @@
    "sight": "Taksim Square",
    "area": "beyoglu",
    "kinds": ["shop"],
-   "kind": {
-    "en": "Open square",
-    "tr": "Açık meydan",
-    "ar": "ساحة مفتوحة",
-    "fr": "Place ouverte"
-   },
-   "about": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulun-kalbi-istiklal-caddesi",
-   "name": {
-    "en": "Taksim Square",
-    "tr": "Taksim Meydanı",
-    "ar": "ساحة تقسيم",
-    "fr": "Place Taksim"
-   },
-   "text": {
-    "en": "The busy square at the top of İstiklal. The M2 metro, the funicular from Kabataş and the red tram all meet here, so it is an easy place to start.",
-    "tr": "İstiklal’in başındaki hareketli meydan. M2 metrosu, Kabataş füniküleri ve kırmızı tramvay burada buluşur; başlamak için kolay bir yer.",
-    "ar": "الساحة المزدحمة عند أول شارع الاستقلال. هنا يلتقي مترو M2 والقطار المائل من كاباتاش والترام الأحمر، فهي نقطة بداية سهلة.",
-    "fr": "La place animée en haut d’İstiklal. Le métro M2, le funiculaire de Kabataş et le tram rouge s’y croisent : un bon point de départ."
-   }
+   "walk": "tak"
   },
   "ist": {
    "sight": "İstiklal Avenue",
    "area": "beyoglu",
    "kinds": ["shop"],
-   "kind": {
-    "en": "Walking street with shops",
-    "tr": "Dükkânlarla dolu yaya caddesi",
-    "ar": "شارع للمشاة مليء بالمتاجر",
-    "fr": "Rue piétonne et commerçante"
-   },
-   "about": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulun-kalbi-istiklal-caddesi",
-   "name": {
-    "en": "İstiklal Street",
-    "tr": "İstiklal Caddesi",
-    "ar": "شارع الاستقلال",
-    "fr": "Rue İstiklal"
-   },
-   "text": {
-    "en": "In the 1800s this was the “Grande Rue de Pera”. Churches, old arcades, bookshops and cafés line the way from Taksim towards Galata, and a red nostalgic tram runs down the middle.",
-    "tr": "19. yüzyılda adı “Grande Rue de Pera” idi. Taksim’den Galata’ya doğru kiliseler, eski pasajlar, kitapçılar ve kafeler sıralanır; ortasından kırmızı nostaljik tramvay geçer.",
-    "ar": "كان اسمه في القرن التاسع عشر «غراند رو دو بيرا». تصطف على طوله من تقسيم نحو غلطة كنائس وممرات قديمة ومكتبات ومقاهٍ، ويسير في وسطه ترام أحمر قديم الطراز.",
-    "fr": "Au XIXe siècle, c’était la « Grande Rue de Pera ». Églises, vieux passages, librairies et cafés se suivent de Taksim vers Galata, et un tram rouge d’époque passe au milieu."
-   }
+   "walk": "ist"
+  },
+  "ant": {
+   "sight": "St. Anthony of Padua Church",
+   "area": "beyoglu",
+   "kinds": ["history"],
+   "walk": "ant"
+  },
+  "mev": {
+   "sight": "Galata Mevlevi Lodge Museum",
+   "area": "beyoglu",
+   "kinds": ["museum", "history"],
+   "walk": "mev"
   },
   "gal": {
    "sight": "Galata Tower",
    "area": "beyoglu",
    "kinds": ["view", "history"],
-   "about": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
-   "price": {
-    "eur": 30,
-    "src": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
-   },
-   "hours": {
-    "o": "08:30",
-    "c": "18:30",
-    "daily": true,
-    "src": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
-   },
-   "name": {
-    "en": "Galata Tower",
-    "tr": "Galata Kulesi",
-    "ar": "برج غلطة",
-    "fr": "Tour de Galata"
-   },
-   "text": {
-    "en": "A Genoese tower from the 1300s, later a prison and a fire lookout. The top floor looks over the whole old city. There are also evening visits.",
-    "tr": "1300’lerden kalma bir Ceneviz kulesi; sonra zindan ve yangın gözetleme yeri oldu. Üst katından bütün eski şehir görünür. Akşam ziyaretleri de var.",
-    "ar": "برج جنوي من القرن الرابع عشر، صار لاحقًا سجنًا ثم مرصدًا للحرائق. يطل طابقه الأعلى على المدينة القديمة كلها. وتوجد زيارات مسائية أيضًا.",
-    "fr": "Une tour génoise du XIVe siècle, devenue prison puis poste de guet contre les incendies. Le dernier étage domine toute la vieille ville. Il y a aussi des visites en soirée."
-   }
+   "walk": "gal"
+  },
+  "kam": {
+   "sight": "Camondo Stairs",
+   "area": "beyoglu",
+   "kinds": ["history"],
+   "walk": "kam"
   },
   "brg": {
    "sight": "Galata Bridge",
    "area": "beyoglu",
    "kinds": ["view"],
-   "kind": {
-    "en": "Open bridge",
-    "tr": "Açık köprü",
-    "ar": "جسر مفتوح",
-    "fr": "Pont ouvert à tous"
-   },
-   "name": {
-    "en": "Galata Bridge",
-    "tr": "Galata Köprüsü",
-    "ar": "جسر غلطة",
-    "fr": "Pont de Galata"
-   },
-   "text": {
-    "en": "The bridge over the Golden Horn between Eminönü and Karaköy. The T1 tram crosses it, but on foot you get the view of both shores.",
-    "tr": "Haliç’in üstünde Eminönü ile Karaköy’ü bağlayan köprü. T1 tramvayı üzerinden geçer; ama iki kıyının manzarası yürüyerek görülür.",
-    "ar": "الجسر الذي يعبر القرن الذهبي بين أمينونو وكاراكوي. يعبره ترام T1، لكن المشي هو ما يمنحك منظر الضفتين.",
-    "fr": "Le pont sur la Corne d’Or, entre Eminönü et Karaköy. Le tram T1 le traverse, mais c’est à pied qu’on profite des deux rives."
-   }
+   "walk": "brg"
   },
   "mod": {
    "sight": "İstanbul Modern",

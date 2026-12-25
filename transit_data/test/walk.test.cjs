@@ -30,7 +30,7 @@ test('walk data: every word is there in all four languages, and the Arabic is Ar
   for (const [k, o] of Object.entries(d.holidays.names)) say('holiday ' + k, o);
   for (const w of d.walks) {
     say(w.id, w.name);
-    for (const [k, r] of Object.entries(w.routes)) say(w.id + ' route ' + k, r.use);
+    for (const [k, r] of Object.entries(w.routes)) if (Object.keys(w.routes).length > 1) say(w.id + ' route ' + k, r.use);
     for (const [k, s] of Object.entries(w.stops)) { say(k + ' name', s.name); say(k + ' text', s.text); if (s.kind) say(k + ' kind', s.kind); assert.ok(s.kind || s.price, k + ' says neither what it is nor what it costs'); }
   }
   for (const [what, o] of all) {
@@ -42,7 +42,8 @@ test('walk data: every word is there in all four languages, and the Arabic is Ar
 });
 
 test('walk data: every price and hour names an official page, the day it was read, and runs out 90 days later', () => {
-  const official = /^https:\/\/([a-z0-9-]+\.)*(gov\.tr|bel\.tr|ibb\.istanbul)\//;
+  /* the state, the city (visit.istanbul is İBB's site for visitors), or the page of the place itself */
+  const official = /^https:\/\/(([a-z0-9-]+\.)*(gov\.tr|bel\.tr|ibb\.istanbul)|visit\.istanbul|www\.sentantuan\.com)\//;
   let facts = 0;
   for (const w of DATA().walks) for (const [k, s] of Object.entries(w.stops)) {
     assert.match(s.about, official, k + ' about');
@@ -50,13 +51,13 @@ test('walk data: every price and hour names an official page, the day it was rea
       const x = s[f]; if (!x) continue; facts++;
       assert.match(x.src, official, k + ' ' + f);
       assert.strictEqual((new Date(x.by) - new Date(x.on)) / 864e5, 90, k + ' ' + f + ' is trusted for the wrong time');
-      if (f === 'price') assert.ok(Number.isInteger(x.tl) && x.tl > 0, k); else { assert.match(x.o + x.c, /^\d\d:\d\d\d\d:\d\d$/, k); assert.ok(x.o < x.c, k); }
+      if (f === 'price') assert.ok((Number.isInteger(x.tl) && x.tl > 0) !== (Number.isInteger(x.eur) && x.eur > 0), k + ': lira or euros, as the page gives it'); else { assert.match(x.o + x.c, /^\d\d:\d\d\d\d:\d\d$/, k); assert.ok(x.o < x.c, k); }
     }
     /* free entry: no official page says so for any stop yet */
     for (const l of LANGS) for (const t of [s.text[l], (s.kind || {})[l] || '']) assert.ok(!/\bfree\b|ücretsiz|bedava|مجان|gratuit/i.test(t), k + ' claims free entry in ' + l);
     if ((s.shutDays || []).length || (s.shutHol || []).length) assert.ok(s.hours, k + ' has closed days and no page behind them');
   }
-  assert.ok(facts >= 6, 'only ' + facts + ' facts');
+  assert.ok(facts >= 11, 'only ' + facts + ' facts');
 });
 
 test('walk data: the holidays are the dates on the Diyanet page (2027)', () => {
@@ -85,6 +86,16 @@ test('walk data: a walking line joins every stop to every later one, so any of t
   });
   const w = DATA().walks[0], km = k => w.routes[k].stops.slice(1).reduce((s, x, i) => s + w.legs[w.routes[k].stops[i] + '-' + x].m, 0);
   assert.ok(km('main') > 3200 && km('main') < 3600 && km('tue') > 2700 && km('tue') < 3100, km('main') + ' / ' + km('tue'));
+  const b = DATA().walks[1], n = b.routes.main.stops.slice(1).reduce((s, x, i) => s + b.legs[b.routes.main.stops[i] + '-' + x].m, 0);
+  assert.ok(n > 2300 && n < 2700, 'Beyoğlu and Galata: ' + n);
+});
+
+test('walk data: Beyoğlu and Galata keeps the days and prices its pages give (read 25 Dec 2026)', () => {
+  const s = DATA().walks[1].stops;
+  assert.deepStrictEqual([s.mev.price.eur, s.mev.hours.o, s.mev.hours.c, s.mev.hours.desk, s.mev.shutDays], [7, '09:00', '17:30', true, [1]], 'the Mevlevi museum: 7 euros, the desk shuts at 17:30, closed on Monday');
+  assert.deepStrictEqual([s.gal.price.eur, s.gal.hours.o, s.gal.hours.c, s.gal.shutDays], [30, '08:30', '18:30', undefined]);
+  assert.match(s.ant.text.en, /no hours for Saturday/); assert.ok(!s.ant.price && !s.kam.price && !s.brg.price);
+  assert.deepStrictEqual(DATA().walks[1].routes.main.stops, ['tak', 'ist', 'ant', 'mev', 'gal', 'kam', 'brg'], 'downhill, from Taksim to the water');
 });
 
 test('walk data: the file is kept for offline use, and the sights it covers point at it', () => {
@@ -93,10 +104,11 @@ test('walk data: the file is kept for offline use, and the sights it covers poin
     assert.ok(boot.precache.includes('transit_data/' + f), f + ' is not kept for offline');
     assert.ok(kept.test('/x/transit_data/' + f), 'the kept copy of ' + f + ' is never read');
   }
-  const at = vm.runInNewContext('(' + /const TW_AT = (\{.*\});/.exec(APP())[1] + ')');
-  const w = DATA().walks[0], sights = H.json('attractions.json').filter(a => at[a.name]).map(a => Object.assign(a, { walk: at[a.name] }));
-  assert.deepStrictEqual(sights.map(a => a.walk).sort(), Object.keys(w.stops).sort());
-  for (const a of sights) assert.ok(metres([a.lat, a.lng], w.stops[a.walk].at) < 260, a.name + ' points at another place');
+  const at = vm.runInNewContext('(' + /const TW_AT = (\{[^}]*\});/.exec(APP())[1] + ')');
+  const all = Object.assign({}, ...DATA().walks.map(w => w.stops)), w = DATA().walks[0], sights = H.json('attractions.json').filter(a => at[a.name]).map(a => Object.assign(a, { walk: at[a.name] }));
+  assert.strictEqual(Object.keys(all).length, DATA().walks.reduce((n, w) => n + Object.keys(w.stops).length, 0), 'a stop name is used on two walks: "Walk here" would open the wrong one');
+  assert.deepStrictEqual(sights.map(a => a.walk).sort(), Object.keys(all).sort());
+  for (const a of sights) assert.ok(metres([a.lat, a.lng], all[a.walk].at) < 260, a.name + ' points at another place');
   assert.ok(!H.html().includes(w.stops.top.text.en.slice(0, 30)), 'the walk was copied into the page');
 });
 
@@ -105,7 +117,7 @@ function pure() {
   const s = CODE(), a = s.indexOf('/* ==WALK-PURE-START== */'), b = s.indexOf('/* ==WALK-PURE-END== */');
   assert.ok(a > 0 && b > a, 'the WALK-PURE block is missing');
   const c = { Intl, Date, JSON, Math }; vm.createContext(c);
-  vm.runInContext(s.slice(a, b) + '\nthis.api = { twClock, twFresh, twStop, twLoad, twNext, twSegs, twOther, twFriday, twTickets, twM, twOff2, twWhere, twJoin };', c);
+  vm.runInContext(s.slice(a, b) + '\nthis.api = { twClock, twFresh, twStop, twLoad, twNext, twSegs, twOther, twFriday, twTickets, twM, twOff2, twWhere, twJoin, twKeep };', c);
   return c.api;
 }
 /* a moment by İstanbul's clock (UTC+3 all year) */
@@ -234,6 +246,40 @@ function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now 
 }
 const settle = () => new Promise(r => setTimeout(r, 8));
 
+test('walk rules: a place with other hours on other days shows those of today, and none on a day its page leaves out', () => {
+  const P = pure(), d = DATA(), at = day => P.twStop(d.walks[1].stops.ant, P.twClock(ist(day, '08:30')), d);      // St Anthony's: weekdays from 08:00, Sunday from 09:00, Saturday not listed
+  assert.deepStrictEqual([at('2027-02-05').hours.o, at('2027-02-05').opens], ['08:00', false]);
+  assert.deepStrictEqual([at('2027-02-07').hours.o, at('2027-02-07').opens], ['09:00', true]);
+  assert.deepStrictEqual([at('2027-02-06').hours, at('2027-02-06').shut, at('2027-02-06').opens], [null, false, false], 'hours were made up for Saturday');
+  assert.strictEqual(at('2027-03-29').hours, null, 'a page read too long ago');
+});
+
+test('walk rules: each walk keeps its own progress, and a record from before there were two is still read', () => {
+  const P = pure(), [old, bey] = DATA().walks, day = '2027-02-03', was = JSON.stringify({ walk: 'old-city', route: 'main', day, done: ['hip'], skip: ['blue'] });
+  const raw = JSON.stringify(P.twKeep(was, { walk: 'beyoglu', route: 'main', day, done: ['tak'], skip: [], old: false }));
+  assert.deepStrictEqual([plain(P.twLoad(raw, bey, day).done), plain(P.twLoad(raw, old, day).done), plain(P.twLoad(raw, old, day).skip)], [['tak'], ['hip'], ['blue']]);
+  const again = JSON.parse(JSON.stringify(P.twKeep(raw, Object.assign(P.twLoad(raw, old, day), { done: ['hip', 'cis'] }))));
+  assert.strictEqual(again.walk, 'old-city'); assert.deepStrictEqual(again.more.map(x => x.walk), ['beyoglu'], 'a walk is kept twice');
+  for (const bad of ['{"walk":"old-city","more":7}', '{"walk":"old-city","more":[null,3,{"walk":5}]}', '[]', '7', null]) assert.deepStrictEqual(plain(P.twLoad(bad, bey, day).done), []);
+});
+
+test('walk screen: a stop opens the walk it is on, and opening the other walk swaps them without losing a tick', async () => {
+  const w = world(); await w.ctx.openTourWalk(null, 'gal'); await settle();
+  assert.strictEqual(w.ctx.W().w.id, 'beyoglu'); assert.match(w.html(), /Beyoğlu and Galata walk/); assert.match(w.html(), /A Genoese tower/, 'the stop asked for is not the open one'); w.click('been');
+  const ticked = JSON.parse(w.store.irn_tourwalk).done; assert.strictEqual(ticked.length, 1);
+  await w.ctx.openTourWalk(null, 'hag'); await settle(); assert.strictEqual(w.ctx.W().w.id, 'old-city'); assert.ok(w.body.has('walk-on')); assert.match(w.html(), /Hagia Sophia/); w.click('been');
+  await w.ctx.openTourWalk('beyoglu'); await settle(); assert.deepStrictEqual(plain(w.ctx.W().p.done), ticked, 'the first walk lost its ticks');
+  await w.ctx.openTourWalk('nope'); assert.strictEqual(w.ctx.W().w.id, 'beyoglu');
+  const m = world({ now: ist('2027-02-01', '10:00') }); await m.ctx.openTourWalk('beyoglu'); await settle(); m.click('open', 'mev'); assert.match(m.html(), /Closed today|Closed on Monday/i);
+});
+
+test('day total: the walk\'s euro tickets are in it, and a closed museum is not', async () => {
+  const P = pure(), d = DATA(), w = d.walks[1], on = day => plain(P.twTickets(d, w, { route: 'main', done: [], skip: [] }, P.twClock(ist(day, '10:00'))));
+  assert.deepStrictEqual(on('2027-02-03'), [{ id: 'mev', tl: null, eur: 7 }, { id: 'gal', tl: null, eur: 30 }]);
+  assert.deepStrictEqual(on('2027-02-01').map(x => x.id), ['gal'], 'the museum is closed on Monday');
+  const s = world(); await s.ctx.openTourWalk('beyoglu'); await settle(); s.money('open'); assert.match(s.html(), /€37/, 'the euro tickets are not in the day total');
+});
+
 test('walk screen: opening shows the first stop and the map look; closing gives back the view, the lines and the pins', async () => {
   const w = world(); await w.ctx.openTourWalk(); await settle();
   assert.ok(w.log.includes('fetch transit_data/walks.json?v=1') && w.log.includes('sheet walk') && w.log.includes('leaveTrip'));
@@ -312,6 +358,8 @@ test('walk screen: a link opens it past the picker and the welcome, from any cit
   assert.match(APP(), /history\.replaceState\(\{ irnNav:true, d:0 \}, '', start\.url\)/);
   w = link('?walk=old-city', 'izmir'); w.ctx.twFromLink(); await settle();
   assert.ok(w.log.some(x => x.startsWith('city istanbul {"walk":"old-city"}')));
+  w = link('?walk=beyoglu'); w.ctx.twFromLink(); await settle(); assert.strictEqual(w.ctx.W().w && w.ctx.W().w.id, 'beyoglu', 'a link to the second walk does not open it');
+  assert.deepStrictEqual(JSON.parse(/if\((\[[^\]]+\])\.indexOf\(id\)/.exec(APP())[1].replace(/'/g, '"')), DATA().walks.map(x => x.id), 'a walk has no link');
   w = link('?walk=nope'); w.ctx.twFromLink(); await settle(); assert.ok(!w.body.has('walk-on'));
 });
 
@@ -322,9 +370,9 @@ test('walk screen: only İstanbul has the Walks row, and only the sights on the 
 });
 
 test('walk screen: the panel reads in every language, with nothing left in English and no hole unfilled', async () => {
-  for (const lang of LANGS) for (const now of [ist('2027-02-02', '16:30'), ist('2027-02-05', '08:00'), ist('2027-01-01', '18:30'), ist('2028-02-01', '10:00')]) {
-    const w = world({ lang, now }); await w.ctx.openTourWalk(); await settle();
-    for (const k of Object.keys(DATA().walks[0].stops)) w.click('open', k);
+  for (const lang of LANGS) for (const now of [ist('2027-02-02', '16:30'), ist('2027-02-05', '08:00'), ist('2027-01-01', '18:30'), ist('2028-02-01', '10:00')]) for (const walk of DATA().walks) {
+    const w = world({ lang, now }); await w.ctx.openTourWalk(walk.id); await settle();
+    for (const k of Object.keys(walk.stops)) w.click('open', k);
     assert.doesNotMatch(w.html(), /\{[a-z]\}|undefined|NaN|\[object/, lang + ' ' + now.toISOString());
     if (lang !== 'en') assert.doesNotMatch(w.html(), /Check at the door|Closed|Ticket|I've been/, lang);
   }
