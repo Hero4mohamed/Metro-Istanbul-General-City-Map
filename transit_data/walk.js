@@ -95,6 +95,8 @@ function twJoin(way, line){
   return null;
 }
 /* ==WALK-PURE-END== */
+/* a stop two walks share is written once, in the first; the other names that walk (V6.7) */
+tourWalk.data.walks.forEach(w => Object.keys(w.stops).forEach(k => { if(typeof w.stops[k] === 'string') w.stops[k] = tourWalk.data.walks.find(x => x.id === w.stops[k]).stops[k]; }));
 
 /* the panel (a sheet's content on a phone, a card on a computer) and the small map */
 const twEl = (cls, id, role) => { const e = document.createElement('div'); e.className = cls; e.id = id; e.setAttribute('role', role); return e; };
@@ -232,7 +234,7 @@ function twDraw(){
   w.routes[p.route].stops.forEach(id => {
     const s = w.stops[id], name = twSay(s.name);
     L.marker(s.at, { pane:'walkPane', alt: name, zIndexOffset: twNext(w, p) === id ? 500 : 0, icon: L.divIcon({ className:'wk-ic', iconSize:[30, 30], iconAnchor:[15, 15],
-      html: twNum(id, ' map') + '<b class="wk-lb ' + s.side + '" dir="auto">' + svgEsc(name) + '</b>' }) }).on('click', () => twPick(id)).addTo(tourWalk.layer);
+      html: twNum(id, ' map') + '<b class="wk-lb ' + ((w.right || []).indexOf(id) < 0 ? s.side : 'right') + '" dir="auto">' + svgEsc(name) + '</b>' }) }).on('click', () => twPick(id)).addTo(tourWalk.layer);
   });
 }
 /* the whole walk, or the part to the next stop once they are on their way, in the part of the map nothing covers */
@@ -249,9 +251,10 @@ function twPick(id){
   const r = document.querySelector('#walkPanel .wk-det'); if(r) r.parentNode.scrollIntoView({ block:'start' });
 }
 function twSave(){ try{ localStorage.setItem('irn_tourwalk', JSON.stringify(twKeep(lsStr('irn_tourwalk'), tourWalk.p))); }catch(e){} }
-/* a walk by its name, or the one a stop is on (a stop's name is used once in the file) */
+/* a walk by its name, or the one a stop is on: the open one, else the first that has it on its usual route */
 function twOpen(id, stop){
-  const w = tourWalk.data.walks.find(x => id ? x.id === id : !stop || Object.prototype.hasOwnProperty.call(x.stops, stop)); if(!w) return;
+  const has = x => x.routes[x === tourWalk.w && twShown() ? tourWalk.p.route : 'main'].stops.indexOf(stop) >= 0, all = tourWalk.data.walks;
+  const w = id ? all.find(x => x.id === id) : !stop ? all[0] : twShown() && has(tourWalk.w) ? tourWalk.w : all.find(has); if(!w) return;
   if(twShown() && tourWalk.w !== w) twOff();
   if(!twShown()){
     if(currentTab !== 'active') setTab('active');

@@ -11,7 +11,9 @@ const path = require('node:path');
 const H = require('../testkit/helpers.cjs');
 
 const LANGS = ['en', 'tr', 'ar', 'fr'];
-const DATA = () => JSON.parse(H.read('transit_data/walks.json'));
+const RAW = () => JSON.parse(H.read('transit_data/walks.json'));
+/* as the app sees it: a stop two walks share is written once, and the other walk names the first (V6.7) */
+const DATA = () => { const d = RAW(); for (const w of d.walks) for (const k in w.stops) if (typeof w.stops[k] === 'string') w.stops[k] = d.walks.find(x => x.id === w.stops[k]).stops[k]; return d; };
 const APP = () => H.appScript().replace(/\r\n/g, '\n');
 const CODE = () => H.read('transit_data/walk.js').replace(/\r\n/g, '\n');
 const MONEY = () => H.read('transit_data/day-money.js').replace(/\r\n/g, '\n');
@@ -98,6 +100,18 @@ test('walk data: Beyoğlu and Galata keeps the days and prices its pages give (r
   assert.deepStrictEqual(DATA().walks[1].routes.main.stops, ['tak', 'ist', 'ant', 'mev', 'gal', 'kam', 'brg'], 'downhill, from Taksim to the water');
 });
 
+test('walk data: the bazaars walk keeps the days its pages give, and shares two stops without a second copy of their facts', () => {
+  const w = DATA().walks[2], r = RAW().walks[2], len = k => w.routes[k].stops.slice(1).reduce((s, x, i) => s + w.legs[w.routes[k].stops[i] + '-' + x].m, 0);
+  assert.deepStrictEqual([w.routes.main.stops, w.routes.nogb.stops], [['baz', 'sah', 'sul', 'rus', 'spi'], ['sah', 'sul', 'rus', 'spi']]);
+  assert.deepStrictEqual([r.stops.baz, r.stops.spi], ['old-city', 'old-city']); assert.strictEqual(w.stops.baz.hours.c, '19:00');
+  assert.ok(!w.stops.sah.hours && !w.stops.rus.hours && !w.stops.sul.hours, 'no official page gives these hours'); assert.match(w.stops.sah.text.en, /No official page gives its hours/);
+  assert.ok(w.stops.sul.mosque && w.stops.rus.mosque);
+  assert.ok(len('main') > 2200 && len('main') < 2500 && len('nogb') < len('main'), len('main') + ' / ' + len('nogb'));
+  /* the Grand Bazaar is shut on Sunday: the walk without it may not cross it, whatever is skipped */
+  const inside = p => p[0] > 41.0102 && p[0] < 41.0121 && p[1] > 28.9666 && p[1] < 28.9692;
+  for (const [k, l] of Object.entries(w.legs)) if (!k.startsWith('baz-')) l.p.slice(1).forEach((q, i) => { for (let t = 0; t <= 1; t += .1) assert.ok(!inside([0, 1].map(j => l.p[i][j] + t * (q[j] - l.p[i][j]))), k + ' goes through the Grand Bazaar'); });
+});
+
 test('walk data: the file is kept for offline use, and the sights it covers point at it', () => {
   const boot = H.bootFiles(), kept = new RegExp(/const BOOT_FILE = \/(.*)\/;/.exec(H.read('sw.js'))[1]);
   for (const f of ['walks.json', 'walk.js', 'day-money.js', 'walk.css']) {
@@ -106,7 +120,8 @@ test('walk data: the file is kept for offline use, and the sights it covers poin
   }
   const at = vm.runInNewContext('(' + /const TW_AT = (\{[^}]*\});/.exec(APP())[1] + ')');
   const all = Object.assign({}, ...DATA().walks.map(w => w.stops)), w = DATA().walks[0], sights = H.json('attractions.json').filter(a => at[a.name]).map(a => Object.assign(a, { walk: at[a.name] }));
-  assert.strictEqual(Object.keys(all).length, DATA().walks.reduce((n, w) => n + Object.keys(w.stops).length, 0), 'a stop name is used on two walks: "Walk here" would open the wrong one');
+  const own = RAW().walks.flatMap(w => Object.keys(w.stops).filter(k => typeof w.stops[k] === 'object'));
+  assert.strictEqual(new Set(own).size, own.length, 'a stop is written twice: its hours would be changed in one place only');
   assert.deepStrictEqual(sights.map(a => a.walk).sort(), Object.keys(all).sort());
   for (const a of sights) assert.ok(metres([a.lat, a.lng], all[a.walk].at) < 260, a.name + ' points at another place');
   assert.ok(!H.html().includes(w.stops.top.text.en.slice(0, 30)), 'the walk was copied into the page');
@@ -230,7 +245,7 @@ function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now 
     AbortController, cardDef: () => card, footCache: {}, geoActive: false, geoPos: null, geoLayer: { clearLayers() { log.push('dot off'); } }, renderGeo: () => log.push('dot'), geoSupported: () => geo,
     navigator: { geolocation: { getCurrentPosition: (ok, no) => { log.push('locate'); geoFail ? no({ code: geoFail }) : ok({ coords: { latitude: at[0], longitude: at[1], accuracy: acc } }); } } },
     fetchFoot: async (a, b, asked) => { log.push('SENT ' + a + ' ' + b + ' ' + asked); return way ? way(a, b) : { pts: [a, [41.0090, 28.9779], b], dist: 260 }; },
-    fetch: async u => { log.push('fetch ' + u); if (u.includes('frankfurter')) { if (rates !== 'ok') throw new Error('offline'); return { ok: true, json: async () => [{ date: ctx.day || '2027-02-03', base: 'TRY', quote: 'EUR', rate: 0.018 }, { date: '2027-02-03', base: 'TRY', quote: 'KWD', rate: 0.006 }] }; } if (fail === true) throw new Error('offline'); return { ok: true, json: async () => DATA() }; },
+    fetch: async u => { log.push('fetch ' + u); if (u.includes('frankfurter')) { if (rates !== 'ok') throw new Error('offline'); return { ok: true, json: async () => [{ date: ctx.day || '2027-02-03', base: 'TRY', quote: 'EUR', rate: 0.018 }, { date: '2027-02-03', base: 'TRY', quote: 'KWD', rate: 0.006 }] }; } if (fail === true) throw new Error('offline'); return { ok: true, json: async () => RAW() }; },
     t: k => k, lang, LOCALE: { en: 'en-GB', tr: 'tr-TR', ar: 'ar-u-nu-latn', fr: 'fr-FR' }, svgEsc: v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), BUILD: '1', CITY_ID: city, IS_MOBILE: mobile, unitSystem: 'metric', timeOpts: o => Object.assign({ timeZone: 'Europe/Istanbul', hour12: false }, o),
     distStr: km => km.toFixed(1) + ' km', setInterval() {}, tmShown: () => false, renderTourist() {}, twAsked: null, currentTab: 'active', attractionsOn: false,
     setTab: x => { log.push('setTab ' + x); ctx.currentTab = x; ctx.twOff(true); }, leaveTrip: () => log.push('leaveTrip'), clearRouteFocus() {}, showToast: m => log.push('toast ' + m), switchCity: (id, x) => log.push('city ' + id + ' ' + JSON.stringify(x)),
@@ -271,6 +286,22 @@ test('walk screen: a stop opens the walk it is on, and opening the other walk sw
   await w.ctx.openTourWalk('beyoglu'); await settle(); assert.deepStrictEqual(plain(w.ctx.W().p.done), ticked, 'the first walk lost its ticks');
   await w.ctx.openTourWalk('nope'); assert.strictEqual(w.ctx.W().w.id, 'beyoglu');
   const m = world({ now: ist('2027-02-01', '10:00') }); await m.ctx.openTourWalk('beyoglu'); await settle(); m.click('open', 'mev'); assert.match(m.html(), /Closed today|Closed on Monday/i);
+});
+
+test('walk screen: a shared stop opens the walk that usually goes there, or stays on the open one, and its tick belongs to one walk', async () => {
+  const w = world(); await w.ctx.openTourWalk(null, 'baz'); await settle(); assert.strictEqual(w.ctx.W().w.id, 'bazaars', 'the Old City walk goes to the Grand Bazaar on Tuesdays only');
+  assert.match(w.html(), /Grand Bazaar/); assert.match(w.html(), /08:30/); w.click('been');
+  assert.deepStrictEqual(plain(DATA().walks.map(x => [x.id, x.right || []])).filter(x => x[1].length), [['bazaars', ['baz', 'spi']]]); assert.match(CODE(), /\(w\.right \|\| \[\]\)\.indexOf\(id\) < 0 \? s\.side : 'right'/, 'on this walk the two names would cover other pins');
+  await w.ctx.openTourWalk(null, 'spi'); await settle(); assert.strictEqual(w.ctx.W().w.id, 'bazaars', 'it left the walk that is open'); w.ctx.twClose();
+  await w.ctx.openTourWalk(null, 'spi'); await settle(); assert.strictEqual(w.ctx.W().w.id, 'old-city'); assert.deepStrictEqual(plain(w.ctx.W().p.done), []);
+  await w.ctx.openTourWalk('bazaars'); await settle(); assert.deepStrictEqual(plain(w.ctx.W().p.done), ['baz']);
+});
+
+test('walk screen: on Sunday the bazaars walk offers the way without the Grand Bazaar, and on Friday it warns without naming mosques of another walk', async () => {
+  const s = world({ now: ist('2027-02-07', '11:00') }); await s.ctx.openTourWalk('bazaars'); await settle();
+  assert.match(s.html(), /Grand Bazaar is closed today/); assert.match(s.html(), /Use the walk without the Grand Bazaar/);
+  const f = world({ now: ist('2027-02-05', '11:00') }); await f.ctx.openTourWalk('bazaars'); await settle();
+  assert.match(f.html(), /Friday: mosques stop visits/); assert.doesNotMatch(f.html(), /Hagia Sophia|Blue Mosque|is closed today/);
 });
 
 test('day total: the walk\'s euro tickets are in it, and a closed museum is not', async () => {

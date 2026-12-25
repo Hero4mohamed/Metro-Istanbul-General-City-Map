@@ -1,5 +1,5 @@
 {
- "about": "The tourist walks (Layers > Walks), read by src/22i-walk.js and kept offline. A new walk is a new entry here, not new code. FACTS: prices, hours and closed days come only from official pages; each carries src (the page), on (the day it was read) and by (on + 90 days: after that the app says 'check at the door'). Nothing is called free unless an official page says so. shutDays: 0 = Sunday. shutHol: keys of holidays.days, with or without their number. at = the visitors' entrance (OpenStreetMap). legs and mini are made by walk-lines.cjs. The words are our own; the Arabic and French were not written by a native speaker.",
+ "about": "The tourist walks (Layers > Walks), read by src/22i-walk.js and kept offline. A new walk is a new entry here, not new code. FACTS: prices, hours and closed days come only from official pages; each carries src (the page), on (the day it was read) and by (on + 90 days: after that the app says 'check at the door'). Nothing is called free unless an official page says so. shutDays: 0 = Sunday. shutHol: keys of holidays.days, with or without their number. at = the visitors' entrance (OpenStreetMap). legs and mini are made by walk-lines.cjs. The words are our own; the Arabic and French were not written by a native speaker. A stop written as the name of another walk is that walk's stop: its words and facts stand there once.",
  "holidays": {
   "src": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=159",
   "on": "2026-12-23",
@@ -90,7 +90,7 @@
    "shutName": "{s} is closed today.",
    "shutHol": "{s} is closed today: {h}.",
    "holOld": "Public holidays after {d} are not in the app yet: check at the door.",
-   "friday": "Friday: mosques stop visits around the midday prayer. See Hagia Sophia and the Blue Mosque earlier or later.",
+   "friday": "Friday: mosques stop visits around the midday prayer. See the mosques on this walk earlier or later.",
    "left": "Closes at {t}, in {n} min",
    "ended": "Closed since {t}",
    "opens": "Opens at {t}",
@@ -153,7 +153,7 @@
    "shutName": "{s} bugün kapalı.",
    "shutHol": "{s} bugün kapalı: {h}.",
    "holOld": "{d} sonrasının resmî tatilleri henüz uygulamada yok: kapıda sorun.",
-   "friday": "Cuma: camiler öğle namazı sırasında ziyarete ara verir. Ayasofya ve Sultanahmet Camii’ni daha erken ya da daha geç gezin.",
+   "friday": "Cuma: camiler öğle namazı sırasında ziyarete ara verir. Bu yürüyüşteki camileri daha erken ya da daha geç gezin.",
    "left": "Kapanış {t}, {n} dk kaldı",
    "ended": "{t} itibarıyla kapandı",
    "opens": "Açılış {t}",
@@ -216,7 +216,7 @@
    "shutName": "{s}: مغلق اليوم.",
    "shutHol": "{s}: مغلق اليوم بمناسبة {h}.",
    "holOld": "العطل الرسمية بعد {d} ليست في التطبيق بعد: اسأل عند الباب.",
-   "friday": "الجمعة: تتوقف زيارات المساجد وقت صلاة الظهر. زُر آيا صوفيا والجامع الأزرق قبلها أو بعدها.",
+   "friday": "الجمعة: تتوقف زيارات المساجد وقت صلاة الظهر. زُر مساجد هذه الجولة قبلها أو بعدها.",
    "left": "يغلق الساعة {t}، بعد {n} د",
    "ended": "مغلق منذ {t}",
    "opens": "يفتح الساعة {t}",
@@ -279,7 +279,7 @@
    "shutName": "{s} : fermé aujourd’hui.",
    "shutHol": "{s} : fermé aujourd’hui, {h}.",
    "holOld": "Les jours fériés après le {d} ne sont pas encore dans l’application : demandez sur place.",
-   "friday": "Vendredi : les mosquées suspendent les visites autour de la prière de midi. Voyez Sainte-Sophie et la Mosquée bleue plus tôt ou plus tard.",
+   "friday": "Vendredi : les mosquées suspendent les visites autour de la prière de midi. Voyez les mosquées de cette promenade plus tôt ou plus tard.",
    "left": "Ferme à {t}, dans {n} min",
    "ended": "Fermé depuis {t}",
    "opens": "Ouvre à {t}",
@@ -695,8 +695,8 @@
       "o": "08:30",
       "c": "19:00",
       "src": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/kapalicarsi",
-      "on": "2026-12-23",
-      "by": "2027-03-23",
+      "on": "2026-12-25",
+      "by": "2027-03-25",
       "pub": "2024-06-13"
      },
      "shutDays": [0],
@@ -731,8 +731,8 @@
       "o": "08:00",
       "c": "19:30",
       "src": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulda-gorulmesi-gereken-tarihi-carsilar",
-      "on": "2026-12-23",
-      "by": "2027-03-23",
+      "on": "2026-12-25",
+      "by": "2027-03-25",
       "pub": "2022-07-01"
      },
      "shutDays": [],
@@ -1046,6 +1046,149 @@
     "h": 97,
     "d": "M0 0h83M92 0h8M0 1h30M31 1h52M90 1h10M0 2h18M19 2h11M31 2h52M90 2h10M0 3h84M91 3h1M93 3h7M0 4h16M17 4h12M30 4h54M91 4h9M0 5h15M16 5h12M29 5h55M91 5h9M0 6h23M24 6h2M27 6h57M91 6h9M0 7h82M91 7h9M0 8h22M23 8h58M91 8h9M0 9h16M17 9h1M19 9h62M90 9h10M0 10h17M18 10h63M89 10h11M0 11h17M18 11h62M88 11h12M0 12h17M18 12h60M88 12h12M0 13h17M19 13h59M89 13h11M0 14h18M19 14h59M89 14h11M0 15h18M19 15h58M89 15h11M0 16h15M19 16h58M88 16h12M0 17h13M18 17h47M66 17h11M88 17h12M0 18h12M13 18h1M16 18h61M88 18h1M90 18h10M0 19h12M14 19h62M88 19h12M0 20h10M11 20h1M13 20h63M88 20h12M0 21h10M13 21h63M88 21h12M0 22h10M13 22h61M88 22h12M0 23h11M13 23h60M88 23h12M0 24h12M13 24h57M71 24h1M86 24h14M0 25h12M14 25h54M85 25h15M0 26h12M15 26h51M83 26h17M0 27h12M17 27h48M82 27h18M0 28h13M18 28h45M80 28h20M0 29h15M19 29h41M78 29h22M0 30h17M19 30h38M77 30h23M0 31h17M20 31h36M76 31h24M0 32h17M20 32h33M74 32h5M80 32h20M0 33h18M21 33h30M73 33h27M0 34h19M21 34h29M72 34h28M0 35h20M22 35h27M71 35h29M0 36h20M27 36h22M70 36h30M0 37h20M28 37h21M69 37h31M0 38h20M30 38h17M67 38h33M0 39h22M31 39h16M65 39h35M0 40h22M31 40h15M65 40h35M0 41h25M31 41h1M33 41h13M63 41h37M0 42h26M31 42h13M63 42h37M0 43h26M31 43h11M60 43h40M0 44h27M32 44h9M59 44h41M0 45h28M32 45h8M58 45h42M0 46h29M33 46h6M58 46h42M0 47h29M58 47h42M0 48h31M58 48h42M0 49h33M59 49h41M0 50h36M59 50h41M0 51h38M41 51h4M60 51h40M0 52h45M60 52h40M0 53h45M61 53h39M0 54h45M61 54h39M0 55h45M61 55h39M0 56h45M60 56h40M0 57h45M58 57h1M60 57h40M0 58h45M59 58h41M0 59h44M60 59h40M0 60h44M58 60h42M0 61h43M59 61h31M91 61h9M0 62h42M62 62h38M0 63h41M62 63h38M0 64h22M24 64h3M33 64h7M61 64h39M0 65h11M12 65h10M28 65h2M61 65h39M0 66h10M12 66h10M64 66h36M0 67h9M13 67h13M65 67h35M0 68h9M14 68h7M66 68h34M0 69h9M16 69h3M65 69h35M0 70h8M69 70h31M0 71h7M69 71h31M0 72h6M68 72h32M0 73h5M6 73h1M64 73h1M68 73h32M0 74h5M65 74h35M0 75h4M65 75h35M0 76h4M65 76h35M66 77h34M66 78h34M67 79h33M67 80h33M67 81h33M67 82h8M76 82h1M78 82h22M67 83h7M77 83h23M67 84h3M78 84h22M79 85h21M77 86h1M79 86h21M80 87h20M79 88h21M78 89h22M78 90h22M75 91h1M79 91h21M75 92h2M79 92h21M75 93h8M86 93h14M74 94h3M80 94h3M88 94h12M75 95h2M80 95h3M89 95h11M80 96h1M90 96h10",
     "at": [35.9, 33.6, 43.4, 47]
+   }
+  },
+  {
+   "id": "bazaars",
+   "city": "istanbul",
+   "right": [
+    "baz",
+    "spi"
+   ],
+   "name": {
+    "en": "Bazaars walk",
+    "tr": "Çarşılar yürüyüşü",
+    "ar": "جولة الأسواق",
+    "fr": "Promenade des bazars"
+   },
+   "corner": [40.965, 28.92, 41.075, 29.07],
+   "routes": {
+    "main": {
+     "stops": [
+      "baz",
+      "sah",
+      "sul",
+      "rus",
+      "spi"
+     ],
+     "use": {
+      "en": "Use the usual walk",
+      "tr": "Normal yürüyüşü kullan",
+      "ar": "استخدم الجولة المعتادة",
+      "fr": "Prendre la promenade habituelle"
+     }
+    },
+    "nogb": {
+     "stops": [
+      "sah",
+      "sul",
+      "rus",
+      "spi"
+     ],
+     "use": {
+      "en": "Use the walk without the Grand Bazaar",
+      "tr": "Kapalıçarşı’sız yürüyüşü kullan",
+      "ar": "استخدم الجولة من دون البازار الكبير",
+      "fr": "Prendre la promenade sans le Grand Bazar"
+     }
+    }
+   },
+   "stops": {
+    "baz": "old-city",
+    "sah": {
+     "at": [41.01027, 28.96644],
+     "side": "left",
+     "name": {
+      "en": "Book Bazaar (Sahaflar)",
+      "tr": "Sahaflar Çarşısı",
+      "ar": "سوق الكتب (صحافلر)",
+      "fr": "Bazar aux livres (Sahaflar)"
+     },
+     "kind": {
+      "en": "Courtyard of bookshops",
+      "tr": "Kitapçılar avlusu",
+      "ar": "فناء مليء بالمكتبات",
+      "fr": "Cour de librairies"
+     },
+     "text": {
+      "en": "A small courtyard of bookshops between the Grand Bazaar and Beyazıt Mosque: the oldest book market left from Ottoman times. It burned down in 1950 and was rebuilt. No official page gives its hours.",
+      "tr": "Kapalıçarşı ile Beyazıt Camii arasında küçük bir kitapçılar avlusu: Osmanlı’dan bugüne kalan en eski kitapçı çarşısı. 1950’de yandı ve yeniden yapıldı. Hiçbir resmî sayfa saatlerini vermiyor.",
+      "ar": "فناء صغير من المكتبات بين البازار الكبير وجامع بايزيد: أقدم سوق للكتب بقي من العهد العثماني. احترق عام 1950 ثم أُعيد بناؤه. لا تذكر أي صفحة رسمية مواعيده.",
+      "fr": "Une petite cour de librairies entre le Grand Bazar et la mosquée de Beyazıt : le plus ancien marché aux livres resté de l’époque ottomane. Il a brûlé en 1950, puis a été reconstruit. Aucune page officielle ne donne ses horaires."
+     },
+     "about": "https://www.fatih.gov.tr/sahaflar-carsisi"
+    },
+    "sul": {
+     "at": [41.01634, 28.96371],
+     "side": "left",
+     "name": {
+      "en": "Süleymaniye Mosque",
+      "tr": "Süleymaniye Camii",
+      "ar": "جامع السليمانية",
+      "fr": "Mosquée Süleymaniye"
+     },
+     "kind": {
+      "en": "Mosque in use: go between prayer times",
+      "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
+      "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
+      "fr": "Mosquée en activité : venez entre les prières"
+     },
+     "text": {
+      "en": "Built for Sultan Süleyman by the architect Sinan between 1551 and 1557; the main dome is 53 metres high. The tombs of Süleyman and Hürrem are in the garden behind.",
+      "tr": "Mimar Sinan’ın 1551–1557 arasında Kanuni Sultan Süleyman için yaptığı cami; ana kubbesi 53 metre yüksekliktedir. Süleyman ile Hürrem’in türbeleri arkadaki bahçededir.",
+      "ar": "بناه المعمار سنان للسلطان سليمان بين 1551 و1557، وترتفع قبته الرئيسية 53 مترًا. وفي الحديقة الخلفية ضريحا سليمان وخُرَّم.",
+      "fr": "Bâtie par l’architecte Sinan pour le sultan Süleyman entre 1551 et 1557 ; la grande coupole s’élève à 53 mètres. Les tombeaux de Süleyman et de Hürrem sont dans le jardin, derrière."
+     },
+     "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/suleymaniye-camii",
+     "mosque": true
+    },
+    "rus": {
+     "at": [41.01749, 28.96867],
+     "side": "right",
+     "name": {
+      "en": "Rüstem Paşa Mosque",
+      "tr": "Rüstem Paşa Camii",
+      "ar": "جامع رستم باشا",
+      "fr": "Mosquée Rüstem Paşa"
+     },
+     "kind": {
+      "en": "Mosque in use: go between prayer times",
+      "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
+      "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
+      "fr": "Mosquée en activité : venez entre les prières"
+     },
+     "text": {
+      "en": "Built around 1560 by the architect Sinan for the Grand Vizier Rüstem Paşa. It stands above a row of shops, so look for the stairs. Inside, the walls are covered in İznik tiles.",
+      "tr": "Mimar Sinan’ın 1560 dolaylarında Sadrazam Rüstem Paşa için yaptığı cami. Bir sıra dükkânın üstünde durur; merdivenleri arayın. İçeride duvarlar İznik çinileriyle kaplıdır.",
+      "ar": "بناه المعمار سنان نحو عام 1560 للصدر الأعظم رستم باشا. يقوم فوق صف من الدكاكين، فابحث عن الدرج. وجدرانه من الداخل مكسوة ببلاط إزنيق.",
+      "fr": "Bâtie vers 1560 par l’architecte Sinan pour le grand vizir Rüstem Paşa. Elle se dresse au-dessus d’une rangée de boutiques : cherchez l’escalier. À l’intérieur, les murs sont couverts de carreaux d’İznik."
+     },
+     "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/rustem-pasa-camii-1",
+     "mosque": true
+    },
+    "spi": "old-city"
+   },
+   "legs": {
+    "baz-sah": { "m": 345, "p": [[41.01009,28.96995],[41.01015,28.96911],[41.01009,28.96868],[41.00987,28.96744],[41.00986,28.96723],[41.00996,28.96722],[41.00993,28.9669],[41.01003,28.96684],[41.01026,28.96681],[41.01027,28.96664],[41.01025,28.96651],[41.01028,28.9665],[41.01027,28.96644]] },
+    "baz-sul": { "m": 1107, "p": [[41.01009,28.96995],[41.01015,28.96911],[41.01047,28.969],[41.01116,28.96882],[41.01127,28.96878],[41.01139,28.9687],[41.01161,28.96864],[41.01192,28.96828],[41.01289,28.96775],[41.01287,28.96759],[41.01288,28.96755],[41.01379,28.96744],[41.01453,28.96743],[41.01453,28.96595],[41.01496,28.96597],[41.01495,28.9655],[41.01497,28.96522],[41.01557,28.96527],[41.01661,28.96403],[41.01637,28.96367],[41.01634,28.96371]] },
+    "baz-rus": { "m": 982, "p": [[41.01009,28.96995],[41.01064,28.96978],[41.01065,28.96981],[41.01111,28.9697],[41.0112,28.96993],[41.01135,28.97012],[41.01162,28.96973],[41.01178,28.96962],[41.0121,28.96949],[41.01215,28.96965],[41.01221,28.96972],[41.01231,28.96978],[41.01352,28.96956],[41.01362,28.96947],[41.0138,28.96973],[41.0142,28.96949],[41.01456,28.96936],[41.01468,28.96936],[41.01495,28.96949],[41.01533,28.96969],[41.01562,28.96988],[41.01594,28.96938],[41.01665,28.96853],[41.01684,28.96835],[41.0169,28.96842],[41.01724,28.96869],[41.01726,28.96877],[41.01734,28.96883],[41.01745,28.96862],[41.01749,28.96867]] },
+    "baz-spi": { "m": 729, "p": [[41.01009,28.96995],[41.01064,28.96978],[41.01065,28.96981],[41.01111,28.9697],[41.0112,28.96993],[41.01135,28.97012],[41.01167,28.97042],[41.01201,28.97061],[41.01262,28.97055],[41.01322,28.97042],[41.01326,28.97072],[41.01366,28.97066],[41.01399,28.97064],[41.01402,28.97086],[41.01414,28.97086],[41.01418,28.9709],[41.01429,28.9709],[41.01464,28.97099],[41.01483,28.97126],[41.01506,28.97143],[41.01562,28.97178],[41.01574,28.97188],[41.01576,28.97184]] },
+    "sah-sul": { "m": 870, "p": [[41.01027,28.96644],[41.01025,28.96635],[41.01059,28.96623],[41.01156,28.96606],[41.01164,28.96597],[41.01177,28.96603],[41.01411,28.96593],[41.01496,28.96597],[41.01495,28.9655],[41.01497,28.96522],[41.01557,28.96527],[41.01661,28.96403],[41.01637,28.96367],[41.01634,28.96371]] },
+    "sah-rus": { "m": 981, "p": [[41.01027,28.96644],[41.01025,28.96635],[41.01059,28.96623],[41.01156,28.96606],[41.01164,28.96597],[41.01177,28.96603],[41.01262,28.96599],[41.01285,28.96748],[41.01288,28.96755],[41.01379,28.96744],[41.01453,28.96743],[41.01512,28.96748],[41.01576,28.96757],[41.01672,28.9678],[41.01707,28.96795],[41.01723,28.96805],[41.01758,28.96838],[41.01745,28.96862],[41.01749,28.96867]] },
+    "sah-spi": { "m": 948, "p": [[41.01027,28.96644],[41.01025,28.96635],[41.01059,28.96623],[41.01156,28.96606],[41.01164,28.96597],[41.01177,28.96603],[41.01262,28.96599],[41.01285,28.96748],[41.01288,28.96755],[41.01287,28.96759],[41.01291,28.96787],[41.01297,28.96819],[41.01304,28.96844],[41.01328,28.96881],[41.01352,28.96931],[41.01392,28.96992],[41.01394,28.97002],[41.01391,28.97013],[41.01394,28.97024],[41.01402,28.97086],[41.01414,28.97086],[41.01418,28.9709],[41.01429,28.9709],[41.01464,28.97099],[41.01483,28.97126],[41.01506,28.97143],[41.01562,28.97178],[41.01574,28.97188],[41.01576,28.97184]] },
+    "sul-rus": { "m": 776, "p": [[41.01634,28.96371],[41.01637,28.96367],[41.01661,28.96403],[41.01606,28.96468],[41.01591,28.9653],[41.01579,28.96543],[41.01578,28.96557],[41.01597,28.96559],[41.01633,28.96576],[41.01661,28.96579],[41.01657,28.96601],[41.01653,28.96687],[41.01612,28.96701],[41.01606,28.96701],[41.01594,28.96695],[41.0159,28.96702],[41.01591,28.96714],[41.01593,28.96717],[41.01586,28.9672],[41.01586,28.96744],[41.01576,28.96757],[41.01672,28.9678],[41.01707,28.96795],[41.01723,28.96805],[41.01758,28.96838],[41.01745,28.96862],[41.01749,28.96867]] },
+    "sul-spi": { "m": 917, "p": [[41.01634,28.96371],[41.01637,28.96367],[41.01661,28.96403],[41.01606,28.96468],[41.01591,28.9653],[41.01579,28.96543],[41.01576,28.96611],[41.01497,28.96605],[41.01512,28.9673],[41.01512,28.96752],[41.01507,28.9683],[41.01499,28.96923],[41.01495,28.96949],[41.01467,28.97024],[41.01468,28.97055],[41.01464,28.97099],[41.01469,28.97107],[41.01483,28.97126],[41.01506,28.97143],[41.01562,28.97178],[41.01574,28.97188],[41.01576,28.97184]] },
+    "rus-spi": { "m": 341, "p": [[41.01749,28.96867],[41.01745,28.96862],[41.01656,28.97036],[41.01652,28.97033],[41.01642,28.97052],[41.01576,28.97184]] }
+   },
+   "mini": {
+    "w": 100,
+    "h": 97,
+    "d": "M0 0h83M92 0h8M0 1h30M31 1h52M90 1h10M0 2h18M19 2h11M31 2h52M90 2h10M0 3h84M91 3h1M93 3h7M0 4h16M17 4h12M30 4h54M91 4h9M0 5h15M16 5h12M29 5h55M91 5h9M0 6h23M24 6h2M27 6h57M91 6h9M0 7h82M91 7h9M0 8h22M23 8h58M91 8h9M0 9h16M17 9h1M19 9h62M90 9h10M0 10h17M18 10h63M89 10h11M0 11h17M18 11h62M88 11h12M0 12h17M18 12h60M88 12h12M0 13h17M19 13h59M89 13h11M0 14h18M19 14h59M89 14h11M0 15h18M19 15h58M89 15h11M0 16h15M19 16h58M88 16h12M0 17h13M18 17h47M66 17h11M88 17h12M0 18h12M13 18h1M16 18h61M88 18h1M90 18h10M0 19h12M14 19h62M88 19h12M0 20h10M11 20h1M13 20h63M88 20h12M0 21h10M13 21h63M88 21h12M0 22h10M13 22h61M88 22h12M0 23h11M13 23h60M88 23h12M0 24h12M13 24h57M71 24h1M86 24h14M0 25h12M14 25h54M85 25h15M0 26h12M15 26h51M83 26h17M0 27h12M17 27h48M82 27h18M0 28h13M18 28h45M80 28h20M0 29h15M19 29h41M78 29h22M0 30h17M19 30h38M77 30h23M0 31h17M20 31h36M76 31h24M0 32h17M20 32h33M74 32h5M80 32h20M0 33h18M21 33h30M73 33h27M0 34h19M21 34h29M72 34h28M0 35h20M22 35h27M71 35h29M0 36h20M27 36h22M70 36h30M0 37h20M28 37h21M69 37h31M0 38h20M30 38h17M67 38h33M0 39h22M31 39h16M65 39h35M0 40h22M31 40h15M65 40h35M0 41h25M31 41h1M33 41h13M63 41h37M0 42h26M31 42h13M63 42h37M0 43h26M31 43h11M60 43h40M0 44h27M32 44h9M59 44h41M0 45h28M32 45h8M58 45h42M0 46h29M33 46h6M58 46h42M0 47h29M58 47h42M0 48h31M58 48h42M0 49h33M59 49h41M0 50h36M59 50h41M0 51h38M41 51h4M60 51h40M0 52h45M60 52h40M0 53h45M61 53h39M0 54h45M61 54h39M0 55h45M61 55h39M0 56h45M60 56h40M0 57h45M58 57h1M60 57h40M0 58h45M59 58h41M0 59h44M60 59h40M0 60h44M58 60h42M0 61h43M59 61h31M91 61h9M0 62h42M62 62h38M0 63h41M62 63h38M0 64h22M24 64h3M33 64h7M61 64h39M0 65h11M12 65h10M28 65h2M61 65h39M0 66h10M12 66h10M64 66h36M0 67h9M13 67h13M65 67h35M0 68h9M14 68h7M66 68h34M0 69h9M16 69h3M65 69h35M0 70h8M69 70h31M0 71h7M69 71h31M0 72h6M68 72h32M0 73h5M6 73h1M64 73h1M68 73h32M0 74h5M65 74h35M0 75h4M65 75h35M0 76h4M65 76h35M66 77h34M66 78h34M67 79h33M67 80h33M67 81h33M67 82h8M76 82h1M78 82h22M67 83h7M77 83h23M67 84h3M78 84h22M79 85h21M77 86h1M79 86h21M80 87h20M79 88h21M78 89h22M78 90h22M75 91h1M79 91h21M75 92h2M79 92h21M75 93h8M86 93h14M74 94h3M80 94h3M88 94h12M75 95h2M80 95h3M89 95h11M80 96h1M90 96h10",
+    "at": [29.1, 50.8, 34.6, 57.4]
+   },
+   "via": {
+    "sah-rus": [41.0126, 28.96605],
+    "sah-spi": [41.0126, 28.96605]
    }
   }
  ]
