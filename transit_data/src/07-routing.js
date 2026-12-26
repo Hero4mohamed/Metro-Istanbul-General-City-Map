@@ -275,6 +275,8 @@ const PLACE_ALIASES = {
   'Grand Bazaar':                 ['Kapalıçarşı', 'Kapalı Çarşı'],
   'Spice Bazaar':                 ['Mısır Çarşısı'],
   'Süleymaniye Mosque':           ['Süleymaniye Camii'],
+  'Book Bazaar (Sahaflar)':       ['Sahaflar Çarşısı', 'Second-hand Book Bazaar'],
+  'Rüstem Paşa Mosque':           ['Rüstem Paşa Camii', 'Rustem Pasha Mosque'],
   'Galata Bridge':                ['Galata Köprüsü'],
   'Galata Tower':                 ['Galata Kulesi'],
   'İstiklal Avenue':              ['İstiklal Caddesi', 'İstiklal Cad'],

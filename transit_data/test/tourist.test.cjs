@@ -38,7 +38,7 @@ test('tourist data: a price, an hour or a closed day names an official page, the
 
 test('tourist data: the places on the walk keep their facts in one file only', () => {
   const on = Object.entries(D.places).filter(([, p]) => p.walk);
-  assert.deepStrictEqual(on.map(([, p]) => p.walk).sort(), W.walks.flatMap(w => Object.keys(w.stops)).sort());
+  assert.deepStrictEqual(on.map(([, p]) => p.walk).sort(), [...new Set(W.walks.flatMap(w => Object.keys(w.stops)))].sort());
   for (const [id, p] of on) assert.deepStrictEqual(Object.keys(p).sort(), ['area', 'kinds', 'sight', 'walk'], id);
 });
 
@@ -80,7 +80,7 @@ test('tourist rules: My day that is broken, foreign or in the past starts again 
 
 test('tourist rules: the kinds add up, areas with nothing left are not listed', () => {
   const R = RULES(), n = k => R.tmList(D, k).reduce((s, x) => s + x.ids.length, 0);
-  assert.strictEqual(n([]), 38); assert.ok(n(['mosque']) < n(['mosque', 'park'])); assert.ok(R.tmList(D, ['mosque']).every(x => x.ids.length)); assert.ok(!R.tmList(D, ['mosque']).some(x => x.a.id === 'out'));
+  assert.strictEqual(n([]), 40); assert.ok(n(['mosque']) < n(['mosque', 'park'])); assert.ok(R.tmList(D, ['mosque']).every(x => x.ids.length)); assert.ok(!R.tmList(D, ['mosque']).some(x => x.a.id === 'out'));
 });
 
 /* ---- the screens: the page part, the walk's files and the mode, on a page that is not there ---- */
@@ -165,10 +165,10 @@ test('tourist screen: with no internet and no file it says so, stays on the norm
 
 test('tourist screen: far out there is a bubble per area, closer a number per place, and a kind leaves only its own', async () => {
   const w = await open(), pins = () => w.ctx.T().pins.items.map(x => x.o.alt);
-  assert.strictEqual(pins().length, 5 + 4); assert.ok(pins().includes('Old City, 9 places'));
-  w.zoom(14); assert.strictEqual(pins().length, 38); assert.ok(w.on.has(w.ctx.T().dots)); w.zoom(11); assert.ok(!w.on.has(w.ctx.T().dots), 'the stops cover the overview');
+  assert.strictEqual(pins().length, 5 + 4); assert.ok(pins().includes('Old City, 11 places'));
+  w.zoom(14); assert.strictEqual(pins().length, 40); assert.ok(w.on.has(w.ctx.T().dots)); w.zoom(11); assert.ok(!w.on.has(w.ctx.T().dots), 'the stops cover the overview');
   w.act('kind', 'mosque'); w.zoom(14); assert.ok(pins().includes('Blue Mosque') && !pins().includes('Grand Bazaar')); assert.doesNotMatch(w.html(), /Grand Bazaar/);
-  w.act('kind', 'mosque'); assert.strictEqual(pins().length, 38);
+  w.act('kind', 'mosque'); assert.strictEqual(pins().length, 40);
   w.ctx.T().pins.items.find(x => x.o.alt === 'Galata Tower').tap(); assert.match(w.html(), /A Genoese tower/);
 });
 
@@ -209,6 +209,7 @@ test('tourist screen: the walk opens in the mode, offers its stops for My day in
 test('tourist screen: both walks are listed, each place opens its own, and the Walks row in Layers leads to the list', async () => {
   const w = await open(); w.tab('walks'); assert.match(w.html(), /Old City walk/); assert.match(w.html(), /Beyoğlu and Galata walk/); w.act('start', 'beyoglu'); await settle();
   assert.strictEqual(w.ctx.W().w.id, 'beyoglu'); w.walkAct('today', 'beyoglu'); assert.deepStrictEqual(JSON.parse(w.store.irn_tourday).ids, ['tak', 'ist', 'ant', 'mev', 'gal', 'kam', 'brg']);
+  const z = await open(); z.tab('walks'); assert.match(z.html(), /Bazaars walk/); assert.match(z.html(), /5 stops/); z.act('start', 'bazaars'); await settle(); z.walkAct('today', 'bazaars'); assert.deepStrictEqual(JSON.parse(z.store.irn_tourday).ids, ['baz', 'sah', 'sul', 'rus', 'spi']);
   w.ctx.twClose(); w.tab('explore'); if (!w.html().includes('data-tm="open"')) w.tab('explore'); w.act('walk', 'kam'); await settle(); assert.strictEqual(w.ctx.W().w.id, 'beyoglu'); assert.strictEqual(w.ctx.W().sel, 'kam');
   for (const mobile of [true, false]) { const r = world({ mobile }); r.els.walkRow.click(); await settle(); assert.ok(r.ctx.tmShown()); assert.match(r.html(), /Old City walk[\s\S]*Beyoğlu and Galata walk/); }
   /* the mode was left on, and a link to a walk is opened: the walk stays, in the mode */

@@ -8,7 +8,8 @@ function twOff(byTab){ if(twShown()) twEnd(byTab); }
 function renderTourWalk(){ if(twShown()) twPaint(); }                 // called by a language or unit change
 /* the sights with a "Walk here" button, and their stop */
 const TW_AT = {'Hagia Sophia':'hag','Blue Mosque':'blue','Topkapı Palace':'top','Basilica Cistern':'cis','Hippodrome (Sultanahmet Sq.)':'hip','Grand Bazaar':'baz','Spice Bazaar':'spi','Gülhane Park':'gul',
-  'Taksim Square':'tak','İstiklal Avenue':'ist','St. Anthony of Padua Church':'ant','Galata Mevlevi Lodge Museum':'mev','Galata Tower':'gal','Camondo Stairs':'kam','Galata Bridge':'brg'};
+  'Taksim Square':'tak','İstiklal Avenue':'ist','St. Anthony of Padua Church':'ant','Galata Mevlevi Lodge Museum':'mev','Galata Tower':'gal','Camondo Stairs':'kam','Galata Bridge':'brg',
+  'Süleymaniye Mosque':'sul','Book Bazaar (Sahaflar)':'sah','Rüstem Paşa Mosque':'rus'};
 const twPart = (tag, o) => new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, o); e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.appendChild(e); });
 /* one load, however often it is asked for: a script that ran twice would stop on its own names */
 function twParts(){
@@ -31,7 +32,7 @@ setInterval(() => { if(!document.hidden){ renderTourWalk(); renderTourist(); } }
 function twFromLink(){
   const id = twAsked; if(!id) return;
   if(CITY_ID !== 'istanbul'){ switchCity('istanbul', { walk: id }); return; }
-  if(['old-city', 'beyoglu'].indexOf(id) < 0) return;
+  if(['old-city', 'beyoglu', 'bazaars'].indexOf(id) < 0) return;
   const wc = document.getElementById('wcOverlay'); if(wc) wc.classList.remove('show');      // not marked as read: it greets them the next time
   openTourWalk(id);
 }
