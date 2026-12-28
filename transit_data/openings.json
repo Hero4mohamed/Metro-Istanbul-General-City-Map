@@ -1,14 +1,5 @@
 [
  {
-  "ref": "M13",
-  "name": "Emek – Yenidoğan",
-  "color": "#FF4B58",
-  "open": "2026-12-24",
-  "disp": "24 Dec 2026 (listed; unconfirmed)",
-  "km": 6.6,
-  "stations": 5
- },
- {
   "ref": "M10",
   "name": "Pendik Merkez – Fevzi Çakmak",
   "color": "#51AB3C",
