@@ -12,5 +12,16 @@
     "messageTr": "Teknik bir arıza nedeniyle seferler Nurtepe-Mahmutbey arasında normal işletme döngüsünde, Nurtepe-Çağlayan arasında ise mekik seferi olarak yapılmaktadır.",
     "message": "Due to a technical fault, trains run normally between Nurtepe and Mahmutbey, and as a shuttle between Nurtepe and Çağlayan.",
     "messageLang": "en"
+  },
+  {
+    "id": "t3-al-m-yor",
+    "ref": "T3",
+    "source": "metro.istanbul",
+    "scope": "line",
+    "severity": "minor",
+    "title": "Service notice",
+    "messageTr": "İstanbul Emniyeti’nin talebi doğrultusunda elektrikli minibüsler ile gerçekleştirilen seferler yapılamamaktadır.",
+    "message": "At the request of İstanbul Police, elektrikli minibüsler with gerçekleştirilen services cannot operate.",
+    "messageLang": "en"
   }
 ]
