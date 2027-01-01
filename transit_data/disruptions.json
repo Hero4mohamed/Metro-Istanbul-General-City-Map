@@ -1,5 +1,20 @@
 [
   {
+    "id": "m2-hali",
+    "ref": "M2",
+    "source": "metro.istanbul",
+    "scope": "stations",
+    "stations": [
+      "Haliç"
+    ],
+    "severity": "major",
+    "title": "Service suspended",
+    "messageTr": "İstanbul Valiliği’nin aldığı karar doğrultusunda gerçekleşecek etkinlik nedeniyle ikinci bir duyuruya kadar Haliç istasyonumuz işletmeye kapalı olacaktır.",
+    "message": "İstanbul Valiliği’nin aldığı karar doğrultusunda gerçekleşecek etkinlik nedeniyle ikinci bir duyuruya kadar Haliç istasyonumuz işletmeye kapalı olacaktır.",
+    "messageLang": "tr",
+    "translatedBy": "none"
+  },
+  {
     "id": "m7-mecidiyek-y",
     "ref": "M7",
     "source": "metro.istanbul",
