@@ -71,7 +71,7 @@ function tmTab(k){
   const again = IS_MOBILE && tourist.open === 'tourist' && tourist.tab === k;
   if(currentTab !== 'active') setTab('active');
   if(k === 'explore' && focusRefs) leaveTrip();                                   // done with the trip: the places again (a journey under way stays)
-  tourist.tab = k; tourist.sel = null; tourist.armed = false;
+  tourist.tab = k; tourist.sel = null; tourist.trip = null; tourist.armed = false;
   document.body.classList.remove('tm-alerts');
   if(IS_MOBILE){ openSheet(again ? null : 'tourist'); mSheets.tourist.scrollTop = 0; } else twOff();
   tmPaint();
@@ -81,22 +81,26 @@ function tmTab(k){
 function tmDetail(id, now){
   const p = tmP[id], near = tmNear(p), mine = tourist.my.ids.indexOf(id) >= 0;
   const how = [near ? '🚉 ' + tmT('near', { s: near.s.name, l: [...near.s.lines].filter(l => tourist.refs.has(l)).slice(0, 3).join(', '), d: twDist(near.d) }) : '', p.reach ? 'ℹ️ ' + twSay(p.reach) : ''].filter(Boolean);
-  return '<div class="wk-det"><p>' + svgEsc(twSay(p.text)) + '</p>' + twFacts(p, now) + how.map(x => '<p class="tm-how">' + svgEsc(x) + '</p>').join('') +
-    '<div class="wk-acts tm-acts">' + tmBtn('go', tmT('go'), '', id) + tmBtn(mine ? 'out' : 'add', (mine ? '✓ ' : '+ ') + tmT(mine ? 'out' : 'add'), ' ghost', id) + (p.walk ? tmBtn('walk', '🚶 ' + tmT('walk'), ' ghost', id) : '') + '</div></div>';
+  return '<div class="wk-det"><p>' + svgEsc(twSay(p.text)) + '</p>' + twFacts(p, now) + (p.trip ? '<div class="wk-acts">' + tmBtn('trip', '⛴ ' + btT('see'), '', p.trip) + '</div>' : '') + how.map(x => '<p class="tm-how">' + svgEsc(x) + '</p>').join('') +
+    '<div class="wk-acts tm-acts">' + (p.n === '⛴' ? '' : tmBtn('go', tmT('go'), p.trip ? ' ghost' : '', id)) + tmBtn(mine ? 'out' : 'add', (mine ? '✓ ' : '+ ') + tmT(mine ? 'out' : 'add'), ' ghost', id) + (p.walk ? tmBtn('walk', '🚶 ' + tmT('walk'), ' ghost', id) : '') + '</div></div>';
 }
 function tmRow(id, now, x){
-  const p = tmP[id], line = twLine(p, now), open = tourist.sel === id;
+  const p = tmP[id], line = p.n === '⛴' ? btLine(p, now) : twLine(p, now), open = tourist.sel === id;
   return '<li><div class="tm-row"><button type="button" class="wk-row" data-tm="open" data-tm-id="' + id + '" aria-expanded="' + open + '"><i class="wk-n" style="background:' + p.color + '" aria-hidden="true">' + p.n + '</i><span><b>' + svgEsc(twSay(p.name)) + '</b><small' + (line[1] ? ' class="hot"' : '') + '>' + svgEsc(line[0]) + '</small></span>' +
     (!x && tourist.my.ids.indexOf(id) >= 0 ? '<em class="tm-in" aria-hidden="true">✓</em>' : '') + '</button>' + (x ? '<button type="button" class="wk-x" data-tm="out" data-tm-id="' + id + '" aria-label="' + svgEsc(tmT('out') + ': ' + twSay(p.name)) + '">✕</button>' : '') + '</div>' + (open ? tmDetail(id, now) : '') + '</li>';
 }
+/* the coming week, one day picked: My day and the boats share it */
+const tmDays = () => '<div class="tm-days">' + [0, 1, 2, 3, 4, 5, 6].map(i => { const x = tmPlus(twNow().day, i);
+  return '<button type="button" data-tm="when" data-tm-id="' + x + '" aria-pressed="' + (x === tourist.my.day) + '"><b>' + svgEsc(i ? tmWeek(x, { weekday:'short' }) : tmT('today')) + '</b>' + svgEsc(tmWeek(x, { day:'numeric', month:'short' })) + '</button>'; }).join('') + '</div>';
 const tmView = {
   explore: () => {
     const now = twNow();
     return '<h2>' + svgEsc(tmT('what')) + '</h2><div class="tm-chips">' + tourist.data.kinds.map(k => '<button type="button" data-tm="kind" data-tm-id="' + k.id + '" aria-pressed="' + (tourist.kinds.indexOf(k.id) >= 0) + '"><span aria-hidden="true">' + k.icon + '</span> ' + svgEsc(twSay(k.name)) + '</button>').join('') + '</div>' +
-      tmList(tourist.data, tourist.kinds).map(x => '<h3><button type="button" data-tm="area" data-tm-id="' + x.a.id + '"><i style="background:' + x.a.color + '" aria-hidden="true"></i>' + svgEsc(twSay(x.a.name)) + '<small>' + svgEsc(tmMany(x.ids.length)) + '</small></button></h3><ul class="wk-list">' + x.ids.map(id => tmRow(id, now)).join('') + '</ul>').join('');
+      tmList(tourist.data, tourist.kinds).map(x => '<h3><button type="button" data-tm="area" data-tm-id="' + x.a.id + '"><i style="background:' + x.a.color + '" aria-hidden="true"></i>' + svgEsc(twSay(x.a.name)) + '<small>' + svgEsc(tmMany(x.ids.length)) + '</small></button></h3><ul class="wk-list">' + btArea(x.a.id).concat(x.ids).map(id => tmRow(id, now)).join('') + '</ul>').join('');
   },
   walks: () => {
-    return tourWalk.data.walks.map(w => { const r = w.routes.main.stops, m = r.slice(1).reduce((s, b, i) => s + w.legs[r[i] + '-' + b].m, 0);
+    if(tourist.trip) return btView();
+    return btList() + tourWalk.data.walks.map(w => { const r = w.routes.main.stops, m = r.slice(1).reduce((s, b, i) => s + w.legs[r[i] + '-' + b].m, 0);
       return '<h2>🚶 ' + svgEsc(twSay(w.name)) + '</h2><p>' + svgEsc(tmT('walkIs', { n: r.length, d: twDist(m) })) + '</p><p class="tm-stops">' + r.map(id => '<span>' + svgEsc(twSay(w.stops[id].name)) + '</span>').join(' › ') + '</p><div class="wk-acts tm-acts">' + tmBtn('start', tmT('start'), '', w.id) + tmBtn('today', tmT('addWalk'), ' ghost', w.id) + '</div>'; }).join('') +
       '<p class="wk-src">' + svgEsc(tmT('more')) + '</p>';
   },
@@ -105,8 +109,7 @@ const tmView = {
     if(!my.ids.length) return '<h2>' + svgEsc(tmT('day')) + '</h2><p>' + svgEsc(tmT('empty')) + '</p>';
     const warn = x => '<p class="wk-warn"><span aria-hidden="true">⚠</span><span>' + svgEsc(x) + '</span></p>';
     const shut = my.ids.filter(id => tmShut(tmP[id], now)), best = shut.length ? tmBest(my.ids, tmP, today, (p, n) => { const x = twStop(p, n, tourWalk.data); return x.shut || x.ended; }) : null;
-    return '<h2>' + svgEsc(tmT('when')) + '</h2><div class="tm-days">' + [0, 1, 2, 3, 4, 5, 6].map(i => { const x = tmPlus(today.day, i);
-        return '<button type="button" data-tm="when" data-tm-id="' + x + '" aria-pressed="' + (x === my.day) + '"><b>' + svgEsc(i ? tmWeek(x, { weekday:'short' }) : tmT('today')) + '</b>' + svgEsc(tmWeek(x, { day:'numeric', month:'short' })) + '</button>'; }).join('') + '</div>' +
+    return '<h2>' + svgEsc(tmT('when')) + '</h2>' + tmDays() +
       shut.map(id => { const h = twStop(tmP[id], now, tourWalk.data).hol; return warn(tmT(h ? 'shutHol' : 'shut', { s: twSay(tmP[id].name), h: h ? twSay(tourWalk.data.holidays.names[h]) : '' })); }).join('') +
       (now.dow === 5 && my.ids.some(id => tmP[id].mosque && shut.indexOf(id) < 0) ? warn(tmT('friday')) : '') + (my.day > tourWalk.data.holidays.to ? warn(twT('holOld', { d: twDay(tourWalk.data.holidays.to) })) : '') +
       (best ? '<div class="wk-acts">' + tmBtn('when', tmT('better', { d: tmWeek(best, { weekday:'long', day:'numeric', month:'long' }) }), ' ghost', best) + '</div>' : shut.length ? '<p class="wk-src">' + svgEsc(tmT('never')) + '</p>' : '') +
@@ -124,7 +127,7 @@ const tmView = {
 /* one total for the day they plan: the tickets of what is open that day */
 function tmMoney(){
   const my = tourist.my, now = tmOn(my.day, twNow());
-  return { day: twNow().day, tickets: my.ids.filter(id => (tmP[id].price || tmP[id].ticket) && !tmShut(tmP[id], now)).map(id => { const x = twStop(tmP[id], now, tourWalk.data); return { name: twSay(tmP[id].name), tl: x.price, eur: x.eur }; }) };
+  return { day: twNow().day, tickets: my.ids.filter(id => (tmP[id].price || tmP[id].ticket || tmP[id].fare) && !tmShut(tmP[id], now)).map(id => { const p = tmP[id], x = twStop(p.fare ? { price: p.fare } : p, now, tourWalk.data), name = twSay(p.name); return { name: p.fare ? btT('ride', { s: name }) : name, tl: x.price, eur: x.eur }; }) };
 }
 function tmPaint(){
   const act = document.activeElement, has = act && act.getAttribute && tmPanel.contains(act);
@@ -148,6 +151,7 @@ function tmDraw(){
 }
 /* far out, one bubble per area; closer, a number per place in the colour of its area */
 function tmPins(){
+  if(tourist.trip) return btDraw(tourist.pins.clearLayers());
   const g = tourist.pins.clearLayers(), far = map.getZoom() < 13, mark = (at, html, name, size, f) => L.marker(at, { pane:'tourPane', alt: name, icon: L.divIcon({ className:'wk-ic', iconSize: size, iconAnchor: [size[0] / 2, size[1] / 2], html: html }) }).on('click', f).addTo(g);
   tmList(tourist.data, tourist.kinds).forEach(x => {
     if(far && x.a.at) return mark(x.a.at, '<b class="tm-bub" style="background:' + x.a.color + '" dir="auto">' + svgEsc(twSay(x.a.name)) + ' <i>' + x.ids.length + '</i></b>', twSay(x.a.name) + ', ' + tmMany(x.ids.length), [120, 34], () => tmArea(x.a.id));
@@ -166,6 +170,8 @@ function tmPad(){
   const bar = document.querySelector('.topbar'), top = (bar ? bar.getBoundingClientRect().bottom : 60) + (IS_MOBILE ? 64 : 10);
   return IS_MOBILE ? { paddingTopLeft: [40, top], paddingBottomRight: [40, (tourist.open === 'tourist' ? dragHeights(mSheets.tourist).low : 90) + 20] } : { paddingTopLeft: [410, 60], paddingBottomRight: [340, 60] };
 }
+/* a new screen in the panel starts at its top */
+const tmTop = () => [mSheets.tourist, tmPanel.querySelector('.tm-body')].forEach(e => { if(e) e.scrollTop = 0; });
 const tmFit = (pts, zoom) => map.fitBounds(L.latLngBounds(pts), Object.assign({ maxZoom: zoom }, tmPad()));
 function tmArea(id){
   const pts = Object.keys(tmP).filter(k => tmP[k].area === id && (!tourist.kinds.length || tmP[k].kinds.some(x => tourist.kinds.indexOf(x) >= 0))).map(k => tmP[k].at);
@@ -176,7 +182,7 @@ function tmArea(id){
 function tmPick(id){
   const p = tmP[id];
   if(!p.kinds.some(k => tourist.kinds.indexOf(k) >= 0)) tourist.kinds = [];
-  tourist.tab = 'explore'; tourist.sel = id;
+  tourist.tab = 'explore'; tourist.sel = id; tourist.trip = null;
   if(IS_MOBILE && tourist.open !== 'tourist') openSheet('tourist');
   tmPaint(); tmFit([p.at], Math.max(14, map.getZoom()));
   const d = tmPanel.querySelector('.wk-det'); if(d) d.parentNode.scrollIntoView({ block:'start' });
@@ -197,7 +203,7 @@ function tmEnter(){
   if(walk) twOpen(walk[0], walk[1]);
 }
 function tmLeave(){
-  twOff(); tourist.on = false; tmMark(); document.body.classList.remove('tm-alerts', 'tm-far');
+  twOff(); tourist.on = false; tourist.trip = null; tmMark(); document.body.classList.remove('tm-alerts', 'tm-far');
   tmDraw(); if(IS_MOBILE) openSheet(null); setTab('active'); applyZoomStyling(); renderDisruptionMarkers();
 }
 function tmKeep(){ try{ localStorage.setItem('irn_tourday', JSON.stringify(tourist.my)); }catch(e){} }
@@ -208,6 +214,7 @@ function tmAct(e){
   if(b.hasAttribute('data-tm-tab')) return tmTab(b.getAttribute('data-tm-tab'));
   const act = b.getAttribute('data-tm'), id = b.getAttribute('data-tm-id'), my = tourist.my, off = (a, x) => a.filter(y => y !== x);
   if(act === 'open'){ if(tourist.sel === id){ tourist.sel = null; tmPaint(); } else if(tourist.tab === 'explore') tmPick(id); else { tourist.sel = id; tmPaint(); tmFit([tmP[id].at], 15); } return; }
+  if(btAct(act, id)) return;
   if(act === 'area') return tmArea(id);
   if(act === 'go'){ goToAttraction(tmP[id].go); if(IS_MOBILE && tourist.open !== 'planner') openSheet('planner'); return; }
   if(act === 'walk' || act === 'start') return void (act === 'walk' ? openTourWalk(null, tmP[id].walk) : openTourWalk(id));

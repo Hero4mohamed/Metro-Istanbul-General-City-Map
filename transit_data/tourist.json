@@ -153,7 +153,7 @@
  "ui": {
   "en": {
    "explore": "Explore",
-   "walks": "Walks",
+   "walks": "Walks & boats",
    "day": "My day",
    "help": "Help",
    "bar": "Tourist mode",
@@ -199,7 +199,7 @@
   },
   "tr": {
    "explore": "Keşfet",
-   "walks": "Yürüyüşler",
+   "walks": "Yürüyüş, vapur",
    "day": "Günüm",
    "help": "Yardım",
    "bar": "Turist modu",
@@ -245,7 +245,7 @@
   },
   "ar": {
    "explore": "استكشف",
-   "walks": "جولات",
+   "walks": "جولات وعبّارات",
    "day": "يومي",
    "help": "مساعدة",
    "bar": "وضع السائح",
@@ -291,7 +291,7 @@
   },
   "fr": {
    "explore": "Explorer",
-   "walks": "Promenades",
+   "walks": "Balades, bateaux",
    "day": "Ma journée",
    "help": "Aide",
    "bar": "Mode touriste",

@@ -280,7 +280,7 @@ test('sw: install pre-caches the six city files and intercity at this build\'s ?
   const shell = b.stores.get('raynet-shell-' + SWV());
   assert.ok(shell, 'no shell cache');
   const want = bootUrls(SWV()).map(u => SCOPE + u);
-  assert.strictEqual(want.length, 16, 'the six cities, intercity, the province map and the update notes, the tourist walk (4) and Tourist mode (3)');
+  assert.strictEqual(want.length, 18, 'the six cities, intercity, the province map and the update notes, the tourist walk (4) and Tourist mode (5)');
   for (const u of want) assert.ok(shell.has(u), 'not kept at install: ' + u);
 });
 
