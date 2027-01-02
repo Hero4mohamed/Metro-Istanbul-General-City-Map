@@ -218,11 +218,8 @@ function openLine(line, opts){
     document.getElementById('lpExp').innerHTML =
       `<div class="exp"><div class="exp-n">${official}</div><div class="exp-m"><span class="exp-s wip">${line.status||'Planned'}</span> · ${line.launch?fmtLaunch(line.launch):'date TBC'}</div></div>`;
   } else {
-    const exp = meta.exp || [];
-    document.getElementById('lpExp').innerHTML = exp.length
-      ? exp.map(e=>{ const cls=/oper/i.test(e.status)?'ok':(/constr|test/i.test(e.status)?'wip':'plan');
-          return `<div class="exp"><div class="exp-n">${e.name}</div><div class="exp-m"><span class="exp-s ${cls}">${e.status}</span> · ${e.opening}</div></div>`; }).join('')
-      : `<div class="none">${t('lnNoExp')}</div>`;
+    const exp = document.getElementById('lpExp');
+    exp.innerHTML = lineExtensionsHTML(line); wireLineExtensions(exp);
   }
   document.getElementById('linp').classList.add('show');
   if(typeof setLineGlow === 'function') setLineGlow(line);      // the line this panel is about glows on the map (12a-line-glow.js)

@@ -210,11 +210,11 @@ test('v602c: the three provinces keep their stations, terminals, weather and bus
   assert.strictEqual(e.city.has.lineTiming, false, 'EsTram times are estimates');
   for (const id of ['eskisehir', 'sakarya']) assert.strictEqual(H.json('provinces.json').provinces.find(p => p.slug === id).tier, 2);
 });
-test('v602c: EsTram’s fare is the operator’s: 40 ₺ a boarding, 20 ₺ reduced, 2.50 ₺ a transfer; Adana and Sakarya stay unpriced', () => {
+test('v602c: EsTram’s fare is the operator’s: 50 ₺ a boarding, 25 ₺ reduced, 3 ₺ a transfer (from 1 Jan 2027); Adana and Sakarya stay unpriced', () => {
   const e = cityOf('eskisehir').city;
   assert.strictEqual(e.noFare, undefined);
-  assert.deepStrictEqual([e.fare.base, e.fare.xfer], [40, [2.5]]);
-  assert.deepStrictEqual([e.fare.cards.indirimli.base, e.fare.cards.indirimli.xfer], [20, [2.5]]);
+  assert.deepStrictEqual([e.fare.base, e.fare.xfer], [50, [3]]);
+  assert.deepStrictEqual([e.fare.cards.indirimli.base, e.fare.cards.indirimli.xfer], [25, [3]]);
   assert.strictEqual(e.fare.noteKey, 'fareNoteEsk');
   assert.strictEqual(e.fare.source, 'https://www.estram.com.tr/sayfalar.php?sayfalar_id=6');
   assert.strictEqual(e.card, 'EsKart');
@@ -259,7 +259,7 @@ test('v602c: every new string is in all four languages, with the same placeholde
     assert.ok(en, 'en.' + k);
     for (const l of ['tr', 'ar', 'fr']) { const v = H.i18nValues()[l][k]; assert.ok(v && v !== en, l + '.' + k); assert.strictEqual(ph(v), ph(en), l + '.' + k); }
   }
-  for (const l of ['en', 'tr', 'ar', 'fr']) for (const n of ['40', '20', '2', '50', '2027']) assert.ok(H.i18nValues()[l].fareNoteEsk.includes(n), l + ' fare note has ' + n);
+  for (const l of ['en', 'tr', 'ar', 'fr']) for (const n of ['50', '25', '3', '2027']) assert.ok(H.i18nValues()[l].fareNoteEsk.includes(n), l + ' fare note has ' + n);
 });
 test('v602c: the province screen hands the note every word it uses (a missing one threw in the app)', () => {
   const used = [...new Set([...fnOf('24c-province-search.js', 'provNoteLine').matchAll(/\bW\.([A-Za-z0-9]+)/g)].map(m => m[1]))];

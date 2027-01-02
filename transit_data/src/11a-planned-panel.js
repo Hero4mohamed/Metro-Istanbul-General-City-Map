@@ -117,6 +117,26 @@ function plannedPanelHTML(line){
   return h;
 }
 
+/* what a running line is being extended to, on its own page: the same records as the Vision tab; a tap opens the project there */
+function lineExtensions(line){ return NETWORK.filter(l => l.partOf === line.ref && !isLive(l)); }
+function lineExtensionsHTML(line){
+  const ex = lineExtensions(line);
+  if(!ex.length) return `<div class="none">${t('lnNoExp')}</div>`;
+  return ex.map(l => {
+    const ph = phaseOf(l), tg = l.target, late = planOverdue(tg);
+    return `<div class="exp go" data-ref="${attrEsc(l.ref)}" tabindex="0" role="button"><div class="exp-n">${svgEsc(plannedName(l))}</div>`
+      + `<div class="exp-m"><span class="exp-s ${ph === 'construction' ? 'wip' : 'plan'}">${svgEsc(phaseLabel(ph))}</span> · ${late ? svgEsc(t('vWasDue')) + ' ' : ''}${svgEsc(planTargetText(tg) || t('vNoTarget'))}`
+      + (late ? ' · ' + svgEsc(t('vNotConfirmed')) : '') + (tg && tg.asOf ? ` · ${svgEsc(t('vAsOf'))} ${svgEsc(planAsOf(tg.asOf))}` : '') + '</div></div>';
+  }).join('');
+}
+function wireLineExtensions(root){
+  root.querySelectorAll('.exp.go').forEach(el => {
+    const go = () => openOpening({ ref: el.dataset.ref });
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+  });
+}
+
 function wirePlannedPanel(root){
   root.querySelectorAll('.pl-stns li.go').forEach(li => {
     const go = () => map.flyTo([+li.dataset.lat, +li.dataset.lng], Math.max(map.getZoom(), 15), { duration:0.6 });

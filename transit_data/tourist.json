@@ -451,17 +451,17 @@
    "kinds": ["museum"],
    "about": "https://www.istanbulmodern.org/en/visit/museum",
    "price": {
-    "tl": 1000,
+    "tl": 1150,
     "src": "https://www.istanbulmodern.org/en/visit/museum",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "10:00",
     "c": "18:00",
     "src": "https://www.istanbulmodern.org/en/visit/museum",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "shutDays": [1],
    "shutHol": ["newyear", "ramazan1", "kurban1"],
@@ -484,18 +484,18 @@
    "kinds": ["history", "museum"],
    "about": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
    "price": {
-    "tl": 2000,
+    "tl": 2500,
     "src": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "09:00",
     "c": "17:00",
     "desk": true,
     "src": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "shutDays": [1],
    "shutHol": ["newyear", "ramazan1", "kurban1"],
@@ -599,16 +599,16 @@
    "price": {
     "eur": 6,
     "src": "https://muze.gov.tr/muze-detay?sectionId=HIS01&distId=MRK",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "09:00",
     "c": "16:00",
     "desk": true,
     "src": "https://muze.gov.tr/muze-detay?sectionId=HIS01&distId=MRK",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "shutDays": [1],
    "name": {
@@ -660,18 +660,18 @@
    "kinds": ["history", "museum"],
    "about": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
    "price": {
-    "tl": 800,
+    "tl": 1000,
     "src": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "09:00",
     "c": "17:00",
     "desk": true,
     "src": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "shutDays": [1],
    "shutHol": ["newyear", "ramazan1", "kurban1"],
@@ -808,15 +808,15 @@
    "price": {
     "tl": 900,
     "src": "https://miniaturk.com.tr/en/tickets",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "10:00",
     "c": "18:00",
     "src": "https://miniaturk.com.tr/en/tickets",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "shutDays": [1],
    "name": {
@@ -862,10 +862,10 @@
    "kinds": ["view", "history"],
    "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/kiz-kules",
    "price": {
-    "eur": 35,
+    "eur": 27,
     "src": "https://muze.gov.tr/muze-detay?sectionId=KZK02&distId=MRK",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "09:00",
@@ -873,8 +873,8 @@
     "desk": true,
     "daily": true,
     "src": "https://muze.gov.tr/muze-detay?sectionId=KZK02&distId=MRK",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "reach": {
     "en": "It stands in the sea. Boats leave from the piers at Salacak (Üsküdar) and Karaköy; in bad weather they may not run.",
@@ -1006,15 +1006,15 @@
    "price": {
     "tl": 900,
     "src": "https://www.panoramikmuze.com/en",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "hours": {
     "o": "08:30",
     "c": "16:30",
     "src": "https://www.panoramikmuze.com/en",
-    "on": "2026-12-24",
-    "by": "2027-03-24"
+    "on": "2027-01-02",
+    "by": "2027-04-02"
    },
    "shutDays": [1],
    "name": {
