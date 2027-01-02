@@ -157,6 +157,6 @@ test('v603: zooming in makes the names a little bigger on screen (up to 1.6×), 
 });
 test('v603: a running line card says “no interchanges” and “no extension projects” in the reader’s language', () => {
   const f = fnOf('12-strip-maps.js', 'openLine');
-  assert.match(f, /t\('lnNoConn'\)/); assert.match(f, /t\('lnNoExp'\)/);
+  assert.match(f, /t\('lnNoConn'\)/); assert.match(fnOf('11a-planned-panel.js', 'lineExtensionsHTML'), /t\('lnNoExp'\)/);
   assert.doesNotMatch(f, /Terminus-to-terminus|No active expansion projects/, 'no English left in the card');
 });

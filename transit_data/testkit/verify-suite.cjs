@@ -3799,6 +3799,16 @@ const MUTATIONS = [
   { name: 'walk way: a failed try answers every later one', file: 'transit_data/walk.js',
     expect: 'way screen: every way it can fail says so, and sends nothing it need not',
     apply: h => h.replace('Object.keys(footCache).forEach', '[].forEach') },
+  /* ---- Extensions on a running line's page (2 Jan 2027). Run: MUT_ONLY="line notes:" ---- */
+  { name: 'line notes: a typed note comes back', file: 'transit_data/src/11-line-panel.js',
+    expect: 'line notes: no extension is typed by hand any more, and the page uses the sourced list',
+    apply: h => h.replace("'M6':{", "'M6':{exp:[{name:'x'}], ") },
+  { name: 'line notes: lines already running are listed as extensions', file: 'transit_data/src/11a-planned-panel.js',
+    expect: 'line notes: a running line lists its planned extensions from the sourced list, with who-knows-when dates dated',
+    apply: h => h.replace('l.partOf === line.ref && !isLive(l)', 'l.partOf === line.ref && isLive(l)') },
+  { name: 'line notes: a passed date still reads as coming', file: 'transit_data/src/11a-planned-panel.js',
+    expect: 'line notes: an extension whose date has passed says it was due, not that it is coming',
+    apply: h => h.replace('late = planOverdue(tg)', 'late = false') },
   /* ---- Tourist mode (V6.5, 24 Dec 2026). Run: MUT_ONLY="tourist:" ---- */
   { name: 'tourist: switching it off leaves its lines on the map', file: 'transit_data/tourist.js',
     expect: 'tourist screen: the button switches it on and off, and off gives the whole map back',

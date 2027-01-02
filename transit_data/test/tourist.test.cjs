@@ -174,11 +174,11 @@ test('tourist screen: far out there is a bubble per area, closer a number per pl
 
 test('tourist screen: a place says its price, hours, page, nearest stop and how to get there', async () => {
   const w = await open(); w.act('open', 'dol');
-  assert.match(w.html(), /2,000 ₺/); assert.match(w.html(), /09:00–17:00/); assert.match(w.html(), /Monday/); assert.match(w.html(), /Checked 24 Dec 2026/); assert.match(w.html(), /millisaraylar\.gov\.tr\/Lokasyon\/3/); assert.match(w.html(), /Nearest stop: /);
+  assert.match(w.html(), /2,500 ₺/); assert.match(w.html(), /09:00–17:00/); assert.match(w.html(), /Monday/); assert.match(w.html(), /Checked 2 Jan 2027/); assert.match(w.html(), /millisaraylar\.gov\.tr\/Lokasyon\/3/); assert.match(w.html(), /Nearest stop: /);
   w.act('open', 'gal'); assert.match(w.html(), /€30/); w.act('open', 'kiz'); assert.match(w.html(), /Boats leave from the piers/, 'it stands in the sea: the nearest stop alone sends them to the shore');
   w.act('go', 'dol'); assert.ok(w.log.includes('to Dolmabahçe Palace')); assert.strictEqual(w.log.filter(x => x === 'sheet planner').length, 1, 'the trip was found behind a closed sheet');
   assert.ok(!w.on.has(w.ctx.T().pins), 'the places cover the trip'); w.tab('explore'); assert.ok(w.on.has(w.ctx.T().pins) && !w.ctx.focusRefs, 'Explore did not bring the places back');
-  const late = await open({ now: ist('2027-04-07', '10:00') }); late.act('open', 'dol'); assert.doesNotMatch(late.html(), /2,000/); assert.match(late.html(), /Check at the door/); assert.match(late.html(), /Monday/, 'an old page still warns about the closed day');
+  const late = await open({ now: ist('2027-04-07', '10:00') }); late.act('open', 'dol'); assert.doesNotMatch(late.html(), /2,500/); assert.match(late.html(), /Check at the door/); assert.match(late.html(), /Monday/, 'an old page still warns about the closed day');
 });
 
 test('tourist screen: My day warns about a closed place, offers a day when all are open, and adds up lira and euros apart', async () => {

@@ -573,16 +573,16 @@
      "price": {
       "tl": 2250,
       "src": "https://yerebatansarnici.gov.tr/en/buy-ticket/",
-      "on": "2026-12-23",
-      "by": "2027-03-23"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      },
      "hours": {
       "o": "09:00",
       "c": "18:00",
       "daily": true,
       "src": "https://yerebatansarnici.gov.tr/en/buy-ticket/",
-      "on": "2026-12-23",
-      "by": "2027-03-23"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      }
     },
     "hag": {
@@ -627,18 +627,18 @@
      },
      "about": "https://www.millisaraylar.gov.tr/Lokasyon/2/topkapi-sarayi",
      "price": {
-      "tl": 2750,
+      "tl": 3300,
       "src": "https://www.millisaraylar.gov.tr/Lokasyon/2/topkapi-sarayi",
-      "on": "2026-12-23",
-      "by": "2027-03-23"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      },
      "hours": {
       "o": "09:00",
       "c": "17:00",
       "desk": true,
       "src": "https://www.millisaraylar.gov.tr/Lokasyon/2/topkapi-sarayi",
-      "on": "2026-12-23",
-      "by": "2027-03-23"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      },
      "shutDays": [2],
      "shutHol": [
@@ -921,16 +921,16 @@
      "price": {
       "eur": 7,
       "src": "https://muze.gov.tr/muze-detay?SectionId=GLT01&DistId=MRK",
-      "on": "2026-12-25",
-      "by": "2027-03-25"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      },
      "hours": {
       "o": "09:00",
       "c": "17:30",
       "desk": true,
       "src": "https://muze.gov.tr/muze-detay?SectionId=GLT01&DistId=MRK",
-      "on": "2026-12-25",
-      "by": "2027-03-25"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      },
      "shutDays": [1]
     },
@@ -953,16 +953,16 @@
      "price": {
       "eur": 30,
       "src": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
-      "on": "2026-12-25",
-      "by": "2027-03-25"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      },
      "hours": {
       "o": "08:30",
       "c": "18:30",
       "daily": true,
       "src": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
-      "on": "2026-12-25",
-      "by": "2027-03-25"
+      "on": "2027-01-02",
+      "by": "2027-04-02"
      }
     },
     "kam": {

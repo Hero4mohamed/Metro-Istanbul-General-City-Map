@@ -196,9 +196,9 @@ test('walk rules: opening, the last hour and closing time', () => {
 test('walk rules: a price or hour past its date is not shown, but a closed day still warns', () => {
   const P = pure(), d = DATA(), s = d.walks[0].stops;
   const on = (k, day) => P.twStop(s[k], P.twClock(ist(day, '17:30')), d);
-  assert.deepStrictEqual([on('cis', '2027-03-23').price, on('cis', '2027-03-24').price], [2250, null]);
-  assert.ok(on('cis', '2027-03-23').hours && !on('cis', '2027-03-24').hours);
-  assert.strictEqual(on('cis', '2027-03-24').left, null, 'a closing time from an old page');
+  assert.deepStrictEqual([on('cis', '2027-04-02').price, on('cis', '2027-04-03').price], [2250, null]);
+  assert.ok(on('cis', '2027-04-02').hours && !on('cis', '2027-04-03').hours);
+  assert.strictEqual(on('cis', '2027-04-03').left, null, 'a closing time from an old page');
   assert.strictEqual(on('top', '2027-04-06').shut, true, 'a Tuesday after the date');
 });
 
@@ -358,7 +358,7 @@ test('walk screen: Tuesday offers the Tuesday walk and says Topkapı is closed, 
 
 test('walk screen: a price past its date is replaced by "check at the door"', async () => {
   const w = world({ now: ist('2027-04-07', '10:00') }); await w.ctx.openTourWalk(); await settle();
-  assert.doesNotMatch(w.html(), /2,250|2,750|09:00/); assert.match(w.html(), /Check at the door/);
+  assert.doesNotMatch(w.html(), /2,250|3,300|09:00/); assert.match(w.html(), /Check at the door/);
 });
 
 test('walk screen: a later day asks whether to carry on or start again', async () => {
@@ -412,11 +412,11 @@ test('walk screen: the panel reads in every language, with nothing left in Engli
 /* ------------------------------------------------------------------ V6.4: the day total and the way back ---- */
 test('day rules: the tickets are the stops they keep; a skipped or closed one is out, an unconfirmed price is named', () => {
   const P = pure(), d = DATA(), w = d.walks[0], on = (day, p) => plain(P.twTickets(d, w, Object.assign({ route: 'main', done: [], skip: [] }, p), P.twClock(ist(day, '10:00')))).map(x => x.id + ' ' + x.tl);
-  assert.deepStrictEqual(on('2027-02-03'), ['cis 2250', 'hag null', 'top 2750']);
+  assert.deepStrictEqual(on('2027-02-03'), ['cis 2250', 'hag null', 'top 3300']);
   assert.deepStrictEqual(on('2027-02-03', { skip: ['top', 'hag'] }), ['cis 2250']);
-  assert.deepStrictEqual(on('2027-02-03', { done: ['cis'] }), ['cis 2250', 'hag null', 'top 2750'], 'a visited stop was paid for');
+  assert.deepStrictEqual(on('2027-02-03', { done: ['cis'] }), ['cis 2250', 'hag null', 'top 3300'], 'a visited stop was paid for');
   assert.deepStrictEqual(on('2027-02-02'), ['cis 2250', 'hag null'], 'Topkapı is closed on Tuesday');
-  assert.deepStrictEqual(on('2027-02-02', { done: ['top'] }), ['cis 2250', 'hag null', 'top 2750']);
+  assert.deepStrictEqual(on('2027-02-02', { done: ['top'] }), ['cis 2250', 'hag null', 'top 3300']);
   assert.deepStrictEqual(on('2027-04-07'), ['cis null', 'hag null', 'top null'], 'a price past its date was added up');
 });
 
@@ -443,36 +443,36 @@ test('way rules: how far until the way meets the route', () => {
 
 test('day screen: the total, the rides and the food add up, and are kept', async () => {
   const w = world(); await w.ctx.openTourWalk(); await settle();
-  assert.match(w.html(), /5,092\.40 ₺/); assert.match(w.html(), /no confirmed price: Hagia Sophia/);
+  assert.match(w.html(), /5,642\.40 ₺/); assert.match(w.html(), /no confirmed price: Hagia Sophia/);
   assert.doesNotMatch(w.html(), /data-dm="food"/, 'it starts folded');
-  w.money('open'); w.money('more'); assert.match(w.html(), /5,138\.60 ₺/);
-  w.money('food', '1.250', 'input'); w.money('less'); assert.match(w.html(), /6,342\.40 ₺/);
+  w.money('open'); w.money('more'); assert.match(w.html(), /5,688\.60 ₺/);
+  w.money('food', '1.250', 'input'); w.money('less'); assert.match(w.html(), /6,892\.40 ₺/);
   w.click('open', 'top'); w.click('skip', 'top'); assert.match(w.html(), /3,592\.40 ₺/, 'the skipped ticket stayed in');
   assert.deepStrictEqual(JSON.parse(w.store.irn_daymoney), { rides: 2, food: 1250, cur: '' });
   assert.ok(!w.log.some(x => x.includes('frankfurter')), 'rates were fetched without a currency');
   const free = world({ card: { base: 0, unlimited: true, label: 'Mavi Kart' } }); await free.ctx.openTourWalk(); await settle(); free.money('open');
-  assert.match(free.html(), /5,000 ₺/); assert.match(free.html(), /Covered by Mavi Kart/);
+  assert.match(free.html(), /5,550 ₺/); assert.match(free.html(), /Covered by Mavi Kart/);
 });
 
 test('day screen: another currency is asked for once a day, with the same request for everyone, and carries its date', async () => {
   const w = world(); await w.ctx.openTourWalk(); await settle(); w.money('open'); assert.ok(!w.log.some(x => x.includes('frankfurter')));
   w.money('cur', 'EUR', 'change'); await settle();
-  assert.match(w.html(), /≈ €92/); assert.match(w.html(), /Reference rate of 3 Feb 2027/);
+  assert.match(w.html(), /≈ €102/); assert.match(w.html(), /Reference rate of 3 Feb 2027/);
   w.money('cur', 'KWD', 'change'); await settle(); w.money('open'); w.money('open'); await settle();
   const asked = w.log.filter(x => x.includes('frankfurter')); assert.strictEqual(asked.length, 1);
-  assert.ok(DATA().money.currencies.every(c => asked[0].includes(c)) && !/5092|46/.test(asked[0]));
-  assert.match(w.html(), /KWD.31/);
+  assert.ok(DATA().money.currencies.every(c => asked[0].includes(c)) && !/5642|46/.test(asked[0]));
+  assert.match(w.html(), /KWD.34/);
 });
 
 test('day screen: no internet: the last rate with its date, an old one not at all, and ₺ always', async () => {
   const saved = on => ({ irn_daymoney: '{"rides":2,"food":null,"cur":"EUR"}', irn_rates: JSON.stringify({ got: on, r: { EUR: [0.018, on] } }) });
   let w = world({ rates: 'off', store: saved('2027-01-20') }); await w.ctx.openTourWalk(); await settle(); w.money('open'); await settle();
-  assert.match(w.html(), /≈ €92/); assert.match(w.html(), /20 Jan 2027/);
+  assert.match(w.html(), /≈ €102/); assert.match(w.html(), /20 Jan 2027/);
   w = world({ rates: 'off', store: saved('2026-12-20') }); await w.ctx.openTourWalk(); await settle(); w.money('open'); await settle();
-  assert.doesNotMatch(w.html(), /≈/); assert.match(w.html(), /No recent exchange rate/); assert.match(w.html(), /5,092\.40 ₺/);
+  assert.doesNotMatch(w.html(), /≈/); assert.match(w.html(), /No recent exchange rate/); assert.match(w.html(), /5,642\.40 ₺/);
   for (const broken of ['{oops', 'null', '7', '{"r":{"EUR":"x"}}', '{"r":{"EUR":[-1,"2027-02-03"]}}']) {
     w = world({ rates: 'off', store: { irn_daymoney: '{"rides":-4,"food":"x","cur":"EUR"}', irn_rates: broken } }); await w.ctx.openTourWalk(); await settle(); w.money('open'); await settle();
-    assert.match(w.html(), /5,092\.40 ₺/, broken); assert.doesNotMatch(w.html(), /NaN|≈/, broken);
+    assert.match(w.html(), /5,642\.40 ₺/, broken); assert.doesNotMatch(w.html(), /NaN|≈/, broken);
   }
 });
 
