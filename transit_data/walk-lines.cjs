@@ -57,14 +57,15 @@ function cornerMap(box, cols) {
 
 if (require.main === module) {
   const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  const stop = (w, k) => typeof w.stops[k] === 'string' ? data.walks.find(x => x.id === w.stops[k]).stops[k] : w.stops[k];      // a stop shared with another walk
   for (const w of data.walks) {
     const want = pairs(w), have = process.argv.includes('--all') ? {} : (w.legs || {}), legs = {};
     for (const p of want) {
-      if (!have[p]) { const [a, b] = p.split('-'); have[p] = route(w.stops[a].at, w.stops[b].at, (w.via || {})[p]); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000); }
+      if (!have[p]) { const [a, b] = p.split('-'); have[p] = route(stop(w, a).at, stop(w, b).at, (w.via || {})[p]); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000); }
       legs[p] = have[p];
     }
     w.legs = legs;
-    const m = cornerMap(w.corner, 100), pts = Object.values(w.stops).map(s => m.at(s.at)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const m = cornerMap(w.corner, 100), pts = Object.keys(w.stops).map(k => m.at(stop(w, k).at)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     w.mini = { w: m.w, h: m.h, d: m.d, at: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(v => +v.toFixed(1)) };
     for (const [k, r] of Object.entries(w.routes)) console.log(w.id, k, r.stops.slice(1).reduce((s, x, i) => s + legs[r.stops[i] + '-' + x].m, 0) + ' m');
   }

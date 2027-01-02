@@ -8,6 +8,8 @@
   {"name":"Grand Bazaar","cat":"market","lat":41.0106,"lng":28.9680},
   {"name":"Spice Bazaar","cat":"market","lat":41.0165,"lng":28.9705},
   {"name":"Süleymaniye Mosque","cat":"mosque","lat":41.0165,"lng":28.9639},
+  {"name":"Book Bazaar (Sahaflar)","cat":"market","lat":41.01027,"lng":28.96644},
+  {"name":"Rüstem Paşa Mosque","cat":"mosque","lat":41.01749,"lng":28.96867},
   {"name":"Galata Bridge","cat":"landmark","lat":41.0201,"lng":28.9737},
   {"name":"Galata Tower","cat":"viewpoint","lat":41.0256,"lng":28.9744},
   {"name":"İstiklal Avenue","cat":"market","lat":41.0335,"lng":28.9778},

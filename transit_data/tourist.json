@@ -385,30 +385,23 @@
    "kinds": ["shop"],
    "walk": "spi"
   },
+  "sah": {
+   "sight": "Book Bazaar (Sahaflar)",
+   "area": "old",
+   "kinds": ["shop", "history"],
+   "walk": "sah"
+  },
   "sul": {
    "sight": "Süleymaniye Mosque",
    "area": "old",
    "kinds": ["mosque"],
-   "mosque": true,
-   "kind": {
-    "en": "Mosque in use: go between prayer times",
-    "tr": "İbadete açık cami: namaz vakitleri dışında gidin",
-    "ar": "مسجد عامر: اذهب بين أوقات الصلاة",
-    "fr": "Mosquée en activité : venez entre les prières"
-   },
-   "about": "https://www.kulturportali.gov.tr/turkiye/istanbul/gezilecekyer/suleymaniye-camii",
-   "name": {
-    "en": "Süleymaniye Mosque",
-    "tr": "Süleymaniye Camii",
-    "ar": "جامع السليمانية",
-    "fr": "Mosquée Süleymaniye"
-   },
-   "text": {
-    "en": "Built for Sultan Süleyman by the architect Sinan between 1551 and 1557; the main dome is 53 metres high. The tombs of Süleyman and Hürrem are in the garden behind.",
-    "tr": "Mimar Sinan’ın 1551–1557 arasında Kanuni Sultan Süleyman için yaptığı cami; ana kubbesi 53 metre yüksekliktedir. Süleyman ile Hürrem’in türbeleri arkadaki bahçededir.",
-    "ar": "بناه المعمار سنان للسلطان سليمان بين 1551 و1557، وترتفع قبته الرئيسية 53 مترًا. وفي الحديقة الخلفية ضريحا سليمان وخُرَّم.",
-    "fr": "Bâtie par l’architecte Sinan pour le sultan Süleyman entre 1551 et 1557 ; la grande coupole s’élève à 53 mètres. Les tombeaux de Süleyman et de Hürrem sont dans le jardin, derrière."
-   }
+   "walk": "sul"
+  },
+  "rus": {
+   "sight": "Rüstem Paşa Mosque",
+   "area": "old",
+   "kinds": ["mosque"],
+   "walk": "rus"
   },
   "tak": {
    "sight": "Taksim Square",
