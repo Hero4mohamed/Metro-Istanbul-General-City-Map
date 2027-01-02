@@ -32,3 +32,12 @@ body.tm-map .tm-mini{display:block;} body.walk-on .tm-mini{display:none;} .tm-mi
 body.mobile .tm-mini{left:auto !important;right:14px;top:calc(126px + env(safe-area-inset-top)) !important;} body:not(.mobile) .tm-mini{left:368px;bottom:18px;width:84px !important;}
 /* right to left, the button is on the right, so the small map goes left */
 [dir="rtl"] body.mobile .tm-mini{left:14px !important;right:auto;}
+/* V6.8: by boat (boat-trips.js) */
+.tm-body h4{margin:12px 0 6px;font:700 12px var(--font);color:var(--muted);} .tm-body h3.bt-h{margin:16px 0 6px;font:800 14px var(--font);}
+.bt-top{margin:0 0 10px;} .bt-pick{margin-bottom:12px;} .bt-pick button{padding:0 11px;}
+.bt-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:0 0 9px;padding:0;list-style:none;} .bt-times li{padding:7px 4px;border:1px solid var(--stroke-2);border-radius:10px;background:var(--surface);font-size:12.5px;text-align:center;white-space:nowrap;} .bt-times b{font-size:13.5px;}
+.tm-body .bt-last{margin:12px 0;padding:10px 12px;border-inline-start:4px solid var(--wk);border-radius:11px;background:var(--surface);}
+.tm-body .bt-cost{font-weight:700;} .bt-go{flex:none;font:400 22px var(--font);color:var(--muted);} [dir="rtl"] .bt-go{transform:scaleX(-1);}
+.bt-stops{margin:0 0 9px;padding:0 0 0 2px;list-style:none;} .bt-stops li{display:flex;gap:12px;padding:5px 0;border-top:1px solid var(--stroke);} .bt-stops b{min-width:46px;}
+.bt-see button{min-height:44px;margin:4px 4px 0 0;padding:0 11px;border:1px solid var(--stroke-2);border-radius:var(--r-pill);background:var(--surface);color:var(--text);font:600 12.5px var(--font);cursor:pointer;}
+.wk-ln.bt-ln{stroke:#1765D8;stroke-dasharray:1 9;} .wk-n.bt-n{background:#1765D8;}

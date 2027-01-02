@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const H = require('../testkit/helpers.cjs');
 const lf = s => s.replace(/\r\n/g, '\n');
 const APP = () => lf(H.appScript()), CODE = () => lf(H.read('transit_data/tourist.js')), CSS = () => H.read('transit_data/tourist.css');
-const D = H.json('tourist.json'), W = H.json('walks.json'), SIGHTS = H.json('attractions.json'), CITY = H.json('city-istanbul.json').city;
+const D = H.json('tourist.json'), B = H.json('boats.json'), W = H.json('walks.json'), SIGHTS = H.json('attractions.json'), CITY = H.json('city-istanbul.json').city;
 const LANGS = ['en', 'tr', 'ar', 'fr'], plain = v => JSON.parse(JSON.stringify(v)), day = 864e5;
 const ist = (d, t) => new Date(d + 'T' + t + ':00+03:00');
 const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.tr|bel\.tr|ibb\.istanbul)\/|^https:\/\/visit\.istanbul\/|^https:\/\/www\.istanbulmodern\.org\/|^https:\/\/miniaturk\.com\.tr\/|^https:\/\/www\.panoramikmuze\.com\/|^https:\/\/www\.zorlucenter\.com\.tr\//;
@@ -65,6 +65,7 @@ test('tourist data: white numbers read on every area colour', () => {
 test('tourist: its three files are kept for offline use and asked for by build', () => {
   const pre = H.bootFiles().precache, re = new RegExp(/const BOOT_FILE = \/(.+)\/;/.exec(H.read('sw.js'))[1]);
   for (const f of ['json', 'js', 'css']) { assert.ok(pre.includes('transit_data/tourist.' + f), f); assert.ok(re.test('/x/transit_data/tourist.' + f), f); }
+  for (const f of ['boats.json', 'boat-trips.js']) { assert.ok(pre.includes('transit_data/' + f), f); assert.ok(re.test('/x/transit_data/' + f), f); }      // V6.8
   assert.ok(!re.test('/x/transit_data/touristxjs'));
 });
 
@@ -104,8 +105,8 @@ function world({ mobile = true, store = {}, lang = 'en', city = 'istanbul', now 
     document: { getElementById: i => els[i] || null, querySelector: () => null, addEventListener() {}, activeElement: null, documentElement: { style: { setProperty() {} } }, createElement: () => mk(''),
       body: { appendChild(e) { if (e.id) els[e.id] = e; }, classList: { add: c => body.add(c), remove: (...c) => c.forEach(x => body.delete(x)), contains: c => body.has(c), toggle: (c, v) => ((v === undefined ? !body.has(c) : v) ? body.add(c) : body.delete(c)) } },
       head: { appendChild(e) { const u = e.src || e.href; log.push('load ' + u); if (fail === 'code') return e.onerror(); if (e.src) vm.runInContext(H.read(e.src.split('?')[0]), ctx); e.onload(); } } },
-    fetch: async u => { log.push('fetch ' + u); if (fail === 'net') throw new Error('offline'); return { ok: true, json: async () => plain(/tourist/.test(u) ? D : W) }; },
-    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, lsStr: k => store[k] ?? null, t: k => k, lang, LOCALE: { en: 'en-GB', tr: 'tr-TR', ar: 'ar-u-nu-latn', fr: 'fr-FR' },
+    fetch: async u => { log.push('fetch ' + u); if (fail === 'net') throw new Error('offline'); return { ok: true, json: async () => plain(/tourist/.test(u) ? D : /boats/.test(u) ? B : W) }; },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, lsStr: k => store[k] ?? null, t: k => k, lang, lineNotices: () => [], ferryGeneralNotices: () => [], LOCALE: { en: 'en-GB', tr: 'tr-TR', ar: 'ar-u-nu-latn', fr: 'fr-FR' },
     svgEsc: v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), distStr: km => km.toFixed(1) + ' km', BUILD: '1', CITY_ID: city, IS_MOBILE: mobile, twAsked: null, modeAsked: asked, currentTab: 'active', focusRefs: null, attractionsOn: false, goState: null,
     showToast: m => log.push('toast ' + m), switchCity: (id, x) => log.push('city ' + id + ' ' + JSON.stringify(x)), leaveTrip() { log.push('leaveTrip'); if (ctx.focusRefs) { ctx.focusRefs = null; ctx.setTab('active'); } }, clearRouteFocus() {}, closeAllPanels() {}, navReconcile() {}, renderOverlay() {}, applyZoomStyling() {}, renderDisruptionMarkers() {}, toggleAttractions() {},
     setDragDetent() {}, dragHeights: () => ({ low: 340, high: 600 }), setPlannerTab: m => log.push('tab ' + m), openPlannerCard: () => log.push('card'), setPoint: (w, p) => log.push('point ' + w + ' ' + p.name), goToAttraction: i => { log.push('to ' + SIGHTS[i].name); ctx.focusRefs = ['T1']; ctx.tmSync(); }, setFareCard: v => { ctx.fareCard = v; },
@@ -266,4 +267,52 @@ test('walking routes: the shared OSRM server is asked at most once a second', as
   const was = t; await c.f([41, 29], [41, 29]); assert.strictEqual(t, was, 'an answer it already has waited too'); assert.strictEqual(at.length, 4);
   const till = []; c.setTimeout = (f, ms) => { till.push(t + ms); f(); };
   await Promise.all([c.f([40, 29], [40, 28]), c.f([40, 29], [40, 27])]); assert.ok(till[1] - till[0] >= 1000, 'two asked together went together');
+});
+
+/* ---- V6.8: by boat (the data and the rules: boats.test.cjs) ---- */
+const times = h => [...h.matchAll(/<ul class="bt-times">([\s\S]*?)<\/ul>/g)].map(m => [...m[1].matchAll(/<b>(\d\d:\d\d)<\/b> – (\d\d:\d\d)/g)].map(x => x[1] + '-' + x[2]));
+
+test('boats screen: the islands show the real boats of the day, there and back, and the last one home', async () => {
+  const w = await open(); w.tab('walks'); assert.match(w.html(), /data-tm="trip" data-tm-id="islands"/); w.act('trip', 'islands');
+  let [go, back] = times(w.html()); assert.strictEqual(go[0], '10:05-11:50', 'Wednesday 10:00, from Kabataş'); assert.ok(!go.some(x => x.startsWith('21:40')), 'a boat that arrives after the last one home');
+  assert.match(w.html(), /Last boat back: 21:45, arrives 23:35/); assert.match(w.html(), /151\.23 ₺ each way[^<]*302\.46 ₺/); assert.match(w.html(), /Monday to Saturday/); assert.match(w.html(), /iptal-seferler/);
+  assert.ok(w.ctx.T().pins.items.length === 8 && w.ctx.T().pins.items.filter(x => x.name === 'pin').length === 6, 'two lines and six piers on the map');
+  w.act('when', '2027-02-07'); [go, back] = times(w.html()); assert.strictEqual(go[0], '07:30-09:15', 'Sunday has its own times, from the morning'); assert.match(w.html(), /Sunday and public holiday/);
+  w.act('pier', 'Bostancı'); w.act('isle', 'Kınalıada'); assert.match(w.html(), /Boats to Kınalıada/); assert.match(w.html(), /Boats back to Bostancı/); assert.notDeepStrictEqual(times(w.html())[0], go);
+  w.act('pier', 'Nowhere'); assert.match(w.html(), /Boats back to Bostancı/);
+  w.act('topier', 'isl'); assert.ok(w.log.includes('point D Bostancı'), 'the way to the pier starts at the pier that was picked');
+  w.act('tripoff'); assert.match(w.html(), /data-tm="trip" data-tm-id="long"/);
+});
+
+test('boats screen: the tours say when, where, for how much and what they pass; one that left says so', async () => {
+  let w = await open(); w.tab('walks'); w.act('trip', 'long'); const h = w.html();
+  for (const x of ['Every day at 10:35', '640 ₺ there and back for visitors', 'You have from 12:25 to 15:00 at Anadolu Kavağı', '16:40', 'Maiden’s Tower', 'Rumeli Fortress']) assert.ok(h.includes(x), x);
+  assert.doesNotMatch(h, /has left/); w.act('sight', 'dol'); assert.strictEqual(w.ctx.T().tab, 'explore'); assert.strictEqual(w.ctx.T().sel, 'dol'); assert.strictEqual(w.ctx.T().trip, null);
+  w = await open({ now: ist('2027-02-03', '11:06') }); w.tab('walks'); w.act('trip', 'long'); assert.match(w.html(), /has left/);
+  w = await open({ now: ist('2027-02-03', '15:09') }); w.tab('walks'); w.act('trip', 'short'); assert.doesNotMatch(w.html(), /has left/); assert.match(w.html(), /340 ₺ for visitors/); assert.match(w.html(), /not how far it sails|but not how far/);
+});
+
+test('boats screen: the ordinary Bosphorus ferry shows its boats there and back, and that it can cost less', async () => {
+  const w = await open(); w.tab('walks'); assert.match(w.html(), /Bosphorus by ordinary ferry[\s\S]*up to 76\.9\d? ₺ each way/); w.act('trip', 'long'); w.act('trip', 'ferry');
+  let [go, back] = times(w.html()); assert.deepStrictEqual(go, ['10:15-12:00', '11:10-12:55', '12:15-13:55', '13:35-15:15', '14:10-15:50', '15:10-16:50', '16:10-17:50'], 'Eminönü to Sarıyer from 10:00; later ones land after the last one back');
+  assert.match(w.html(), /Last boat back: 18:40, arrives 20:10/); assert.strictEqual(back[0], '10:30-12:05'); assert.match(w.html(), /Up to 76\.90? ₺ each way[^<]*153\.80? ₺/); assert.match(w.html(), /refund device/); assert.match(w.html(), /same timetable every day/);
+  w.act('isle', 'Büyükada'); assert.match(w.html(), /Boats to Sarıyer/, 'an island is not on this line'); w.act('isle', 'Bebek'); w.act('pier', 'Beşiktaş'); assert.match(w.html(), /Boats to Bebek/); w.act('topier', 'bt-ferry'); assert.ok(w.log.includes('point D Beşiktaş'));
+  w.act('add', 'bt-ferry'); w.tab('day'); assert.match(w.html(), /246\.20 ₺/, '153.80 and two rides of 46.20');
+  w.tab('walks'); w.act('trip', 'islands'); assert.match(w.html(), /Boats to Büyükada/, 'each screen keeps its own choice');
+});
+
+test('boats screen: times and prices too old to trust are not shown, the official page is', async () => {
+  const w = await open({ now: ist('2027-04-03', '09:00') }); w.tab('walks'); assert.doesNotMatch(w.html(), /340 ₺|14:40/);
+  for (const t of ['islands', 'short', 'long', 'ferry']) { w.act('trip', t); assert.match(w.html(), /too old to show/, t); assert.match(w.html(), /no confirmed price/, t); assert.doesNotMatch(w.html(), /\d\d:\d\d|₺/, t); assert.match(w.html(), /sehirhatlari\.istanbul\/tr\/seferler/, t); }
+});
+
+test('boats screen: a trip joins My day with its price, the islands as the boat there and back', async () => {
+  const w = await open(); w.act('area', 'bosphorus'); assert.match(w.html(), /data-tm-id="bt-short"/, 'the tours belong to the Bosphorus in Explore');
+  w.act('add', 'bt-long'); w.act('add', 'isl'); assert.deepStrictEqual(JSON.parse(w.store.irn_tourday).ids, ['bt-long', 'isl']); w.tab('day'); assert.match(w.html(), /1,034\.86 ₺/, '302.46 + 640 + two rides of 46.20'); vm.runInContext('dayMoney.open = true; tmPaint();', w.ctx);
+  assert.match(w.html(), /Princes’ Islands \(boat there and back\)/); assert.match(w.html(), /942\.46 ₺/, 'tickets: the islands there and back, and the tour');
+  const again = await open({ store: w.store }); again.tab('day'); assert.match(again.html(), /Long Bosphorus tour/, 'the tour was forgotten after a reload');
+});
+
+test('boats screen: service notices are counted, every language is complete, and off takes the line away', async () => {
+  for (const lang of LANGS) { const w = await open({ lang }); w.ctx.lineNotices = r => r === 'Adalar (Kabataş)' ? ['a'] : []; w.ctx.ferryGeneralNotices = () => ['b']; w.tab('walks'); for (const t of ['islands', 'short', 'long', 'ferry']) { w.act('trip', t); assert.doesNotMatch(w.html(), /undefined|\{\w\}|null/, lang + ' ' + t); } w.act('trip', 'islands'); assert.match(w.html(), /data-tm="alerts"[^>]*>⚠ [^<]*2/, lang); w.els.tourBtn.click(); assert.ok(!w.on.has(w.ctx.T().pins)); assert.strictEqual(w.ctx.T().trip, null); }
 });
