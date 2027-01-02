@@ -1101,8 +1101,8 @@
    "noteN": "{n} notices about the boats",
    "stop": "Where do you get off?",
    "same": "The same timetable every day",
-   "upto": "Up to {n} each way with an İstanbulkart, {m} there and back. The fare depends on the distance: when you get off, touch your card on the refund device at the pier to get the difference back.",
-   "row": "Several boats a day · up to {n} each way",
+   "upto": "{n} each way with an İstanbulkart, {m} there and back. A card in your own name gets money back for a shorter ride: touch it on the refund device at the pier when you get off. A card without a name gets nothing back.",
+   "row": "Several boats a day · {n} each way",
    "cheap": "Cheaper: the ordinary ferry"
   },
   "tr": {
@@ -1145,8 +1145,8 @@
    "noteN": "Vapurlarla ilgili {n} duyuru",
    "stop": "Nerede ineceksiniz?",
    "same": "Her gün aynı tarife",
-   "upto": "İstanbulkart ile tek yön en fazla {n}, gidiş dönüş {m}. Ücret mesafeye göredir: inince farkı geri almak için kartınızı iskeledeki iade cihazına okutun.",
-   "row": "Günde birkaç sefer · tek yön en fazla {n}",
+   "upto": "İstanbulkart ile tek yön {n}, gidiş dönüş {m}. Kişiselleştirilmiş kart kısa yolculukta para iadesi alır: inince iskeledeki iade cihazına okutun. Anonim karta iade yapılmaz.",
+   "row": "Günde birkaç sefer · tek yön {n}",
    "cheap": "Daha ucuz: normal vapur"
   },
   "ar": {
@@ -1189,8 +1189,8 @@
    "noteN": "إشعارات عن العبّارات: {n}",
    "stop": "أين تنزل؟",
    "same": "المواعيد نفسها كل يوم",
-   "upto": "حتى {n} لكل اتجاه ببطاقة إسطنبول كارت، و{m} ذهابًا وإيابًا. تعتمد الأجرة على المسافة: عند النزول مرّر بطاقتك على جهاز الاسترداد عند الرصيف لتستعيد الفرق.",
-   "row": "عدة رحلات يوميًا · حتى {n} لكل اتجاه",
+   "upto": "{n} لكل اتجاه ببطاقة إسطنبول كارت، و{m} ذهابًا وإيابًا. البطاقة المسجّلة باسمك تسترد جزءًا من المبلغ في الرحلة القصيرة: مرّرها على جهاز الاسترداد عند الرصيف بعد النزول. أما البطاقة بلا اسم فلا تسترد شيئًا.",
+   "row": "عدة رحلات يوميًا · {n} لكل اتجاه",
    "cheap": "أرخص: العبّارة العادية"
   },
   "fr": {
@@ -1233,8 +1233,8 @@
    "noteN": "{n} avis sur les bateaux",
    "stop": "Où descendez-vous ?",
    "same": "Mêmes horaires tous les jours",
-   "upto": "Jusqu’à {n} par trajet avec une İstanbulkart, {m} aller-retour. Le tarif dépend de la distance : en descendant, passez votre carte sur l’appareil de remboursement du quai pour récupérer la différence.",
-   "row": "Plusieurs bateaux par jour · jusqu’à {n} par trajet",
+   "upto": "{n} par trajet avec une İstanbulkart, {m} aller-retour. Une carte à votre nom est en partie remboursée pour un trajet court : passez-la sur l’appareil de remboursement du quai en descendant. Une carte sans nom n’est pas remboursée.",
+   "row": "Plusieurs bateaux par jour · {n} par trajet",
    "cheap": "Moins cher : le ferry ordinaire"
   }
  },

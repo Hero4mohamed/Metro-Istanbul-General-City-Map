@@ -292,10 +292,10 @@ test('boats screen: the tours say when, where, for how much and what they pass; 
   w = await open({ now: ist('2027-02-03', '15:09') }); w.tab('walks'); w.act('trip', 'short'); assert.doesNotMatch(w.html(), /has left/); assert.match(w.html(), /340 ₺ for visitors/); assert.match(w.html(), /not how far it sails|but not how far/);
 });
 
-test('boats screen: the ordinary Bosphorus ferry shows its boats there and back, and that it can cost less', async () => {
-  const w = await open(); w.tab('walks'); assert.match(w.html(), /Bosphorus by ordinary ferry[\s\S]*up to 76\.9\d? ₺ each way/); w.act('trip', 'long'); w.act('trip', 'ferry');
+test('boats screen: the ordinary Bosphorus ferry shows its boats there and back, and who gets money back', async () => {
+  const w = await open(); w.tab('walks'); assert.match(w.html(), /Bosphorus by ordinary ferry[\s\S]*76\.9\d? ₺ each way/); w.act('trip', 'long'); w.act('trip', 'ferry');
   let [go, back] = times(w.html()); assert.deepStrictEqual(go, ['10:15-12:00', '11:10-12:55', '12:15-13:55', '13:35-15:15', '14:10-15:50', '15:10-16:50', '16:10-17:50'], 'Eminönü to Sarıyer from 10:00; later ones land after the last one back');
-  assert.match(w.html(), /Last boat back: 18:40, arrives 20:10/); assert.strictEqual(back[0], '10:30-12:05'); assert.match(w.html(), /Up to 76\.90? ₺ each way[^<]*153\.80? ₺/); assert.match(w.html(), /refund device/); assert.match(w.html(), /same timetable every day/);
+  assert.match(w.html(), /Last boat back: 18:40, arrives 20:10/); assert.strictEqual(back[0], '10:30-12:05'); assert.match(w.html(), /76\.90? ₺ each way[^<]*153\.80? ₺/); assert.match(w.html(), /A card without a name gets nothing back/, 'most visitors have such a card'); assert.match(w.html(), /same timetable every day/);
   w.act('isle', 'Büyükada'); assert.match(w.html(), /Boats to Sarıyer/, 'an island is not on this line'); w.act('isle', 'Bebek'); w.act('pier', 'Beşiktaş'); assert.match(w.html(), /Boats to Bebek/); w.act('topier', 'bt-ferry'); assert.ok(w.log.includes('point D Beşiktaş'));
   w.act('add', 'bt-ferry'); w.tab('day'); assert.match(w.html(), /246\.20 ₺/, '153.80 and two rides of 46.20');
   w.tab('walks'); w.act('trip', 'islands'); assert.match(w.html(), /Boats to Büyükada/, 'each screen keeps its own choice');

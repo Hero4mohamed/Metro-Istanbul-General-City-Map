@@ -3875,7 +3875,7 @@ const MUTATIONS = [
     expect: 'boats screen: a trip joins My day with its price, the islands as the boat there and back',
     apply: h => h.replace('f.tl * 200', 'f.tl * 100') },
   { name: 'boats: a place from another line can be picked', file: 'transit_data/boat-trips.js',
-    expect: 'boats screen: the ordinary Bosphorus ferry shows its boats there and back, and that it can cost less',
+    expect: 'boats screen: the ordinary Bosphorus ferry shows its boats there and back, and who gets money back',
     apply: h => h.replace('if(h && (i ? h.to : h.from).indexOf(s) >= 0) ', '') },
   { name: 'boats: a tour that left is still on offer', file: 'transit_data/boat-trips.js',
     expect: 'boats screen: the tours say when, where, for how much and what they pass; one that left says so',
